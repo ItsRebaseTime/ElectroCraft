@@ -6,6 +6,8 @@ import { colorByKey, potentialColorKey } from '../model/colors';
 import type { Panel, Project, RenderOptions } from '../model/types';
 import { panelSvg } from '../render/exportSvg';
 import { ratingText } from '../render/labels';
+import { detectRooms } from '../model/walls';
+import { roomSheet, type SheetSvg, type WallLayoutOptions } from '../render/WallLayout';
 
 export interface PdfOptions {
   panelIds: string[];
@@ -409,6 +411,122 @@ export async function buildPdf(project: Project, opts: PdfOptions): Promise<Uint
     }
   }
 
+  doc.deletePage(1);
+  if (opts.pageNumbers) {
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++) {
+      doc.setPage(i);
+      const { pw, ph } = dims[i - 1];
+      doc.setFont(FONT, 'normal');
+      doc.setFontSize(7);
+      doc.setTextColor(120);
+      doc.text(`${i} / ${n}`, pw - M, ph - 4, { align: 'right' });
+      doc.text('Made with ElectroCraft', M, ph - 4);
+    }
+  }
+  return new Uint8Array(doc.output('arraybuffer'));
+}
+
+// ---------------------------------------------------------------- wall layouts of the rooms of a floor plan
+
+export interface WallPdfOptions {
+  planId: string;
+  /** Rooms to print (by id from detectRooms); empty = all of them. */
+  roomIds: string[];
+  /** One page per room, or every room on one page. */
+  layout: 'perRoom' | 'combined';
+  pageSize: 'a4' | 'a3';
+  orientation: 'auto' | 'landscape' | 'portrait';
+  layoutOptions: WallLayoutOptions;
+  titleBlock: boolean;
+  pageNumbers: boolean;
+}
+
+export const DEFAULT_WALL_PDF_OPTIONS: Omit<WallPdfOptions, 'planId' | 'layoutOptions'> = {
+  roomIds: [],
+  layout: 'perRoom',
+  pageSize: 'a4',
+  orientation: 'auto',
+  titleBlock: true,
+  pageNumbers: true,
+};
+
+/** Wall elevations of the rooms of a floor plan: what is on every wall, with sizes, heights and (if wanted) the cables. */
+export async function buildWallLayoutPdf(project: Project, opts: WallPdfOptions): Promise<Uint8Array> {
+  const plan = project.floorPlans.find((f) => f.id === opts.planId);
+  if (!plan) throw new Error('Choose a floor plan.');
+  const rooms = detectRooms(plan).filter((r) => !opts.roomIds.length || opts.roomIds.includes(r.id));
+  if (!rooms.length) throw new Error('This floor plan has no closed rooms: draw walls round an area first.');
+  const [{ jsPDF }, { svg2pdf }, regular, bold] = await Promise.all([import('jspdf'), import('svg2pdf.js'), fontBase64('LiberationSans-Regular.ttf'), fontBase64('LiberationSans-Bold.ttf')]);
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: opts.pageSize });
+  doc.addFileToVFS('LiberationSans-Regular.ttf', regular);
+  doc.addFont('LiberationSans-Regular.ttf', FONT, 'normal');
+  doc.addFileToVFS('LiberationSans-Bold.ttf', bold);
+  doc.addFont('LiberationSans-Bold.ttf', FONT, 'bold');
+  doc.setFont(FONT, 'normal');
+  const fontify = (svg: string) => svg.split('Helvetica, Arial, sans-serif').join(FONT).split('Helvetica,Arial,sans-serif').join(FONT);
+
+  type Sheet = { title: string; svg: string; width: number; height: number };
+  let sheets: Sheet[] = rooms.map((r) => {
+    const s: SheetSvg = roomSheet(project, plan, r, opts.layoutOptions);
+    return { title: r.name, svg: s.svg, width: s.width, height: s.height, inner: s.inner } as Sheet & { inner: string };
+  });
+  if (opts.layout === 'combined' && sheets.length > 1) {
+    // all rooms one below the other on one sheet
+    const gap = 1200;
+    const parts = sheets as (Sheet & { inner: string })[];
+    const width = Math.max(...parts.map((s) => s.width));
+    let y = 0;
+    const body = parts
+      .map((s) => {
+        const g = `<g transform="translate(0 ${y})">${s.inner}</g>`;
+        y += s.height + gap;
+        return g;
+      })
+      .join('');
+    const height = y - gap;
+    sheets = [{ title: `${plan.name} - all rooms`, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}mm" height="${height}mm">${body}</svg>`, width, height }];
+  }
+
+  const dims: { pw: number; ph: number }[] = [];
+  const bottom = opts.titleBlock ? 12 : 0;
+  for (const sheet of sheets) {
+    const fit = (o: Orientation) => {
+      const { pw, ph } = pageDims(opts.pageSize, o);
+      return Math.min((pw - 2 * M) / sheet.width, (ph - 2 * M - bottom) / sheet.height);
+    };
+    const orientation: Orientation = opts.orientation === 'auto' ? (fit('portrait') > fit('landscape') ? 'portrait' : 'landscape') : opts.orientation;
+    doc.addPage(opts.pageSize, orientation);
+    const { pw, ph } = pageDims(opts.pageSize, orientation);
+    dims.push({ pw, ph });
+    const availW = pw - 2 * M;
+    const availH = ph - 2 * M - bottom;
+    const scale = Math.min(availW / sheet.width, availH / sheet.height);
+    const dw = sheet.width * scale;
+    const dh = sheet.height * scale;
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-99999px;top:0;visibility:hidden';
+    document.body.appendChild(host);
+    try {
+      host.innerHTML = fontify(sheet.svg);
+      const el = host.querySelector('svg') as SVGSVGElement;
+      el.setAttribute('width', String(dw));
+      el.setAttribute('height', String(dh));
+      await svg2pdf(el, doc, { x: M + (availW - dw) / 2, y: M, width: dw, height: dh });
+    } finally {
+      host.remove();
+    }
+    if (opts.titleBlock) {
+      doc.setFont(FONT, 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(30);
+      doc.text(`${project.name} - ${sheet.title}`, M, ph - M - 3);
+      doc.setFont(FONT, 'normal');
+      doc.setFontSize(7.5);
+      doc.setTextColor(90);
+      doc.text(`Wall layouts, scale 1:${Math.round(1 / scale)}${project.author ? ` - ${project.author}` : ''} - rev. ${project.revision}`, M, ph - M + 1);
+    }
+  }
   doc.deletePage(1);
   if (opts.pageNumbers) {
     const n = doc.getNumberOfPages();

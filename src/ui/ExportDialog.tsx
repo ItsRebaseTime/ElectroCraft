@@ -6,6 +6,7 @@ import type { RenderOptions } from '../model/types';
 import { panelSvg } from '../render/exportSvg';
 import { selectActivePanel, useStore } from '../store/store';
 import { Icon } from './Icon';
+import { WallLayoutExport } from './WallLayoutExport';
 import { WireVisibilityControls } from './ViewOptions';
 
 type Row = [keyof RenderOptions, string];
@@ -42,6 +43,7 @@ export function ExportDialog() {
   const [render, setRender] = useState<RenderOptions>(viewOptions);
   const [pdf, setPdf] = useState(DEFAULT_PDF_OPTIONS);
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState<'panels' | 'walls'>('panels');
 
   useEffect(() => {
     if (open) {
@@ -98,10 +100,22 @@ export function ExportDialog() {
       <div className="modal export" role="dialog" aria-modal="true" aria-label="Export PDF" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <h2>Export PDF</h2>
+          <span className="seg small" role="group" aria-label="What to export">
+            <button className={mode === 'panels' ? 'on' : ''} aria-pressed={mode === 'panels'} onClick={() => setMode('panels')}>
+              Panels
+            </button>
+            <button className={mode === 'walls' ? 'on' : ''} aria-pressed={mode === 'walls'} onClick={() => setMode('walls')}>
+              Wall layouts
+            </button>
+          </span>
           <button className="icon-btn" aria-label="Close" onClick={() => setExportOpen(false)}>
             <Icon name="close" />
           </button>
         </div>
+        {mode === 'walls' ? (
+          <WallLayoutExport onClose={() => setExportOpen(false)} />
+        ) : (
+          <>
         <div className="modal-body">
           <fieldset>
             <legend>Panels</legend>
@@ -195,6 +209,8 @@ export function ExportDialog() {
             <Icon name="pdf" /> {busy ? 'Building PDF...' : `Export ${ids.length} panel${ids.length === 1 ? '' : 's'}`}
           </button>
         </div>
+          </>
+        )}
       </div>
     </div>
   );
