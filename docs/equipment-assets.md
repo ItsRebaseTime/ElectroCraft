@@ -90,6 +90,27 @@ Parameter `type` is `select`, `number`, `text` or `boolean`. `group` (`config` o
 properties panel, `show` hides a parameter unless an expression holds (`"phases>=2"`), and a select option can carry a
 `hex` colour for `{{param#hex}}` tokens.
 
+### Size and sides for the 3D view
+
+```jsonc
+"dims": { "depthMm": 59, "source": "Shelly datasheet (Pro 4PM: 96 x 53 x 59 mm)" },   // front to back; designed-face modules have "dims" at module level
+"views": { "left": ["<svg ...>"], "top": ["<svg ...>"] }                                // optional drawings of the other sides
+```
+
+The width and height of a device come from its artwork (the front view); **`dims.depthMm`** is its depth (5 to 600 mm; without it a
+typical depth for the kind of device is used, 65 mm for a modular DIN device). `source` says where the number comes from.
+
+In 3D a device is **carved from the outlines of its sides**: a point belongs to the device when it lies inside the outline of every
+side that is given. `views` can have `back`, `left`, `right`, `top` and `bottom`, each an SVG with a `viewBox` in millimetres, seen
+from outside (`left` / `right` / `back`: the depth or width by the height; `top` / `bottom`: the width by the depth, `top` with the
+front edge at the bottom of the drawing). Anything drawn is solid and the transparent rest is carved away; the drawing is also the
+texture of that side. Back, top and bottom are one pole wide and repeat for several poles. The front is the artwork itself and is
+never carved.
+
+Sides that are not drawn are made automatically: a modular DIN device (on a DIN rail, at least 60 mm high and 50 mm deep) gets the
+stepped profile of a real device (full height at the back, the 45 mm cutout step at the front) and the groove for the 35 mm rail;
+other devices are plain boxes. The **3D** section in the device designer sets the depth and loads the SVG of each side.
+
 **Roles** tell the simulator what a device does:
 
 | role | behaviour |

@@ -69,6 +69,14 @@ cable per outlet for data), ready to be wired to the MCBs, terminal blocks and o
 
 ![The panel planner with the circuits of the floor plan wired to the modules](docs/images/floor-panel-planner.png)
 
+### See it in 3D
+
+Draw **walls** over the picture, set their height and thickness, and put **doors and windows** on them (width, height, height from
+the floor). The **2D / 3D** switch then shows the plan as a building: floors and ceilings, outlets at their heights, panels where
+they hang, and cables that climb the walls and go around doors and windows. Layers have heights, several floors stack into a
+building, a section cuts the walls open, and you can **walk through** the rooms. The panel planner has a 3D view too, with every
+device carved from its sides. **Export PDF > Wall layouts** prints each room's walls with their openings, outlets and cables.
+
 Draw shapes over the picture (rectangles, ellipses, lines and notes, in layers), and fade or hide the picture itself. Select several outlets (Ctrl+click or a box), copy them with Ctrl+C and paste them with Ctrl+V, here or on another floor plan. Speakers and an audio receiver / amplifier are floor plan objects too: speaker cables end at the receiver, which counts its channels.
 
 Every cable can be reshaped by dragging its bends and pulling new nodes out of it, and every kind of outlet, cable and panel (or single object) can be shown, faded or hidden. The panel planner has **keystone patch panels** along the top or bottom of a section (rows and columns of jacks, with the bus bar choices) and wires the network ports of the plan into them.

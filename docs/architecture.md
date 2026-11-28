@@ -33,6 +33,13 @@ src/
     connectors.ts the connector parts (built-in and the project's own variations)
     floor.ts      floor plans: outlets, circuits, cable paths and lengths, validation of loaded plans
     floorSync.ts  keeps the panels in step with the floor plans (a load or cable item per circuit)
+    walls.ts      walls, doors and windows: drawing helpers, snapping, room detection (planar faces of the wall graph)
+    floor3d.ts    what the 3D floor plan is made of: layer heights, wall pieces around openings, section cuts
+    route3d.ts    cables in 3D: climb the wall faces, go around doors and windows (grid search with a bend penalty)
+    wallLayout.ts the walls of a room unfolded into elevations (what is on each wall)
+    walk.ts       where a person may walk: walls stop them, doors and openings let them through
+    carve.ts      devices carved from the outlines of their sides (voxels, greedy quads, per-view texture coordinates)
+    deviceViews.ts / deviceDims.ts  default side outlines and depths of devices
     project.ts    create / validate / migrate project files
     sample.ts     the built-in sample project
   render/       SVG drawing, shared by the editor and the exports
@@ -40,6 +47,8 @@ src/
     svgAsset.tsx      turns an equipment SVG into React, applying layers by state
     labels.ts         text for label strips
     exportSvg.tsx     static SVG of a panel (used by PDF and SVG export)
+    WallLayout.tsx    the wall elevations and plan view of a room (used by the wall layout PDF)
+  render3d/     three.js scenes (panel, floor plan) and device solids; loaded lazily, the flat editor never needs three.js
   store/        zustand store + pure editing operations (actions.ts)
   io/           file open/save (browser or Tauri), PDF builder, project open/save commands, the example projects, floor plan picture import
   ui/           React components: editor canvas, toolbar, palette, properties, dialogs
@@ -47,11 +56,18 @@ src/
     MobileApp.tsx   phone layout: bottom navigation, sheets, selection bar
     modules/        module designer, import/export dialogs, module operations
     connectors/     the Connectors group state (armed part, drag), the connector designer and the part previews
-    floor/          floor plan workspace: canvas, outlet and panel palette, properties, state
+    floor/          floor plan workspace: canvas, outlet and panel palette, properties, state, walls layer
+    view3d/         the 3D mode: the viewport (camera, picking, walking), the panel and floor plan views, state
   assets/examples/    the example projects shipped with the app (.ec files; the default opens on a first start)
   assets/modules/base/  the built-in devices, one device module (.ecm) each (see equipment-assets.md)
   assets/modules/       the module library: .ecm files shipped with the app (see module-library.md)
 ```
+
+## 3D
+
+The 3D mode is a second renderer over the same data: `ui/view3d/` holds the viewport and the panel / floor plan views (lazy chunks),
+`render3d/` builds three.js scenes from numbers computed in `model/` (so they are tested without WebGL). `view3d/view3dState.ts` is
+view-only state (toggles, section height) and is never saved or part of undo. Edits are always made in the 2D editors.
 
 ## Data flow
 

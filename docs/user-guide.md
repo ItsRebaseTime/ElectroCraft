@@ -7,7 +7,7 @@ This guide covers everything ElectroCraft can do. If you just want to try it, th
 
 | Area | What it does |
 | --- | --- |
-| **Top toolbar** | New / open / save, undo / redo, tools, zoom, **Simulate**, **View** options, **Export PDF** |
+| **Top toolbar** | New / open / save, undo / redo, **Panel / Floor plan** and **2D / 3D** switches, tools, zoom, **Simulate**, **View** options, **Export PDF** |
 | **Left, top: Project** | Your floors and panels. Click a panel to open it. |
 | **Left, bottom: Equipment** | Everything you can place. Search, click to add, or drag onto a rail. |
 | **Centre** | The panel: enclosure, DIN rails, devices, wires |
@@ -205,8 +205,55 @@ and its wires are removed. Because of that these items cannot be deleted or dupl
 say where they come from and have a *Show on the floor plan* button. Undo and redo treat the plan and the panels together.
 
 Notes: a circuit stays on one floor plan, so a cable between floors is two circuits (one per floor) joined in a panel. The
-floor plans are not part of the PDF export yet. On a phone the tools are in the column on the left, the kinds of outlet open
+floor plan itself is not part of the panel PDF, but its rooms can be exported as wall layouts (see *Walls, doors and windows* and *3D*). On a phone the tools are in the column on the left, the kinds of outlet open
 from *Add*, and the properties from *Edit*; names and labels appear when you zoom in.
+
+### Walls, doors and windows
+
+Draw the walls over the picture of the plan to get a 3D model and wall layouts.
+
+* **Walls** (the wall button in the toolbar): click the corners; every click adds a wall from the last corner, clicking the last point
+  again (or `Enter` / `Esc`) ends the run. Points snap to the ends of other walls and to horizontal / vertical lines. Set the scale of
+  the plan first (*Scale*) so lengths and heights are real; the length of the wall being drawn is shown on it.
+  New walls take the thickness and height from *Walls and 3D* in the plan's properties (150 mm and the ceiling height).
+* **Select a wall** to change its thickness, height, the height of its bottom edge and its colour. Drag it to move it, drag the round
+  handles to move an end (walls that meet there follow; hold `Alt` to move only this one). `Ctrl` / `Shift` selects several.
+* **Doors and windows**: pick a size from the list (door 900 x 2100, window 1200 x 1200, a double door, a garage door, a balcony door ...)
+  and click on a wall. Select one to set its **width**, **height**, **height from the floor** (the bottom edge: 0 for a door,
+  900 for a typical window) and its position along the wall, or drag it along the wall or onto another wall. Doors have a side they
+  open to, or slide. It is refused where another one already is.
+* **Rooms** are found from the walls (every closed area). They are numbered; type a name next to the area under *Rooms* in the plan's
+  properties. Lines and rectangles you already drew with the shape tool can be turned into walls (*Make walls from ...*).
+* The layers have a **height** (mm above the floor) in the layer list: the floor and walls layers at 0, the ceiling layer at the
+  ceiling height. An outlet's height is its own setting, else the height of its layer, else the usual height of its kind
+  (sockets 300 mm, switches 1100 mm, lights and Wi-Fi at the ceiling).
+* A panel on the plan has a **layer**, a **height** (bottom of the enclosure above that layer) and a **turn** for the 3D view.
+
+### 3D
+
+The **2D / 3D** switch in the toolbar shows the current workspace in 3D. Drag to turn the view, wheel to zoom, right-drag to pan; the
+*Front / Top / Isometric* buttons and *Fit* frame it. Clicking something selects it, so its properties appear on the right.
+
+* **Panel in 3D:** the enclosure with its door (optional), the DIN rails and mounting plates, every device as a solid with its
+  artwork on the front and the wires as tubes in their colours. DIN devices have the stepped 45 mm front and the groove for the rail.
+* **Floor plan in 3D:** walls with real heights and thicknesses, doors and windows cut into them (a door leaf, glass in a window),
+  floors and ceilings of the rooms, room names and areas, the plan's picture on the floor, outlets at their heights and the panels
+  where they hang. *Building* stacks all floor plans at their *floor above ground* heights. *Spread* pulls the layers apart,
+  *Section* cuts the walls at a height so you can look into the rooms.
+* **Cables in 3D** follow the walls: from an outlet the cable climbs the wall to its run (the height of its layer, or the height of
+  its outlets), stays on the wall face, goes **over, under or beside doors and windows** with the fewest bends, and ends at the top of
+  the panel. Where it goes from one wall to another it goes through the wall. *In 3D: ... m* in the cable's properties is its length
+  that way. The cables you draw in 2D are unchanged; the 3D route follows their path.
+* **Walk** puts you at eye height (1.6 m) in the biggest room: `W A S D` or the arrow keys, `Shift` to run, drag to look, `Esc` to
+  leave. Walls stop you; doors and openings let you through, windows do not.
+
+### Wall layouts (PDF)
+
+**Export PDF > Wall layouts** prints the rooms of a floor plan as wall elevations: every wall seen from inside the room at its real
+size, with doors and windows (with their sizes and height from the floor), outlets with their labels and heights, panels and the
+cables along the wall, and a plan view of the room. Choose the rooms (one, several or all), a page for each room or all rooms on one
+page, and what to show: plan view, wall dimensions, openings and their sizes, outlets, labels and heights, cables and their names,
+and each kind of cable and outlet (power, network ... ) separately.
 
 ## Placing equipment
 
@@ -416,6 +463,8 @@ The PDF is vector, so it stays sharp when zoomed or printed. Fonts are embedded 
 | Duplicate / delete | `Ctrl+D`, `Delete` |
 | Nudge selected device | arrow keys (left / right: half module) |
 | Cancel | `Esc` |
+| Wall tool: finish a run | click the last point again, `Enter` or `Esc` |
+| 3D walk | `W A S D` / arrows, `Shift` run, drag to look, `Esc` leaves |
 | Save / open | `Ctrl+S`, `Ctrl+O` (macOS: `Cmd`) |
 
 ## Phones and tablets

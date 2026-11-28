@@ -151,6 +151,24 @@ orthogonally (horizontal, then vertical, between consecutive nodes).
 In a chain, `nodes` holds the outlets and the bends between them; the bends of the cable between the outlet it arrives at and the panel are
 in `run`, ordered from the outlet (older files with bends after the last outlet in `nodes` are read that way).
 
+**Walls and 3D.** A plan can also have `walls`, `openings`, `rooms` and a few numbers for the 3D view; all are optional and
+files without them open as before. Lengths of walls and openings are millimetres, positions are drawing pixels.
+
+```jsonc
+{
+  "ceilingHeightMm": 2500, "elevationMm": 0,                       // ceiling height; height of this floor above the ground (stacks plans into a building)
+  "wallDefaults": { "thicknessMm": 150, "heightMm": 2500 },        // what new walls get
+  "walls": [ { "id": "w1", "x1": 200, "y1": 200, "x2": 700, "y2": 200, "thicknessMm": 150, "heightMm": 2500, "baseMm": 0, "color": "#e8e4dc", "layer": "walls" } ],
+  "openings": [ { "id": "o1", "wallId": "w1", "kind": "door", "t": 0.45, "widthMm": 900, "heightMm": 2100, "sillMm": 0, "swing": "right" } ],  // kind: door | window | opening; t = 0..1 along the wall (the middle of it)
+  "rooms": [ { "id": "r1", "x": 450, "y": 400, "name": "Kitchen" } ]   // a name pinned to a point inside a room; the rooms themselves are found from the walls
+}
+```
+
+`layers[].elevationMm` is the height of a layer above the floor (missing: 0, and the ceiling layer at `ceilingHeightMm`).
+`points[].heightMm` is the height of an outlet above the floor (missing: the height of its layer, else the usual one of its kind).
+`panels[]` (markers) may have `layer`, `heightMm` (bottom of the enclosure above the layer, default 1000) and `rot` (degrees).
+Heights and thicknesses are clamped when a file is read, and an opening whose wall is missing is dropped.
+
 A circuit that ends at a panel is mirrored in that panel by an item with a `link` (`{ "circuit": "c1" }`, plus `"point": "p1"` for
 the per-outlet cables of a star circuit, and `"port": 0` ... for each port of a data outlet with a count): a `load` for power, a `floor_port` for the other media. The app creates, updates and
 removes these items when the plan changes; the wires you draw to them are kept.
@@ -176,8 +194,9 @@ live in the app and are not stored):
 
 ### Module files (`.ecm`)
 
-`{ "format": "electrocraft-modules", "version": 1, "modules": [ CustomModule, ... ] }`. Importing also accepts a whole
-`.ec` project and takes its `modules`.
+`{ "format": "electrocraft-modules", "version": 2, "modules": [ CustomModule, ... ] }`. Importing also accepts a whole
+`.ec` project and takes its `modules`. Version 2 added the 3D fields of a module (`dims`, `views`, see *equipment-assets.md*);
+version 1 files are read as they are.
 
 ## Compatibility
 
