@@ -1,0 +1,258 @@
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+
+export type ViewPreset = 'front' | 'top' | 'iso';
+
+/** Camera and renderer around a scene that the caller builds; rebuilt whenever `build` changes. */
+/** The nearest object of the scene content at a pointer position, as its `userData` (itemId, wireId ...) walking up the parents. */
+export type PickHandler = (data: Record<string, unknown> | null) => void;
+
+/** First-person mode: stand at `start` with eyes `eye` mm above `base`, move with WASD / arrows, look by dragging; `move` decides where one may go. */
+export interface WalkMode {
+  start: { x: number; z: number };
+  base: number;
+  eye: number;
+  move: (x: number, z: number, dx: number, dz: number) => { x: number; z: number };
+  onExit: () => void;
+}
+
+export function Viewport3D({ build, preset, onPick, pickKeys = ['itemId', 'wireId'], walk = null }: { build: (redraw: () => void) => THREE.Object3D; preset: ViewPreset; onPick?: PickHandler; pickKeys?: string[]; walk?: WalkMode | null }) {
+  const walkRef = useRef<WalkMode | null>(walk);
+  walkRef.current = walk;
+  const keys = useRef(pickKeys);
+  keys.current = pickKeys;
+  const pick = useRef(onPick);
+  pick.current = onPick;
+  const host = useRef<HTMLDivElement>(null);
+  const ctx = useRef<{ scene: THREE.Scene; camera: THREE.PerspectiveCamera; controls: OrbitControls; content: THREE.Object3D | null; render: () => void } | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  // renderer, camera and controls live as long as the component
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      setFailed(true);
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    el.appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8b8f98, 1.6));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+    sun.position.set(-300, 500, 800);
+    scene.add(sun);
+    const camera = new THREE.PerspectiveCamera(35, 1, 1, 200000);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = false;
+    const render = () => renderer.render(scene, camera);
+    // a click (not a drag) picks what is under the pointer
+    let down: { x: number; y: number } | null = null;
+    const canvas = renderer.domElement;
+    canvas.addEventListener('pointerdown', (e) => (down = { x: e.clientX, y: e.clientY }));
+    canvas.addEventListener('pointerup', (e) => {
+      if (walkRef.current || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4 || !pick.current) return;
+      const r = canvas.getBoundingClientRect();
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+      const content = ctx.current?.content;
+      const hit = content ? ray.intersectObject(content, true)[0] : undefined;
+      let o: THREE.Object3D | null = hit?.object ?? null;
+      while (o && !keys.current.some((k) => o!.userData[k])) o = o.parent;
+      pick.current(o ? o.userData : null);
+    });
+    controls.addEventListener('change', render);
+    const resize = () => {
+      const w = el.clientWidth || 1;
+      const h = el.clientHeight || 1;
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      render();
+    };
+    const ro = new ResizeObserver(resize);
+    ro.observe(el);
+    ctx.current = { scene, camera, controls, content: null, render };
+    (renderer.domElement as HTMLCanvasElement & { __ec3d?: unknown }).__ec3d = { scene, camera };
+    resize();
+    return () => {
+      ro.disconnect();
+      controls.dispose();
+      renderer.dispose();
+      el.removeChild(renderer.domElement);
+      ctx.current = null;
+    };
+  }, []);
+
+  // content: replace on every change of `build`, keeping the camera where the user left it
+  const first = useRef(true);
+  useEffect(() => {
+    const c = ctx.current;
+    if (!c) return;
+    if (c.content) disposeObject(c.content);
+    const content = build(() => ctx.current?.render());
+    c.content = content;
+    c.scene.add(content);
+    if (first.current) {
+      first.current = false;
+      frame(c.camera, c.controls, content, preset);
+    }
+    c.render();
+  }, [build, preset]);
+
+  // walking: eyes at a person's height, the orbit controls off
+  useEffect(() => {
+    const c = ctx.current;
+    const w = walkRef.current;
+    if (!c || !w) return;
+    const saved = { pos: c.camera.position.clone(), target: c.controls.target.clone(), fov: c.camera.fov, near: c.camera.near };
+    c.controls.enabled = false;
+    c.camera.fov = 70;
+    c.camera.near = 20;
+    c.camera.updateProjectionMatrix();
+    let x = w.start.x;
+    let z = w.start.z;
+    let yaw = 0; // 0 = looking towards -z (the top of the plan)
+    let pitch = 0;
+    const apply = () => {
+      c.camera.position.set(x, w.base + w.eye, z);
+      c.camera.rotation.order = 'YXZ';
+      c.camera.rotation.set(pitch, yaw, 0);
+      c.render();
+    };
+    apply();
+    const keys = new Set<string>();
+    let last = 0;
+    let raf = 0;
+    const tick = (t: number) => {
+      const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
+      last = t;
+      const speed = (keys.has('shift') ? 3200 : 1400) * dt;
+      const f = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
+      const r = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0);
+      if (keys.has('arrowleft')) yaw += 1.8 * dt;
+      if (keys.has('arrowright')) yaw -= 1.8 * dt;
+      if (f || r) {
+        const dx = (-Math.sin(yaw) * f + Math.cos(yaw) * r) * speed;
+        const dz = (-Math.cos(yaw) * f - Math.sin(yaw) * r) * speed;
+        const p = walkRef.current?.move(x, z, dx, dz);
+        if (p) ({ x, z } = p);
+      }
+      apply();
+      raf = keys.size ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => {
+      if (!raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName)) return;
+      const k = e.key.toLowerCase();
+      if (k === 'escape') return walkRef.current?.onExit();
+      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) {
+        e.preventDefault();
+        keys.add(k);
+        kick();
+      }
+    };
+    const onKeyUp = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
+    let drag: { x: number; y: number } | null = null;
+    const el = c.camera && (document.querySelector('.view3d canvas') as HTMLCanvasElement | null);
+    const down = (e: PointerEvent) => (drag = { x: e.clientX, y: e.clientY });
+    const move = (e: PointerEvent) => {
+      if (!drag) return;
+      yaw -= (e.clientX - drag.x) * 0.004;
+      pitch = Math.max(-1.3, Math.min(1.3, pitch - (e.clientY - drag.y) * 0.004));
+      drag = { x: e.clientX, y: e.clientY };
+      apply();
+    };
+    const up = () => (drag = null);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    el?.addEventListener('pointerdown', down);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      el?.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      c.controls.enabled = true;
+      c.camera.fov = saved.fov;
+      c.camera.near = saved.near;
+      c.camera.rotation.set(0, 0, 0);
+      c.camera.position.copy(saved.pos);
+      c.controls.target.copy(saved.target);
+      c.camera.updateProjectionMatrix();
+      c.controls.update();
+      c.render();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [!!walk]);
+
+  // presets and the fit button
+  useEffect(() => {
+    const c = ctx.current;
+    if (!c?.content) return;
+    frame(c.camera, c.controls, c.content, preset);
+    c.render();
+  }, [preset]);
+  useEffect(() => {
+    const onFit = () => {
+      const c = ctx.current;
+      if (c?.content) (frame(c.camera, c.controls, c.content, preset), c.render());
+    };
+    const onZoom = (e: Event) => {
+      const c = ctx.current;
+      if (!c) return;
+      const k = (e as CustomEvent<number>).detail || 1;
+      c.camera.position.sub(c.controls.target).multiplyScalar(1 / k).add(c.controls.target);
+      c.controls.update();
+      c.render();
+    };
+    window.addEventListener('ec-fit', onFit);
+    window.addEventListener('ec-zoom', onZoom);
+    return () => {
+      window.removeEventListener('ec-fit', onFit);
+      window.removeEventListener('ec-zoom', onZoom);
+    };
+  }, [preset]);
+
+  if (failed) return <div className="view3d-fail">3D view needs WebGL, which is not available in this browser.</div>;
+  return <div className="view3d" ref={host} />;
+}
+
+function disposeObject(o: THREE.Object3D) {
+  o.parent?.remove(o);
+  o.traverse((n) => {
+    const m = n as THREE.Mesh;
+    m.geometry?.dispose?.();
+    const mat = m.material as THREE.Material | THREE.Material[] | undefined;
+    if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
+    else mat?.dispose?.();
+  });
+}
+
+function frame(camera: THREE.PerspectiveCamera, controls: OrbitControls, content: THREE.Object3D, preset: ViewPreset) {
+  const box = new THREE.Box3().setFromObject(content);
+  if (box.isEmpty()) return;
+  const centre = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  const radius = Math.max(size.x, size.y, size.z) * 0.5 || 1;
+  const dist = (radius / Math.tan((camera.fov * Math.PI) / 360)) * 1.35;
+  const dir = preset === 'front' ? new THREE.Vector3(0, 0, 1) : preset === 'top' ? new THREE.Vector3(0, 1, 0.001) : new THREE.Vector3(0.7, 0.6, 1).normalize();
+  camera.position.copy(centre).addScaledVector(dir.normalize(), dist);
+  camera.near = Math.max(1, dist / 1000);
+  camera.far = dist * 40;
+  camera.updateProjectionMatrix();
+  controls.target.copy(centre);
+  controls.update();
+}

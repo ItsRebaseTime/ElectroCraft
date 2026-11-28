@@ -1891,3 +1891,76 @@ button.small {
 .switch-overlay .so-sum.over {
   color: var(--danger);
 }
+
+/* 3D mode */
+.view3d-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.view3d {
+  position: absolute;
+  inset: 0;
+  background: var(--canvas, #eef1f5);
+}
+.view3d canvas {
+  display: block;
+  touch-action: none;
+}
+.view3d-fail {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 16px;
+  color: var(--muted, #64748b);
+  text-align: center;
+}
+.view3d-bar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel, #fff);
+}
+.side-views {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+label.button-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  font-size: 12px;
+  cursor: pointer;
+}
+.layer-height {
+  display: inline-flex;
+  width: 96px;
+}
+.layer-height input {
+  width: 100%;
+}
+.view3d-bar {
+  flex-wrap: wrap;
+  max-width: calc(100% - 20px);
+}
+.view3d-bar .slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.view3d-bar .slider input[type='range'] {
+  width: 90px;
+}

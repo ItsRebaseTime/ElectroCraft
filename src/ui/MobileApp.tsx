@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { getDef } from '../model/defs';
 import { markingOf } from '../model/marking';
 import { LINKED_ITEM_MESSAGE, duplicateItems, removeItems, removeWires } from '../store/actions';
@@ -14,6 +14,10 @@ import { ProjectTree } from './ProjectTree';
 import { Properties } from './Properties';
 import { ViewOptionsList } from './ViewOptions';
 import { FloorEditor } from './floor/FloorEditor';
+import { useView3D } from './view3d/view3dState';
+
+const Panel3D = lazy(() => import('./view3d/Panel3D'));
+const Floor3D = lazy(() => import('./view3d/Floor3D'));
 import { FloorPalette, FloorTools } from './floor/FloorPalette';
 import { FloorProperties } from './floor/FloorProperties';
 import { useFloorUI } from './floor/floorState';
@@ -98,6 +102,8 @@ export function MobileApp({ onExport }: { onExport: () => void }) {
   const [examples, setExamples] = useState(false);
   const floor = useFloorUI((s) => s.view) === 'floor';
   const setWorkspace = useFloorUI((s) => s.setView);
+  const is3D = useView3D((s) => s.on);
+  const setOn3D = useView3D((s) => s.setOn);
   const floorSelected = useFloorUI((s) => s.selection.kind);
   const project = useStore((s) => s.project);
   const panel = useStore(selectActivePanel);
@@ -147,7 +153,13 @@ export function MobileApp({ onExport }: { onExport: () => void }) {
       </header>
 
       <div className="m-canvas">
-        {floor ? <FloorEditor /> : <Editor />}
+        {is3D ? (
+          <Suspense fallback={<div className="view3d-fail">Loading 3D view…</div>}>{floor ? <Floor3D /> : <Panel3D />}</Suspense>
+        ) : floor ? (
+          <FloorEditor />
+        ) : (
+          <Editor />
+        )}
         <div className="m-tools">
           {floor ? (
             <FloorTools />
@@ -222,6 +234,9 @@ export function MobileApp({ onExport }: { onExport: () => void }) {
               </>
             ) : (
               <>
+                <button className="m-menu-item" onClick={() => (setOn3D(!is3D), close())}>
+                  <Icon name="cube" size={22} /> {is3D ? 'Back to 2D' : '3D view'}
+                </button>
                 <button className="m-menu-item" onClick={() => (setWorkspace(floor ? 'panel' : 'floor'), close())}>
                   <Icon name={floor ? 'grid' : 'floor'} size={22} /> {floor ? 'Panel planner' : 'Floor plan'}
                 </button>

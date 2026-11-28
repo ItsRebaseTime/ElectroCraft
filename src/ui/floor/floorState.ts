@@ -2,9 +2,9 @@ import { create } from 'zustand';
 import { circuitLayer, pointLayer, planOf, shapeLayer, type FloorClip } from '../../model/floor';
 import type { FloorCircuit, FloorPanelMarker, FloorPlan, FloorPoint, FloorShape, FloorShapeType, Project, Vec } from '../../model/types';
 
-export type FloorTool = 'select' | 'point' | 'shape' | 'circuit' | 'panel' | 'scale' | 'pan';
+export type FloorTool = 'select' | 'point' | 'shape' | 'circuit' | 'panel' | 'scale' | 'pan' | 'wall' | 'door' | 'window';
 export interface FloorSelection {
-  kind: 'point' | 'shape' | 'circuit' | 'marker' | null;
+  kind: 'point' | 'shape' | 'circuit' | 'marker' | 'wall' | 'opening' | null;
   id: string | null;
   /** Several outlets (or several shapes) selected at once (Ctrl+click, or a box for outlets); `id` is one of them. */
   ids?: string[];
@@ -47,6 +47,10 @@ interface FloorUI {
   objVis: Record<string, LayerVisibility>;
   /** The layer new outlets are placed on, per plan; none = the usual layer of each kind. */
   activeLayer: Record<string, string | undefined>;
+  /** Wall tool: the end of the last wall drawn, where the next one starts (null = nothing started). */
+  wallDraft: Vec | null;
+  /** The door / window preset (OPENING_PRESETS) the opening tools place. */
+  openingPreset: string;
   /** Two clicks of the scale tool, waiting for the real distance. */
   scaleDraft: { a: Vec; b?: Vec } | null;
   setView: (v: 'panel' | 'floor') => void;
@@ -67,6 +71,8 @@ interface FloorUI {
   clearObjVis: (planId: string, prefix?: string) => void;
   setActiveLayer: (planId: string, layerId: string | undefined) => void;
   setScaleDraft: (d: FloorUI['scaleDraft']) => void;
+  setWallDraft: (p: Vec | null) => void;
+  setOpeningPreset: (id: string, kind: 'door' | 'window') => void;
 }
 
 export const NONE: FloorSelection = { kind: null, id: null };
@@ -89,9 +95,11 @@ export const useFloorUI = create<FloorUI>((set) => ({
   objVis: {},
   activeLayer: {},
   scaleDraft: null,
+  wallDraft: null,
+  openingPreset: 'door',
   setView: (view) => set({ view }),
   setPlan: (planId) => set({ planId, selection: NONE, circuitId: null, scaleDraft: null }),
-  setTool: (tool) => set({ tool, circuitId: null, scaleDraft: null }),
+  setTool: (tool) => set({ tool, circuitId: null, scaleDraft: null, wallDraft: null }),
   setKind: (kind) => set({ kind, tool: 'point', circuitId: null }),
   setShapeType: (shapeType) => set({ shapeType, tool: 'shape', circuitId: null }),
   setPlaceCount: (n) => set({ placeCount: Math.min(12, Math.max(1, Math.round(n))) }),
@@ -123,6 +131,8 @@ export const useFloorUI = create<FloorUI>((set) => ({
     set((s) => ({ objVis: Object.fromEntries(Object.entries(s.objVis).filter(([k]) => !k.startsWith(`${planId}/${prefix}`))) })),
   setActiveLayer: (planId, layerId) => set((s) => ({ activeLayer: { ...s.activeLayer, [planId]: layerId } })),
   setScaleDraft: (scaleDraft) => set({ scaleDraft }),
+  setWallDraft: (wallDraft) => set({ wallDraft }),
+  setOpeningPreset: (openingPreset, kind) => set({ openingPreset, tool: kind, circuitId: null, scaleDraft: null, wallDraft: null }),
 }));
 
 /** The plan being edited: the chosen one, or the first. */

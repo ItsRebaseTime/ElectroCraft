@@ -1,0 +1,263 @@
+// A floor plan (or a whole building of them) as a three.js scene in millimetres: x to the right, y up, z towards the viewer
+// (the plan's y). Geometry decisions live in model/floor3d.ts; this file turns them into meshes.
+import * as THREE from 'three';
+import { layerElevation, toWorld, wallPieces, cutPieces } from '../model/floor3d';
+import { enclosureRect } from '../model/geometry';
+import { mediumInfo, floorKind } from '../model/floor';
+import { circuitRoutes3D, faceFrame, nearestFace, pointHeightMm } from '../model/route3d';
+import type { FloorCircuit, FloorPlan, FloorPoint, Project } from '../model/types';
+import { ceilingHeight, detectRooms, wallsOf } from '../model/walls';
+
+export type Vis = 'show' | 'fade' | 'hide';
+
+export interface FloorSceneOptions {
+  project: Project;
+  plans: FloorPlan[];
+  ceilings: boolean;
+  floors: boolean;
+  /** The plan's picture on the floor, and how solid. */
+  image: boolean;
+  imageOpacity: number;
+  roomLabels: boolean;
+  /** Extra distance between the layers, mm per layer step (an exploded view). */
+  spread: number;
+  /** Cut the walls at this height (mm above the floor of each plan); null = whole. */
+  cutAt: number | null;
+  outlets: boolean;
+  cables: boolean;
+  pointVis: (plan: FloorPlan, p: FloorPoint) => Vis;
+  circuitVis: (plan: FloorPlan, c: FloorCircuit) => Vis;
+  layerVis: (plan: FloorPlan, layerId: string) => Vis;
+  objVis: (plan: FloorPlan, key: string) => Vis;
+  selected: { walls: string[]; openings: string[]; markers: string[]; points: string[]; circuits: string[] };
+  onChange?: () => void;
+}
+
+const WALL_COLOR = 0xe8e4dc;
+const SEL = 0x2563eb;
+
+const mat = (color: number, extra: Partial<THREE.MeshStandardMaterialParameters> = {}, fade = false) =>
+  new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...extra, ...(fade ? { transparent: true, opacity: Math.min(extra.opacity ?? 1, 0.25) } : {}) });
+
+function label(text: string, sub: string | null, width: number): THREE.Sprite {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const g = canvas.getContext('2d')!;
+  g.fillStyle = 'rgba(255,255,255,0.85)';
+  g.roundRect?.(4, 4, 504, 120, 20);
+  g.fill();
+  g.fillStyle = '#111827';
+  g.textAlign = 'center';
+  g.font = 'bold 48px sans-serif';
+  g.fillText(text.slice(0, 18), 256, sub ? 62 : 80);
+  if (sub) {
+    g.font = '34px sans-serif';
+    g.fillStyle = '#4b5563';
+    g.fillText(sub, 256, 108);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  s.scale.set(width, width / 4, 1);
+  s.renderOrder = 10;
+  s.raycast = () => {};
+  return s;
+}
+
+export function buildFloorScene(o: FloorSceneOptions): THREE.Group {
+  const root = new THREE.Group();
+  for (const plan of o.plans) root.add(buildPlan(plan, o));
+  return root;
+}
+
+function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
+  const g = new THREE.Group();
+  g.position.y = plan.elevationMm ?? 0;
+  const ceil = ceilingHeight(plan);
+  const layerIndex = (id: string | undefined) => Math.max(0, plan.layers.findIndex((l) => l.id === id));
+  const layerY = (id: string | undefined) => layerElevation(plan, plan.layers.find((l) => l.id === id)) + layerIndex(id) * o.spread;
+  const layerOf = (id: string | undefined) => plan.layers.find((l) => l.id === id) ?? plan.layers[Math.min(1, plan.layers.length - 1)];
+  const wallsLayer = plan.layers.find((l) => l.id === 'walls') ?? plan.layers[0];
+
+  // the picture on the floor
+  if (o.image && plan.image && o.imageOpacity > 0 && o.objVis(plan, 'image') !== 'hide') {
+    const w = (plan.image.w / (plan.pxPerM > 0 ? plan.pxPerM : 50)) * 1000;
+    const h = (plan.image.h / (plan.pxPerM > 0 ? plan.pxPerM : 50)) * 1000;
+    const tex = new THREE.TextureLoader().load(plan.image.data, () => o.onChange?.());
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: o.imageOpacity, depthWrite: false, side: THREE.DoubleSide }));
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(w / 2, -3 + layerY(plan.layers[0]?.id), h / 2);
+    m.raycast = () => {};
+    g.add(m);
+  }
+
+  // rooms: floor and ceiling slabs and the name
+  const rooms = detectRooms(plan);
+  if (o.floors || o.ceilings || o.roomLabels) {
+    for (const r of rooms) {
+      const pts = r.polygon.map((p) => toWorld(plan, p));
+      const shape = new THREE.Shape(pts.map((p) => new THREE.Vector2(p.x, -p.z)));
+      const flat = new THREE.ShapeGeometry(shape);
+      if (o.floors) {
+        const f = new THREE.Mesh(flat, mat(0xd9d4c8, { side: THREE.DoubleSide }));
+        f.rotation.x = -Math.PI / 2;
+        f.position.y = layerY(plan.layers[0]?.id) - 1;
+        g.add(f);
+      }
+      if (o.ceilings && o.cutAt === null) {
+        const c = new THREE.Mesh(flat.clone(), mat(0xffffff, { side: THREE.DoubleSide, opacity: 0.22 }, false));
+        (c.material as THREE.MeshStandardMaterial).transparent = true;
+        c.rotation.x = -Math.PI / 2;
+        c.position.y = ceil + layerIndex(plan.layers.find((l) => l.id === 'ceiling')?.id) * o.spread;
+        c.raycast = () => {};
+        g.add(c);
+      }
+      if (o.roomLabels) {
+        const c = toWorld(plan, r.centre);
+        const s = label(r.name, `${r.areaM2.toFixed(1)} m²`, 1800);
+        s.position.set(c.x, 60, c.z);
+        g.add(s);
+      }
+    }
+  }
+
+  // walls
+  const wallVis = o.objVis(plan, 'walls');
+  for (const w of wallsOf(plan)) {
+    const lv = o.layerVis(plan, layerOf(w.layer).id);
+    if (wallVis === 'hide' || lv === 'hide') continue;
+    const fade = wallVis === 'fade' || lv === 'fade';
+    const a = toWorld(plan, { x: w.x1, y: w.y1 });
+    const b = toWorld(plan, { x: w.x2, y: w.y2 });
+    const wg = new THREE.Group();
+    wg.position.set(a.x, layerY(w.layer ?? wallsLayer.id) - layerY(wallsLayer.id), a.z);
+    wg.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
+    wg.userData = { wallId: w.id };
+    const selected = o.selected.walls.includes(w.id);
+    const base = new THREE.Color(w.color ?? WALL_COLOR);
+    for (const p of cutPieces(wallPieces(plan, w), o.cutAt)) {
+      const len = p.s1 - p.s0;
+      const h = p.y1 - p.y0;
+      let depth = w.thicknessMm;
+      let m: THREE.Material;
+      if (p.kind === 'glass') {
+        depth = Math.min(w.thicknessMm * 0.3, 40);
+        m = new THREE.MeshStandardMaterial({ color: 0x9ec9f0, transparent: true, opacity: fade ? 0.12 : 0.35, roughness: 0.1, side: THREE.DoubleSide });
+      } else if (p.kind === 'door') {
+        depth = Math.min(w.thicknessMm * 0.35, 45);
+        m = mat(0x8b5e3c, {}, fade);
+      } else {
+        m = mat(base.getHex(), selected ? { emissive: SEL, emissiveIntensity: 0.25 } : {}, fade);
+      }
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(len, h, depth), m);
+      mesh.position.set((p.s0 + p.s1) / 2, (p.y0 + p.y1) / 2, 0);
+      mesh.userData = p.opening ? { openingId: p.opening, wallId: w.id } : { wallId: w.id };
+      if (p.opening && o.selected.openings.includes(p.opening)) (m as THREE.MeshStandardMaterial).emissive = new THREE.Color(SEL);
+      wg.add(mesh);
+    }
+    g.add(wg);
+  }
+
+  // panels
+  if (o.objVis(plan, 'panels') !== 'hide') {
+    for (const mk of plan.panels) {
+      const panel = o.project.panels.find((p) => p.id === mk.panelId);
+      if (!panel || o.objVis(plan, `obj:${mk.id}`) === 'hide') continue;
+      const enc = enclosureRect(panel);
+      const layer = layerOf(mk.layer);
+      const lv = o.layerVis(plan, layer.id);
+      if (lv === 'hide') continue;
+      const depth = 200;
+      const c = toWorld(plan, { x: mk.x, y: mk.y });
+      const fade = lv === 'fade' || o.objVis(plan, 'panels') === 'fade';
+      const sel = o.selected.markers.includes(mk.id);
+      const pg = new THREE.Group();
+      pg.position.set(c.x, layerY(mk.layer ?? wallsLayer.id) + (mk.heightMm ?? 1000) + enc.h / 2, c.z);
+      pg.rotation.y = -((mk.rot ?? 0) * Math.PI) / 180;
+      pg.userData = { markerId: mk.id };
+      const body = new THREE.Mesh(new THREE.BoxGeometry(enc.w, enc.h, depth), mat(0x9ca3af, sel ? { emissive: SEL, emissiveIntensity: 0.35 } : {}, fade));
+      const door = new THREE.Mesh(new THREE.BoxGeometry(enc.w - 20, enc.h - 20, 6), mat(0xdbe4ee, {}, fade));
+      door.position.z = depth / 2 + 3; // the front faces +z (towards the bottom of the plan)
+      pg.add(body, door);
+      const tag = label(panel.code || panel.name, panel.code ? panel.name : null, Math.max(900, enc.w * 1.4));
+      tag.position.set(0, enc.h / 2 + 180, 0);
+      pg.add(tag);
+      g.add(pg);
+    }
+  }
+  // outlets: a plate flush on the wall at their height, a disc on the ceiling, a box for an appliance
+  if (o.outlets) {
+    for (const p of plan.points) {
+      const vis = o.pointVis(plan, p);
+      if (vis === 'hide') continue;
+      g.add(outletMesh(plan, p, vis === 'fade', o.selected.points.includes(p.id), o.spread, layerIndex(p.layer)));
+    }
+  }
+
+  // cables: tubes along their 3D routes
+  if (o.cables) {
+    for (const c of plan.circuits) {
+      const vis = o.circuitVis(plan, c);
+      if (vis === 'hide') continue;
+      const selected = o.selected.circuits.includes(c.id);
+      const color = new THREE.Color(c.color || mediumInfo(c.medium).color);
+      const radius = (c.medium === 'power' ? 6 : 3.5) * (selected ? 1.6 : 1);
+      const m = new THREE.MeshStandardMaterial({ color, roughness: 0.5, transparent: vis === 'fade' && !selected, opacity: vis === 'fade' && !selected ? 0.2 : 1, emissive: selected ? SEL : 0x000000, emissiveIntensity: 0.5 });
+      const cg = new THREE.Group();
+      cg.userData = { circuitId: c.id };
+      for (const route of circuitRoutes3D(plan, o.project, c)) {
+        for (let i = 1; i < route.pts.length; i++) {
+          const a = new THREE.Vector3(route.pts[i - 1].x, route.pts[i - 1].y, route.pts[i - 1].z);
+          const b = new THREE.Vector3(route.pts[i].x, route.pts[i].y, route.pts[i].z);
+          const len = a.distanceTo(b);
+          if (len < 0.5) continue;
+          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 8, 1), m);
+          cyl.position.copy(a).add(b).multiplyScalar(0.5);
+          cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+          cg.add(cyl);
+          const ball = new THREE.Mesh(new THREE.SphereGeometry(radius, 8, 6), m);
+          ball.position.copy(b);
+          cg.add(ball);
+        }
+      }
+      g.add(cg);
+    }
+  }
+  return g;
+}
+
+/** The symbol of an outlet in 3D, placed at its height on the face of the nearest wall. */
+function outletMesh(plan: FloorPlan, p: FloorPoint, fade: boolean, selected: boolean, spread: number, layerIdx: number): THREE.Object3D {
+  const kind = floorKind(p.kind);
+  const y = pointHeightMm(plan, p) + layerIdx * spread;
+  const w = toWorld(plan, p);
+  const color = new THREE.Color(mediumInfo(kind.medium).color);
+  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.5, transparent: fade, opacity: fade ? 0.25 : 1, emissive: selected ? SEL : 0x000000, emissiveIntensity: 0.6 });
+  const near = nearestFace(plan, w, 250);
+  const ceil = ceilingHeight(plan);
+  let mesh: THREE.Mesh;
+  if (kind.id === 'appliance') {
+    mesh = new THREE.Mesh(new THREE.BoxGeometry(600, 850, 600), m);
+    mesh.position.set(w.x, 425 + layerIdx * spread, w.z);
+  } else if (kind.id === 'amp') {
+    mesh = new THREE.Mesh(new THREE.BoxGeometry(430, 100, 300), m);
+    mesh.position.set(w.x, y + 50, w.z);
+  } else if (y >= ceil - 50) {
+    mesh = new THREE.Mesh(new THREE.CylinderGeometry(90, 90, 30, 20), m);
+    mesh.position.set(w.x, y - 15, w.z);
+  } else if (near) {
+    const f = faceFrame(plan, near.face.wall, near.face.side);
+    mesh = new THREE.Mesh(new THREE.BoxGeometry(90, 90, 18), m);
+    const at = { x: f.a.x + f.u.x * near.s + f.n.x * (f.wall.thicknessMm / 2 + 9), z: f.a.z + f.u.z * near.s + f.n.z * (f.wall.thicknessMm / 2 + 9) };
+    mesh.position.set(at.x, y, at.z);
+    // the thin side of the plate faces along the wall's normal
+    mesh.rotation.y = -Math.atan2(f.u.z, f.u.x);
+  } else {
+    mesh = new THREE.Mesh(new THREE.CylinderGeometry(45, 45, 90, 16), m);
+    mesh.position.set(w.x, y, w.z);
+  }
+  mesh.userData = { pointId: p.id };
+  return mesh;
+}

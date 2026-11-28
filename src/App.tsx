@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { newProject, openProject, saveProject } from './io/projectIO';
 import { useStore } from './store/store';
 import { DiagramProvider } from './ui/DiagramContext';
@@ -8,6 +8,7 @@ import { FloorEditor } from './ui/floor/FloorEditor';
 import { FloorPalette } from './ui/floor/FloorPalette';
 import { FloorProperties } from './ui/floor/FloorProperties';
 import { useFloorUI } from './ui/floor/floorState';
+import { useView3D } from './ui/view3d/view3dState';
 import { ExportDialog } from './ui/ExportDialog';
 import { Palette } from './ui/Palette';
 import { ProjectTree } from './ui/ProjectTree';
@@ -19,11 +20,15 @@ import { ConnectorEditor } from './ui/connectors/ConnectorEditor';
 import { ModuleEditor } from './ui/modules/ModuleEditor';
 import { ModuleDialogs } from './ui/modules/ModulesMenu';
 
+const Panel3D = lazy(() => import('./ui/view3d/Panel3D'));
+const Floor3D = lazy(() => import('./ui/view3d/Floor3D'));
+
 export default function App() {
   const name = useStore((s) => s.project.name);
   const dirty = useStore((s) => s.dirty);
   const layoutKind = useResolvedLayout();
   const view = useFloorUI((s) => s.view);
+  const is3D = useView3D((s) => s.on);
 
   useEffect(() => {
     document.title = `${name}${dirty ? ' *' : ''} - ElectroCraft`;
@@ -71,7 +76,15 @@ export default function App() {
               <ProjectTree />
               {view === 'floor' ? <FloorPalette /> : <Palette />}
             </aside>
-            <main>{view === 'floor' ? <FloorEditor /> : <Editor />}</main>
+            <main>
+              {is3D ? (
+                <Suspense fallback={<div className="view3d-fail">Loading 3D view…</div>}>{view === 'floor' ? <Floor3D /> : <Panel3D />}</Suspense>
+              ) : view === 'floor' ? (
+                <FloorEditor />
+              ) : (
+                <Editor />
+              )}
+            </main>
             <aside className="right">{view === 'floor' ? <FloorProperties /> : <Properties />}</aside>
           </div>
         </div>

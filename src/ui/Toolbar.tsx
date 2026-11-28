@@ -9,6 +9,7 @@ import { ModulesMenuItems } from './modules/ModulesMenu';
 import { ViewOptionsList } from './ViewOptions';
 import { FloorTools } from './floor/FloorPalette';
 import { useFloorUI } from './floor/floorState';
+import { useView3D } from './view3d/view3dState';
 
 function Menu({ icon, label, children }: { icon: string; label: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -70,6 +71,8 @@ export function Toolbar() {
   const { setTool, setSim, undo, redo, setExportOpen } = useStore.getState();
   const view = useFloorUI((s) => s.view);
   const setView = useFloorUI((s) => s.setView);
+  const is3D = useView3D((s) => s.on);
+  const setOn3D = useView3D((s) => s.setOn);
 
   const toolBtn = (t: Tool, icon: string, label: string, key: string) => (
     <button className={`tool ${tool === t ? 'on' : ''}`} title={`${label} (${key})`} aria-pressed={tool === t} onClick={() => setTool(t)}>
@@ -130,8 +133,17 @@ export function Toolbar() {
         </button>
       </span>
 
+      <span className="seg small view-switch" role="group" aria-label="Dimension">
+        <button className={!is3D ? 'on' : ''} aria-pressed={!is3D} onClick={() => setOn3D(false)}>
+          2D
+        </button>
+        <button className={is3D ? 'on' : ''} aria-pressed={is3D} title="Show the workspace in 3D" onClick={() => setOn3D(true)}>
+          <Icon name="cube" size={16} /> 3D
+        </button>
+      </span>
+
       <div className="group">
-        {view === 'floor' ? (
+        {is3D ? null : view === 'floor' ? (
           <FloorTools />
         ) : (
           <>
@@ -154,7 +166,7 @@ export function Toolbar() {
         </button>
       </div>
 
-      {view === 'panel' && (
+      {view === 'panel' && !is3D && (
       <div className="group sim">
         <button className={`power ${sim.enabled ? 'on' : ''}`} title="Simulate power: shows live wires, current flow and lit indicators" aria-pressed={sim.enabled} onClick={() => setSim({ enabled: !sim.enabled })}>
           <Icon name="power" /> {sim.enabled ? 'Power on' : 'Simulate'}

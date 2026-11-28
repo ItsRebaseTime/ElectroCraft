@@ -4,7 +4,7 @@ import { DEVICE_CATEGORIES, DEVICE_ROLES, MAX_SVG_CHARS, POLE_CONFIG_KEYS, build
 import { defaultParams, POLE_CONFIG_LABELS, registerPreview, unregisterPreview } from '../../model/defs';
 import { layoutPanel } from '../../model/geometry';
 import { createItem, createPanel } from '../../model/project';
-import type { CustomModule, ModuleDevice, ParamDef, ParamValue } from '../../model/types';
+import { DEVICE_SIDE_VIEWS, type CustomModule, type DeviceSideView, type DeviceViews, type ModuleDevice, type ParamDef, type ParamValue } from '../../model/types';
 import { DeviceView } from '../../render/svgAsset';
 import { Field, NumberField, TextField } from '../fields';
 import { Icon } from '../Icon';
@@ -236,6 +236,59 @@ function ArtworkEditor({ svg, onChange }: { svg: string; onChange: (svg: string)
   );
 }
 
+// ---------------------------------------------------------------- the sides of the device (3D)
+
+const SIDE_LABELS: Record<DeviceSideView, string> = { back: 'Back', left: 'Left side', right: 'Right side', top: 'Top', bottom: 'Bottom' };
+
+/** The drawings of the sides: what is drawn is solid, the transparent rest is carved away, and the drawing is also the texture of that side. */
+function SideViews({ views, onChange }: { views: DeviceViews | undefined; onChange: (v: DeviceViews | undefined) => void }) {
+  const [error, setError] = useState<string | null>(null);
+  const set = (side: DeviceSideView, svg: string | null) => {
+    const next = { ...views };
+    if (svg) next[side] = svg;
+    else delete next[side];
+    onChange(Object.keys(next).length ? next : undefined);
+  };
+  const load = async (side: DeviceSideView, f: File) => {
+    const clean = sanitizeSvg(await f.text());
+    if (clean === null) setError(`${SIDE_LABELS[side]}: this is not a valid SVG document.`);
+    else (setError(null), set(side, clean));
+  };
+  return (
+    <div className="side-views">
+      <p className="meta">Drawings of the other sides (SVG, viewBox in mm, seen from outside). Missing ones are made automatically: a modular device gets the stepped front and the groove for the rail.</p>
+      {DEVICE_SIDE_VIEWS.map((side) => (
+        <div key={side} className="row spread">
+          <span>{SIDE_LABELS[side]}</span>
+          <span className="row gap-s">
+            <span className="meta">{views?.[side] ? 'drawn' : 'automatic'}</span>
+            <label className="small button-like">
+              <Icon name="importFile" size={16} /> SVG...
+              <input
+                type="file"
+                accept=".svg,image/svg+xml"
+                hidden
+                aria-label={`${SIDE_LABELS[side]} SVG file`}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = '';
+                  if (f) void load(side, f);
+                }}
+              />
+            </label>
+            {views?.[side] && (
+              <button className="icon-btn" aria-label={`Remove the ${SIDE_LABELS[side]} drawing`} onClick={() => set(side, null)}>
+                <Icon name="trash" size={16} />
+              </button>
+            )}
+          </span>
+        </div>
+      ))}
+      {error && <p className="form-error">{error}</p>}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- the designer body
 
 export function DeviceDesigner({ m, setM, tab }: { m: CustomModule; setM: SetM; tab: string }) {
@@ -342,6 +395,20 @@ export function DeviceDesigner({ m, setM, tab }: { m: CustomModule; setM: SetM; 
         <Field label="Label text" hint="Tokens such as {curve}{In}">
           <TextField value={dev.summary ?? ''} onCommit={(v) => setDev({ summary: v || undefined })} />
         </Field>
+
+        <h4>3D</h4>
+        <Field label="Depth" hint="Front to back in mm. The width and height come from the artwork. Empty = a typical depth for this kind of device">
+          <span className="row gap-s">
+            <NumberField value={dev.dims?.depthMm ?? 0} min={0} max={600} step={0.5} onCommit={(v) => setDev({ dims: v > 0 ? { ...dev.dims, depthMm: v } : undefined })} />
+            <span className="meta">mm</span>
+          </span>
+        </Field>
+        {dev.dims && (
+          <Field label="Source" hint="Where the size comes from, e.g. the datasheet">
+            <TextField value={dev.dims.source ?? ''} onCommit={(v) => setDev({ dims: { ...dev.dims!, depthMm: dev.dims!.depthMm, source: v || undefined } })} />
+          </Field>
+        )}
+        <SideViews views={dev.views} onChange={(views) => setDev({ views })} />
 
         <h4>Poles</h4>
         <Field label="Poles">
