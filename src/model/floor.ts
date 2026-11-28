@@ -1,6 +1,6 @@
 // Floor plans: outlets, cable circuits and the places of the panels. Pure helpers on the project data; the part that
 // creates the matching items in the panels is floorSync.ts.
-import type { FloorCircuit, FloorLayer, FloorShape, FloorShapeType, FloorMedium, FloorNode, FloorPanelMarker, FloorPlan, FloorPoint, Project, Vec } from './types';
+import type { FloorCircuit, FloorLayer, FloorOpening, FloorRoomLabel, FloorWall, FloorShape, FloorShapeType, FloorMedium, FloorNode, FloorPanelMarker, FloorPlan, FloorPoint, Project, Vec } from './types';
 
 const rid = () => Math.random().toString(36).slice(2, 9);
 export const floorUid = (prefix: string) => prefix + rid();
@@ -52,22 +52,24 @@ export interface FloorKind {
   watts?: number;
   /** Default PoE power in watts of each network port (an access point, a camera). */
   poe?: number;
+  /** Usual mounting height above the floor in mm (3D); `ceiling` = at the ceiling. */
+  height: number | 'ceiling';
 }
 
 export const FLOOR_KINDS: FloorKind[] = [
-  { id: 'socket', label: 'Socket', medium: 'power', prefix: 'S', unit: 'socket', icon: 'fkSocket', layer: 'walls', phases: true, watts: 150 },
-  { id: 'light', label: 'Light', medium: 'power', prefix: 'L', unit: 'light', icon: 'fkLight', layer: 'ceiling', watts: 60 },
-  { id: 'switch', label: 'Light switch', medium: 'power', prefix: 'SW', unit: 'switch', icon: 'fkSwitch', layer: 'walls', watts: 0 },
-  { id: 'appliance', label: 'Appliance (fixed)', medium: 'power', prefix: 'A', unit: 'appliance', icon: 'fkAppliance', layer: 'floor', phases: true, watts: 1000 },
-  { id: 'network', label: 'Network outlet (RJ45)', medium: 'network', prefix: 'RJ', unit: 'port', icon: 'fkNetwork', layer: 'walls' },
-  { id: 'wifi', label: 'Wi-Fi access point', medium: 'network', prefix: 'AP', unit: 'access point', icon: 'fkWifi', layer: 'ceiling', poe: 13 },
-  { id: 'camera', label: 'Camera', medium: 'network', prefix: 'CAM', unit: 'camera', icon: 'fkCamera', layer: 'ceiling', poe: 8 },
-  { id: 'tv', label: 'TV / coax outlet', medium: 'coax', prefix: 'TV', unit: 'port', icon: 'fkTv', layer: 'walls' },
-  { id: 'speaker', label: 'Speaker', medium: 'audio', prefix: 'SP', unit: 'speaker', icon: 'fkSpeaker', layer: 'walls' },
-  { id: 'amp', label: 'Audio receiver / amplifier', medium: 'power', prefix: 'AMP', unit: 'receiver', icon: 'fkAmp', layer: 'floor', watts: 150 },
-  { id: 'fiber', label: 'Fibre outlet', medium: 'fiber', prefix: 'FO', unit: 'port', icon: 'fkFiber', layer: 'walls' },
-  { id: 'phone', label: 'Telephone outlet', medium: 'phone', prefix: 'TEL', unit: 'port', icon: 'fkPhone', layer: 'walls' },
-  { id: 'other', label: 'Other', medium: 'other', prefix: 'X', unit: 'outlet', icon: 'fkOther', layer: 'walls' },
+  { id: 'socket', label: 'Socket', medium: 'power', prefix: 'S', unit: 'socket', icon: 'fkSocket', layer: 'walls', phases: true, watts: 150, height: 300 },
+  { id: 'light', label: 'Light', medium: 'power', prefix: 'L', unit: 'light', icon: 'fkLight', layer: 'ceiling', watts: 60, height: 'ceiling' },
+  { id: 'switch', label: 'Light switch', medium: 'power', prefix: 'SW', unit: 'switch', icon: 'fkSwitch', layer: 'walls', watts: 0, height: 1100 },
+  { id: 'appliance', label: 'Appliance (fixed)', medium: 'power', prefix: 'A', unit: 'appliance', icon: 'fkAppliance', layer: 'floor', phases: true, watts: 1000, height: 0 },
+  { id: 'network', label: 'Network outlet (RJ45)', medium: 'network', prefix: 'RJ', unit: 'port', icon: 'fkNetwork', layer: 'walls', height: 300 },
+  { id: 'wifi', label: 'Wi-Fi access point', medium: 'network', prefix: 'AP', unit: 'access point', icon: 'fkWifi', layer: 'ceiling', poe: 13, height: 'ceiling' },
+  { id: 'camera', label: 'Camera', medium: 'network', prefix: 'CAM', unit: 'camera', icon: 'fkCamera', layer: 'ceiling', poe: 8, height: 'ceiling' },
+  { id: 'tv', label: 'TV / coax outlet', medium: 'coax', prefix: 'TV', unit: 'port', icon: 'fkTv', layer: 'walls', height: 300 },
+  { id: 'speaker', label: 'Speaker', medium: 'audio', prefix: 'SP', unit: 'speaker', icon: 'fkSpeaker', layer: 'walls', height: 2000 },
+  { id: 'amp', label: 'Audio receiver / amplifier', medium: 'power', prefix: 'AMP', unit: 'receiver', icon: 'fkAmp', layer: 'floor', watts: 150, height: 0 },
+  { id: 'fiber', label: 'Fibre outlet', medium: 'fiber', prefix: 'FO', unit: 'port', icon: 'fkFiber', layer: 'walls', height: 300 },
+  { id: 'phone', label: 'Telephone outlet', medium: 'phone', prefix: 'TEL', unit: 'port', icon: 'fkPhone', layer: 'walls', height: 300 },
+  { id: 'other', label: 'Other', medium: 'other', prefix: 'X', unit: 'outlet', icon: 'fkOther', layer: 'walls', height: 1000 },
 ];
 /** How many of an outlet there are (sockets in a row, ports of a data outlet), at least 1. */
 export const MAX_POINT_COUNT = 12;
@@ -640,6 +642,66 @@ const finite = (v: unknown, lo: number, hi: number, fb: number) => {
 const text = (v: unknown, max: number, fb = '') => (typeof v === 'string' ? v.slice(0, max) : fb);
 const IMAGE_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 
+/** Walls, doors, windows and room names of a plan read from a file: numbers clamped, openings only in walls that exist. */
+function sanitizeWalls(plan: FloorPlan, o: Partial<FloorPlan>) {
+  const taken = new Set<string>();
+  const uid = (v: unknown, prefix: string) => {
+    let id = typeof v === 'string' && v && v.length <= 40 ? v : floorUid(prefix);
+    while (taken.has(id)) id = floorUid(prefix);
+    taken.add(id);
+    return id;
+  };
+  const defaults = o.wallDefaults;
+  if (defaults && typeof defaults === 'object') plan.wallDefaults = { thicknessMm: finite(defaults.thicknessMm, 20, 2000, 150), heightMm: finite(defaults.heightMm, 100, 20_000, 2500) };
+  if (typeof o.ceilingHeightMm === 'number') plan.ceilingHeightMm = finite(o.ceilingHeightMm, 500, 20_000, 2500);
+  if (typeof o.elevationMm === 'number') plan.elevationMm = finite(o.elevationMm, -20_000, 500_000, 0);
+  const walls: FloorWall[] = [];
+  for (const q of (Array.isArray(o.walls) ? o.walls : []).slice(0, 5000)) {
+    if (!q || typeof q !== 'object') continue;
+    const w = q as Partial<FloorWall>;
+    const wall: FloorWall = {
+      id: uid(w.id, 'w'),
+      x1: finite(w.x1, -COORD, COORD, 0),
+      y1: finite(w.y1, -COORD, COORD, 0),
+      x2: finite(w.x2, -COORD, COORD, 0),
+      y2: finite(w.y2, -COORD, COORD, 0),
+      thicknessMm: finite(w.thicknessMm, 20, 2000, 150),
+      heightMm: finite(w.heightMm, 100, 20_000, 2500),
+    };
+    if (typeof w.baseMm === 'number' && w.baseMm !== 0) wall.baseMm = finite(w.baseMm, -5000, 20_000, 0);
+    if (typeof w.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(w.color)) wall.color = w.color;
+    if (typeof w.layer === 'string' && plan.layers.some((l) => l.id === w.layer)) wall.layer = w.layer;
+    walls.push(wall);
+  }
+  if (walls.length) plan.walls = walls;
+  const ids = new Set(walls.map((w) => w.id));
+  const openings: FloorOpening[] = [];
+  for (const q of (Array.isArray(o.openings) ? o.openings : []).slice(0, 5000)) {
+    if (!q || typeof q !== 'object') continue;
+    const p = q as Partial<FloorOpening>;
+    if (typeof p.wallId !== 'string' || !ids.has(p.wallId)) continue;
+    const kind: FloorOpening['kind'] = p.kind === 'window' || p.kind === 'opening' ? p.kind : 'door';
+    const op: FloorOpening = {
+      id: uid(p.id, 'o'),
+      wallId: p.wallId,
+      kind,
+      t: finite(p.t, 0, 1, 0.5),
+      widthMm: finite(p.widthMm, 100, 20_000, 900),
+      heightMm: finite(p.heightMm, 100, 20_000, 2100),
+      sillMm: finite(p.sillMm, 0, 20_000, 0),
+    };
+    if (kind === 'door') op.swing = p.swing === 'left' || p.swing === 'none' ? p.swing : 'right';
+    openings.push(op);
+  }
+  if (openings.length) plan.openings = openings;
+  const rooms = (Array.isArray(o.rooms) ? o.rooms : []).slice(0, 500).flatMap((q): FloorRoomLabel[] => {
+    if (!q || typeof q !== 'object') return [];
+    const r = q as Partial<FloorRoomLabel>;
+    return [{ id: uid(r.id, 'rm'), x: finite(r.x, -COORD, COORD, 0), y: finite(r.y, -COORD, COORD, 0), name: text(r.name, 60, '') }];
+  });
+  if (rooms.length) plan.rooms = rooms;
+}
+
 export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
   if (!Array.isArray(raw)) return [];
   const ids = new Set<string>();
@@ -660,7 +722,9 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
       let id = typeof (l as FloorLayer).id === 'string' && (l as FloorLayer).id && (l as FloorLayer).id.length <= 40 ? (l as FloorLayer).id : floorUid('l');
       while (layerIds.has(id)) id = floorUid('l');
       layerIds.add(id);
-      return [{ id, name: text((l as FloorLayer).name, 40, `Layer ${i + 1}`) || `Layer ${i + 1}` }];
+      const layer: FloorLayer = { id, name: text((l as FloorLayer).name, 40, `Layer ${i + 1}`) || `Layer ${i + 1}` };
+      if (typeof (l as FloorLayer).elevationMm === 'number') layer.elevationMm = finite((l as FloorLayer).elevationMm, -1000, 100_000, 0);
+      return [layer];
     });
     const plan: FloorPlan = {
       id: uniq(o.id, 'f'),
@@ -691,13 +755,18 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
       if (kind.phases && (pt.phases === 2 || pt.phases === 3)) point.phases = pt.phases;
       if (kind.id === 'amp') point.channels = Math.round(finite(pt.channels, 1, MAX_AMP_CHANNELS, DEFAULT_AMP_CHANNELS));
       point.layer = plan.layers.some((l) => l.id === pt.layer) ? pt.layer : defaultLayerFor(plan, kind.id);
+      if (typeof pt.heightMm === 'number') point.heightMm = finite(pt.heightMm, -5000, 20_000, 0);
       if (typeof pt.note === 'string' && pt.note) point.note = pt.note.slice(0, 200);
       plan.points.push(point);
     }
     for (const m of (Array.isArray(o.panels) ? o.panels : []).slice(0, 100)) {
       if (!m || typeof m !== 'object' || typeof (m as FloorPanelMarker).panelId !== 'string') continue;
       const mk = m as FloorPanelMarker;
-      plan.panels.push({ id: uniq(mk.id, 'm'), panelId: mk.panelId, x: finite(mk.x, -COORD, COORD, 0), y: finite(mk.y, -COORD, COORD, 0) });
+      const marker: FloorPanelMarker = { id: uniq(mk.id, 'm'), panelId: mk.panelId, x: finite(mk.x, -COORD, COORD, 0), y: finite(mk.y, -COORD, COORD, 0) };
+      if (typeof mk.layer === 'string' && plan.layers.some((l) => l.id === mk.layer)) marker.layer = mk.layer;
+      if (typeof mk.heightMm === 'number') marker.heightMm = finite(mk.heightMm, -5000, 20_000, 1000);
+      if (typeof mk.rot === 'number' && mk.rot % 360 !== 0) marker.rot = ((Math.round(finite(mk.rot, -3600, 3600, 0)) % 360) + 360) % 360;
+      plan.panels.push(marker);
     }
     const colour = (v: unknown, fb: string) => (typeof v === 'string' && /^(#[0-9a-fA-F]{6}|none)$/.test(v) ? v : fb);
     const shapeTypes = ['rect', 'ellipse', 'line', 'text'];
@@ -726,6 +795,7 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
       normalizeFloorShape(shape);
       plan.shapes.push(shape);
     }
+    sanitizeWalls(plan, o);
     const pointIds = new Set(plan.points.map((p) => p.id));
     const used = new Set<string>();
     for (const c of (Array.isArray(o.circuits) ? o.circuits : []).slice(0, 1000)) {

@@ -57,6 +57,25 @@ export interface ParamDef {
   group?: 'config' | 'rating';
 }
 
+/** The sides of a device other than the front (which is the device artwork itself), as seen from outside. */
+export type DeviceSideView = 'back' | 'left' | 'right' | 'top' | 'bottom';
+export const DEVICE_SIDE_VIEWS: DeviceSideView[] = ['back', 'left', 'right', 'top', 'bottom'];
+
+/** Real size of a device for the 3D view. The width and height of the front come from its artwork. */
+export interface DeviceDims {
+  /** Front to back in mm (rail or mounting surface to the front face). */
+  depthMm: number;
+  /** Where the numbers come from, e.g. "datasheet" or "estimated from pictures". */
+  source?: string;
+}
+
+/**
+ * Orthographic drawings of the other five sides, SVG with a viewBox in mm, one pole tile wide like the front art.
+ * Seen from outside: left/right/back are W (or D) wide and H high, top/bottom are W wide and D deep (top: front edge at the
+ * bottom of the drawing, bottom: front edge at the top). Anything drawn is solid, the transparent rest is carved away.
+ */
+export type DeviceViews = Partial<Record<DeviceSideView, string>>;
+
 export interface EquipmentDef {
   id: string;
   /** The manufacturer of a shipped module (the name of its folder in the module library). */
@@ -98,6 +117,10 @@ export interface EquipmentDef {
   summary?: string;
   /** Network switches: ports, PoE and power options. */
   network?: NetworkInfo;
+  /** 3D: real depth of the device. */
+  dims?: DeviceDims;
+  /** 3D: drawings of the sides (the front is the artwork). */
+  views?: DeviceViews;
   /** Custom modules: terminal ids that are joined inside the device, one list per internal net. */
   module?: {
     groups: string[][];
@@ -222,6 +245,10 @@ export interface ModuleDevice {
   summary?: string;
   /** Network switches: ports, PoE and power options (the ports are terminals of the artwork). */
   network?: NetworkInfo;
+  /** 3D: real depth of the device. */
+  dims?: DeviceDims;
+  /** 3D: drawings of the other sides; the front is `svg`. */
+  views?: DeviceViews;
   /** Artwork: SVG text using the conventions of docs/equipment-assets.md. */
   svg: string;
 }
@@ -298,6 +325,8 @@ export interface CustomModule {
   /** Where the module can be mounted: only on a DIN rail (default), only on a perforated mounting plate, or both. */
   mounting?: 'din' | 'plate' | 'both';
   heightMm: number;
+  /** 3D: real depth of a module with a designed face (device modules carry theirs in `device.dims`). */
+  dims?: DeviceDims;
   color: string;
   stroke: string;
   rating: { In: number; Un: number };
@@ -522,6 +551,8 @@ export interface FloorPoint {
   channels?: number;
   /** The layer (floor, walls, ceiling ...) the outlet is on. */
   layer?: string;
+  /** 3D: height above the floor in mm; missing = the height of its layer, else the usual one of its kind. */
+  heightMm?: number;
   note?: string;
 }
 
@@ -531,6 +562,12 @@ export interface FloorPanelMarker {
   panelId: string;
   x: number;
   y: number;
+  /** 3D: the layer the panel belongs to (its height follows the layer's); missing = the walls layer. */
+  layer?: string;
+  /** 3D: bottom of the enclosure above its layer, mm (missing = 1000). */
+  heightMm?: number;
+  /** 3D: turned by this many degrees about the vertical axis (0 = the front faces the bottom of the plan). */
+  rot?: number;
 }
 
 /** One step of a cable's route: an outlet or a bend. */
@@ -594,6 +631,48 @@ export interface FloorShape {
 export interface FloorLayer {
   id: string;
   name: string;
+  /** 3D: height of the layer above the floor of the plan, in mm; missing = the usual one of the layer (floor 0, ceiling at the ceiling height). */
+  elevationMm?: number;
+}
+
+/** A wall: a straight piece between two points of the plan drawing, with a thickness and a height (mm). */
+export interface FloorWall {
+  id: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  thicknessMm: number;
+  heightMm: number;
+  /** Bottom of the wall above the floor, mm (0 = on the floor). */
+  baseMm?: number;
+  color?: string;
+  layer?: string;
+}
+
+export type FloorOpeningKind = 'door' | 'window' | 'opening';
+
+/** A door, window or plain opening in a wall. */
+export interface FloorOpening {
+  id: string;
+  wallId: string;
+  kind: FloorOpeningKind;
+  /** Where its centre is along the wall: 0 = the start, 1 = the end. */
+  t: number;
+  widthMm: number;
+  heightMm: number;
+  /** Height of the bottom edge above the floor (windows; 0 for doors). */
+  sillMm: number;
+  /** Doors: the side it swings to, seen from the start of the wall (none = sliding). */
+  swing?: 'left' | 'right' | 'none';
+}
+
+/** A room name pinned to a point inside the room: the rooms themselves are found from the walls. */
+export interface FloorRoomLabel {
+  id: string;
+  x: number;
+  y: number;
+  name: string;
 }
 
 export interface FloorPlan {
@@ -612,6 +691,16 @@ export interface FloorPlan {
   points: FloorPoint[];
   panels: FloorPanelMarker[];
   circuits: FloorCircuit[];
+  /** 3D: walls and what is in them. */
+  walls?: FloorWall[];
+  openings?: FloorOpening[];
+  rooms?: FloorRoomLabel[];
+  /** 3D: thickness and height new walls get (mm). */
+  wallDefaults?: { thicknessMm: number; heightMm: number };
+  /** 3D: height of the ceiling above the floor (mm). */
+  ceilingHeightMm?: number;
+  /** 3D: height of the floor of this plan above the ground (mm), for plans stacked into a building. */
+  elevationMm?: number;
 }
 
 /** Which conductor a wire belongs to, for visibility settings. */

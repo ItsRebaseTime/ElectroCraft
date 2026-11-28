@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 2,
   "modules": [
     {
       "id": "schneider-iem2105",
@@ -263,7 +263,11 @@
           "activeWhen": "never",
           "activeFill": "#3ddc5a"
         }
-      ]
+      ],
+      "dims": {
+        "depthMm": 65,
+        "source": "distributor listing: iEM2105 36 x 81 x 65 mm"
+      }
     }
   ]
 }

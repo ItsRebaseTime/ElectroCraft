@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 2,
   "modules": [
     {
       "id": "shelly-pro-dual-cover-pm",
@@ -402,7 +402,11 @@
           "activeWhen": "never",
           "activeFill": "#d1342f"
         }
-      ]
+      ],
+      "dims": {
+        "depthMm": 59,
+        "source": "Shelly datasheet (Pro 4PM: 96 x 53 x 59 mm)"
+      }
     }
   ]
 }

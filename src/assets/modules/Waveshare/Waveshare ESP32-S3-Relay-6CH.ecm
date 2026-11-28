@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 2,
   "modules": [
     {
       "id": "waveshare-esp32-s3-relay-6ch",
@@ -706,7 +706,11 @@
           "activeWhen": "never",
           "activeFill": "#d1342f"
         }
-      ]
+      ],
+      "dims": {
+        "depthMm": 40,
+        "source": "Waveshare product page: 145 x 90 x 40 mm rail-mount case"
+      }
     }
   ]
 }

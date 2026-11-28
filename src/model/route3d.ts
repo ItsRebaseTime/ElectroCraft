@@ -1,0 +1,354 @@
+// Cables of a floor plan in 3D (millimetres; x, height y, z = the plan's y). A cable follows the faces of the walls: it climbs
+// from an outlet along the wall to its run (at the height of its layer, or the height of its outlets), snaps onto the wall
+// face where it passes one, and goes around doors and windows (over the lintel, under the sill, or beside them) with the fewest
+// bends it can. Where it goes from one wall to another it crosses straight (through the wall) and the crossings are counted.
+import { circuitLayer, circuitPaths, circuitPoints, circuitTopology, floorKind, mediumInfo, pointCount } from './floor';
+import { layerElevation, toWorld } from './floor3d';
+import { enclosureRect } from './geometry';
+import type { FloorCircuit, FloorPlan, FloorWall, Project, Vec } from './types';
+import { ceilingHeight, openingsOf, wallLengthMm, wallsOf } from './walls';
+
+export interface Vec3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
+/** A cable sits this far off the wall surface. */
+export const CLEARANCE = 12;
+/** Space kept free around a door or window. */
+export const OPENING_MARGIN = 80;
+/** Spacing of the routing grid on a wall face. */
+export const GRID = 100;
+/** Bend penalty in mm of cable: a bend is worth this much extra length. */
+export const BEND_COST = 150;
+
+const dist3 = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+// ---------------------------------------------------------------- heights
+
+/** Height of an outlet above the floor (mm): its own, else the height of its layer, else the usual one of its kind. */
+export function pointHeightMm(plan: FloorPlan, p: { kind: string; layer?: string; heightMm?: number }): number {
+  if (typeof p.heightMm === 'number') return p.heightMm;
+  const le = layerElevation(plan, plan.layers.find((l) => l.id === p.layer));
+  if (le > 0) return le;
+  const k = floorKind(p.kind).height;
+  return k === 'ceiling' ? ceilingHeight(plan) : k;
+}
+
+/** Top of the enclosure of a panel marker above the floor (mm). */
+export function markerTopMm(plan: FloorPlan, project: Pick<Project, 'panels'>, markerId: string): number {
+  const mk = plan.panels.find((m) => m.id === markerId);
+  const panel = mk && project.panels.find((p) => p.id === mk.panelId);
+  if (!mk || !panel) return 1500;
+  const layer = plan.layers.find((l) => l.id === mk.layer) ?? plan.layers.find((l) => l.id === 'walls') ?? plan.layers[0];
+  return layerElevation(plan, layer) + (mk.heightMm ?? 1000) + enclosureRect(panel).h;
+}
+
+// ---------------------------------------------------------------- wall faces
+
+export interface Face {
+  wall: FloorWall;
+  /** Which side of the wall (+1 = left of its direction in the plan). */
+  side: 1 | -1;
+  a: { x: number; z: number };
+  u: { x: number; z: number };
+  n: { x: number; z: number };
+  len: number;
+  off: number;
+}
+
+export function faceFrame(plan: FloorPlan, wall: FloorWall, side: 1 | -1): Face {
+  const a = toWorld(plan, { x: wall.x1, y: wall.y1 });
+  const b = toWorld(plan, { x: wall.x2, y: wall.y2 });
+  const len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+  const u = { x: (b.x - a.x) / len, z: (b.z - a.z) / len };
+  return { wall, side, a, u, n: { x: -u.z * side, z: u.x * side }, len, off: wall.thicknessMm / 2 + CLEARANCE };
+}
+
+/** A point of a wall face: s mm along the wall, y above the floor. */
+export const facePoint = (f: Face, s: number, y: number): Vec3 => ({ x: f.a.x + f.u.x * s + f.n.x * f.off, y, z: f.a.z + f.u.z * s + f.n.z * f.off });
+
+/** The wall face nearest to a point (world mm), when it is within `tol` of the wall's surface. */
+export function nearestFace(plan: FloorPlan, p: { x: number; z: number }, tol: number): { face: Face; s: number; dist: number } | null {
+  let best: { face: Face; s: number; dist: number } | null = null;
+  for (const w of wallsOf(plan)) {
+    const f = faceFrame(plan, w, 1);
+    if (f.len < 1) continue;
+    const s = Math.min(f.len, Math.max(0, (p.x - f.a.x) * f.u.x + (p.z - f.a.z) * f.u.z));
+    const px = f.a.x + f.u.x * s;
+    const pz = f.a.z + f.u.z * s;
+    const d = Math.hypot(p.x - px, p.z - pz);
+    const surface = d - w.thicknessMm / 2;
+    if (surface <= tol && (!best || d < best.dist)) {
+      const side: 1 | -1 = (p.x - px) * f.n.x + (p.z - pz) * f.n.z >= 0 ? 1 : -1;
+      best = { face: side === 1 ? f : faceFrame(plan, w, -1), s, dist: d };
+    }
+  }
+  return best;
+}
+
+// ---------------------------------------------------------------- routing on one face
+
+export interface Rect {
+  s0: number;
+  s1: number;
+  y0: number;
+  y1: number;
+}
+
+/** Doors and windows of a wall as keep-out rectangles (with a margin; a door reaches down to below the floor). */
+export function faceObstacles(plan: FloorPlan, wall: FloorWall, margin = OPENING_MARGIN): Rect[] {
+  const L = wallLengthMm(plan, wall);
+  return openingsOf(plan)
+    .filter((o) => o.wallId === wall.id)
+    .map((o) => ({
+      s0: o.t * L - o.widthMm / 2 - margin,
+      s1: o.t * L + o.widthMm / 2 + margin,
+      y0: o.sillMm <= 0 ? -1e6 : o.sillMm - margin,
+      y1: o.sillMm + o.heightMm + margin,
+    }));
+}
+
+class Heap {
+  private a: { k: number; v: number }[] = [];
+  get size() {
+    return this.a.length;
+  }
+  push(k: number, v: number) {
+    const a = this.a;
+    a.push({ k, v });
+    let i = a.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (a[p].k <= a[i].k) break;
+      [a[p], a[i]] = [a[i], a[p]];
+      i = p;
+    }
+  }
+  pop(): { k: number; v: number } {
+    const a = this.a;
+    const top = a[0];
+    const last = a.pop()!;
+    if (a.length) {
+      a[0] = last;
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1;
+        const r = l + 1;
+        let m = i;
+        if (l < a.length && a[l].k < a[m].k) m = l;
+        if (r < a.length && a[r].k < a[m].k) m = r;
+        if (m === i) break;
+        [a[m], a[i]] = [a[i], a[m]];
+        i = m;
+      }
+    }
+    return top;
+  }
+}
+
+const uniqueSorted = (v: number[]) => {
+  const s = [...v].sort((x, y) => x - y);
+  return s.filter((x, i) => i === 0 || Math.abs(x - s[i - 1]) > 0.01);
+};
+
+/**
+ * The shortest route along a wall face between two points (s along the wall, y up, mm), with the fewest bends, that keeps out of
+ * the rectangles. Moves are horizontal and vertical on a grid that includes the points and the rectangles' edges. Null when
+ * a point is inside a keep-out area or there is no way.
+ */
+export function routeInFace(L: number, y0: number, y1: number, obstacles: Rect[], from: { s: number; y: number }, to: { s: number; y: number }, grid = GRID): { s: number; y: number }[] | null {
+  const clampS = (s: number) => Math.min(L, Math.max(0, s));
+  const clampY = (y: number) => Math.min(y1, Math.max(y0, y));
+  const sx = [0, L, clampS(from.s), clampS(to.s)];
+  for (let s = grid; s < L; s += grid) sx.push(s);
+  const sy = [y0, y1, clampY(from.y), clampY(to.y)];
+  for (let y = Math.ceil(y0 / grid) * grid; y < y1; y += grid) sy.push(y);
+  for (const o of obstacles) {
+    sx.push(clampS(o.s0), clampS(o.s1));
+    sy.push(clampY(o.y0), clampY(o.y1));
+  }
+  const xs = uniqueSorted(sx);
+  const ys = uniqueSorted(sy);
+  const nx = xs.length;
+  const ny = ys.length;
+  const inside = (s: number, y: number) => obstacles.some((o) => s > o.s0 + 0.01 && s < o.s1 - 0.01 && y > o.y0 + 0.01 && y < o.y1 - 0.01);
+  const blocked = new Uint8Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) blocked[j * nx + i] = inside(xs[i], ys[j]) ? 1 : 0;
+  const find = (v: number, arr: number[]) => arr.findIndex((x) => Math.abs(x - v) < 0.02);
+  const si = find(clampS(from.s), xs);
+  const sj = find(clampY(from.y), ys);
+  const ei = find(clampS(to.s), xs);
+  const ej = find(clampY(to.y), ys);
+  if (si < 0 || sj < 0 || ei < 0 || ej < 0 || blocked[sj * nx + si] || blocked[ej * nx + ei]) return null;
+  // state = node * 5 + direction (4 = no direction yet)
+  const DX = [1, -1, 0, 0];
+  const DY = [0, 0, 1, -1];
+  const cost = new Float64Array(nx * ny * 5).fill(Infinity);
+  const prev = new Int32Array(nx * ny * 5).fill(-1);
+  const heap = new Heap();
+  const start = (sj * nx + si) * 5 + 4;
+  cost[start] = 0;
+  heap.push(0, start);
+  let goal = -1;
+  while (heap.size) {
+    const { k, v } = heap.pop();
+    if (k > cost[v]) continue;
+    const node = Math.floor(v / 5);
+    const dir = v % 5;
+    const i = node % nx;
+    const j = Math.floor(node / nx);
+    if (i === ei && j === ej) {
+      goal = v;
+      break;
+    }
+    for (let d = 0; d < 4; d++) {
+      const ni = i + DX[d];
+      const nj = j + DY[d];
+      if (ni < 0 || nj < 0 || ni >= nx || nj >= ny || blocked[nj * nx + ni]) continue;
+      // an edge lying in a keep-out area (both ends on its boundary) is blocked too
+      if (inside((xs[i] + xs[ni]) / 2, (ys[j] + ys[nj]) / 2)) continue;
+      const step = Math.abs(xs[ni] - xs[i]) + Math.abs(ys[nj] - ys[j]);
+      const c = k + step + (dir !== 4 && dir !== d ? BEND_COST : 0);
+      const to2 = (nj * nx + ni) * 5 + d;
+      if (c < cost[to2]) {
+        cost[to2] = c;
+        prev[to2] = v;
+        heap.push(c, to2);
+      }
+    }
+  }
+  if (goal < 0) return null;
+  const path: { s: number; y: number }[] = [];
+  for (let v = goal; v >= 0; v = prev[v]) {
+    const node = Math.floor(v / 5);
+    path.push({ s: xs[node % nx], y: ys[Math.floor(node / nx)] });
+  }
+  path.reverse();
+  // only the corners
+  return path.filter((p, i) => i === 0 || i === path.length - 1 || (path[i - 1].s - p.s) * (p.y - path[i + 1].y) !== (p.s - path[i + 1].s) * (path[i - 1].y - p.y));
+}
+
+// ---------------------------------------------------------------- a cable
+
+export interface CableRoute3D {
+  pts: Vec3[];
+  /** Length in mm. */
+  length: number;
+  /** Walls the cable goes through between faces. */
+  crossings: number;
+}
+
+interface Waypoint {
+  x: number;
+  z: number;
+  y: number;
+  face?: { face: Face; s: number };
+}
+
+const segCross = (a: Vec, b: Vec, c: Vec, d: Vec) => {
+  const o = (p: Vec, q: Vec, r: Vec) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
+};
+
+/**
+ * One cable along a drawn path (the polyline of the 2D plan, in pixels). Outlets on the path (within 1.5 px) get a drop to their
+ * height, a panel at its end gets a rise to the top of its enclosure; the run itself is at `trunkY`.
+ */
+export function routeCable3D(plan: FloorPlan, project: Pick<Project, 'panels'>, path: Vec[], opts: { trunkY: number; faceTol?: number }): CableRoute3D {
+  const tol = opts.faceTol ?? 250;
+  const ceil = ceilingHeight(plan);
+  const trunk = Math.min(ceil, Math.max(0, opts.trunkY));
+  const wps: Waypoint[] = [];
+  path.forEach((v, i) => {
+    const w = toWorld(plan, v);
+    const outlet = plan.points.find((p) => Math.hypot(p.x - v.x, p.y - v.y) < 1.5);
+    const marker = outlet ? undefined : plan.panels.find((m) => Math.hypot(m.x - v.x, m.y - v.y) < 1.5);
+    const first = i === 0;
+    const last = i === path.length - 1;
+    const levels: number[] = [];
+    const own = outlet ? pointHeightMm(plan, outlet) : marker ? markerTopMm(plan, project, marker.id) : null;
+    if (own === null) levels.push(trunk);
+    else if (first) levels.push(own, trunk);
+    else if (last) levels.push(trunk, own);
+    else levels.push(trunk, own, trunk);
+    const near = nearestFace(plan, w, tol);
+    for (const y of levels) {
+      if (near) {
+        const p = facePoint(near.face, near.s, y);
+        wps.push({ x: p.x, z: p.z, y, face: { face: near.face, s: near.s } });
+      } else wps.push({ x: w.x, z: w.z, y });
+    }
+  });
+  const pts: Vec3[] = [];
+  const add = (p: Vec3) => {
+    const l = pts[pts.length - 1];
+    if (!l || dist3(l, p) > 0.5) pts.push(p);
+  };
+  let crossings = 0;
+  const horizontalCrossings = (a: Waypoint, b: Waypoint) => {
+    const pa = { x: pxFromMm(plan, a.x), y: pxFromMm(plan, a.z) };
+    const pb = { x: pxFromMm(plan, b.x), y: pxFromMm(plan, b.z) };
+    return wallsOf(plan).filter((w) => segCross(pa, pb, { x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 })).length;
+  };
+  for (let i = 0; i < wps.length; i++) {
+    const b = wps[i];
+    const a = wps[i - 1];
+    if (!a) {
+      add({ x: b.x, y: b.y, z: b.z });
+      continue;
+    }
+    const sameFace = a.face && b.face && a.face.face.wall.id === b.face.face.wall.id && a.face.face.side === b.face.face.side;
+    if (sameFace) {
+      const f = a.face!.face;
+      const r = routeInFace(f.len, f.wall.baseMm ?? 0, (f.wall.baseMm ?? 0) + f.wall.heightMm, faceObstacles(plan, f.wall), { s: a.face!.s, y: a.y }, { s: b.face!.s, y: b.y });
+      if (r) {
+        for (const q of r) add(facePoint(f, q.s, q.y));
+        continue;
+      }
+    }
+    // across: along at the height of the first, then up or down at the second (along its wall face when it has one)
+    const hop: Waypoint = { x: b.x, z: b.z, y: a.y, face: b.face ? { face: b.face.face, s: b.face.s } : undefined };
+    if (Math.hypot(hop.x - a.x, hop.z - a.z) > 0.5) {
+      crossings += horizontalCrossings(a, hop);
+      add({ x: hop.x, y: hop.y, z: hop.z });
+    }
+    if (Math.abs(b.y - a.y) > 0.5) {
+      const f = b.face?.face;
+      const r = f && routeInFace(f.len, f.wall.baseMm ?? 0, (f.wall.baseMm ?? 0) + f.wall.heightMm, faceObstacles(plan, f.wall), { s: b.face!.s, y: a.y }, { s: b.face!.s, y: b.y });
+      if (f && r) for (const q of r) add(facePoint(f, q.s, q.y));
+      else add({ x: b.x, y: b.y, z: b.z });
+    }
+  }
+  let length = 0;
+  for (let i = 1; i < pts.length; i++) length += dist3(pts[i - 1], pts[i]);
+  return { pts, length, crossings };
+}
+
+const pxFromMm = (plan: Pick<FloorPlan, 'pxPerM'>, mm: number) => (mm / 1000) * (plan.pxPerM > 0 ? plan.pxPerM : 50);
+
+/** Height the run of a circuit follows: the height of its layer, else the average height of its outlets (so sockets run along their own height). */
+export function trunkHeight(plan: FloorPlan, c: FloorCircuit): number {
+  const layer = plan.layers.find((l) => l.id === circuitLayer(plan, c));
+  const le = layerElevation(plan, layer);
+  if (le > 0) return Math.max(100, Math.min(ceilingHeight(plan) - 100, le));
+  const pts = circuitPoints(plan, c);
+  if (!pts.length) return 300;
+  const avg = pts.reduce((s, p) => s + pointHeightMm(plan, p), 0) / pts.length;
+  return Math.max(100, Math.min(ceilingHeight(plan) - 100, avg));
+}
+
+/** Every cable of a circuit in 3D. */
+export function circuitRoutes3D(plan: FloorPlan, project: Pick<Project, 'panels'>, c: FloorCircuit): CableRoute3D[] {
+  const trunkY = trunkHeight(plan, c);
+  return circuitPaths(plan, c).map((path) => routeCable3D(plan, project, path, { trunkY }));
+}
+
+/** Total length of the cable of a circuit in metres, following the walls in 3D (a data outlet with several ports has a cable for each). */
+export function circuitMetres3D(plan: FloorPlan, project: Pick<Project, 'panels'>, c: FloorCircuit): number {
+  const perPort = circuitTopology(c) === 'star' && !mediumInfo(c.medium).chainable;
+  const pts = circuitPoints(plan, c);
+  return circuitRoutes3D(plan, project, c).reduce((a, r, i) => a + r.length * (perPort && pts[i] ? pointCount(pts[i]) : 1), 0) / 1000;
+}
+

@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 2,
   "modules": [
     {
       "id": "schneider-iem2100",
@@ -263,7 +263,11 @@
           "activeWhen": "never",
           "activeFill": "#3ddc5a"
         }
-      ]
+      ],
+      "dims": {
+        "depthMm": 65,
+        "source": "estimated from iEM2105 / iEM2110 listings (65-70 mm)"
+      }
     }
   ]
 }

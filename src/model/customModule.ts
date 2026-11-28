@@ -1,11 +1,13 @@
 // Custom (user-designed) modules: data model helpers, generation of the equipment SVG + definition used by the
 // rest of the app, validation, and the .ecm import/export format.
+import { DEVICE_SIDE_VIEWS, type DeviceDims, type DeviceViews } from './types';
 import type { NetworkBack, NetworkInfo, NetworkPort, NetworkPower, Category, CustomModule, ModuleTerminalBlock, EquipmentDef, InputMode, Item, ModuleDevice, ParamDef, ParamValue, Role, ModuleBehaviour, ModuleInput, ModuleShape, ModuleShapeShow, ModuleSwitch, ModuleTerminal } from './types';
 
 export const MODULE_MM = 18;
 export const ROW_PITCH_MM = 10.5;
 export const TERMINAL_MARGIN_MM = 6;
 export const MODULE_FORMAT = 'electrocraft-modules';
+export const MODULE_VERSION = 2;
 
 /** Width of a module face in mm: exact when given (19 mm Shelly Pro units), otherwise its modules of 18 mm. */
 export const moduleWidthMm = (m: Pick<CustomModule, 'widthModules' | 'widthMm'>): number => m.widthMm ?? m.widthModules * MODULE_MM;
@@ -123,6 +125,26 @@ function sanitizeNetwork(raw: unknown): NetworkInfo | null {
   };
 }
 
+function sanitizeDims(raw: unknown): DeviceDims | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Partial<DeviceDims>;
+  if (!Number.isFinite(Number(r.depthMm))) return undefined;
+  return { depthMm: Math.round(clamp(r.depthMm, 5, 600, 65) * 10) / 10, ...(typeof r.source === 'string' && r.source ? { source: r.source.slice(0, 120) } : {}) };
+}
+
+/** Side drawings: each is kept only when it is a usable SVG (stored as text or as one line per array item). */
+function sanitizeViews(raw: unknown): DeviceViews | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const out: DeviceViews = {};
+  for (const side of DEVICE_SIDE_VIEWS) {
+    const v = (raw as Record<string, unknown>)[side];
+    const text = Array.isArray(v) ? v.filter((l): l is string => typeof l === 'string').join('\n') : typeof v === 'string' ? v : '';
+    const svg = text ? sanitizeSvg(text) : null;
+    if (svg) out[side] = svg;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 /** Validate the device part of a module; null when it cannot be used. */
 export function sanitizeDevice(raw: unknown): ModuleDevice | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -154,6 +176,10 @@ export function sanitizeDevice(raw: unknown): ModuleDevice | null {
   if (typeof r.summary === 'string' && r.summary) d.summary = r.summary.slice(0, 80);
   const net = sanitizeNetwork(r.network);
   if (net) d.network = net;
+  const dims = sanitizeDims(r.dims);
+  if (dims) d.dims = dims;
+  const views = sanitizeViews(r.views);
+  if (views) d.views = views;
   if (poleMode === 'config') {
     const cfgs = (Array.isArray(r.poleConfigs) ? r.poleConfigs : []).filter((c): c is string => typeof c === 'string' && POLE_CONFIG_KEYS.includes(c));
     d.poleConfigs = cfgs.length ? Array.from(new Set(cfgs)) : ['1P'];
@@ -194,6 +220,8 @@ function buildDeviceDef(m: CustomModule, category: Category): { def: EquipmentDe
     ...(d.tripsOnOverload ? { tripsOnOverload: true } : {}),
     ...(d.summary ? { summary: d.summary } : {}),
     ...(d.network ? { network: d.network } : {}),
+    ...(d.dims ? { dims: d.dims } : {}),
+    ...(d.views ? { views: d.views } : {}),
   };
   return { def, svg: d.svg };
 }
@@ -242,6 +270,8 @@ export function deviceModuleFrom(def: EquipmentDef, svg: string, base: { name: s
       ...(def.stateful ? { stateful: true } : {}),
       ...(def.tripsOnOverload ? { tripsOnOverload: true } : {}),
       ...(def.summary ? { summary: def.summary } : {}),
+      ...(def.dims ? { dims: { ...def.dims } } : {}),
+      ...(def.views ? { views: { ...def.views } } : {}),
       svg,
     },
   );
@@ -578,6 +608,7 @@ export function buildModuleDef(m: CustomModule, category: Category = 'custom'): 
     asset: `${m.id}.svg`,
     mount: 'din',
     ...(m.mounting ? { mounting: m.mounting } : {}),
+    ...(m.dims ? { dims: m.dims } : {}),
     poleMode: 'none',
     stateful: m.switchable,
     tripsOnOverload: m.trips && (m.switchable || m.switches.length > 0),
@@ -659,6 +690,10 @@ export function sanitizeModule(raw: unknown): CustomModule | null {
     ...(r.widthMm !== undefined && Number.isFinite(Number(r.widthMm)) ? { widthMm: Math.round(clamp(r.widthMm, 9, 648, 18) * 10) / 10 } : {}),
     ...(r.mounting === 'plate' || r.mounting === 'both' ? { mounting: r.mounting } : {}),
     heightMm: Math.round(clamp(r.heightMm, 30, 90, 90)),
+    ...((): { dims?: DeviceDims } => {
+      const dims = sanitizeDims((r as { dims?: unknown }).dims);
+      return dims ? { dims } : {};
+    })(),
     color: color(r.color, base.color),
     stroke: color(r.stroke, base.stroke),
     rating: { In: clamp(r.rating?.In, 0, 1000, 16), Un: clamp(r.rating?.Un, 0, 1500, 230) },
@@ -722,9 +757,11 @@ export function serializeModules(modules: CustomModule[]): string {
     if (!m.device) return m;
     // device modules store only what they use; the artwork goes in as one line per array item so it can be read and diffed
     const { id, name, description, designation, device } = m;
-    return { id, name, description, designation, device: { ...device, svg: device.svg.split('\n') } };
+    const views = device.views ? Object.fromEntries(Object.entries(device.views).map(([k, v]) => [k, v.split('\n')])) : undefined;
+    return { id, name, description, designation, device: { ...device, ...(views ? { views } : {}), svg: device.svg.split('\n') } };
   });
-  return JSON.stringify({ format: MODULE_FORMAT, version: 1, modules: compact }, null, 2);
+  // version 2 added the 3D fields (dims, views); version 1 files still load
+  return JSON.stringify({ format: MODULE_FORMAT, version: MODULE_VERSION, modules: compact }, null, 2);
 }
 
 /** Read modules from a `.ecm` file or from a whole project (`.ec`). */
@@ -737,7 +774,7 @@ export function parseModules(text: string): ModuleFile {
   }
   const o = raw as { format?: string; version?: number; modules?: unknown; panels?: unknown } | null;
   if (!o || typeof o !== 'object' || (o.format !== MODULE_FORMAT && o.format !== 'electrocraft')) throw new Error('This is not an ElectroCraft module or project file.');
-  if (typeof o.version === 'number' && o.version > 1) throw new Error(`This file was saved by a newer version (format ${o.version}).`);
+  if (typeof o.version === 'number' && o.version > MODULE_VERSION) throw new Error(`This file was saved by a newer version (format ${o.version}).`);
   const list = Array.isArray(o.modules) ? o.modules : [];
   const modules: CustomModule[] = [];
   const warnings: string[] = [];

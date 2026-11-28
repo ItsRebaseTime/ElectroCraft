@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 2,
   "modules": [
     {
       "id": "shelly-pro-3em-v2",
@@ -376,7 +376,11 @@
           "activeWhen": "never",
           "activeFill": "#d1342f"
         }
-      ]
+      ],
+      "dims": {
+        "depthMm": 59,
+        "source": "estimated from the Pro 4PM datasheet (59 mm deep); same case family"
+      }
     }
   ]
 }
