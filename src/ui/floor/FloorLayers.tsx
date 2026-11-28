@@ -2,7 +2,8 @@ import { addFloorLayer, layerContents, moveFloorLayer, removeFloorLayer, renameF
 import type { FloorPlan, Project } from '../../model/types';
 import { useStore } from '../../store/store';
 import { ask } from '../dialogs';
-import { TextField } from '../fields';
+import { NumberField, TextField } from '../fields';
+import { layerElevation } from '../../model/floor3d';
 import { Icon } from '../Icon';
 import { layerVisibility, useFloorUI, type LayerVisibility } from './floorState';
 
@@ -64,6 +65,11 @@ export function FloorLayers({ plan, manage = false }: { plan: FloorPlan; manage?
                 </button>
               ))}
             </span>
+            {manage && (
+              <span className="layer-height" title="Height of the layer above the floor, in mm (3D view)">
+                <NumberField value={layerElevation(plan, l)} min={-1000} max={100000} step={50} unit="mm" onCommit={(v) => edit(plan.id, (p) => void (p.layers.find((x) => x.id === l.id)!.elevationMm = v))} />
+              </span>
+            )}
             {manage && (
               <span className="layer-tools">
                 <button className="icon-btn" title="Move up (drawn above)" aria-label={`Move ${l.name} up`} disabled={i === plan.layers.length - 1} onClick={() => edit(plan.id, (p) => moveFloorLayer(p, l.id, 1))}>

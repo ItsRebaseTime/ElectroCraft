@@ -11,6 +11,8 @@ import { Icon } from '../Icon';
 import { activePlan, NONE, objVisibility, selectedIds, useFloorUI } from './floorState';
 import { copySelectedOutlets, pasteOutlets } from './floorClipboard';
 import { HiddenObjects, VisSeg } from './FloorVisibility';
+import { circuitMetres3D, pointHeightMm } from '../../model/route3d';
+import { OpeningProps, WallPlanSettings, WallProps } from './WallProps';
 
 const edit = (planId: string, fn: (p: FloorPlan, d: Project) => void) =>
   useStore.getState().mutate((d) => {
@@ -125,6 +127,8 @@ function PlanProps({ plan }: { plan: FloorPlan }) {
         <NumberField value={Math.round(plan.pxPerM * 10) / 10} min={0} max={5000} step={1} onCommit={(v) => edit(plan.id, (p) => void (p.pxPerM = v))} />
       </Field>
 
+      <WallPlanSettings plan={plan} />
+
       <h4>Cables</h4>
       {FLOOR_MEDIA.filter((m) => summary[m.id]).map((m) => (
         <div key={m.id} className="sum-row">
@@ -197,6 +201,9 @@ function PointProps({ plan, pointId }: { plan: FloorPlan; pointId: string }) {
       <h3>{kind.label}</h3>
       <Field label="Label">
         <TextField value={p.label} onCommit={(v) => edit(plan.id, (pl) => void (pl.points.find((x) => x.id === p.id)!.label = v.slice(0, 16) || p.label))} />
+      </Field>
+      <Field label="Height" hint="mm above the floor in 3D; the cable climbs the wall to it">
+        <NumberField value={pointHeightMm(plan, p)} min={-5000} max={20000} step={50} onCommit={(v) => edit(plan.id, (pl) => void (pl.points.find((x) => x.id === p.id)!.heightMm = v))} />
       </Field>
       <Field label="Kind">
         <select
@@ -335,6 +342,11 @@ function CircuitProps({ plan, circuitId }: { plan: FloorPlan; circuitId: string 
           ))}
         </select>
       </Field>
+      {(plan.walls?.length ?? 0) > 0 && (
+        <p className="meta" title="Along the walls, up to the height of each outlet and around doors and windows (see the 3D view)">
+          In 3D: {circuitMetres3D(plan, project, c).toFixed(1)} m of cable
+        </p>
+      )}
       {info.chainable ? (
         <Field label="Wired" hint={c.topology === 'chain' ? 'One cable from outlet to outlet, in order' : 'One cable from every outlet to the panel'}>
           <select value={c.topology} onChange={(e) => set({ topology: e.target.value as FloorCircuit['topology'] })}>
@@ -502,6 +514,26 @@ function MarkerProps({ plan, markerId }: { plan: FloorPlan; markerId: string }) 
         <Icon name="grid" /> {panelLabel(project, m.panelId)}
       </h3>
       <ObjectVisibility plan={plan} id={m.id} label={panelLabel(project, m.panelId)} />
+      <Field label="Layer" hint="The 3D height of the panel follows the height of its layer">
+        <select
+          aria-label="Layer of the panel"
+          value={m.layer && plan.layers.some((l) => l.id === m.layer) ? m.layer : ''}
+          onChange={(e) => edit(plan.id, (pl) => void (e.target.value ? (pl.panels.find((x) => x.id === m.id)!.layer = e.target.value) : delete pl.panels.find((x) => x.id === m.id)!.layer))}
+        >
+          <option value="">Walls (usual)</option>
+          {plan.layers.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Height" hint="mm from the layer to the bottom of the enclosure (3D)">
+        <NumberField value={m.heightMm ?? 1000} min={-5000} max={20000} step={50} onCommit={(v) => edit(plan.id, (pl) => void (pl.panels.find((x) => x.id === m.id)!.heightMm = v))} />
+      </Field>
+      <Field label="Turn" hint="degrees: 0 = the front faces the bottom of the plan, 90 = to the left (3D)">
+        <NumberField value={m.rot ?? 0} min={0} max={359} step={90} onCommit={(v) => edit(plan.id, (pl) => void (v ? (pl.panels.find((x) => x.id === m.id)!.rot = v) : delete pl.panels.find((x) => x.id === m.id)!.rot))} />
+      </Field>
       <p className="meta">
         {circuits.length} circuit{circuits.length === 1 ? '' : 's'} end here; each appears in the panel planner as an item to wire to the panel's modules.
       </p>
@@ -715,5 +747,7 @@ export function FloorProperties() {
   if (s.kind === 'point' && s.id && plan.points.some((p) => p.id === s.id)) return <PointProps plan={plan} pointId={s.id} />;
   if (s.kind === 'circuit' && s.id && plan.circuits.some((c) => c.id === s.id)) return <CircuitProps plan={plan} circuitId={s.id} />;
   if (s.kind === 'marker' && s.id && plan.panels.some((m) => m.id === s.id)) return <MarkerProps plan={plan} markerId={s.id} />;
+  if (s.kind === 'wall' && selectedIds(s).some((id) => (plan.walls ?? []).some((w) => w.id === id))) return <WallProps plan={plan} ids={selectedIds(s)} />;
+  if (s.kind === 'opening' && s.id && (plan.openings ?? []).some((o) => o.id === s.id)) return <OpeningProps plan={plan} id={s.id} />;
   return <PlanProps plan={plan} />;
 }

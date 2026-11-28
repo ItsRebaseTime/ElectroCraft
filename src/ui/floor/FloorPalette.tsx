@@ -6,7 +6,8 @@ import { selectActivePanel, useStore } from '../../store/store';
 import { NumberField } from '../fields';
 import { ask } from '../dialogs';
 import { Icon } from '../Icon';
-import { activePlan, objVisibility, useFloorUI, type FloorTool } from './floorState';
+import { OPENING_PRESETS, wallsFromShapes } from '../../model/walls';
+import { activePlan, objVisibility, selectedIds, useFloorUI, type FloorTool } from './floorState';
 import { FloorLayers } from './FloorLayers';
 import { VisCycle } from './FloorVisibility';
 
@@ -24,7 +25,10 @@ export function FloorTools({ className = 'tool' }: { className?: string }) {
       {btn('select', 'select', 'Select / move', 'V')}
       {btn('pan', 'pan', 'Pan', 'H')}
       {btn('point', 'addPoint', 'Place outlets')}
-      {btn('shape', 'shapes', 'Draw shapes (walls, rooms, notes)')}
+      {btn('shape', 'shapes', 'Draw shapes (rooms, notes)')}
+      {btn('wall', 'wall', 'Draw walls (for the 3D view)')}
+      {btn('door', 'door', 'Place a door on a wall')}
+      {btn('window', 'window', 'Place a window on a wall')}
       {btn('circuit', 'cable', 'Connect outlets with a cable and bring it to a panel')}
       {btn('panel', 'placePanel', 'Place a panel')}
       {btn('scale', 'ruler', 'Set the scale of the plan')}
@@ -186,6 +190,67 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
                 </div>
               ))}
               <p className="meta">{plan.shapes.length ? 'Drag on the plan to draw; select a shape to move or resize it.' : 'Draw walls, rooms and notes over the picture, in the layer of your choice.'}</p>
+            </div>
+
+            <div className="group">
+              <div className="group-head static">
+                <Icon name="wall" size={16} /> Walls, doors and windows <span className="meta count">{(plan.walls?.length ?? 0) || ''}</span>
+                <VisCycle label="Walls" value={objVisibility(ui, plan.id, 'walls')} onChange={(v) => ui.setObjVis(plan.id, 'walls', v)} />
+              </div>
+              <div className="kind-row">
+                <button
+                  className={`entry kind ${ui.tool === 'wall' ? 'sel' : ''}`}
+                  onClick={() => {
+                    ui.setTool('wall');
+                    onPicked?.();
+                  }}
+                >
+                  <span className="kind-glyph shape" aria-hidden>
+                    <Icon name="wall" size={20} />
+                  </span>
+                  <span className="entry-text">
+                    <span className="entry-name">Wall</span>
+                    <span className="entry-sub">Click the corners, over the picture</span>
+                  </span>
+                  <Icon name="plus" size={16} />
+                </button>
+              </div>
+              {OPENING_PRESETS.filter((o) => o.kind !== 'opening').map((o) => (
+                <div key={o.id} className="kind-row">
+                  <button
+                    className={`entry kind ${ui.tool === o.kind && ui.openingPreset === o.id ? 'sel' : ''}`}
+                    onClick={() => {
+                      ui.setOpeningPreset(o.id, o.kind as 'door' | 'window');
+                      onPicked?.();
+                    }}
+                  >
+                    <span className="kind-glyph shape" aria-hidden>
+                      <Icon name={o.kind === 'window' ? 'window' : 'door'} size={20} />
+                    </span>
+                    <span className="entry-text">
+                      <span className="entry-name">{o.label}</span>
+                    </span>
+                    <Icon name="plus" size={16} />
+                  </button>
+                </div>
+              ))}
+              <button
+                className="small"
+                disabled={!plan.shapes.some((s) => s.type === 'line' || s.type === 'rect')}
+                title="Make walls from the lines and rectangles drawn with the shape tool"
+                onClick={() => {
+                  const ids = ui.selection.kind === 'shape' ? selectedIds(ui.selection) : [];
+                  mutate((d) => {
+                    const pl = d.floorPlans.find((f) => f.id === plan.id);
+                    if (!pl) return;
+                    const chosen = pl.shapes.filter((s) => (ids.length ? ids.includes(s.id) : true) && (s.type === 'line' || s.type === 'rect'));
+                    wallsFromShapes(pl, chosen);
+                  });
+                }}
+              >
+                Make walls from {ui.selection.kind === 'shape' ? 'the selected shapes' : 'all lines and rectangles'}
+              </button>
+              <p className="meta">Walls show in the 3D view with their height and thickness; doors and windows are cut into them.</p>
             </div>
 
             <div className="group">
