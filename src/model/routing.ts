@@ -1,5 +1,8 @@
 import type { Panel, Vec, Wire } from './types';
 import { isUs, stubOf, termKey, type Layout } from './geometry';
+import { assignLanes, bunchOf } from './lanes';
+import { simulate } from './sim';
+import { wirePotential } from './wirePotential';
 
 export interface Route {
   /** Full polyline from terminal A to terminal B, stubs included. */
@@ -115,6 +118,28 @@ export function computeRoutes(panel: Panel, layout: Layout): Map<string, Route> 
     else jobs.push({ wire, a, b, a1, b1, da: ta.dir, db: tb.dir });
   }
   if (!jobs.length) return routes;
+
+  // the wires of N and PE are bunched along the side the panel says (instead of being spread over the panel): each in a lane of its own
+  if (!isUs(panel)) {
+    const bunch = bunchOf(panel);
+    if (bunch.N !== 'off' || bunch.PE !== 'off') {
+      const sim = simulate(panel, layout, { live: false, autoTrip: false, tripped: [] });
+      for (const side of ['left', 'right'] as const) {
+        const group = jobs.filter((j) => {
+          const pot = wirePotential(panel, j.wire, sim.wires[j.wire.id]);
+          return (pot === 'N' && bunch.N === side) || (pot === 'PE' && bunch.PE === side);
+        });
+        if (!group.length) continue;
+        const lanes = assignLanes(layout, group.map((j) => ({ id: j.wire.id, a: j.a1, b: j.b1 })), side);
+        for (const j of group) {
+          const x = lanes.get(j.wire.id)!;
+          routes.set(j.wire.id, { pts: dedupe([j.a, j.a1, { x, y: j.a1.y }, { x, y: j.b1.y }, j.b1, j.b]), auto: true });
+          jobs.splice(jobs.indexOf(j), 1);
+        }
+      }
+      if (!jobs.length) return routes;
+    }
+  }
 
   // the grid: a line every STEP millimetres over the diagram, plus a line through every stub end
   const rb = layout.bounds;

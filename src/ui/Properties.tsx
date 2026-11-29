@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { bridgesOf, getDef, isLibraryDef, isShippedDef, optionList, POLE_CONFIG_LABELS, paramVisible, poleKinds } from '../model/defs';
 import { layoutPanel, sectionGeometry, termKey } from '../model/geometry';
 import { COMB_PHASES, combPins, rowLinkPairs } from '../model/comb';
@@ -10,6 +9,7 @@ import { evalShow } from '../model/expr';
 import type { InputMode, Item, Panel, ParamDef, ParamValue, TerminalRef, Wire } from '../model/types';
 import { RAIL_X0, seatOnRail } from '../model/geometry';
 import { addRail, addSection, removeComb, removeRowLink, updateComb, updateRowLink, autoWirePatch, duplicateItems, findSectionBar, findSectionPatch, hasSectionBusBar, setSectionPatch, removeSection, renameSection, setSectionWidth, setRailSection, setSectionBar, moveRail, LINKED_ITEM_MESSAGE, removeItems, removeRail, removeWires, rotateItem, setBridges, setInputMode, setRailLength, setUsPhases, setUsRows, toggleBridge, toggleSwitch, updateItem } from '../store/actions';
+import { bunchOf } from '../model/lanes';
 import { placeLinked, routeKind, unrouteAll } from '../model/wiring';
 import { selectActivePanel, useStore } from '../store/store';
 import { useDiagram } from './DiagramContext';
@@ -638,7 +638,7 @@ function SectionsEditor({ panel }: { panel: Panel }) {
 /** Wiring tools of a panel: remove all wires, route the N or PE wires side by side outside one side, place the floor plan devices. */
 function WiringTools({ panel }: { panel: Panel }) {
   const { mutate, notify } = useStore.getState();
-  const [side, setSide] = useState<'left' | 'right'>('left');
+  const bunch = bunchOf(panel);
   const linked = panel.items.filter((i) => i.link).length;
   return (
     <>
@@ -657,22 +657,34 @@ function WiringTools({ panel }: { panel: Panel }) {
           <Icon name="trash" size={15} /> Unroute all
         </button>
       </div>
-      <Field label="Route N and PE on the" hint="The neutral or earth wires run side by side in their own lanes along this side inside the enclosure">
-        <span className="seg small" role="group" aria-label="Side">
-          <button className={side === 'left' ? 'on' : ''} aria-pressed={side === 'left'} onClick={() => setSide('left')}>
-            Left
-          </button>
-          <button className={side === 'right' ? 'on' : ''} aria-pressed={side === 'right'} onClick={() => setSide('right')}>
-            Right
-          </button>
-        </span>
-      </Field>
+      {panel.region !== 'us' && (
+        <Field label="Bunch the wires" hint="The automatic router runs the wires of each type side by side, each in its own lane, along this side of the panel">
+          <span className="col gap-s">
+            {(['N', 'PE'] as const).map((kind) => (
+              <span key={kind} className="row gap-s">
+                <span className="meta" style={{ minWidth: 22 }}>
+                  {kind}
+                </span>
+                <span className="seg small" role="group" aria-label={`${kind} side`}>
+                  {(['off', 'left', 'right'] as const).map((v) => (
+                    <button key={v} className={bunch[kind] === v ? 'on' : ''} aria-pressed={bunch[kind] === v} onClick={() => mutate((d) => void (panelIn(d, panel.id).bunch = { ...panelIn(d, panel.id).bunch, [kind]: v }))}>
+                      {v === 'off' ? 'Off' : v === 'left' ? 'Left' : 'Right'}
+                    </button>
+                  ))}
+                </span>
+              </span>
+            ))}
+          </span>
+        </Field>
+      )}
       <div className="row gap-s">
         {(['N', 'PE'] as const).map((kind) => (
           <button
             key={kind}
             className="small"
+            title={`Connect the ${kind} ends of the floor plan devices to free spots on the ${kind} bars and fix the lanes of the ${kind} wires`}
             onClick={() => {
+              const side = bunch[kind] === 'off' ? (kind === 'N' ? 'left' : 'right') : bunch[kind];
               let r = { routed: 0, connected: 0, missing: 0 };
               mutate((d) => void (r = routeKind(panelIn(d, panel.id), kind, side)));
               const parts = [r.connected ? `connected ${r.connected} to the ${kind} bar` : '', r.routed ? `routed ${r.routed} on the ${side}` : '', r.missing ? `${r.missing} found no free spot on a ${kind} bar` : ''].filter(Boolean);

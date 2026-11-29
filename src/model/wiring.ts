@@ -1,6 +1,7 @@
 // Panel wiring operations: remove all wires, route the neutral or earth wires side by side outside one side of the enclosure, and
 // put the devices that come from the floor plan in a row above or below the enclosure.
 import { CABLE_W } from './cables';
+import { assignLanes } from './lanes';
 import { getDef } from './defs';
 import { layoutPanel, stubOf, termKey } from './geometry';
 import { connect } from './project';
@@ -73,19 +74,12 @@ export function routeKind(panel: Panel, kind: 'N' | 'PE', side: 'left' | 'right'
       return ta && tb ? { w, a: stubOf(ta), b: stubOf(tb) } : null;
     })
     .filter((x): x is NonNullable<typeof x> => !!x);
-  list.sort((p, q) => Math.abs(q.a.y - q.b.y) - Math.abs(p.a.y - p.b.y));
-  const n = list.length;
-  const e = layout.encl;
-  // the free strip between the edge of the enclosure and the devices on that side: the lanes go in there
-  const inside = [...layout.placed.values()].filter((p) => p.y >= e.y - 1 && p.y + p.h <= e.y + e.h + 1 && p.x >= e.x - 1 && p.x + p.w <= e.x + e.w + 1);
-  const free = side === 'left' ? Math.min(...inside.map((p) => p.x)) - e.x : e.x + e.w - Math.max(...inside.map((p) => p.x + p.w));
-  const strip = Number.isFinite(free) ? Math.max(0, free) : 0;
-  const pitch = Math.max(1.2, Math.min(3, (strip - 6) / Math.max(1, n - 1)));
-  list.forEach(({ w, a, b }, rank) => {
-    const off = 3 + rank * pitch; // the widest wire is the outermost, the nearest to the edge
-    const x = side === 'left' ? e.x + off : e.x + e.w - off;
+  const lanes = assignLanes(layout, list.map(({ w, a, b }) => ({ id: w.id, a, b })), side);
+  for (const { w, a, b } of list) {
+    const x = lanes.get(w.id)!;
     w.nodes = [{ x, y: a.y }, { x, y: b.y }];
-  });
+  }
+  const n = list.length;
   return { routed: n, connected, missing };
 }
 

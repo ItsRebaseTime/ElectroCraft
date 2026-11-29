@@ -230,3 +230,31 @@ describe('a lone cable', () => {
     expect(enc.w - right).toBeLessThan(40);
   });
 });
+
+describe('bunching', () => {
+  it('the automatic router runs N wires along the left and PE wires along the right, each in its own lane', () => {
+    const { panel, loads } = rig(3);
+    const sup = panel.items[0];
+    for (const id of loads) {
+      const l = panel.items.find((i) => i.id === id)!;
+      connect(panel, [sup, 'N'], [l, 'N']);
+      connect(panel, [sup, 'PE'], [l, 'PE']);
+      connect(panel, [sup, 'L1'], [l, 'L1']);
+    }
+    placeLinked(panel, 'bottom');
+    const layout = layoutPanel(panel);
+    const e = layout.encl;
+    const routes = computeRoutes(panel, layout);
+    const laneX = (terminal: string) => panel.wires.filter((w) => w.to.terminal === terminal).map((w) => routes.get(w.id)!.pts.map((p) => p.x)).map((xs) => (terminal === 'N' ? Math.min(...xs) : Math.max(...xs)));
+    const n = laneX('N');
+    const pe = laneX('PE');
+    for (const x of n) expect(x - e.x).toBeLessThan(25);
+    for (const x of pe) expect(e.x + e.w - x).toBeLessThan(25);
+    expect(new Set(n).size).toBe(3);
+    // switched off, they are routed freely again
+    panel.bunch = { N: 'off', PE: 'off' };
+    const free = computeRoutes(panel, layoutPanel(panel));
+    const nw = panel.wires.find((w) => w.to.terminal === 'N')!;
+    expect(free.get(nw.id)!.pts).not.toEqual(routes.get(nw.id)!.pts);
+  });
+});

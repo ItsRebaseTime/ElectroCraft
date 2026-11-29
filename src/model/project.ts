@@ -138,6 +138,7 @@ export function parseProject(text: string): ParseResult {
       notes: typeof rp?.notes === 'string' ? rp.notes : '',
       region: rp?.region === 'us' ? 'us' : 'eu',
       usPhases: rp?.usPhases === 3 ? 3 : 2,
+      ...(rp?.bunch && typeof rp.bunch === 'object' ? { bunch: Object.fromEntries((['N', 'PE'] as const).filter((k) => ['left', 'right', 'off'].includes(String((rp.bunch as Record<string, unknown>)[k]))).map((k) => [k, (rp.bunch as Record<string, string>)[k]])) } : {}),
       rails: Array.isArray(rp?.rails) && rp.rails.length ? rp.rails.map((r) => ({ id: String(r.id ?? uid('r')), modules: Math.max(1, Number(r.modules) || 12), ...(typeof r.section === 'string' ? { section: r.section } : {}), ...(r.kind === 'plate' ? { kind: 'plate' as const } : {}) })) : [createRail()],
       sections: sanitizeSections(rp?.sections),
       items: [],

@@ -476,6 +476,8 @@ export interface Panel {
   region?: 'eu' | 'us';
   /** US bus: 2 = split-phase, 3 = three-phase (phases alternate by row). */
   usPhases?: 2 | 3;
+  /** EU: on which side of the panel the automatic router bunches the wires of a type (N, PE); missing = N left and PE right, `off` = spread. */
+  bunch?: Partial<Record<'N' | 'PE', 'left' | 'right' | 'off'>>;
 }
 
 export interface ProjectSettings {
