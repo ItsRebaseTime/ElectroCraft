@@ -1,7 +1,9 @@
 // Panel wiring operations: remove all wires, route the neutral or earth wires side by side outside one side of the enclosure, and
 // put the devices that come from the floor plan in a row above or below the enclosure.
 import { CABLE_W } from './cables';
+import { getDef } from './defs';
 import { layoutPanel, stubOf, termKey } from './geometry';
+import { connect } from './project';
 import { simulate } from './sim';
 import type { Panel } from './types';
 
@@ -13,12 +15,54 @@ export function unrouteAll(panel: Panel): number {
 }
 
 /**
+ * Connect the neutral (`N`) or earth (`PE`) wire ends of the floor plan devices that have no wire yet to free spots on the bars of
+ * that kind: the bars along the top or bottom edge of the panel first (on the side the cable comes from if it has room), then other
+ * bars. Every end takes the nearest free spot. Returns how many were connected and how many found no spot.
+ */
+export function connectKind(panel: Panel, kind: 'N' | 'PE'): { connected: number; missing: number } {
+  const layout = layoutPanel(panel);
+  const used = new Set<string>();
+  for (const w of panel.wires) {
+    used.add(termKey(w.from.item, w.from.terminal));
+    used.add(termKey(w.to.item, w.to.terminal));
+  }
+  const bars = panel.items.filter((i) => getDef(i.defId)?.role === 'bus' && i.params.role === kind && layout.placed.get(i.id));
+  // the free spots of each bar
+  const spots = bars.map((bar) => ({ bar, edge: bar.bar?.edge ?? null, free: layout.placed.get(bar.id)!.terminals.filter((t) => !used.has(termKey(bar.id, t.id))) }));
+  const ends = panel.items
+    .filter((i) => i.link)
+    .map((i) => ({ item: i, t: layout.terminals.get(termKey(i.id, kind)), cable: layout.cables.find((c) => c.item === i.id) }))
+    .filter((e) => e.t && !used.has(termKey(e.item.id, kind)))
+    .sort((p, q) => p.t!.x - q.t!.x);
+  let connected = 0;
+  let missing = 0;
+  for (const e of ends) {
+    const side = e.cable?.side ?? null;
+    // bars on the edge the cable comes from, then the other section bars, then bars on the rails
+    const rank = (s: (typeof spots)[number]) => (s.edge && s.edge === side ? 0 : s.edge ? 1 : 2);
+    const candidates = spots.filter((s) => s.free.length).sort((p, q) => rank(p) - rank(q));
+    const pick = candidates[0];
+    if (!pick) {
+      missing++;
+      continue;
+    }
+    // the nearest free spot of that bar
+    pick.free.sort((p, q) => Math.abs(p.x - e.t!.x) - Math.abs(q.x - e.t!.x));
+    const spot = pick.free.shift()!;
+    connect(panel, [e.item, kind], [pick.bar, spot.id]);
+    connected++;
+  }
+  return { connected, missing };
+}
+
+/**
  * Route all wires of one kind (neutral or earth, by the conductor they carry) next to each other along the left or right side of the
  * enclosure: each leaves its terminal, runs sideways to its own lane outside the enclosure, along it, and back to its other terminal.
- * Wires that span more of the panel get the lanes farther out, so the lanes do not cross. The cables of floor plan devices keep
- * their bundled entry. Returns the number of wires routed.
+ * Wires that span more of the panel get the lanes farther out, so the lanes do not cross. The wire ends of floor plan devices that
+ * have no wire yet are connected to free spots on the bars first. Returns the numbers of wires routed, connected and without a spot.
  */
-export function routeKind(panel: Panel, kind: 'N' | 'PE', side: 'left' | 'right'): number {
+export function routeKind(panel: Panel, kind: 'N' | 'PE', side: 'left' | 'right'): { routed: number; connected: number; missing: number } {
+  const { connected, missing } = connectKind(panel, kind);
   const layout = layoutPanel(panel);
   const sim = simulate(panel, layout, { live: false, autoTrip: false, tripped: [] });
   const list = panel.wires
@@ -37,7 +81,7 @@ export function routeKind(panel: Panel, kind: 'N' | 'PE', side: 'left' | 'right'
     const x = side === 'left' ? e.x - off : e.x + e.w + off;
     w.nodes = [{ x, y: a.y }, { x, y: b.y }];
   });
-  return n;
+  return { routed: n, connected, missing };
 }
 
 /**

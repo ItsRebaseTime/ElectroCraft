@@ -673,9 +673,10 @@ function WiringTools({ panel }: { panel: Panel }) {
             key={kind}
             className="small"
             onClick={() => {
-              let n = 0;
-              mutate((d) => void (n = routeKind(panelIn(d, panel.id), kind, side)));
-              notify(n ? `Routed ${n} ${kind} wire${n === 1 ? '' : 's'} on the ${side}.` : `There are no ${kind} wires to route.`, n ? undefined : 'error');
+              let r = { routed: 0, connected: 0, missing: 0 };
+              mutate((d) => void (r = routeKind(panelIn(d, panel.id), kind, side)));
+              const parts = [r.connected ? `connected ${r.connected} to the ${kind} bar` : '', r.routed ? `routed ${r.routed} on the ${side}` : '', r.missing ? `${r.missing} found no free spot on a ${kind} bar` : ''].filter(Boolean);
+              notify(parts.length ? `${kind}: ${parts.join(', ')}.` : `There are no ${kind} wires to route.`, r.missing || !parts.length ? 'error' : undefined);
             }}
           >
             Auto-route {kind}

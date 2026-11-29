@@ -114,13 +114,34 @@ describe('wiring tools', () => {
     connect(panel, [sup, 'N'], [l, 'N']);
     connect(panel, [sup, 'N'], [l2, 'N']);
     connect(panel, [sup, 'L1'], [q, 'T0']);
-    expect(routeKind(panel, 'N', 'right')).toBe(2);
+    expect(routeKind(panel, 'N', 'right').routed).toBe(2);
     const enc = layoutPanel(panel).encl;
     const lanes = panel.wires.filter((w) => w.nodes).map((w) => w.nodes![0].x);
     expect(lanes.length).toBe(2);
     for (const x of lanes) expect(x).toBeGreaterThan(enc.x + enc.w);
     expect(new Set(lanes).size).toBe(2);
     expect(panel.wires.find((w) => w.from.terminal === 'L1')!.nodes).toBeNull();
-    expect(routeKind(panel, 'PE', 'left')).toBe(0);
+    expect(routeKind(panel, 'PE', 'left').routed).toBe(0);
+  });
+
+  it('the N and PE ends of floor plan devices are connected to free spots on the bus bars', () => {
+    const { panel, loads } = rig(3);
+    const nBar = createItem('bus', { x: 0, y: 0, params: { role: 'N' }, poleConfig: '1P' });
+    const peBar = createItem('bus', { x: 0, y: 0, params: { role: 'PE' }, poleConfig: '1P' });
+    nBar.bar = { section: 'main', edge: 'bottom' };
+    peBar.bar = { section: 'main', edge: 'top' };
+    panel.items.push(nBar, peBar);
+    placeLinked(panel, 'bottom');
+    const r = routeKind(panel, 'N', 'left');
+    expect(r.connected).toBe(3);
+    expect(r.missing).toBe(0);
+    const wires = panel.wires.filter((w) => w.to.item === nBar.id);
+    expect(wires.length).toBe(3);
+    // each took a spot of its own on the bar, and the loads' N ends are the other ends
+    expect(new Set(wires.map((w) => w.to.terminal)).size).toBe(3);
+    for (const w of wires) expect(loads).toContain(w.from.item);
+    expect(routeKind(panel, 'N', 'left').connected).toBe(0); // nothing left to connect
+    expect(routeKind(panel, 'PE', 'left').connected).toBe(3);
+    expect(panel.wires.filter((w) => w.to.item === peBar.id).length).toBe(3);
   });
 });
