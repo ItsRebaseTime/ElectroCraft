@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 3,
   "modules": [
     {
       "id": "us_neutral_bar",
@@ -22,19 +22,194 @@
           "label": "Terminals"
         },
         "params": [],
-        "svg": [
-          "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 16\" width=\"10\" height=\"16\">",
-          "  <!-- US load center art. data-show flags: side-left / side-right (which column the breaker is in), on, tripped,",
-          "       and the device parameters (type==GFCI ...). Terminals marked data-terminal are mirrored for the right column. -->",
-          "  <g data-scope=\"pole\" data-layer=\"body\">",
-          "    <rect x=\"0.2\" y=\"0.2\" width=\"9.6\" height=\"15.6\" rx=\"0.8\" fill=\"#d6dbe0\" stroke=\"#6b7480\" stroke-width=\"0.4\"/>",
-          "    <circle data-terminal=\"term\" data-dir=\"down\" cx=\"5\" cy=\"11\" r=\"2.7\" fill=\"#8f99a4\" stroke=\"#4c5560\" stroke-width=\"0.5\"/><path d=\"M3.38 11h3.24\" stroke=\"#3b444d\" stroke-width=\"0.7\"/>",
-          "  </g>",
-          "  <g data-layer=\"label\">",
-          "    <text x=\"0\" y=\"5.4\" font-size=\"3.4\" text-anchor=\"middle\" fill=\"#2a3138\" font-family=\"Helvetica, Arial, sans-serif\" data-center-x=\"true\" font-weight=\"bold\">NEUTRAL</text>",
-          "  </g>",
-          "</svg>"
-        ]
+        "art": {
+          "tile": {
+            "w": 10,
+            "h": 16
+          },
+          "configs": {
+            "default": {
+              "w": 80,
+              "h": 16,
+              "d": 30,
+              "front": {
+                "points": [
+                  {
+                    "x": 1.6,
+                    "y": 0
+                  },
+                  {
+                    "x": 78.4,
+                    "y": 0,
+                    "arc": -1
+                  },
+                  {
+                    "x": 80,
+                    "y": 1.6
+                  },
+                  {
+                    "x": 80,
+                    "y": 14.4,
+                    "arc": -1
+                  },
+                  {
+                    "x": 78.4,
+                    "y": 16
+                  },
+                  {
+                    "x": 1.6,
+                    "y": 16,
+                    "arc": -1
+                  },
+                  {
+                    "x": 0,
+                    "y": 14.4
+                  },
+                  {
+                    "x": 0,
+                    "y": 1.6,
+                    "arc": -1
+                  }
+                ]
+              },
+              "left": {
+                "points": [
+                  {
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "x": 30,
+                    "y": 0
+                  },
+                  {
+                    "x": 30,
+                    "y": 16
+                  },
+                  {
+                    "x": 0,
+                    "y": 16
+                  }
+                ]
+              },
+              "top": {
+                "points": [
+                  {
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "x": 80,
+                    "y": 0
+                  },
+                  {
+                    "x": 80,
+                    "y": 30
+                  },
+                  {
+                    "x": 0,
+                    "y": 30
+                  }
+                ]
+              }
+            }
+          },
+          "faces": {
+            "front": {
+              "fill": "#d6dbe0",
+              "stroke": "#6b7480",
+              "strokeWidth": 0.6,
+              "shapes": [
+                {
+                  "id": "s1",
+                  "name": "Terminal",
+                  "kind": "terminal",
+                  "x": 5,
+                  "y": 11,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 2.7,
+                  "fill": "#8f99a4",
+                  "stroke": "#4c5560",
+                  "strokeWidth": 0.5,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": "",
+                  "terminal": {
+                    "name": "term",
+                    "dir": "down",
+                    "label": "",
+                    "net": ""
+                  }
+                },
+                {
+                  "id": "s2",
+                  "name": "Text",
+                  "kind": "text",
+                  "x": 5,
+                  "y": 5.4,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "#2a3138",
+                  "stroke": "none",
+                  "strokeWidth": 0.6,
+                  "opacity": 1,
+                  "text": "NEUTRAL",
+                  "fontSize": 3.4,
+                  "anchor": "middle",
+                  "bold": true,
+                  "rotate": 0,
+                  "repeat": "stretch",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                }
+              ]
+            },
+            "back": {
+              "fill": "#d6dbe0",
+              "stroke": "#abafb3",
+              "strokeWidth": 0.3,
+              "shapes": []
+            },
+            "left": {
+              "fill": "#d6dbe0",
+              "stroke": "#abafb3",
+              "strokeWidth": 0.3,
+              "shapes": []
+            },
+            "right": {
+              "fill": "#d6dbe0",
+              "stroke": "#abafb3",
+              "strokeWidth": 0.3,
+              "shapes": []
+            },
+            "top": {
+              "fill": "#d6dbe0",
+              "stroke": "#abafb3",
+              "strokeWidth": 0.3,
+              "shapes": []
+            },
+            "bottom": {
+              "fill": "#d6dbe0",
+              "stroke": "#abafb3",
+              "strokeWidth": 0.3,
+              "shapes": []
+            }
+          }
+        }
       }
     }
   ]

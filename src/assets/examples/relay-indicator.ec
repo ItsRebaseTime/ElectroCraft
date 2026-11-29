@@ -367,277 +367,1847 @@
       "name": "Control relay (indicator)",
       "description": "Coil A1/A2 operates one changeover contact. The lamp on the face lights while the coil is energised.",
       "designation": "K",
-      "widthModules": 2,
-      "heightMm": 90,
-      "color": "#e6eaef",
-      "stroke": "#69747f",
-      "rating": {
-        "In": 10,
-        "Un": 230
-      },
-      "behaviour": "isolated",
-      "switchable": false,
-      "trips": false,
-      "switches": [
-        {
-          "id": "kcont",
-          "name": "K",
-          "no": [
-            "T0_1",
-            "B0_1"
+      "device": {
+        "category": "custom",
+        "role": "module",
+        "icon": "module",
+        "mount": "din",
+        "poleMode": "none",
+        "params": [
+          {
+            "key": "In",
+            "label": "Rated current",
+            "type": "number",
+            "unit": "A",
+            "min": 0,
+            "max": 1000,
+            "step": 1,
+            "default": 10,
+            "group": "rating"
+          },
+          {
+            "key": "Un",
+            "label": "Rated voltage",
+            "type": "number",
+            "unit": "V",
+            "min": 0,
+            "max": 1500,
+            "step": 1,
+            "default": 230,
+            "group": "rating"
+          }
+        ],
+        "stateful": false,
+        "tripsOnOverload": false,
+        "summary": "{In}A",
+        "module": {
+          "groups": [],
+          "switches": [
+            {
+              "id": "kcont",
+              "name": "K",
+              "no": [
+                "T0_1",
+                "B0_1"
+              ],
+              "nc": [
+                "T0_1",
+                "B0_2"
+              ]
+            }
           ],
-          "nc": [
-            "T0_1",
-            "B0_2"
-          ],
-          "visible": false,
-          "x": 18,
-          "y": 50
-        }
-      ],
-      "inputs": [
-        {
-          "id": "kcoil",
-          "name": "COIL",
-          "terminal": "T0_0",
-          "ref": "B0_0",
-          "mode": "momentary",
-          "targets": [
-            "kcont"
+          "inputs": [
+            {
+              "id": "kcoil",
+              "name": "COIL",
+              "terminal": "T0_0",
+              "ref": "B0_0",
+              "mode": "momentary",
+              "targets": [
+                "kcont"
+              ]
+            }
           ]
+        },
+        "art": {
+          "tile": {
+            "w": 36,
+            "h": 90
+          },
+          "configs": {
+            "default": {
+              "w": 36,
+              "h": 90,
+              "d": 65,
+              "front": {
+                "points": [
+                  {
+                    "x": 1.6,
+                    "y": 0
+                  },
+                  {
+                    "x": 34.4,
+                    "y": 0,
+                    "arc": -1
+                  },
+                  {
+                    "x": 36,
+                    "y": 1.6
+                  },
+                  {
+                    "x": 36,
+                    "y": 88.4,
+                    "arc": -1
+                  },
+                  {
+                    "x": 34.4,
+                    "y": 90
+                  },
+                  {
+                    "x": 1.6,
+                    "y": 90,
+                    "arc": -1
+                  },
+                  {
+                    "x": 0,
+                    "y": 88.4
+                  },
+                  {
+                    "x": 0,
+                    "y": 1.6,
+                    "arc": -1
+                  }
+                ]
+              },
+              "top": {
+                "points": [
+                  {
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "x": 36,
+                    "y": 0
+                  },
+                  {
+                    "x": 36,
+                    "y": 65
+                  },
+                  {
+                    "x": 0,
+                    "y": 65
+                  }
+                ]
+              },
+              "left": {
+                "points": [
+                  {
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "x": 43,
+                    "y": 0
+                  },
+                  {
+                    "x": 43,
+                    "y": 22.5
+                  },
+                  {
+                    "x": 63.8,
+                    "y": 22.5,
+                    "arc": -1
+                  },
+                  {
+                    "x": 65,
+                    "y": 23.7
+                  },
+                  {
+                    "x": 65,
+                    "y": 66.3,
+                    "arc": -1
+                  },
+                  {
+                    "x": 63.8,
+                    "y": 67.5
+                  },
+                  {
+                    "x": 43,
+                    "y": 67.5
+                  },
+                  {
+                    "x": 43,
+                    "y": 90
+                  },
+                  {
+                    "x": 0,
+                    "y": 90
+                  },
+                  {
+                    "x": 0,
+                    "y": 62.5
+                  },
+                  {
+                    "x": 7.5,
+                    "y": 62.5
+                  },
+                  {
+                    "x": 7.5,
+                    "y": 27.5
+                  },
+                  {
+                    "x": 0,
+                    "y": 27.5
+                  }
+                ]
+              }
+            }
+          },
+          "faces": {
+            "front": {
+              "fill": "#e6eaef",
+              "stroke": "#69747f",
+              "strokeWidth": 0.6,
+              "shapes": [
+                {
+                  "id": "s1",
+                  "name": "Text",
+                  "kind": "text",
+                  "x": 18,
+                  "y": 30,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "#1f2630",
+                  "stroke": "none",
+                  "strokeWidth": 0.6,
+                  "opacity": 1,
+                  "text": "K",
+                  "fontSize": 8,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "s2",
+                  "name": "Circle",
+                  "kind": "circle",
+                  "x": 18,
+                  "y": 46,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 3,
+                  "fill": "#7a8794",
+                  "stroke": "#14631f",
+                  "strokeWidth": 0.3,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "!in-kcoil",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "s3",
+                  "name": "Circle",
+                  "kind": "circle",
+                  "x": 18,
+                  "y": 46,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 3,
+                  "fill": "#2fbf4f",
+                  "stroke": "#14631f",
+                  "strokeWidth": 0.3,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "in-kcoil",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "s4",
+                  "name": "Terminal",
+                  "kind": "terminal",
+                  "x": 9,
+                  "y": 6,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 3,
+                  "fill": "#9aa4af",
+                  "stroke": "#4c5560",
+                  "strokeWidth": 0.5,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": "",
+                  "terminal": {
+                    "name": "T0_0",
+                    "dir": "up",
+                    "label": "A1",
+                    "net": ""
+                  }
+                },
+                {
+                  "id": "s5",
+                  "name": "Text",
+                  "kind": "text",
+                  "x": 9,
+                  "y": 11.9,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "#2a3138",
+                  "stroke": "none",
+                  "strokeWidth": 0.6,
+                  "opacity": 1,
+                  "text": "A1",
+                  "fontSize": 2.5,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "s6",
+                  "name": "Terminal",
+                  "kind": "terminal",
+                  "x": 27,
+                  "y": 6,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 3,
+                  "fill": "#9aa4af",
+                  "stroke": "#4c5560",
+                  "strokeWidth": 0.5,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": "",
+                  "terminal": {
+                    "name": "T0_1",
+                    "dir": "up",
+                    "label": "11",
+                    "net": ""
+                  }
+                },
+                {
+                  "id": "s7",
+                  "name": "Text",
+                  "kind": "text",
+                  "x": 27,
+                  "y": 11.9,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "#2a3138",
+                  "stroke": "none",
+                  "strokeWidth": 0.6,
+                  "opacity": 1,
+                  "text": "11",
+                  "fontSize": 2.5,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "s8",
+                  "name": "Terminal",
+                  "kind": "terminal",
+                  "x": 6,
+                  "y": 84,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 3,
+                  "fill": "#9aa4af",
+                  "stroke": "#4c5560",
+                  "strokeWidth": 0.5,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": "",
+                  "terminal": {
+                    "name": "B0_0",
+                    "dir": "down",
+                    "label": "A2",
+                    "net": ""
+                  }
+                },
+                {
+                  "id": "s9",
+                  "name": "Text",
+                  "kind": "text",
+                  "x": 6,
+                  "y": 79.9,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "#2a3138",
+                  "stroke": "none",
+                  "strokeWidth": 0.6,
+                  "opacity": 1,
+                  "text": "A2",
+                  "fontSize": 2.5,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "s10",
+                  "name": "Terminal",
+                  "kind": "terminal",
+                  "x": 18,
+                  "y": 84,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 3,
+                  "fill": "#9aa4af",
+                  "stroke": "#4c5560",
+                  "strokeWidth": 0.5,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": "",
+                  "terminal": {
+                    "name": "B0_1",
+                    "dir": "down",
+                    "label": "14",
+                    "net": ""
+                  }
+                },
+                {
+                  "id": "s11",
+                  "name": "Text",
+                  "kind": "text",
+                  "x": 18,
+                  "y": 79.9,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "#2a3138",
+                  "stroke": "none",
+                  "strokeWidth": 0.6,
+                  "opacity": 1,
+                  "text": "14",
+                  "fontSize": 2.5,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "s12",
+                  "name": "Terminal",
+                  "kind": "terminal",
+                  "x": 30,
+                  "y": 84,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 3,
+                  "fill": "#9aa4af",
+                  "stroke": "#4c5560",
+                  "strokeWidth": 0.5,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": "",
+                  "terminal": {
+                    "name": "B0_2",
+                    "dir": "down",
+                    "label": "12",
+                    "net": ""
+                  }
+                },
+                {
+                  "id": "s13",
+                  "name": "Text",
+                  "kind": "text",
+                  "x": 30,
+                  "y": 79.9,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "#2a3138",
+                  "stroke": "none",
+                  "strokeWidth": 0.6,
+                  "opacity": 1,
+                  "text": "12",
+                  "fontSize": 2.5,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                }
+              ]
+            },
+            "back": {
+              "fill": "#e6eaef",
+              "stroke": "#b8bbbf",
+              "strokeWidth": 0.3,
+              "shapes": [
+                {
+                  "id": "t1",
+                  "name": "Rect",
+                  "kind": "rect",
+                  "x": 0,
+                  "y": 27.5,
+                  "w": 36,
+                  "points": [],
+                  "h": 35,
+                  "r": 0,
+                  "fill": "#b3b7ba",
+                  "stroke": "none",
+                  "strokeWidth": 0,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "t2",
+                  "name": "Rect",
+                  "kind": "rect",
+                  "x": 6.4799999999999995,
+                  "y": 77,
+                  "w": 23.04,
+                  "points": [],
+                  "h": 8,
+                  "r": 1,
+                  "fill": "#9ca3af",
+                  "stroke": "none",
+                  "strokeWidth": 0,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "t3",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 0,
+                  "y": 27.5,
+                  "w": 36,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#68696c",
+                  "strokeWidth": 0.35,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "t4",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 0,
+                  "y": 62.5,
+                  "w": 36,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#68696c",
+                  "strokeWidth": 0.35,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                }
+              ]
+            },
+            "left": {
+              "fill": "#e6eaef",
+              "stroke": "#b8bbbf",
+              "strokeWidth": 0.3,
+              "shapes": [
+                {
+                  "id": "t5",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 43,
+                  "y": 22.5,
+                  "w": 0,
+                  "points": [],
+                  "h": 45,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#b3b7ba",
+                  "strokeWidth": 0.35,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "t6",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 43,
+                  "y": 22.5,
+                  "w": 22,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#b3b7ba",
+                  "strokeWidth": 0.35,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "t7",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 43,
+                  "y": 67.5,
+                  "w": 22,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#b3b7ba",
+                  "strokeWidth": 0.35,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                }
+              ]
+            },
+            "right": {
+              "fill": "#e6eaef",
+              "stroke": "#b8bbbf",
+              "strokeWidth": 0.3,
+              "shapes": [
+                {
+                  "id": "rt5",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 22,
+                  "y": 22.5,
+                  "w": 0,
+                  "points": [],
+                  "h": 45,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#b3b7ba",
+                  "strokeWidth": 0.35,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "rt6",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 22,
+                  "y": 22.5,
+                  "w": -22,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#b3b7ba",
+                  "strokeWidth": 0.35,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "rt7",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 22,
+                  "y": 67.5,
+                  "w": -22,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#b3b7ba",
+                  "strokeWidth": 0.35,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                }
+              ]
+            },
+            "top": {
+              "fill": "#e6eaef",
+              "stroke": "#b8bbbf",
+              "strokeWidth": 0.3,
+              "shapes": [
+                {
+                  "id": "t8",
+                  "name": "Circle",
+                  "kind": "circle",
+                  "x": 18,
+                  "y": 41.349999999999994,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 2.7,
+                  "fill": "#68696c",
+                  "stroke": "none",
+                  "strokeWidth": 0,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "t9",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 16.11,
+                  "y": 41.349999999999994,
+                  "w": 3.780000000000001,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#ffffff",
+                  "strokeWidth": 0.5,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                }
+              ]
+            },
+            "bottom": {
+              "fill": "#e6eaef",
+              "stroke": "#b8bbbf",
+              "strokeWidth": 0.3,
+              "shapes": [
+                {
+                  "id": "t10",
+                  "name": "Circle",
+                  "kind": "circle",
+                  "x": 18,
+                  "y": 23.650000000000002,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 2.7,
+                  "fill": "#68696c",
+                  "stroke": "none",
+                  "strokeWidth": 0,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "t11",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 16.11,
+                  "y": 23.650000000000002,
+                  "w": 3.780000000000001,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#ffffff",
+                  "strokeWidth": 0.5,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                }
+              ]
+            }
+          }
         }
-      ],
-      "top": {
-        "rows": 1,
-        "cols": 2
-      },
-      "bottom": {
-        "rows": 1,
-        "cols": 3
-      },
-      "terminals": [
-        {
-          "id": "T0_0",
-          "side": "top",
-          "row": 0,
-          "col": 0,
-          "label": "A1",
-          "net": "solo:T0_0"
-        },
-        {
-          "id": "T0_1",
-          "side": "top",
-          "row": 0,
-          "col": 1,
-          "label": "11",
-          "net": "solo:T0_1"
-        },
-        {
-          "id": "B0_0",
-          "side": "bottom",
-          "row": 0,
-          "col": 0,
-          "label": "A2",
-          "net": "solo:B0_0"
-        },
-        {
-          "id": "B0_1",
-          "side": "bottom",
-          "row": 0,
-          "col": 1,
-          "label": "14",
-          "net": "solo:B0_1"
-        },
-        {
-          "id": "B0_2",
-          "side": "bottom",
-          "row": 0,
-          "col": 2,
-          "label": "12",
-          "net": "solo:B0_2"
-        }
-      ],
-      "shapes": [
-        {
-          "id": "spvuozi8",
-          "name": "Title",
-          "type": "text",
-          "x": 18,
-          "y": 30,
-          "w": 10,
-          "h": 8,
-          "r": 4,
-          "rx": 0.8,
-          "fill": "#1f2630",
-          "stroke": "none",
-          "strokeWidth": 0.3,
-          "opacity": 1,
-          "text": "K",
-          "fontSize": 8,
-          "show": "always"
-        },
-        {
-          "id": "s0l5d3kx",
-          "name": "Coil lamp",
-          "type": "circle",
-          "x": 18,
-          "y": 46,
-          "w": 10,
-          "h": 8,
-          "r": 3,
-          "rx": 0.8,
-          "fill": "#7a8794",
-          "stroke": "#14631f",
-          "strokeWidth": 0.3,
-          "opacity": 1,
-          "text": "",
-          "fontSize": 4,
-          "show": "always",
-          "activeWhen": "in:kcoil",
-          "activeFill": "#2fbf4f"
-        }
-      ]
+      }
     },
     {
       "id": "mod-hsqbsa7",
       "name": "Impulse relay",
       "description": "Each pulse on A1/A2 toggles the contact 11-14 (latching)",
       "designation": "K",
-      "widthModules": 2,
-      "heightMm": 90,
-      "color": "#e6eaef",
-      "stroke": "#69747f",
-      "rating": {
-        "In": 10,
-        "Un": 230
-      },
-      "behaviour": "isolated",
-      "switchable": false,
-      "trips": false,
-      "switches": [
-        {
-          "id": "kimp",
-          "name": "K",
-          "no": [
-            "T0_1",
-            "B0_1"
+      "device": {
+        "category": "custom",
+        "role": "module",
+        "icon": "module",
+        "mount": "din",
+        "poleMode": "none",
+        "params": [
+          {
+            "key": "In",
+            "label": "Rated current",
+            "type": "number",
+            "unit": "A",
+            "min": 0,
+            "max": 1000,
+            "step": 1,
+            "default": 10,
+            "group": "rating"
+          },
+          {
+            "key": "Un",
+            "label": "Rated voltage",
+            "type": "number",
+            "unit": "V",
+            "min": 0,
+            "max": 1500,
+            "step": 1,
+            "default": 230,
+            "group": "rating"
+          }
+        ],
+        "stateful": false,
+        "tripsOnOverload": false,
+        "summary": "{In}A",
+        "module": {
+          "groups": [],
+          "switches": [
+            {
+              "id": "kimp",
+              "name": "K",
+              "no": [
+                "T0_1",
+                "B0_1"
+              ],
+              "nc": []
+            }
           ],
-          "nc": [],
-          "visible": false,
-          "x": 18,
-          "y": 50
-        }
-      ],
-      "inputs": [
-        {
-          "id": "kcoil",
-          "name": "PULSE",
-          "terminal": "T0_0",
-          "ref": "B0_0",
-          "mode": "toggle",
-          "targets": [
-            "kimp"
+          "inputs": [
+            {
+              "id": "kcoil",
+              "name": "PULSE",
+              "terminal": "T0_0",
+              "ref": "B0_0",
+              "mode": "toggle",
+              "targets": [
+                "kimp"
+              ]
+            }
           ]
+        },
+        "art": {
+          "tile": {
+            "w": 36,
+            "h": 90
+          },
+          "configs": {
+            "default": {
+              "w": 36,
+              "h": 90,
+              "d": 65,
+              "front": {
+                "points": [
+                  {
+                    "x": 1.6,
+                    "y": 0
+                  },
+                  {
+                    "x": 34.4,
+                    "y": 0,
+                    "arc": -1
+                  },
+                  {
+                    "x": 36,
+                    "y": 1.6
+                  },
+                  {
+                    "x": 36,
+                    "y": 88.4,
+                    "arc": -1
+                  },
+                  {
+                    "x": 34.4,
+                    "y": 90
+                  },
+                  {
+                    "x": 1.6,
+                    "y": 90,
+                    "arc": -1
+                  },
+                  {
+                    "x": 0,
+                    "y": 88.4
+                  },
+                  {
+                    "x": 0,
+                    "y": 1.6,
+                    "arc": -1
+                  }
+                ]
+              },
+              "top": {
+                "points": [
+                  {
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "x": 36,
+                    "y": 0
+                  },
+                  {
+                    "x": 36,
+                    "y": 65
+                  },
+                  {
+                    "x": 0,
+                    "y": 65
+                  }
+                ]
+              },
+              "left": {
+                "points": [
+                  {
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "x": 43,
+                    "y": 0
+                  },
+                  {
+                    "x": 43,
+                    "y": 22.5
+                  },
+                  {
+                    "x": 63.8,
+                    "y": 22.5,
+                    "arc": -1
+                  },
+                  {
+                    "x": 65,
+                    "y": 23.7
+                  },
+                  {
+                    "x": 65,
+                    "y": 66.3,
+                    "arc": -1
+                  },
+                  {
+                    "x": 63.8,
+                    "y": 67.5
+                  },
+                  {
+                    "x": 43,
+                    "y": 67.5
+                  },
+                  {
+                    "x": 43,
+                    "y": 90
+                  },
+                  {
+                    "x": 0,
+                    "y": 90
+                  },
+                  {
+                    "x": 0,
+                    "y": 62.5
+                  },
+                  {
+                    "x": 7.5,
+                    "y": 62.5
+                  },
+                  {
+                    "x": 7.5,
+                    "y": 27.5
+                  },
+                  {
+                    "x": 0,
+                    "y": 27.5
+                  }
+                ]
+              }
+            }
+          },
+          "faces": {
+            "front": {
+              "fill": "#e6eaef",
+              "stroke": "#69747f",
+              "strokeWidth": 0.6,
+              "shapes": [
+                {
+                  "id": "s1",
+                  "name": "Text",
+                  "kind": "text",
+                  "x": 18,
+                  "y": 30,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "#1f2630",
+                  "stroke": "none",
+                  "strokeWidth": 0.6,
+                  "opacity": 1,
+                  "text": "IMPULSE",
+                  "fontSize": 5,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "s2",
+                  "name": "Circle",
+                  "kind": "circle",
+                  "x": 18,
+                  "y": 46,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 3,
+                  "fill": "#d9a83f",
+                  "stroke": "#7a5a10",
+                  "strokeWidth": 0.3,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "sw-kimp",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "s3",
+                  "name": "Circle",
+                  "kind": "circle",
+                  "x": 18,
+                  "y": 46,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 3,
+                  "fill": "#7a8794",
+                  "stroke": "#4c5560",
+                  "strokeWidth": 0.3,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "!sw-kimp",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "s4",
+                  "name": "Terminal",
+                  "kind": "terminal",
+                  "x": 9,
+                  "y": 6,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 3,
+                  "fill": "#9aa4af",
+                  "stroke": "#4c5560",
+                  "strokeWidth": 0.5,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": "",
+                  "terminal": {
+                    "name": "T0_0",
+                    "dir": "up",
+                    "label": "A1",
+                    "net": ""
+                  }
+                },
+                {
+                  "id": "s5",
+                  "name": "Text",
+                  "kind": "text",
+                  "x": 9,
+                  "y": 11.9,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "#2a3138",
+                  "stroke": "none",
+                  "strokeWidth": 0.6,
+                  "opacity": 1,
+                  "text": "A1",
+                  "fontSize": 2.5,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "s6",
+                  "name": "Terminal",
+                  "kind": "terminal",
+                  "x": 27,
+                  "y": 6,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 3,
+                  "fill": "#9aa4af",
+                  "stroke": "#4c5560",
+                  "strokeWidth": 0.5,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": "",
+                  "terminal": {
+                    "name": "T0_1",
+                    "dir": "up",
+                    "label": "11",
+                    "net": ""
+                  }
+                },
+                {
+                  "id": "s7",
+                  "name": "Text",
+                  "kind": "text",
+                  "x": 27,
+                  "y": 11.9,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "#2a3138",
+                  "stroke": "none",
+                  "strokeWidth": 0.6,
+                  "opacity": 1,
+                  "text": "11",
+                  "fontSize": 2.5,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "s8",
+                  "name": "Terminal",
+                  "kind": "terminal",
+                  "x": 9,
+                  "y": 84,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 3,
+                  "fill": "#9aa4af",
+                  "stroke": "#4c5560",
+                  "strokeWidth": 0.5,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": "",
+                  "terminal": {
+                    "name": "B0_0",
+                    "dir": "down",
+                    "label": "A2",
+                    "net": ""
+                  }
+                },
+                {
+                  "id": "s9",
+                  "name": "Text",
+                  "kind": "text",
+                  "x": 9,
+                  "y": 79.9,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "#2a3138",
+                  "stroke": "none",
+                  "strokeWidth": 0.6,
+                  "opacity": 1,
+                  "text": "A2",
+                  "fontSize": 2.5,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "s10",
+                  "name": "Terminal",
+                  "kind": "terminal",
+                  "x": 27,
+                  "y": 84,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 3,
+                  "fill": "#9aa4af",
+                  "stroke": "#4c5560",
+                  "strokeWidth": 0.5,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": "",
+                  "terminal": {
+                    "name": "B0_1",
+                    "dir": "down",
+                    "label": "14",
+                    "net": ""
+                  }
+                },
+                {
+                  "id": "s11",
+                  "name": "Text",
+                  "kind": "text",
+                  "x": 27,
+                  "y": 79.9,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "#2a3138",
+                  "stroke": "none",
+                  "strokeWidth": 0.6,
+                  "opacity": 1,
+                  "text": "14",
+                  "fontSize": 2.5,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                }
+              ]
+            },
+            "back": {
+              "fill": "#e6eaef",
+              "stroke": "#b8bbbf",
+              "strokeWidth": 0.3,
+              "shapes": [
+                {
+                  "id": "t1",
+                  "name": "Rect",
+                  "kind": "rect",
+                  "x": 0,
+                  "y": 27.5,
+                  "w": 36,
+                  "points": [],
+                  "h": 35,
+                  "r": 0,
+                  "fill": "#b3b7ba",
+                  "stroke": "none",
+                  "strokeWidth": 0,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "t2",
+                  "name": "Rect",
+                  "kind": "rect",
+                  "x": 6.4799999999999995,
+                  "y": 77,
+                  "w": 23.04,
+                  "points": [],
+                  "h": 8,
+                  "r": 1,
+                  "fill": "#9ca3af",
+                  "stroke": "none",
+                  "strokeWidth": 0,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "t3",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 0,
+                  "y": 27.5,
+                  "w": 36,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#68696c",
+                  "strokeWidth": 0.35,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "t4",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 0,
+                  "y": 62.5,
+                  "w": 36,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#68696c",
+                  "strokeWidth": 0.35,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                }
+              ]
+            },
+            "left": {
+              "fill": "#e6eaef",
+              "stroke": "#b8bbbf",
+              "strokeWidth": 0.3,
+              "shapes": [
+                {
+                  "id": "t5",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 43,
+                  "y": 22.5,
+                  "w": 0,
+                  "points": [],
+                  "h": 45,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#b3b7ba",
+                  "strokeWidth": 0.35,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "t6",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 43,
+                  "y": 22.5,
+                  "w": 22,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#b3b7ba",
+                  "strokeWidth": 0.35,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "t7",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 43,
+                  "y": 67.5,
+                  "w": 22,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#b3b7ba",
+                  "strokeWidth": 0.35,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                }
+              ]
+            },
+            "right": {
+              "fill": "#e6eaef",
+              "stroke": "#b8bbbf",
+              "strokeWidth": 0.3,
+              "shapes": [
+                {
+                  "id": "rt5",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 22,
+                  "y": 22.5,
+                  "w": 0,
+                  "points": [],
+                  "h": 45,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#b3b7ba",
+                  "strokeWidth": 0.35,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "rt6",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 22,
+                  "y": 22.5,
+                  "w": -22,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#b3b7ba",
+                  "strokeWidth": 0.35,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "rt7",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 22,
+                  "y": 67.5,
+                  "w": -22,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#b3b7ba",
+                  "strokeWidth": 0.35,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                }
+              ]
+            },
+            "top": {
+              "fill": "#e6eaef",
+              "stroke": "#b8bbbf",
+              "strokeWidth": 0.3,
+              "shapes": [
+                {
+                  "id": "t8",
+                  "name": "Circle",
+                  "kind": "circle",
+                  "x": 18,
+                  "y": 41.349999999999994,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 2.7,
+                  "fill": "#68696c",
+                  "stroke": "none",
+                  "strokeWidth": 0,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "t9",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 16.11,
+                  "y": 41.349999999999994,
+                  "w": 3.780000000000001,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#ffffff",
+                  "strokeWidth": 0.5,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                }
+              ]
+            },
+            "bottom": {
+              "fill": "#e6eaef",
+              "stroke": "#b8bbbf",
+              "strokeWidth": 0.3,
+              "shapes": [
+                {
+                  "id": "t10",
+                  "name": "Circle",
+                  "kind": "circle",
+                  "x": 18,
+                  "y": 23.650000000000002,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 2.7,
+                  "fill": "#68696c",
+                  "stroke": "none",
+                  "strokeWidth": 0,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "t11",
+                  "name": "Line",
+                  "kind": "line",
+                  "x": 16.11,
+                  "y": 23.650000000000002,
+                  "w": 3.780000000000001,
+                  "points": [],
+                  "h": 0,
+                  "r": 0,
+                  "fill": "none",
+                  "stroke": "#ffffff",
+                  "strokeWidth": 0.5,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                }
+              ]
+            }
+          }
         }
-      ],
-      "top": {
-        "rows": 1,
-        "cols": 2
-      },
-      "bottom": {
-        "rows": 1,
-        "cols": 2
-      },
-      "terminals": [
-        {
-          "id": "T0_0",
-          "side": "top",
-          "row": 0,
-          "col": 0,
-          "label": "A1",
-          "net": "solo:T0_0"
-        },
-        {
-          "id": "T0_1",
-          "side": "top",
-          "row": 0,
-          "col": 1,
-          "label": "11",
-          "net": "solo:T0_1"
-        },
-        {
-          "id": "B0_0",
-          "side": "bottom",
-          "row": 0,
-          "col": 0,
-          "label": "A2",
-          "net": "solo:B0_0"
-        },
-        {
-          "id": "B0_1",
-          "side": "bottom",
-          "row": 0,
-          "col": 1,
-          "label": "14",
-          "net": "solo:B0_1"
-        }
-      ],
-      "shapes": [
-        {
-          "id": "sk6xnypf",
-          "name": "Title",
-          "type": "text",
-          "x": 18,
-          "y": 30,
-          "w": 10,
-          "h": 8,
-          "r": 4,
-          "rx": 0.8,
-          "fill": "#1f2630",
-          "stroke": "none",
-          "strokeWidth": 0.3,
-          "opacity": 1,
-          "text": "IMPULSE",
-          "fontSize": 5,
-          "show": "always"
-        },
-        {
-          "id": "sltweu5w",
-          "name": "Contact closed (lamp)",
-          "type": "circle",
-          "x": 18,
-          "y": 46,
-          "w": 10,
-          "h": 8,
-          "r": 3,
-          "rx": 0.8,
-          "fill": "#d9a83f",
-          "stroke": "#7a5a10",
-          "strokeWidth": 0.3,
-          "opacity": 1,
-          "text": "",
-          "fontSize": 4,
-          "show": "sw:kimp"
-        },
-        {
-          "id": "szkr0vgn",
-          "name": "Contact open (lamp)",
-          "type": "circle",
-          "x": 18,
-          "y": 46,
-          "w": 10,
-          "h": 8,
-          "r": 3,
-          "rx": 0.8,
-          "fill": "#7a8794",
-          "stroke": "#4c5560",
-          "strokeWidth": 0.3,
-          "opacity": 1,
-          "text": "",
-          "fontSize": 4,
-          "show": "rel:kimp"
-        }
-      ]
+      }
     }
   ]
 }

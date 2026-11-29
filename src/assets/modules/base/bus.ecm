@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 3,
   "modules": [
     {
       "id": "bus",
@@ -24,6 +24,7 @@
             "key": "role",
             "label": "Function",
             "type": "select",
+            "default": "N",
             "options": [
               {
                 "value": "N",
@@ -51,13 +52,13 @@
                 "hex": "#a8adb5"
               }
             ],
-            "default": "N",
             "group": "config"
           },
           {
             "key": "In",
             "label": "Rated current",
             "type": "select",
+            "default": 100,
             "options": [
               {
                 "value": 63,
@@ -76,32 +77,254 @@
                 "label": "160 A"
               }
             ],
-            "default": 100,
             "group": "rating"
           }
         ],
         "summary": "{role} {In}A",
-        "svg": [
-          "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 9 32\" width=\"9\" height=\"32\">",
-          "  <!--",
-          "    Layer conventions (see docs/equipment-assets.md):",
-          "      data-scope=\"pole\"    drawn once per pole, tile is the viewBox",
-          "      data-scope=\"device\"  drawn once (default)",
-          "      data-stretch=\"x\"     device layer scaled horizontally over all poles (use fills only)",
-          "      data-show=\"...\"      visibility expression, e.g. on,!tripped  pole-n  kind==lamp",
-          "      data-center-x=\"true\" text centred across the whole device",
-          "      data-terminal=\"...\"  connection point (top/bottom per pole, or a name for device terminals)",
-          "      {{token}}            replaced by parameters, e.g. {{In}} {{curve}} {{Icn#label}} {{color#hex}}",
-          "  -->",
-          "  <g data-scope=\"pole\" data-layer=\"body\">",
-          "    <rect x=\"0.3\" y=\"0.3\" width=\"8.4\" height=\"31.4\" rx=\"1\" fill=\"{{role#hex}}\" stroke=\"#4c5560\" stroke-width=\"0.5\"/>",
-          "    <circle data-terminal=\"top\" cx=\"4.5\" cy=\"6.5\" r=\"2.2\" fill=\"#9aa4af\" stroke=\"#4c5560\" stroke-width=\"0.5\"/><path d=\"M3.1799999999999997 6.5h2.64\" stroke=\"#3b444d\" stroke-width=\"0.7\"/>",
-          "    <circle data-terminal=\"bottom\" cx=\"4.5\" cy=\"25.5\" r=\"2.2\" fill=\"#9aa4af\" stroke=\"#4c5560\" stroke-width=\"0.5\"/><path d=\"M3.1799999999999997 25.5h2.64\" stroke=\"#3b444d\" stroke-width=\"0.7\"/>",
-          "  </g>",
-          "  <g data-scope=\"pole\" data-layer=\"pe-stripe\" data-show=\"role==PE\"><rect x=\"0.3\" y=\"12\" width=\"8.4\" height=\"8\" fill=\"#f2d21b\"/></g>",
-          "  <g data-layer=\"bar\"><rect x=\"0\" y=\"13\" width=\"9\" height=\"6\" fill=\"#d9a441\" opacity=\"0.0\"/></g>",
-          "</svg>"
-        ]
+        "art": {
+          "tile": {
+            "w": 9,
+            "h": 32
+          },
+          "configs": {
+            "default": {
+              "w": 108,
+              "h": 32,
+              "d": 30,
+              "front": {
+                "points": [
+                  {
+                    "x": 1.6,
+                    "y": 0
+                  },
+                  {
+                    "x": 106.4,
+                    "y": 0,
+                    "arc": -1
+                  },
+                  {
+                    "x": 108,
+                    "y": 1.6
+                  },
+                  {
+                    "x": 108,
+                    "y": 30.4,
+                    "arc": -1
+                  },
+                  {
+                    "x": 106.4,
+                    "y": 32
+                  },
+                  {
+                    "x": 1.6,
+                    "y": 32,
+                    "arc": -1
+                  },
+                  {
+                    "x": 0,
+                    "y": 30.4
+                  },
+                  {
+                    "x": 0,
+                    "y": 1.6,
+                    "arc": -1
+                  }
+                ]
+              },
+              "left": {
+                "points": [
+                  {
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "x": 30,
+                    "y": 0
+                  },
+                  {
+                    "x": 30,
+                    "y": 32
+                  },
+                  {
+                    "x": 0,
+                    "y": 32
+                  }
+                ]
+              },
+              "top": {
+                "points": [
+                  {
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "x": 108,
+                    "y": 0
+                  },
+                  {
+                    "x": 108,
+                    "y": 30
+                  },
+                  {
+                    "x": 0,
+                    "y": 30
+                  }
+                ]
+              }
+            }
+          },
+          "faces": {
+            "front": {
+              "fill": "{{role#hex}}",
+              "stroke": "#4c5560",
+              "strokeWidth": 0.6,
+              "shapes": [
+                {
+                  "id": "s1",
+                  "name": "Terminal",
+                  "kind": "terminal",
+                  "x": 4.5,
+                  "y": 6.5,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 2.2,
+                  "fill": "#9aa4af",
+                  "stroke": "#4c5560",
+                  "strokeWidth": 0.5,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": "",
+                  "terminal": {
+                    "name": "top",
+                    "dir": "up",
+                    "label": "",
+                    "net": ""
+                  }
+                },
+                {
+                  "id": "s2",
+                  "name": "Terminal",
+                  "kind": "terminal",
+                  "x": 4.5,
+                  "y": 25.5,
+                  "w": 0,
+                  "points": [],
+                  "h": 0,
+                  "r": 2.2,
+                  "fill": "#9aa4af",
+                  "stroke": "#4c5560",
+                  "strokeWidth": 0.5,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": "",
+                  "terminal": {
+                    "name": "bottom",
+                    "dir": "down",
+                    "label": "",
+                    "net": ""
+                  }
+                },
+                {
+                  "id": "s3",
+                  "name": "Rect",
+                  "kind": "rect",
+                  "x": 0.3,
+                  "y": 12,
+                  "w": 8.4,
+                  "points": [],
+                  "h": 8,
+                  "r": 0,
+                  "fill": "#f2d21b",
+                  "stroke": "none",
+                  "strokeWidth": 0,
+                  "opacity": 1,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "pole",
+                  "show": "role==PE",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                },
+                {
+                  "id": "s4",
+                  "name": "Rect",
+                  "kind": "rect",
+                  "x": 0,
+                  "y": 13,
+                  "w": 9,
+                  "points": [],
+                  "h": 6,
+                  "r": 0,
+                  "fill": "#d9a441",
+                  "stroke": "none",
+                  "strokeWidth": 0,
+                  "opacity": 0,
+                  "text": "",
+                  "fontSize": 3,
+                  "anchor": "middle",
+                  "bold": false,
+                  "rotate": 0,
+                  "repeat": "once",
+                  "show": "",
+                  "activeWhen": "",
+                  "activeFill": "#2e9e44",
+                  "anim": ""
+                }
+              ]
+            },
+            "back": {
+              "fill": "#e5e7eb",
+              "stroke": "#b7b9bc",
+              "strokeWidth": 0.3,
+              "shapes": []
+            },
+            "left": {
+              "fill": "#e5e7eb",
+              "stroke": "#b7b9bc",
+              "strokeWidth": 0.3,
+              "shapes": []
+            },
+            "right": {
+              "fill": "#e5e7eb",
+              "stroke": "#b7b9bc",
+              "strokeWidth": 0.3,
+              "shapes": []
+            },
+            "top": {
+              "fill": "#e5e7eb",
+              "stroke": "#b7b9bc",
+              "strokeWidth": 0.3,
+              "shapes": []
+            },
+            "bottom": {
+              "fill": "#e5e7eb",
+              "stroke": "#b7b9bc",
+              "strokeWidth": 0.3,
+              "shapes": []
+            }
+          }
+        }
       }
     }
   ]
