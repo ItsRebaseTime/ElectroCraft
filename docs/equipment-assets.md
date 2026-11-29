@@ -109,7 +109,7 @@ never carved.
 
 Sides that are not drawn are made automatically: a modular DIN device (on a DIN rail, at least 60 mm high and 50 mm deep) gets the
 stepped profile of a real device (full height at the back, the 45 mm cutout step at the front) and the groove for the 35 mm rail;
-other devices are plain boxes. The **3D** section in the device designer sets the depth and loads the SVG of each side.
+other devices are plain boxes. The **3D** section in the device designer sets the depth and loads the SVG of each side, and the preview next to the artwork has a **3D** button that shows the device carved from them as you edit.
 
 **Roles** tell the simulator what a device does:
 

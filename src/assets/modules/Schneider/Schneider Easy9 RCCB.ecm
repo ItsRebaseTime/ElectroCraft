@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 2,
   "modules": [
     {
       "id": "schneider-easy9-rccb",
@@ -72,6 +72,10 @@
         "stateful": true,
         "tripsOnOverload": true,
         "summary": "{In}A/{IdN}mA {type}",
+        "dims": {
+          "depthMm": 66.5,
+          "source": "estimated from the Easy9 MCB (66.5 mm); RS listings give 72 mm for some Easy9 parts"
+        },
         "svg": [
           "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 18 90\" width=\"18\" height=\"90\">",
           "  <!--",

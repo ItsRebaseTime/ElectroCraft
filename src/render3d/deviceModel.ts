@@ -17,6 +17,14 @@ const MAX_TEX = 1024;
 const sideOutlines = new Map<string, Partial<Record<DeviceSideView, Silhouette>>>();
 const geometryCache = new Map<string, THREE.BufferGeometry>();
 
+/** A short fingerprint of a text, to key caches by what a drawing contains (so editing it in the designer shows at once). */
+function fingerprint(text: string): string {
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+  return `${text.length}:${(h >>> 0).toString(36)}`;
+}
+const viewsKey = (p: Placed) => (p.def.views ? fingerprint(JSON.stringify(p.def.views)) : '');
+
 function toGeometry(m: CarveMesh, w: number, h: number): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(m.positions, 3));
@@ -33,8 +41,8 @@ export function deviceGeometry(p: Placed): THREE.BufferGeometry {
   const w = p.w0 ?? p.w;
   const h = p.h0 ?? p.h;
   const d = deviceDepth(p.def);
-  const own = sideOutlines.get(p.def.id);
-  const key = `${p.def.id}|${w}|${h}|${d}|${own ? Object.keys(own).join(',') : ''}`;
+  const own = sideOutlines.get(`${p.def.id}|${viewsKey(p)}`);
+  const key = `${p.def.id}|${w}|${h}|${d}|${viewsKey(p)}|${own ? Object.keys(own).join(',') : ''}`;
   let g = geometryCache.get(key);
   if (!g) {
     const views: Partial<Record<ViewName, Silhouette>> = { ...defaultViews(p.def, w, h) };
@@ -105,7 +113,7 @@ export function buildDeviceMesh(p: Placed, marking: string, color: number, onCha
   const h = p.h0 ?? p.h;
   const d = deviceDepth(p.def);
   const front = frontSvg(p, marking);
-  const frontKey = `${p.def.id}|${p.item.id}|${p.item.on}|${JSON.stringify(p.item.params)}|${p.item.poleConfig}|${w}x${h}`;
+  const frontKey = `${p.def.id}|${p.item.id}|${p.item.on}|${JSON.stringify(p.item.params)}|${p.item.poleConfig}|${w}x${h}|${fingerprint(front.svg)}`;
   void textureOf(frontKey, () => rasterize(front.svg, w, h)).then((tex) => {
     mats[VIEW_ORDER.indexOf('front')].map = tex;
     mats[VIEW_ORDER.indexOf('front')].color.set(0xffffff);
@@ -124,7 +132,7 @@ export function buildDeviceMesh(p: Placed, marking: string, color: number, onCha
       const svg = sides[side];
       if (!svg) continue;
       const vs = viewSize(side, w, h, d);
-      void textureOf(`${p.def.id}|${side}|${w}|${h}|${d}`, () => rasterize(svg, vs.u, vs.v)).then((tex) => {
+      void textureOf(`${p.def.id}|${side}|${w}|${h}|${d}|${fingerprint(svg)}`, () => rasterize(svg, vs.u, vs.v)).then((tex) => {
         const m = mats[VIEW_ORDER.indexOf(side)];
         m.map = tex;
         m.color.set(0xffffff);
@@ -138,9 +146,10 @@ export function buildDeviceMesh(p: Placed, marking: string, color: number, onCha
 
 /** Read the module's side drawings into outlines (once per device kind). True when new outlines were added. */
 async function loadSideOutlines(p: Placed, w: number, h: number, d: number): Promise<boolean> {
-  if (sideOutlines.has(p.def.id)) return false;
+  const okey = `${p.def.id}|${viewsKey(p)}`;
+  if (sideOutlines.has(okey)) return false;
   const found: Partial<Record<DeviceSideView, Silhouette>> = {};
-  sideOutlines.set(p.def.id, found);
+  sideOutlines.set(okey, found);
   for (const side of DEVICE_SIDE_VIEWS) {
     const svg = p.def.views?.[side];
     if (!svg) continue;

@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 2,
   "modules": [
     {
       "id": "schneider-resi9-se1100l",
@@ -187,7 +187,11 @@
           "activeWhen": "never",
           "activeFill": "#d1342f"
         }
-      ]
+      ],
+      "dims": {
+        "depthMm": 66,
+        "source": "estimated from the Resi9 MCB (66 mm)"
+      }
     }
   ]
 }

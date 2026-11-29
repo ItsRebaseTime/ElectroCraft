@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 2,
   "modules": [
     {
       "id": "waveshare-esp32-s3-relay-1ch-u",
@@ -434,7 +434,11 @@
           "activeWhen": "never",
           "activeFill": "#3ddc5a"
         }
-      ]
+      ],
+      "dims": {
+        "depthMm": 58.7,
+        "source": "estimated from the Waveshare Relay-1CH / CAN-2CH page (same 23.3 mm case, 58.7 mm deep)"
+      }
     }
   ]
 }

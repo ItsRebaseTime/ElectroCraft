@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { parseAsset } from '../../model/asset';
 import { DEVICE_CATEGORIES, DEVICE_ROLES, MAX_SVG_CHARS, POLE_CONFIG_KEYS, buildModuleDef, sanitizeSvg } from '../../model/customModule';
 import { defaultParams, POLE_CONFIG_LABELS, registerPreview, unregisterPreview } from '../../model/defs';
@@ -12,6 +12,7 @@ import { Icon } from '../Icon';
 const DESIGNATIONS = ['F', 'Q', 'K', 'X', 'H', 'P', 'S', 'E', 'A', 'M', 'T', 'G', 'W', 'XS'];
 const ICONS = ['breaker', 'rcd', 'isolator', 'switch', 'contactor', 'fuse', 'spd', 'meter', 'lamp', 'terminal', 'busbar', 'socket', 'gridsupply', 'load', 'flash', 'flashOutline', 'module'];
 const PREVIEW_ID = '__preview';
+const DevicePreview3D = lazy(() => import('./DevicePreview3D'));
 
 type SetM = Dispatch<SetStateAction<CustomModule>>;
 
@@ -134,7 +135,7 @@ interface PreviewState {
   powered: boolean;
 }
 
-function DevicePreview({ m, state }: { m: CustomModule; state: PreviewState }) {
+function DevicePreview({ m, state, view3d = false }: { m: CustomModule; state: PreviewState; view3d?: boolean }) {
   const built = useMemo(() => {
     try {
       const { def, svg } = buildModuleDef(m);
@@ -167,6 +168,13 @@ function DevicePreview({ m, state }: { m: CustomModule; state: PreviewState }) {
     maxCurrent: 0,
   };
   const pad = 8;
+  if (view3d) {
+    return (
+      <Suspense fallback={<p className="empty">Loading 3D...</p>}>
+        <DevicePreview3D placed={p} />
+      </Suspense>
+    );
+  }
   return (
     <svg className="mod-canvas dev-preview" viewBox={`${p.x - pad} ${p.y - pad} ${p.w + 2 * pad} ${p.h + 2 * pad}`} role="img" aria-label="Device preview">
       <rect x={p.x - pad} y={p.y - pad} width={p.w + 2 * pad} height={p.h + 2 * pad} fill="var(--canvas)" />
@@ -303,6 +311,7 @@ export function DeviceDesigner({ m, setM, tab }: { m: CustomModule; setM: SetM; 
   };
 
   const configs = dev.poleConfigs ?? [];
+  const [view3d, setView3d] = useState(false);
   const [pv, setPv] = useState<PreviewState>({ poleConfig: configs[0] ?? '1P', count: dev.count?.default ?? 4, params: {}, on: true, tripped: false, powered: false });
   // keep the preview selection valid while the configuration changes
   const state: PreviewState = {
@@ -510,8 +519,16 @@ export function DeviceDesigner({ m, setM, tab }: { m: CustomModule; setM: SetM; 
             <input type="checkbox" checked={pv.powered} onChange={(e) => setPv({ ...pv, powered: e.target.checked })} /> Current
           </label>
         </div>
+        <span className="seg small" role="group" aria-label="Preview">
+          <button className={!view3d ? 'on' : ''} aria-pressed={!view3d} onClick={() => setView3d(false)}>
+            Front
+          </button>
+          <button className={view3d ? 'on' : ''} aria-pressed={view3d} title="The device carved from its sides" onClick={() => setView3d(true)}>
+            3D
+          </button>
+        </span>
         <div className="me-canvas-wrap">
-          <DevicePreview m={m} state={state} />
+          <DevicePreview m={m} state={state} view3d={view3d} />
         </div>
         <ArtworkEditor svg={dev.svg} onChange={(svg) => setDev({ svg })} />
       </section>

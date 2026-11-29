@@ -239,7 +239,8 @@ The **2D / 3D** switch in the toolbar shows the current workspace in 3D. Drag to
 * **Floor plan in 3D:** walls with real heights and thicknesses, doors and windows cut into them (a door leaf, glass in a window),
   floors and ceilings of the rooms, room names and areas, the plan's picture on the floor, outlets at their heights and the panels
   where they hang. *Building* stacks all floor plans at their *floor above ground* heights. *Spread* pulls the layers apart,
-  *Section* cuts the walls at a height so you can look into the rooms.
+  *Section* cuts the walls at a height so you can look into the rooms, and *Cut x* / *Cut y* slice the plan with vertical planes. *Panel detail* shows the real devices inside each panel on the plan. Each plan's *Offset east / south* (in its properties) aligns plans with pictures of different sizes in the building.
+* **Measure** (in the 3D bar) shows the distance between two clicked points; **Picture** saves the view as a PNG.
 * **Cables in 3D** follow the walls: from an outlet the cable climbs the wall to its run (the height of its layer, or the height of
   its outlets), stays on the wall face, goes **over, under or beside doors and windows** with the fewest bends, and ends at the top of
   the panel. Where it goes from one wall to another it goes through the wall. *In 3D: ... m* in the cable's properties is its length

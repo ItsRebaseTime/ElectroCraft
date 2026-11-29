@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 2,
   "modules": [
     {
       "id": "schneider-ict-a9c20863",
@@ -305,7 +305,11 @@
           "activeWhen": "never",
           "activeFill": "#d1342f"
         }
-      ]
+      ],
+      "dims": {
+        "depthMm": 68.5,
+        "source": "estimated from the Acti9 iCT25 A9C20732 (68.5 mm)"
+      }
     }
   ]
 }

@@ -378,8 +378,8 @@
         }
       ],
       "dims": {
-        "depthMm": 59,
-        "source": "estimated from the Pro 4PM datasheet (59 mm deep); same case family"
+        "depthMm": 69,
+        "source": "Shelly Pro 3EM datasheet: 94 x 19 x 69 mm"
       }
     }
   ]

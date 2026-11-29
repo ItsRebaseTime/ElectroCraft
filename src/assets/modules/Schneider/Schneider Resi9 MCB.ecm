@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 2,
   "modules": [
     {
       "id": "schneider-resi9-mcb",
@@ -104,6 +104,10 @@
         "stateful": true,
         "tripsOnOverload": true,
         "summary": "{curve}{In}",
+        "dims": {
+          "depthMm": 66,
+          "source": "RS Components listing: Resi9 MCB 18 x 66 mm (listing may be out of date)"
+        },
         "svg": [
           "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 18 90\" width=\"18\" height=\"90\">",
           "  <!--",

@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 2,
   "modules": [
     {
       "id": "schneider-resi9-rcbo",
@@ -115,6 +115,10 @@
         "stateful": true,
         "tripsOnOverload": true,
         "summary": "{curve}{In}/{IdN}mA {type}",
+        "dims": {
+          "depthMm": 70.5,
+          "source": "RS Components listing: Resi9 RCBO 36 x 82 x 70.5 mm"
+        },
         "svg": [
           "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 9 90\" width=\"9\" height=\"90\">",
           "  <!--",

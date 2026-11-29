@@ -203,8 +203,8 @@
         }
       ],
       "dims": {
-        "depthMm": 59,
-        "source": "estimated from the Pro 4PM datasheet (59 mm deep); same case family"
+        "depthMm": 69,
+        "source": "estimated from the Shelly Pro 3EM datasheet (69 mm); same 19 mm case family"
       }
     }
   ]

@@ -79,6 +79,12 @@ try {
   await click(d, "//button[contains(., 'Copy to project to edit')]");
   await d.wait(until.elementLocated(By.css('.module-editor')), 5000);
   check('a built-in device opens as an editable device copy', (await d.findElements(By.css('svg.dev-preview g'))).length > 3 && /copy/i.test(await d.findElement(By.xpath("//aside[contains(@class,'me-left')]//input[@type='text'][1]")).getAttribute('value')));
+  // the 3D preview of the device
+  await click(d, "//span[@aria-label='Preview']//button[contains(., '3D')]");
+  await d.wait(until.elementLocated(By.css('.dev-preview-3d canvas')), 15000);
+  await sleep(800);
+  const meshes = await d.executeScript("let n = 0; document.querySelector('.dev-preview-3d canvas').__ec3d.scene.traverse((o) => { if (o.isMesh) n++; }); return n;");
+  check('the designer shows the device in 3D', meshes >= 1, `${meshes} mesh`);
 } finally {
   await d.quit();
 }
