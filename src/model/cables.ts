@@ -1,4 +1,4 @@
-// Cables of floor plan devices: a device that stands for a circuit of the floor plan sits above or below the enclosure (in a grid)
+// Cables of floor plan devices and of the supply: a device that stands for a circuit of the floor plan (or the supply) sits above or below the enclosure (in a grid)
 // and one cable runs from it to the edge of the enclosure. The wires inside the cable are not drawn; inside the panel the cable
 // ends in its wire ends (one per terminal of the device), which are what the user connects wires to.
 import type { Placed, Terminal } from './geometry';
@@ -39,9 +39,9 @@ export function planCables(panel: Panel, placed: Map<string, Placed>, encl: { x:
     const yEdge = side === 'bottom' ? encl.y + encl.h : encl.y;
     const list: Placed[] = [];
     for (const item of panel.items) {
-      if (!item.link) continue;
       const p = placed.get(item.id);
-      if (!p || !p.terminals.length) continue;
+      // the devices of the floor plan and the supply: what comes into the panel from outside
+      if (!p || !p.terminals.length || (!item.link && p.def.role !== 'source')) continue;
       const here = p.y + p.h <= encl.y + 1 ? 'top' : p.y >= encl.y + encl.h - 1 ? 'bottom' : null;
       if (here === side) list.push(p);
     }

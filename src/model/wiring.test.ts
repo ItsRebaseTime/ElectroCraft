@@ -68,7 +68,7 @@ describe('wiring tools', () => {
       const { panel, loads } = rig(6);
       placeLinked(panel, edge);
       const layout = layoutPanel(panel);
-      expect(layout.cables.length).toBe(6);
+      expect(layout.cables.length).toBe(7); // the six devices and the supply
       const e = layout.encl;
       const edgeY = edge === 'bottom' ? e.y + e.h : e.y;
       for (const id of loads) {
@@ -192,5 +192,21 @@ describe('automatic routes', () => {
         expect(p.y).toBeLessThanOrEqual(y1);
       }
     }
+  });
+});
+
+describe('the supply', () => {
+  it('has a cable into the panel like the floor plan devices', () => {
+    const { panel } = rig(2);
+    const layout = layoutPanel(panel);
+    const sup = panel.items[0];
+    const c = layout.cables.find((k) => k.item === sup.id)!;
+    expect(c).toBeTruthy();
+    expect(c.side).toBe('top');
+    expect(layout.placed.get(sup.id)!.cabled).toBe(true);
+    // its wire ends (L1 L2 L3 N PE) are inside the panel, at the top
+    const ends = layout.placed.get(sup.id)!.terminals;
+    expect(ends.length).toBeGreaterThanOrEqual(3);
+    for (const t of ends) expect(t.y).toBeGreaterThan(layout.encl.y);
   });
 });
