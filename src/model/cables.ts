@@ -63,11 +63,18 @@ export function planCables(panel: Panel, placed: Map<string, Placed>, encl: { x:
     const total = widths.reduce((a, b) => a + b, 0);
     const free = encl.w - 12 - total;
     const gap = entries.length > 1 ? Math.max(4, free / (entries.length - 1)) : 0;
-    let cursor = entries.length > 1 ? encl.x + 6 : encl.x + (encl.w - total) / 2;
+    let cursor = encl.x + 6;
     entries.forEach((e, i) => {
       e.xc = cursor + widths[i] / 2;
       cursor += widths[i] + gap;
     });
+    // a lone cable goes to the far left, the middle or the far right of the edge, whichever is nearest to its device
+    if (entries.length === 1) {
+      const e = entries[0];
+      const half = widths[0] / 2;
+      const choices = [encl.x + 6 + half, encl.x + encl.w / 2, encl.x + encl.w - 6 - half];
+      e.xc = choices.reduce((best, x) => (Math.abs(x - e.xs) < Math.abs(best - e.xs) ? x : best), choices[1]);
+    }
     // levels: the cables that move right use them from the right to the left, those that move left from the left to the right,
     // so no cable crosses another
     for (const e of entries) e.xe = e.xc;

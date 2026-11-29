@@ -210,3 +210,23 @@ describe('the supply', () => {
     for (const t of ends) expect(t.y).toBeGreaterThan(layout.encl.y);
   });
 });
+
+describe('a lone cable', () => {
+  it('enters at the far left, the middle or the far right of the edge, nearest to its device', () => {
+    const { panel } = rig(0);
+    const sup = panel.items[0];
+    const enc = layoutPanel(panel).encl;
+    const at = (x: number) => {
+      sup.x = x;
+      const l = layoutPanel(panel);
+      const c = l.cables.find((k) => k.item === sup.id)!;
+      return c.path[c.path.length - 1].x - enc.x;
+    };
+    const left = at(-200);
+    const mid = at(enc.w / 2 - 60);
+    const right = at(enc.w + 200);
+    expect(left).toBeLessThan(40);
+    expect(Math.abs(mid - enc.w / 2)).toBeLessThan(15);
+    expect(enc.w - right).toBeLessThan(40);
+  });
+});
