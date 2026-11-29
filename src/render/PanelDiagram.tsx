@@ -207,6 +207,14 @@ export function PanelDiagram({ project, panel, layout, routes, sim, markings, op
   const { encl } = layout;
   const selItems = new Set(selection?.kind === 'item' ? selection.ids : []);
   const selWire = selection?.kind === 'wire' ? selection.ids[0] : undefined;
+  // floor plan devices to outline: the selected ones, and those a selected wire goes into
+  const hiCables = new Set<string>();
+  {
+    const withCable = new Set(layout.cables.map((c) => c.item));
+    for (const id of selItems) if (withCable.has(id)) hiCables.add(id);
+    const w = selWire ? panel.wires.find((x) => x.id === selWire) : undefined;
+    if (w) for (const id of [w.from.item, w.to.item]) if (withCable.has(id)) hiCables.add(id);
+  }
   const selRail = selection?.kind === 'rail' ? selection.ids[0] : undefined;
   const selComb = selection?.kind === 'comb' ? selection.ids[0] : undefined;
   const selLink = selection?.kind === 'link' ? selection.ids[0] : undefined;
@@ -373,6 +381,7 @@ export function PanelDiagram({ project, panel, layout, routes, sim, markings, op
             <path d={d} fill="none" stroke="#4b535c" strokeWidth={CABLE_W + 1.2} strokeLinejoin="round" strokeLinecap="butt" />
             <path d={d} fill="none" stroke="#c9ced5" strokeWidth={CABLE_W} strokeLinejoin="round" strokeLinecap="butt" />
             <rect x={c.cap.x} y={c.cap.y} width={c.cap.w} height={c.cap.h} rx={2} fill="#dfe3e8" stroke="#6b7480" strokeWidth={0.7} />
+            {interactive && <path d={d} fill="none" stroke="transparent" strokeWidth={CABLE_W + 3} pointerEvents="stroke" style={{ cursor: 'pointer' }} {...hit(`i:${c.item}`)} />}
           </g>
         );
       })}
@@ -610,6 +619,20 @@ export function PanelDiagram({ project, panel, layout, routes, sim, markings, op
           </g>
         ),
       )}
+
+      {/* the device, the cable and its end that belong to the selected device, cable or wire */}
+      {layout.cables
+        .filter((c) => hiCables.has(c.item))
+        .map((c) => {
+          const pl = layout.placed.get(c.item);
+          return (
+            <g key={`hi-${c.item}`} pointerEvents="none">
+              <path d={pathOf(c.path)} fill="none" stroke={SEL} strokeWidth={CABLE_W + 3.2} strokeOpacity={0.5} strokeLinejoin="round" />
+              <rect x={c.cap.x - 1.2} y={c.cap.y - 1.2} width={c.cap.w + 2.4} height={c.cap.h + 2.4} rx={3} fill="none" stroke={SEL} strokeWidth={1.6} />
+              {pl && <rect x={pl.x - 2.2} y={pl.y - 2.2} width={pl.w + 4.4} height={pl.h + 4.4} rx={3} fill={SEL} fillOpacity={0.08} stroke={SEL} strokeWidth={2} />}
+            </g>
+          );
+        })}
 
       {/* wire being drawn */}
       {interactive &&
