@@ -107,9 +107,19 @@ front edge at the bottom of the drawing). Anything drawn is solid and the transp
 texture of that side. Back, top and bottom are one pole wide and repeat for several poles. The front is the artwork itself and is
 never carved.
 
-Sides that are not drawn are made automatically: a modular DIN device (on a DIN rail, at least 60 mm high and 50 mm deep) gets the
-stepped profile of a real device (full height at the back, the 45 mm cutout step at the front) and the groove for the 35 mm rail;
-other devices are plain boxes. The **3D** section in the device designer sets the depth and loads the SVG of each side, and the preview next to the artwork has a **3D** button that shows the device carved from them as you edit.
+Sides that are not drawn are made automatically, by **family**, with a profile read from product photos and textures in the colour
+of the device's front (the biggest rectangle of its artwork):
+
+| family | which devices | outline | texture details |
+| --- | --- | --- | --- |
+| modular | breakers, contactors, switches, isolators | full height at the back, a 45 mm front step, the groove for the 35 mm rail | rail channel and spring clip at the back, terminal screw openings on top and bottom |
+| cased | meters, Shelly and Waveshare units in a DIN case | the front panel stands proud (47.3 mm for Waveshare), the terminal sections are set back | the same, and vent slits |
+| railbox | wide rail-mount boxes (Waveshare 8DI-8RO, 6CH) | a body with the terminal strip standing out along the bottom edge, flat mounting ears at both ends of long ones | ribbed sides, label strip, green terminal blocks |
+| slab | network switches | a rounded slab as thick as the case is high | grille underneath, rubber feet |
+| bar | plate-mounted power supplies and controllers | a rounded case | the label on top |
+| box | supplies, loads, bars, patch panels, US breakers | a plain box | none |
+
+A module's own `views` always win over these. The **3D** section in the device designer sets the depth and loads the SVG of each side, and the preview next to the artwork has a **3D** button that shows the device carved from them as you edit.
 
 **Roles** tell the simulator what a device does:
 

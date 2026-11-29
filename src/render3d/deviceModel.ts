@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import * as THREE from 'three';
 import { carve, tiled, VIEW_ORDER, viewSize, type CarveMesh, type Silhouette, type ViewName } from '../model/carve';
 import { deviceDepth } from '../model/deviceDims';
-import { defaultViews } from '../model/deviceViews';
+import { caseColorOf, defaultViews, profileOf, sideArt } from '../model/deviceViews';
 import type { Placed } from '../model/geometry';
 import { DeviceView } from '../render/svgAsset';
 import { DEVICE_SIDE_VIEWS, type DeviceSideView } from '../model/types';
@@ -107,12 +107,15 @@ const caseMaterial = (color: number) => new THREE.MeshStandardMaterial({ color, 
  * each time something was updated, so the caller can redraw).
  */
 export function buildDeviceMesh(p: Placed, marking: string, color: number, onChange: () => void): THREE.Mesh {
-  const mats = VIEW_ORDER.map(() => caseMaterial(color));
-  const mesh = new THREE.Mesh(deviceGeometry(p), mats);
   const w = p.w0 ?? p.w;
   const h = p.h0 ?? p.h;
   const d = deviceDepth(p.def);
   const front = frontSvg(p, marking);
+  // the case takes the colour of the front's biggest rectangle; the sides get the drawings of the device's family (or its own)
+  const sampled = caseColorOf(front.svg);
+  const bodyColor = sampled ? new THREE.Color(sampled) : new THREE.Color(color);
+  const mats = VIEW_ORDER.map(() => caseMaterial(bodyColor.getHex()));
+  const mesh = new THREE.Mesh(deviceGeometry(p), mats);
   const frontKey = `${p.def.id}|${p.item.id}|${p.item.on}|${JSON.stringify(p.item.params)}|${p.item.poleConfig}|${w}x${h}|${fingerprint(front.svg)}`;
   void textureOf(frontKey, () => rasterize(front.svg, w, h)).then((tex) => {
     mats[VIEW_ORDER.indexOf('front')].map = tex;
@@ -120,26 +123,37 @@ export function buildDeviceMesh(p: Placed, marking: string, color: number, onCha
     mats[VIEW_ORDER.indexOf('front')].needsUpdate = true;
     onChange();
   }, () => {});
-  const sides = p.def.views;
-  if (sides) {
+  const tile = p.poleW > 0 ? Math.min(p.poleW, w) : w;
+  const art = { ...sideArt({ profile: profileOf(p.def, w, h, d), w, h, d, tile, color: sampled ?? '', vendor: p.def.vendor }), ...p.def.views };
+  if (p.def.views) {
     void loadSideOutlines(p, w, h, d).then((changed) => {
       if (changed) {
         mesh.geometry = deviceGeometry(p);
         onChange();
       }
     });
-    for (const side of DEVICE_SIDE_VIEWS) {
-      const svg = sides[side];
-      if (!svg) continue;
-      const vs = viewSize(side, w, h, d);
-      void textureOf(`${p.def.id}|${side}|${w}|${h}|${d}|${fingerprint(svg)}`, () => rasterize(svg, vs.u, vs.v)).then((tex) => {
-        const m = mats[VIEW_ORDER.indexOf(side)];
-        m.map = tex;
-        m.color.set(0xffffff);
-        m.needsUpdate = true;
-        onChange();
-      }, () => {});
-    }
+  }
+  for (const side of DEVICE_SIDE_VIEWS) {
+    const drawing = art[side];
+    if (!drawing) continue;
+    const vs = viewSize(side, w, h, d);
+    const tiledSide = side === 'back' || side === 'top' || side === 'bottom';
+    const wMm = tiledSide ? tile : vs.u;
+    void textureOf(`${p.def.id}|${side}|${w}|${h}|${d}|${fingerprint(drawing)}`, () => rasterize(drawing, wMm, vs.v)).then((tex) => {
+      const m = mats[VIEW_ORDER.indexOf(side)];
+      let t = tex;
+      if (tiledSide && w / tile > 1.01) {
+        // one pole wide: repeat it along the device
+        t = tex.clone();
+        t.wrapS = THREE.RepeatWrapping;
+        t.repeat.set(w / tile, 1);
+        t.needsUpdate = true;
+      }
+      m.map = t;
+      m.color.set(0xffffff);
+      m.needsUpdate = true;
+      onChange();
+    }, () => {});
   }
   return mesh;
 }

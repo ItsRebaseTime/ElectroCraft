@@ -69,3 +69,84 @@ function volumeOf(m: ReturnType<typeof carve>) {
   }
   return v;
 }
+
+import { caseColorOf, profileOf, shade, sideArt, stepOf } from './deviceViews';
+import { deviceDepth as depthOf } from './deviceDims';
+
+describe('families of devices', () => {
+  const profile = (id: string, w: number, h = 90) => {
+    const def = getDef(id)!;
+    return profileOf(def, w, h, depthOf(def));
+  };
+  it('sorts the shipped devices by what they are', () => {
+    expect(profile('mcb', 18)).toBe('modular');
+    expect(profile('schneider-easy9-mcb', 18)).toBe('modular');
+    expect(profile('schneider-ict-a9c20732', 18)).toBe('modular');
+    expect(profile('schneider-iem2105', 36, 81)).toBe('cased');
+    expect(profile('shelly-pro-4pm-v1', 53)).toBe('cased');
+    expect(profile('waveshare-esp32-s3-relay-1ch', 23.3)).toBe('cased');
+    expect(profile('waveshare-esp32-s3-eth-8di-8ro', 175)).toBe('railbox');
+    expect(profile('waveshare-esp32-s3-relay-6ch', 122, 88)).toBe('railbox');
+    expect(profile('ubiquiti-usw-flex-mini', 100, 30)).toBe('slab');
+    expect(profile('meanwell-lpv-100', 36)).toBe('bar');
+    expect(profile('supply', 100)).toBe('box');
+    expect(profile('bus', 18)).toBe('box');
+  });
+
+  it('every shipped device is in some family and the Waveshare front panel is 47.3 mm', () => {
+    for (const def of allDefs()) expect(['modular', 'cased', 'railbox', 'slab', 'bar', 'box']).toContain(profileOf(def, 36, 90, deviceDepth(def)));
+    const def = getDef('waveshare-esp32-s3-relay-1ch')!;
+    expect(stepOf(def, 'cased', 58.7).height).toBe(47.3);
+    expect(stepOf(getDef('mcb')!, 'modular', 65).height).toBe(45);
+  });
+
+  it('a rail-mount box has ears only at the back and the terminal strip along the bottom edge', () => {
+    const def = getDef('waveshare-esp32-s3-eth-8di-8ro')!;
+    const views = defaultViews(def, 175, 90);
+    expect(views.left!(35, 20)).toBe(false); // above the strip, in front of the body (depth 40, body 30)
+    expect(views.left!(35, 80)).toBe(true); // the strip reaches the front
+    expect(views.top!(5, 5)).toBe(false); // an ear is only flat at the back (v = d - z: far from the front edge)
+    expect(views.top!(5, 38)).toBe(true);
+    const m = carve({ w: 175, h: 90, d: 40, views });
+    expect(m.indices.length).toBeGreaterThan(36);
+  });
+
+  it('a switch is a rounded slab: its corners are cut', () => {
+    const def = getDef('ubiquiti-usw-flex-mini')!;
+    const v = defaultViews(def, 100, 30);
+    expect(v.top!(0.5, 0.5)).toBe(false);
+    expect(v.top!(50, 20)).toBe(true);
+  });
+
+  it('draws texture art per family with the viewBox of the side, and nothing for plain boxes', () => {
+    const art = sideArt({ profile: 'modular', w: 36, h: 90, d: 66, tile: 18, color: '#e5e7eb' });
+    expect(Object.keys(art).sort()).toEqual(['back', 'bottom', 'left', 'right', 'top']);
+    expect(art.back).toContain('viewBox="0 0 18 90"');
+    expect(art.left).toContain('viewBox="0 0 66 90"');
+    expect(art.top).toContain('viewBox="0 0 18 66"');
+    expect(art.top).toContain('<circle');
+    expect(sideArt({ profile: 'box', w: 100, h: 90, d: 50, tile: 100, color: '#fff' })).toEqual({});
+    expect(sideArt({ profile: 'railbox', w: 175, h: 90, d: 40, tile: 175, color: '#222' }).bottom).toContain('#3fa34d');
+    for (const p of ['cased', 'slab', 'bar'] as const) {
+      const a = sideArt({ profile: p, w: 100, h: 30, d: 60, tile: 50, color: '#cccccc', vendor: 'Waveshare' });
+      for (const s of Object.values(a)) expect(sanitizeSvgOk(s!)).toBe(true);
+    }
+  });
+
+  it('reads the case colour from the biggest rectangle of the front and darkens colours', () => {
+    expect(caseColorOf('<svg xmlns="http://www.w3.org/2000/svg"><rect width="4" height="4" fill="#ff0000"/><rect width="18" height="90" fill="#e8ebef"/><rect width="50" height="50" fill="none"/></svg>')).toBe('#e8ebef');
+    expect(caseColorOf('<svg xmlns="http://www.w3.org/2000/svg"><circle r="2"/></svg>')).toBeNull();
+    expect(shade('#808080', 0.5)).toBe('#404040');
+    expect(shade('#fff', 0.5)).toBe('#808080');
+  });
+});
+
+const sanitizeSvgOk = (s: string) => /^<svg [^>]*viewBox="0 0 [\d.]+ [\d.]+"/.test(s) && !/NaN|undefined/.test(s);
+
+describe('network switches', () => {
+  it('are as thick as their case is high, not as deep as they are long', () => {
+    const def = allDefs().find((d) => d.network && d.id.includes('lite-16'))!;
+    expect(def.network!.heightMm).toBeLessThan(def.network!.depthMm);
+    expect(depthOf(def)).toBe(def.network!.heightMm);
+  });
+});

@@ -8,7 +8,8 @@ export const RAIL_STANDOFF = 15;
 export const DIN_DEPTH = 65;
 
 export function defaultDepth(def: Pick<EquipmentDef, 'role' | 'mount' | 'category' | 'network'>): number {
-  if (def.network?.depthMm) return def.network.depthMm;
+  // a switch lies flat on its plate: its footprint (width x depth) is what the front view draws, so its thickness is the height of the case
+  if (def.network?.heightMm) return def.network.heightMm;
   switch (def.role) {
     case 'terminal':
       return 40;
