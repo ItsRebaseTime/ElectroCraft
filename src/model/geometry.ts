@@ -47,6 +47,20 @@ export interface Terminal {
   y: number;
   dir: Vec;
   label: string;
+  /** Where the wire leaves the device: straight out of the terminal to just beyond the edge of the device, so all wires bend outside it whatever the height of the terminal. */
+  stub?: Vec;
+}
+
+/** The end of the stub of a terminal (the wire leaves along it before it may bend). */
+export const stubOf = (t: Pick<Terminal, 'x' | 'y' | 'dir' | 'stub'>): Vec => t.stub ?? { x: t.x + t.dir.x * STUB, y: t.y + t.dir.y * STUB };
+
+function stubBeyond(t: Terminal, p: Placed): Vec {
+  const out = { x: t.x + t.dir.x * STUB, y: t.y + t.dir.y * STUB };
+  if (t.dir.y < 0) out.y = Math.min(out.y, p.y - STUB);
+  else if (t.dir.y > 0) out.y = Math.max(out.y, p.y + p.h + STUB);
+  else if (t.dir.x < 0) out.x = Math.min(out.x, p.x - STUB);
+  else if (t.dir.x > 0) out.x = Math.max(out.x, p.x + p.w + STUB);
+  return out;
 }
 
 export interface Placed {
@@ -386,7 +400,10 @@ export function layoutPanel(panel: Panel): Layout {
     const p = placeItem(panel, item, geoms);
     if (!p) continue;
     placed.set(item.id, p);
-    for (const t of p.terminals) terminals.set(termKey(item.id, t.id), t);
+    for (const t of p.terminals) {
+      t.stub = stubBeyond(t, p);
+      terminals.set(termKey(item.id, t.id), t);
+    }
   }
   const encl = enclosureRect(panel);
   let minX = encl.x;

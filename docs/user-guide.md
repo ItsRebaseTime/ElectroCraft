@@ -576,6 +576,16 @@ Units are not all a whole number of modules wide (a Shelly Pro 1 is 19 mm); such
 [examples/relay-circuits.ec](../src/assets/examples/relay-circuits.ec) wires up a control relay and an impulse relay, and
 [examples/relay-indicator.ec](../src/assets/examples/relay-indicator.ec) has a relay whose lamp changes colour while its coil is energised.
 
+## Wiring tools
+
+The properties of a panel (nothing selected) have a **Wiring** section:
+
+* **Unroute all** removes every wire of the panel (undo brings them back).
+* **Auto-route N** and **Auto-route PE** route all neutral or all earth wires side by side, each in a lane of its own just outside the **left** or **right** side of the enclosure (choose the side above them). Wires that span more of the panel get the outer lanes so the lanes do not cross. Wires you drew with bends of your own are replaced; the cables of floor plan devices keep their entry.
+* **Place above / below** puts the devices that come from the floor plan (the circuits) in a row above or below the enclosure, with room for their cables.
+
+A wire leaves its terminal straight out of the device, to just beyond its edge, and bends only there, so terminals at different heights (the two rows of a Shelly Pro, for example) connect cleanly. The wires of a **floor plan device** come into the panel as **one cable**: they run side by side, a few millimetres apart, in one grey sheath that ends just inside the enclosure, and split up there to their terminals.
+
 ## US load centers
 
 Add one with the **+** next to *Project* > **Load center (US)**. A project can mix DIN-rail and US panels; the palette

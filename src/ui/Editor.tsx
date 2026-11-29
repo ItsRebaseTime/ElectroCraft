@@ -3,7 +3,7 @@ import { connectorTarget } from '../model/comb';
 import { panelClipboard } from './panelClipboard';
 import { placeConnectorOn, useConnectorUI } from './connectors/connectorState';
 import { bridgesOf, getDef } from '../model/defs';
-import { MODULE, STUB, ROW_PITCH, PLATE_Y0, isPlate, seatOnRail, stackOnto, US_SPACE_H, findSlot, itemWidthModules, nearestRail, nearestUsColumn, railPos, termKey, usRowTop } from '../model/geometry';
+import { MODULE, stubOf, ROW_PITCH, PLATE_Y0, isPlate, seatOnRail, stackOnto, US_SPACE_H, findSlot, itemWidthModules, nearestRail, nearestUsColumn, railPos, termKey, usRowTop } from '../model/geometry';
 import { nodesFromRoute } from '../model/routing';
 import type { Panel, Vec, WireDraft } from '../model/types';
 import { PanelDiagram } from '../render/PanelDiagram';
@@ -54,10 +54,10 @@ function distToSegment(p: Vec, a: Vec, b: Vec): number {
 }
 
 /** Last fixed point of a wire being drawn: the latest bend, or the end of the terminal stub. */
-function lastPoint(d: WireDraft, terminals: Map<string, { x: number; y: number; dir: Vec }>): Vec {
+function lastPoint(d: WireDraft, terminals: Map<string, { x: number; y: number; dir: Vec; stub?: Vec }>): Vec {
   if (d.nodes.length) return d.nodes[d.nodes.length - 1];
   const t = terminals.get(termKey(d.from.item, d.from.terminal));
-  return t ? { x: t.x + t.dir.x * STUB, y: t.y + t.dir.y * STUB } : d.cursor;
+  return t ? stubOf(t) : d.cursor;
 }
 
 /** Keep wires orthogonal: move along the dominant axis only. */

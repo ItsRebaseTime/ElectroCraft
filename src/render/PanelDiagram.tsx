@@ -1,8 +1,9 @@
+import { planBundles } from '../model/bundles';
 import type { ReactNode } from 'react';
 import { bridgesOf } from '../model/defs';
 import { colorByKey, potentialColorKey } from '../model/colors';
 import {
-  DIN_H, ROW_PITCH, PLATE_H, PLATE_Y0, MODULE, RAIL_X0, STUB, US_BREAKER_W, US_BUS_W, US_SPACE_H, isUs, railIndex, railPos, railTop, termKey, usBusX, usColumnX, usPhaseOfRow, usRowTop, usRows, usSpaceNumber,
+  DIN_H, ROW_PITCH, PLATE_H, PLATE_Y0, MODULE, RAIL_X0, stubOf, US_BREAKER_W, US_BUS_W, US_SPACE_H, isUs, railIndex, railPos, railTop, termKey, usBusX, usColumnX, usPhaseOfRow, usRowTop, usRows, usSpaceNumber,
   type Layout, type Placed,
 } from '../model/geometry';
 import { combPins, rowLinkColumns } from '../model/comb';
@@ -342,6 +343,10 @@ export function PanelDiagram({ project, panel, layout, routes, sim, markings, op
       {/* US breaker spaces and bus */}
       {us && options.showRails && <UsInterior panel={panel} project={project} placed={placedList} />}
 
+      {/* the sheath of the cables of floor plan devices, where their wires run together */}
+      {planBundles(panel, layout).bundles.map((b) => (
+        <rect key={`cable-${b.item}`} x={b.jacket.x} y={b.jacket.y} width={b.jacket.w} height={Math.max(0, b.jacket.h)} rx={2.6} fill="#dfe3e8" stroke="#7a848f" strokeWidth={0.7} pointerEvents="none" />
+      ))}
       {/* wires and row connectors lie behind the rails and the devices */}
       {wiresLayer}
       {!us && (panel.rowLinks ?? []).filter((k) => k.id !== selLink).map(renderLink)}
@@ -573,7 +578,7 @@ export function PanelDiagram({ project, panel, layout, routes, sim, markings, op
         (() => {
           const t = layout.terminals.get(termKey(draft.from.item, draft.from.terminal));
           if (!t) return null;
-          const a1 = { x: t.x + t.dir.x * STUB, y: t.y + t.dir.y * STUB };
+          const a1 = stubOf(t);
           const pts = [{ x: t.x, y: t.y }, a1, ...draft.nodes, draft.cursor];
           return (
             <g pointerEvents="none">

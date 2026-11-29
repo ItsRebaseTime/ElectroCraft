@@ -2,7 +2,7 @@
 // either the created object or an error message, so the store can toast what went wrong.
 import { bridgesOf, getAsset, getDef, poleKinds } from '../model/defs';
 import {
-  centreStacked, MODULE, STUB, RAIL_X0, barSectionId, sectionGeometry, sectionIdOfRail, sectionsOf, US_BAR_TILE, US_MAIN_Y, US_SPACE_H, enclosureRect, findSlot, canMountOn, isPlate, seatOnRail, PLATE_H, PLATE_Y0, DIN_H, railTop, isRailMounted, isUs, itemWidthModules, layoutPanel,
+  centreStacked, MODULE, stubOf, RAIL_X0, barSectionId, sectionGeometry, sectionIdOfRail, sectionsOf, US_BAR_TILE, US_MAIN_Y, US_SPACE_H, enclosureRect, findSlot, canMountOn, isPlate, seatOnRail, PLATE_H, PLATE_Y0, DIN_H, railTop, isRailMounted, isUs, itemWidthModules, layoutPanel,
   nearestRail, nearestUsColumn, railIndex, termKey, usRowTop,
 } from '../model/geometry';
 import { createItem, createPanel, createPlate, createRail, createUsPanel, uid } from '../model/project';
@@ -270,7 +270,7 @@ export function addWire(panel: Panel, from: TerminalRef, to: TerminalRef, nodes:
   if (nodes && nodes.length) {
     const ta = layout.terminals.get(termKey(from.item, from.terminal))!;
     const tb = layout.terminals.get(termKey(to.item, to.terminal))!;
-    route = orthogonalize({ x: ta.x + ta.dir.x * STUB, y: ta.y + ta.dir.y * STUB }, nodes, { x: tb.x + tb.dir.x * STUB, y: tb.y + tb.dir.y * STUB });
+    route = orthogonalize(stubOf(ta), nodes, stubOf(tb));
   }
   const wire: Wire = { id: uid('w'), from, to, color: 'auto', nodes: route, section: 2.5, ...(isUs(panel) ? { awg: '12' } : {}) };
   panel.wires.push(wire);

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { bridgesOf, getDef, isLibraryDef, isShippedDef, optionList, POLE_CONFIG_LABELS, paramVisible, poleKinds } from '../model/defs';
 import { layoutPanel, sectionGeometry, termKey } from '../model/geometry';
 import { COMB_PHASES, combPins, rowLinkPairs } from '../model/comb';
@@ -9,6 +10,7 @@ import { evalShow } from '../model/expr';
 import type { InputMode, Item, Panel, ParamDef, ParamValue, TerminalRef, Wire } from '../model/types';
 import { RAIL_X0, seatOnRail } from '../model/geometry';
 import { addRail, addSection, removeComb, removeRowLink, updateComb, updateRowLink, autoWirePatch, duplicateItems, findSectionBar, findSectionPatch, hasSectionBusBar, setSectionPatch, removeSection, renameSection, setSectionWidth, setRailSection, setSectionBar, moveRail, LINKED_ITEM_MESSAGE, removeItems, removeRail, removeWires, rotateItem, setBridges, setInputMode, setRailLength, setUsPhases, setUsRows, toggleBridge, toggleSwitch, updateItem } from '../store/actions';
+import { placeLinked, routeKind, unrouteAll } from '../model/wiring';
 import { selectActivePanel, useStore } from '../store/store';
 import { useDiagram } from './DiagramContext';
 import { Field, NumberField, TextField } from './fields';
@@ -633,6 +635,75 @@ function SectionsEditor({ panel }: { panel: Panel }) {
   );
 }
 
+/** Wiring tools of a panel: remove all wires, route the N or PE wires side by side outside one side, place the floor plan devices. */
+function WiringTools({ panel }: { panel: Panel }) {
+  const { mutate, notify } = useStore.getState();
+  const [side, setSide] = useState<'left' | 'right'>('left');
+  const linked = panel.items.filter((i) => i.link).length;
+  return (
+    <>
+      <h4>Wiring</h4>
+      <div className="row gap-s">
+        <button
+          className="small"
+          disabled={!panel.wires.length}
+          title="Remove every wire of this panel (undo brings them back)"
+          onClick={() => {
+            let n = 0;
+            mutate((d) => void (n = unrouteAll(panelIn(d, panel.id))));
+            notify(`Removed ${n} wire${n === 1 ? '' : 's'}.`);
+          }}
+        >
+          <Icon name="trash" size={15} /> Unroute all
+        </button>
+      </div>
+      <Field label="Route N and PE on the" hint="The neutral or earth wires run side by side in their own lanes outside this side of the enclosure">
+        <span className="seg small" role="group" aria-label="Side">
+          <button className={side === 'left' ? 'on' : ''} aria-pressed={side === 'left'} onClick={() => setSide('left')}>
+            Left
+          </button>
+          <button className={side === 'right' ? 'on' : ''} aria-pressed={side === 'right'} onClick={() => setSide('right')}>
+            Right
+          </button>
+        </span>
+      </Field>
+      <div className="row gap-s">
+        {(['N', 'PE'] as const).map((kind) => (
+          <button
+            key={kind}
+            className="small"
+            onClick={() => {
+              let n = 0;
+              mutate((d) => void (n = routeKind(panelIn(d, panel.id), kind, side)));
+              notify(n ? `Routed ${n} ${kind} wire${n === 1 ? '' : 's'} on the ${side}.` : `There are no ${kind} wires to route.`, n ? undefined : 'error');
+            }}
+          >
+            Auto-route {kind}
+          </button>
+        ))}
+      </div>
+      <Field label="Floor plan devices" hint={linked ? `${linked} device${linked === 1 ? '' : 's'} come from the floor plan; their wires enter the panel as one cable` : 'No devices come from the floor plan'}>
+        <span className="row gap-s">
+          {(['top', 'bottom'] as const).map((edge) => (
+            <button
+              key={edge}
+              className="small"
+              disabled={!linked}
+              onClick={() => {
+                let n = 0;
+                mutate((d) => void (n = placeLinked(panelIn(d, panel.id), edge)));
+                notify(`Placed ${n} device${n === 1 ? '' : 's'} ${edge === 'top' ? 'above' : 'below'} the panel.`);
+              }}
+            >
+              Place {edge === 'top' ? 'above' : 'below'}
+            </button>
+          ))}
+        </span>
+      </Field>
+    </>
+  );
+}
+
 function PanelProps() {
   const panel = useStore(selectActivePanel);
   const project = useStore((s) => s.project);
@@ -690,6 +761,7 @@ function PanelProps() {
         </>
       ) : null}
       {panel.region !== 'us' && <SectionsEditor panel={panel} />}
+      <WiringTools panel={panel} />
       <p className="meta">
         {panel.items.length} devices, {panel.wires.length} wires{load > 0 && `, connected load ${(load / 1000).toFixed(1)} kW`}
       </p>

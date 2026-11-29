@@ -27,6 +27,8 @@ src/
     expr.ts       data-show expressions and {{tokens}} used by assets
     geometry.ts   layout: where every device and terminal is, rail snapping
     routing.ts    automatic orthogonal wire routing
+    bundles.ts    the cables of floor plan devices: entry slots on the enclosure, levels of the wires, the sheath
+    wiring.ts     panel wiring operations: unroute all, route N / PE along a side, place the floor plan devices
     sim.ts        conductor identity, energised wires, currents, trips
     marking.ts    automatic IEC 81346 / simple markings
     colors.ts     wire colours and the conductor colour convention
