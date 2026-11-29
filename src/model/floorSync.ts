@@ -4,6 +4,7 @@ import { getAsset } from './defs';
 import { circuitPhases, circuitPoints, circuitTopology, circuitWatts, circuitMetres, mediumInfo, pointCount, pointPhases, pointWatts } from './floor';
 import { enclosureRect } from './geometry';
 import { createItem } from './project';
+import { placeLinked } from './wiring';
 import type { FloorCircuit, FloorPlan, Item, Panel, Project } from './types';
 
 export const FLOOR_PORT = 'floor_port';
@@ -129,6 +130,7 @@ export function syncFloorLinks(project: Project): boolean {
     }
   }
 
+  const created = new Set<string>();
   const wanted = wantedFloorItems(project);
   const byPanel = new Map<string, Map<string, Wanted>>();
   for (const w of wanted) {
@@ -175,6 +177,7 @@ export function syncFloorLinks(project: Project): boolean {
         item = createItem(w.defId, { x: at.x, y: at.y, description: name, note, link: { circuit: w.circuit.id, ...(w.point ? { point: w.point } : {}), ...(w.port !== undefined ? { port: w.port } : {}) } });
         item.params = { ...item.params, ...params };
         panel.items.push(item);
+        created.add(panel.id);
         changed = true;
         continue;
       }
@@ -187,6 +190,8 @@ export function syncFloorLinks(project: Project): boolean {
       }
     }
   }
+  // new floor plan devices: arrange all of them in the grid at the panel
+  for (const panel of project.panels) if (created.has(panel.id)) placeLinked(panel);
   return changed;
 }
 

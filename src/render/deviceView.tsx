@@ -43,6 +43,8 @@ export interface DeviceViewProps {
   placed: Placed;
   sim?: ItemSim;
   marking: string;
+  /** Leave out the terminals (a floor plan device whose cable ends in the panel). */
+  hideTerminals?: boolean;
 }
 
 /** The context shapes are shown and written with: the device's state and parameters; per pole, what that pole is. */
@@ -94,7 +96,7 @@ export function frontPrims(props: DeviceViewProps): Prim[] {
   const { base, forPole } = deviceContexts(props);
   return [
     faceBackground(art.faces.front, cfg.front, base),
-    ...drawShapes(art.faces.front.shapes, { ctx: base, tiles, axis: def.tileAxis === 'y' ? 'y' : 'x', tile: art.tile, poleCtx: forPole }),
+    ...drawShapes(props.hideTerminals ? art.faces.front.shapes.filter((s) => s.kind !== 'terminal') : art.faces.front.shapes, { ctx: base, tiles, axis: def.tileAxis === 'y' ? 'y' : 'x', tile: art.tile, poleCtx: forPole }),
   ];
 }
 

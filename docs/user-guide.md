@@ -582,9 +582,9 @@ The properties of a panel (nothing selected) have a **Wiring** section:
 
 * **Unroute all** removes every wire of the panel (undo brings them back).
 * **Auto-route N** and **Auto-route PE** route all neutral or all earth wires side by side, each in a lane of its own just outside the **left** or **right** side of the enclosure (choose the side above them). Wires that span more of the panel get the outer lanes so the lanes do not cross. Wires you drew with bends of your own are replaced; the cables of floor plan devices keep their entry.
-* **Place above / below** puts the devices that come from the floor plan (the circuits) in a row above or below the enclosure, with room for their cables.
+* **Place above / below** puts the devices that come from the floor plan (the circuits) in a grid above or below the enclosure, as wide as the enclosure (a row that does not fit wraps into the next one, the gaps between the columns carry the cables). New floor plan devices are arranged in this grid automatically.
 
-A wire leaves its terminal straight out of the device, to just beyond its edge, and bends only there, so terminals at different heights (the two rows of a Shelly Pro, for example) connect cleanly. The wires of a **floor plan device** come into the panel as **one cable**: they run side by side, a few millimetres apart, in one grey sheath that ends just inside the enclosure, and split up there to their terminals.
+A wire leaves its terminal straight out of the device, to just beyond its edge, and bends only there, so terminals at different heights (the two rows of a Shelly Pro, for example) connect cleanly. A **floor plan device** has one **cable** that runs from it to the edge of the panel (the wires inside it are not drawn). The cable ends inside the panel in its **wire ends**, one for each terminal of the device (L1, N, PE ...), coloured by conductor; you connect wires to those ends like to any terminal.
 
 ## US load centers
 

@@ -1,34 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { CABLE_PITCH, planBundles } from './bundles';
+import { CABLE_W, END_PITCH } from './cables';
 import { layoutPanel, stubOf, termKey } from './geometry';
 import { connect, createItem, createPanel } from './project';
 import { computeRoutes } from './routing';
 import { placeLinked, routeKind, unrouteAll } from './wiring';
 import type { Panel } from './types';
 
-/** A supply, a breaker and three floor plan loads, wired L1 / N / PE. */
-function rig(): { panel: Panel; loads: string[] } {
+/** A supply, a breaker and `n` floor plan loads. */
+function rig(n = 3): { panel: Panel; loads: string[] } {
   const panel = createPanel('T', { rails: [{ id: 'r1', modules: 12 }] });
   const sup = createItem('supply', { x: 0, y: -240 });
   const q = createItem('mcb', { railId: 'r1', slot: 1, poleConfig: '1P' });
   panel.items.push(sup, q);
   const loads: string[] = [];
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < n; i++) {
     const l = createItem('load', { x: 40 + i * 90, y: 500, params: { kind: 'lamp', phases: 1, P: 100, cosphi: 1 }, link: { circuit: `c${i}` } });
     panel.items.push(l);
     loads.push(l.id);
-    connect(panel, [sup, 'L1'], [l, 'L1']);
-    connect(panel, [sup, 'N'], [l, 'N']);
-    connect(panel, [sup, 'PE'], [l, 'PE']);
   }
   return { panel, loads };
 }
 
 describe('wiring tools', () => {
   it('unroute all removes every wire', () => {
-    const { panel } = rig();
-    expect(panel.wires.length).toBe(9);
-    expect(unrouteAll(panel)).toBe(9);
+    const { panel, loads } = rig();
+    const sup = panel.items[0];
+    for (const id of loads) connect(panel, [sup, 'L1'], [panel.items.find((i) => i.id === id)!, 'L1']);
+    expect(unrouteAll(panel)).toBe(3);
     expect(panel.wires).toEqual([]);
   });
 
@@ -42,47 +40,72 @@ describe('wiring tools', () => {
     expect(stubOf(t).x).toBe(t.x);
   });
 
-  it('floor plan devices are placed in a row above or below the enclosure', () => {
-    const { panel, loads } = rig();
-    expect(placeLinked(panel, 'bottom')).toBe(3);
+  it('floor plan devices are placed in a grid as wide as the enclosure, above or below it', () => {
+    const { panel, loads } = rig(14);
+    expect(placeLinked(panel, 'bottom')).toBe(14);
     let l = layoutPanel(panel);
-    for (const id of loads) expect(l.placed.get(id)!.y).toBeGreaterThan(l.encl.y + l.encl.h);
-    expect(placeLinked(panel, 'top')).toBe(3);
+    const e = l.encl;
+    const rows = new Set<number>();
+    for (const id of loads) {
+      const p = l.placed.get(id)!;
+      expect(p.y).toBeGreaterThan(e.y + e.h);
+      expect(p.x).toBeGreaterThanOrEqual(e.x - 1);
+      expect(p.x + p.w).toBeLessThanOrEqual(e.x + e.w + 1);
+      rows.add(p.y);
+    }
+    expect(rows.size).toBeGreaterThan(1); // they wrapped
+    expect(placeLinked(panel, 'top')).toBe(14);
     l = layoutPanel(panel);
     for (const id of loads) expect(l.placed.get(id)!.y + l.placed.get(id)!.h).toBeLessThan(l.encl.y);
+    // without an edge they stay where they are
+    expect(placeLinked(panel)).toBe(14);
+    l = layoutPanel(panel);
+    expect(l.placed.get(loads[0])!.y).toBeLessThan(l.encl.y);
   });
 
-  it('the wires of a floor plan device come in as one cable and split up inside the panel', () => {
+  it('each floor plan device has one cable to the edge of the panel and its wire ends inside', () => {
     for (const edge of ['bottom', 'top'] as const) {
-      const { panel, loads } = rig();
+      const { panel, loads } = rig(6);
       placeLinked(panel, edge);
       const layout = layoutPanel(panel);
-      const plan = planBundles(panel, layout);
-      expect(plan.bundles.length).toBe(3);
-      const routes = computeRoutes(panel, layout);
+      expect(layout.cables.length).toBe(6);
+      const e = layout.encl;
+      const edgeY = edge === 'bottom' ? e.y + e.h : e.y;
       for (const id of loads) {
-        const mine = panel.wires.filter((w) => w.to.item === id || w.from.item === id);
-        const entries = mine.map((w) => plan.byWire.get(w.id)!.entry).sort((a, b) => a.x - b.x);
-        // all on the edge of the enclosure, one pitch apart
-        const edgeY = edge === 'bottom' ? layout.encl.y + layout.encl.h : layout.encl.y;
-        for (const e of entries) expect(e.y).toBe(edgeY);
-        for (let i = 1; i < entries.length; i++) expect(entries[i].x - entries[i - 1].x).toBeCloseTo(CABLE_PITCH, 5);
-        // every route passes through its entry, from the device (the load is the end of the wire)
-        for (const w of mine) {
-          const pts = routes.get(w.id)!.pts;
-          const e = plan.byWire.get(w.id)!.entry;
-          expect(pts.some((p) => Math.abs(p.x - e.x) < 1e-6 && Math.abs(p.y - e.y) < 1e-6)).toBe(true);
-          const loadEnd = w.to.item === id ? pts[pts.length - 1] : pts[0];
-          const t = layout.terminals.get(termKey(id, w.to.item === id ? w.to.terminal : w.from.terminal))!;
-          expect(loadEnd).toEqual({ x: t.x, y: t.y });
+        const c = layout.cables.find((k) => k.item === id)!;
+        const p = layout.placed.get(id)!;
+        expect(p.cabled).toBe(true);
+        // the cable ends at the edge of the enclosure
+        expect(c.path[c.path.length - 1].y).toBe(edgeY);
+        // the wire ends are inside the enclosure, one pitch apart, and are the terminals of the device
+        const ends = [...p.terminals].sort((a, b) => a.x - b.x);
+        expect(ends.length).toBeGreaterThanOrEqual(3);
+        for (const t of ends) {
+          expect(edge === 'bottom' ? t.y < edgeY : t.y > edgeY).toBe(true);
+          expect(layout.terminals.get(termKey(id, t.id))).toBe(t);
         }
+        for (let i = 1; i < ends.length; i++) expect(ends[i].x - ends[i - 1].x).toBeCloseTo(END_PITCH, 5);
       }
     }
   });
 
+  it('wires to a floor plan device start at its wire end inside the panel', () => {
+    const { panel, loads } = rig(2);
+    placeLinked(panel, 'bottom');
+    const sup = panel.items[0];
+    const load = panel.items.find((i) => i.id === loads[0])!;
+    const w = connect(panel, [sup, 'L1'], [load, 'L1']);
+    if (typeof w === 'string') throw new Error(w);
+    const layout = layoutPanel(panel);
+    const pts = computeRoutes(panel, layout).get(w.id)!.pts;
+    const t = layout.terminals.get(termKey(load.id, 'L1'))!;
+    expect(pts[pts.length - 1]).toEqual({ x: t.x, y: t.y });
+    expect(t.y).toBeLessThan(layout.encl.y + layout.encl.h);
+    expect(CABLE_W).toBeGreaterThan(0);
+  });
+
   it('N and PE wires are routed in lanes outside the chosen side', () => {
     const { panel } = rig();
-    unrouteAll(panel);
     const sup = panel.items[0];
     const q = panel.items[1];
     const l = createItem('load', { x: 40, y: 500, params: { kind: 'lamp', phases: 1, P: 100, cosphi: 1 } });

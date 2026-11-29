@@ -3,6 +3,7 @@ import type { Panel, Item, EquipmentDef, Rail, Section, Vec } from './types';
 import type { AssetTerminal, ParsedAsset } from './asset';
 import { evalShow, type EvalContext } from './expr';
 import { barStripAsset, patchAsset, patchDims, patchSize } from './patch';
+import { planCables, type Cable } from './cables';
 
 // ---- EU / DIN-rail layout (millimetres)
 export const MODULE = 18;
@@ -64,6 +65,8 @@ function stubBeyond(t: Terminal, p: Placed): Vec {
 }
 
 export interface Placed {
+  /** A floor plan device whose cable ends inside the panel: its terminals are the wire ends there, not on the device. */
+  cabled?: boolean;
   item: Item;
   def: EquipmentDef;
   asset: ParsedAsset;
@@ -89,6 +92,8 @@ export interface Layout {
   placed: Map<string, Placed>;
   terminals: Map<string, Terminal>;
   encl: { x: number; y: number; w: number; h: number };
+  /** The cables of the floor plan devices above and below the enclosure. */
+  cables: Cable[];
   /** EU: one rectangle per section (a single one for plain panels). */
   sections: SectionGeom[];
   bounds: { x: number; y: number; w: number; h: number };
@@ -406,6 +411,14 @@ export function layoutPanel(panel: Panel): Layout {
     }
   }
   const encl = enclosureRect(panel);
+  const cables = planCables(panel, placed, encl);
+  for (const c of cables) {
+    const pl = placed.get(c.item)!;
+    for (const t of pl.terminals) terminals.delete(termKey(c.item, t.id));
+    pl.terminals = c.terminals;
+    pl.cabled = true;
+    for (const t of c.terminals) terminals.set(termKey(c.item, t.id), t);
+  }
   let minX = encl.x;
   let minY = encl.y;
   let maxX = encl.x + encl.w;
@@ -424,7 +437,7 @@ export function layoutPanel(panel: Panel): Layout {
     minX = Math.min(minX, encl.x - 60);
     maxX = Math.max(maxX, encl.x + encl.w + 60);
   }
-  return { placed, terminals, encl, sections: geoms, bounds: { x: minX, y: minY, w: maxX - minX, h: maxY - minY } };
+  return { placed, terminals, encl, cables, sections: geoms, bounds: { x: minX, y: minY, w: maxX - minX, h: maxY - minY } };
 }
 
 /** Nearest free position on a rail or US column (DIN: multiples of 0.5 module, US: whole spaces), or null if it does not fit. */

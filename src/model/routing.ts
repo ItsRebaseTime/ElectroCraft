@@ -1,5 +1,4 @@
 import type { Panel, Vec, Wire } from './types';
-import { planBundles } from './bundles';
 import { stubOf, termKey, type Layout } from './geometry';
 
 export interface Route {
@@ -101,12 +100,8 @@ export function computeRoutes(panel: Panel, layout: Layout): Map<string, Route> 
     b1: Vec;
     da: Vec;
     db: Vec;
-    /** The wire comes in as a cable: its route starts with this part (device terminal to the entry of the enclosure) and may be reversed at the end. */
-    prefix?: Vec[];
-    reverse?: boolean;
   }
   const jobs: Job[] = [];
-  const bundles = planBundles(panel, layout).byWire;
   for (const wire of panel.wires) {
     const ta = layout.terminals.get(termKey(wire.from.item, wire.from.terminal));
     const tb = layout.terminals.get(termKey(wire.to.item, wire.to.terminal));
@@ -116,15 +111,6 @@ export function computeRoutes(panel: Panel, layout: Layout): Map<string, Route> 
     const a1: Vec = stubOf(ta);
     const b1: Vec = stubOf(tb);
     // a hand-drawn route may come from before the stubs reached the edge of the device: keep its elbows right-angled
-    const bw = bundles.get(wire.id);
-    if (bw && !wire.nodes) {
-      // the end at the floor plan device is the start; the search runs from just inside the enclosure to the other terminal
-      const other = bw.end === 'from' ? tb : ta;
-      const o: Vec = { x: other.x, y: other.y };
-      const start: Vec = { x: bw.entry.x + bw.inward.x * 6, y: bw.entry.y + bw.inward.y * 6 };
-      jobs.push({ wire, a: bw.prefix[0], b: o, a1: start, b1: stubOf(other), da: bw.inward, db: other.dir, prefix: bw.prefix, reverse: bw.end === 'to' });
-      continue;
-    }
     if (wire.nodes) routes.set(wire.id, { pts: [a, a1, ...wire.nodes, b1, b], auto: false });
     else jobs.push({ wire, a, b, a1, b1, da: ta.dir, db: tb.dir });
   }
@@ -263,7 +249,7 @@ export function computeRoutes(panel: Panel, layout: Layout): Map<string, Route> 
     let pts: Vec[];
     if (end < 0) {
       // no way found: an L-shaped wire
-      pts = [...(job.prefix ?? [job.a]), job.a1, { x: job.b1.x, y: job.a1.y }, job.b1, job.b];
+      pts = [job.a, job.a1, { x: job.b1.x, y: job.a1.y }, job.b1, job.b];
     } else {
       const path: number[] = [];
       for (let s = end; s >= 0; s = from[s]) path.push(s);
@@ -292,9 +278,8 @@ export function computeRoutes(panel: Panel, layout: Layout): Map<string, Route> 
         const r = nodes[k + 1];
         return Math.abs((p.x - q.x) * (r.y - p.y) - (p.y - q.y) * (r.x - p.x)) > 1e-6;
       });
-      pts = [...(job.prefix ?? [job.a]), job.a1, ...mid, job.b1, job.b];
+      pts = [job.a, job.a1, ...mid, job.b1, job.b];
     }
-    if (job.reverse) pts.reverse();
     routes.set(job.wire.id, { pts: dedupe(pts), auto: true });
   }
   return routes;

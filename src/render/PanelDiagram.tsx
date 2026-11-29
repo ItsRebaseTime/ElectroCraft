@@ -1,4 +1,4 @@
-import { planBundles } from '../model/bundles';
+import { CABLE_W } from '../model/cables';
 import type { ReactNode } from 'react';
 import { bridgesOf } from '../model/defs';
 import { colorByKey, potentialColorKey } from '../model/colors';
@@ -180,6 +180,14 @@ function LabelStrip({ placed, lines, y }: { placed: Placed; lines: ReturnType<ty
   );
 }
 
+/** The colour of a wire end by its terminal name: L1 L2 L3 N PE by the conductor colours, others grey. */
+function cableEndColor(id: string, settings: Project['settings'], region: 'eu' | 'us'): { hex: string; stripe?: string } {
+  const pot = (['L1', 'L2', 'L3', 'N', 'PE'] as const).find((p) => p === id);
+  if (!pot) return { hex: '#9aa4af' };
+  const c = colorByKey(potentialColorKey(pot, settings, region));
+  return { hex: c.hex, ...(c.stripe ? { stripe: c.stripe } : {}) };
+}
+
 export function PanelDiagram({ project, panel, layout, routes, sim, markings, options, interactive, animate, selection, hoverTerminal, draft, touchHit = 0, movingWire, dropTarget }: PanelDiagramProps) {
   const hitR = Math.max(4, Math.min(8, 13 * touchHit));
   const handleR = Math.max(2.6, Math.min(6, 8 * touchHit));
@@ -307,7 +315,7 @@ export function PanelDiagram({ project, panel, layout, routes, sim, markings, op
           <g key={pl.item.id}>
            <g {...hit(`i:${pl.item.id}`)}>
             {pl.item.stackOn && <rect x={pl.x + 1.5} y={pl.y + 2} width={pl.w} height={pl.h} rx={2} fill="#000" opacity={0.28} />}
-            <DeviceView placed={pl} sim={isSim} marking={markings[pl.item.id] ?? ''} />
+            <DeviceView placed={pl} sim={isSim} marking={markings[pl.item.id] ?? ''} hideTerminals={pl.cabled} />
             {interactive && <rect x={pl.x} y={pl.y} width={pl.w} height={pl.h} fill="transparent" />}
             {dropTarget === pl.item.id && <rect x={pl.x - 2.5} y={pl.y - 2.5} width={pl.w + 5} height={pl.h + 5} rx={3} fill="#2563eb" fillOpacity={0.12} stroke="#2563eb" strokeWidth={1.6} />}
             {sel && <rect x={pl.x - 1.5} y={pl.y - 1.5} width={pl.w + 3} height={pl.h + 3} rx={2.5} fill="none" stroke={SEL} strokeWidth={1.4} strokeDasharray="4 2" />}
@@ -343,10 +351,17 @@ export function PanelDiagram({ project, panel, layout, routes, sim, markings, op
       {/* US breaker spaces and bus */}
       {us && options.showRails && <UsInterior panel={panel} project={project} placed={placedList} />}
 
-      {/* the sheath of the cables of floor plan devices, where their wires run together */}
-      {planBundles(panel, layout).bundles.map((b) => (
-        <rect key={`cable-${b.item}`} x={b.jacket.x} y={b.jacket.y} width={b.jacket.w} height={Math.max(0, b.jacket.h)} rx={2.6} fill="#dfe3e8" stroke="#7a848f" strokeWidth={0.7} pointerEvents="none" />
-      ))}
+      {/* the cables of floor plan devices up to the edge of the enclosure; their wire ends are drawn with the terminals */}
+      {layout.cables.map((c) => {
+        const d = pathOf(c.path);
+        return (
+          <g key={`cable-${c.item}`} pointerEvents="none">
+            <path d={d} fill="none" stroke="#4b535c" strokeWidth={CABLE_W + 1.2} strokeLinejoin="round" strokeLinecap="butt" />
+            <path d={d} fill="none" stroke="#c9ced5" strokeWidth={CABLE_W} strokeLinejoin="round" strokeLinecap="butt" />
+            <rect x={c.cap.x} y={c.cap.y} width={c.cap.w} height={c.cap.h} rx={2} fill="#dfe3e8" stroke="#6b7480" strokeWidth={0.7} />
+          </g>
+        );
+      })}
       {/* wires and row connectors lie behind the rails and the devices */}
       {wiresLayer}
       {!us && (panel.rowLinks ?? []).filter((k) => k.id !== selLink).map(renderLink)}
@@ -552,8 +567,18 @@ export function PanelDiagram({ project, panel, layout, routes, sim, markings, op
             {pl.terminals.map((t) => {
               const k = termKey(pl.item.id, t.id);
               const hot = hoverTerminal === k;
+              const end = pl.cabled ? cableEndColor(t.id, project.settings, region) : null;
               return (
                 <g key={t.id}>
+                  {end && (
+                    <g pointerEvents="none">
+                      <circle cx={t.x} cy={t.y} r={2.4} fill={end.hex} stroke="#2b3138" strokeWidth={0.5} />
+                      {end.stripe && <circle cx={t.x} cy={t.y} r={1.1} fill={end.stripe} />}
+                      <text x={t.x} y={t.y - t.dir.y * 4.6 + 0.9} fontSize={2.5} textAnchor="middle" fill="#2b3138">
+                        {t.label}
+                      </text>
+                    </g>
+                  )}
                   {options.showTerminalNumbers && t.label && pl.def.mount === 'din' && pl.def.role !== 'module' && (
                     <text x={t.x + 3.6} y={t.y + (t.dir.y < 0 ? 3.4 : -2.2)} fontSize={2.6} fill="#374151">
                       {t.label}
