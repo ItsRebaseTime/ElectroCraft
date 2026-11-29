@@ -115,6 +115,13 @@ export function buildPanelScene(panel: Panel, opts: {
 
   // devices: carved solids with their artwork; DIN ones stand on the rail, the rest on the back plate
   for (const p of layout.placed.values()) {
+    // only what is in the enclosure: the supply, the loads and the floor plan devices stand outside it
+    if (p.def.mount === 'free') {
+      const e = layout.encl;
+      const cx = p.x + p.w / 2;
+      const cy = p.y + p.h / 2;
+      if (cx < e.x || cx > e.x + e.w || cy < e.y || cy > e.y + e.h) continue;
+    }
     const onRail = p.def.mount === 'din' && !p.item.bar;
     const base = onRail ? -ENCLOSURE_DEPTH + BACK_T + RAIL_STANDOFF + 7.5 : -ENCLOSURE_DEPTH + BACK_T;
     const mesh = buildDeviceMesh(p, '', opts.onChange ?? (() => {}));

@@ -657,7 +657,7 @@ function WiringTools({ panel }: { panel: Panel }) {
           <Icon name="trash" size={15} /> Unroute all
         </button>
       </div>
-      <Field label="Route N and PE on the" hint="The neutral or earth wires run side by side in their own lanes outside this side of the enclosure">
+      <Field label="Route N and PE on the" hint="The neutral or earth wires run side by side in their own lanes along this side inside the enclosure">
         <span className="seg small" role="group" aria-label="Side">
           <button className={side === 'left' ? 'on' : ''} aria-pressed={side === 'left'} onClick={() => setSide('left')}>
             Left
