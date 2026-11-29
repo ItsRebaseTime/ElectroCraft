@@ -8,7 +8,7 @@ import type { Placed } from '../model/geometry';
 import { configKeyOf, deviceContexts } from '../render/deviceView';
 import { FACE_NAMES, type ConfigOutlines, type FaceName } from '../model/types';
 
-const PX_PER_MM = 5;
+const PX_PER_MM = 10;
 const MAX_TEX = 1024;
 const geometryCache = new Map<string, THREE.BufferGeometry>();
 

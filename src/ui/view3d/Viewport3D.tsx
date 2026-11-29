@@ -108,7 +108,7 @@ export function Viewport3D({ build, preset, onPick, pickKeys = ['itemId', 'wireI
     const ro = new ResizeObserver(resize);
     ro.observe(el);
     ctx.current = { renderer, overlay, scene, camera, controls, content: null, render };
-    (renderer.domElement as HTMLCanvasElement & { __ec3d?: unknown }).__ec3d = { scene, camera };
+    (renderer.domElement as HTMLCanvasElement & { __ec3d?: unknown }).__ec3d = { scene, camera, controls, render };
     resize();
     return () => {
       ro.disconnect();

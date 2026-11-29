@@ -739,7 +739,7 @@
                   "name": "Text",
                   "kind": "text",
                   "x": 4.75,
-                  "y": 22.4,
+                  "y": 21.4,
                   "w": 0,
                   "points": [],
                   "h": 0,
@@ -786,7 +786,7 @@
                   "terminal": {
                     "name": "T1_1",
                     "dir": "up",
-                    "label": "\u2212",
+                    "label": "−",
                     "net": ""
                   }
                 },
@@ -795,7 +795,7 @@
                   "name": "Text",
                   "kind": "text",
                   "x": 14.25,
-                  "y": 22.4,
+                  "y": 21.4,
                   "w": 0,
                   "points": [],
                   "h": 0,
@@ -804,7 +804,7 @@
                   "stroke": "none",
                   "strokeWidth": 0.6,
                   "opacity": 1,
-                  "text": "\u2212",
+                  "text": "−",
                   "fontSize": 2.5,
                   "anchor": "middle",
                   "bold": false,
