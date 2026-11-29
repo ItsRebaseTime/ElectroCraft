@@ -551,7 +551,7 @@
               "shapes": [
                 {
                   "points": [],
-                  "r": 0.8,
+                  "r": 0,
                   "opacity": 1,
                   "text": "",
                   "fontSize": 3,
@@ -564,15 +564,15 @@
                   "activeFill": "#2e9e44",
                   "anim": "",
                   "id": "sd11",
-                  "name": "Wire entry",
-                  "kind": "rect",
-                  "x": 2.5,
-                  "y": 10.5,
-                  "w": 4,
-                  "h": 9.0,
-                  "fill": "#2b2f34",
-                  "stroke": "none",
-                  "strokeWidth": 0.3
+                  "name": "Parting line",
+                  "kind": "line",
+                  "x": 1,
+                  "y": 15.0,
+                  "w": 7,
+                  "h": 0,
+                  "fill": "none",
+                  "stroke": "#b3b4b7",
+                  "strokeWidth": 0.25
                 }
               ]
             },
@@ -583,7 +583,7 @@
               "shapes": [
                 {
                   "points": [],
-                  "r": 0.8,
+                  "r": 0,
                   "opacity": 1,
                   "text": "",
                   "fontSize": 3,
@@ -596,15 +596,15 @@
                   "activeFill": "#2e9e44",
                   "anim": "",
                   "id": "sd12",
-                  "name": "Wire entry",
-                  "kind": "rect",
-                  "x": 2.5,
-                  "y": 10.5,
-                  "w": 4,
-                  "h": 9.0,
-                  "fill": "#2b2f34",
-                  "stroke": "none",
-                  "strokeWidth": 0.3
+                  "name": "Parting line",
+                  "kind": "line",
+                  "x": 1,
+                  "y": 15.0,
+                  "w": 7,
+                  "h": 0,
+                  "fill": "none",
+                  "stroke": "#b3b4b7",
+                  "strokeWidth": 0.25
                 }
               ]
             }
