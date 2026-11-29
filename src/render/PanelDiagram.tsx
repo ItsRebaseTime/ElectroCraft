@@ -1,6 +1,6 @@
 import { CABLE_W } from '../model/cables';
 import type { ReactNode } from 'react';
-import { bridgesOf } from '../model/defs';
+import { bridgesOf, getDef } from '../model/defs';
 import { colorByKey, potentialColorKey } from '../model/colors';
 import {
   DIN_H, ROW_PITCH, PLATE_H, PLATE_Y0, MODULE, RAIL_X0, stubOf, US_BREAKER_W, US_BUS_W, US_SPACE_H, isUs, railIndex, railPos, railTop, termKey, usBusX, usColumnX, usPhaseOfRow, usRowTop, usRows, usSpaceNumber,
@@ -11,7 +11,7 @@ import { connectorOf } from '../model/connectors';
 import { markingOf } from '../model/marking';
 import { simplify, type Route } from '../model/routing';
 import type { SimResult } from '../model/sim';
-import type { Panel, Project, RenderOptions, RowLink, Selection, Vec, Wire, WireDraft } from '../model/types';
+import type { Panel, Potential, Project, RenderOptions, RowLink, Selection, Vec, Wire, WireDraft } from '../model/types';
 import { DeviceView } from './deviceView';
 import { poeReports } from '../model/poe';
 import { FLOOR_PORT } from '../model/floorSync';
@@ -188,6 +188,19 @@ function cableEndColor(id: string, settings: Project['settings'], region: 'eu' |
   return { hex: c.hex, ...(c.stripe ? { stripe: c.stripe } : {}) };
 }
 
+/** The conductor a wire is meant for, from its ends: an L1/L2/L3/N/PE terminal or a bus bar of that kind. */
+function inferPotential(panel: Panel, w: Wire): Potential | null {
+  const kinds: Potential[] = ['L1', 'L2', 'L3', 'N', 'PE'];
+  for (const ref of [w.from, w.to]) {
+    const it = panel.items.find((i) => i.id === ref.item);
+    if (!it) continue;
+    const role = getDef(it.defId)?.role === 'bus' ? String(it.params.role ?? '') : '';
+    const k = kinds.find((p) => p === role) ?? kinds.find((p) => p === ref.terminal);
+    if (k) return k;
+  }
+  return null;
+}
+
 export function PanelDiagram({ project, panel, layout, routes, sim, markings, options, interactive, animate, selection, hoverTerminal, draft, touchHit = 0, movingWire, dropTarget }: PanelDiagramProps) {
   const hitR = Math.max(4, Math.min(8, 13 * touchHit));
   const handleR = Math.max(2.6, Math.min(6, 8 * touchHit));
@@ -253,7 +266,8 @@ export function PanelDiagram({ project, panel, layout, routes, sim, markings, op
           const conflict = ws?.conflict;
           let key = w.color;
           if (key === 'auto') {
-            const pot = ws?.potential;
+            // not connected to a source: the colour of what its ends say (an N or PE terminal, a bar of that kind)
+            const pot = ws?.potential ?? inferPotential(panel, w);
             key = pot === 'mixed' ? 'red' : pot ? potentialColorKey(pot, project.settings, region) : 'black';
           }
           const c = colorByKey(key);
