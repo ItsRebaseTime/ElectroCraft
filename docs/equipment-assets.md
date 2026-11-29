@@ -119,6 +119,12 @@ of the device's front (the biggest rectangle of its artwork):
 | bar | plate-mounted power supplies and controllers | a rounded case | the label on top |
 | box | supplies, loads, bars, patch panels, US breakers | a plain box | none |
 
+The **step follows the terminals** of the device (read from its artwork as laid out): the recessed shoulder at the top and bottom
+edge is at least the usual size and tall enough for its terminals (a Shelly Pro with two terminal rows has deeper shoulders), and
+an edge with no terminals has no shoulder, so what is drawn there (the receptacle of a socket, the buttons of a meter) stays on the
+faceplate and is not cut off. A test checks that no terminal of any DIN device is on the raised faceplate. Switch ports are drawn on
+the face they are on (the front edge of the plan view is the bottom face of a flat switch).
+
 A module's own `views` always win over these. The **3D** section in the device designer sets the depth and loads the SVG of each side, and the preview next to the artwork has a **3D** button that shows the device carved from them as you edit.
 
 **Roles** tell the simulator what a device does:

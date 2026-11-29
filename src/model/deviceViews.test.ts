@@ -150,3 +150,105 @@ describe('network switches', () => {
     expect(depthOf(def)).toBe(def.network!.heightMm);
   });
 });
+
+import { layoutPanel } from './geometry';
+import { createItem, createPanel } from './project';
+import { defaultParams } from './defs';
+import { zonesOf } from './deviceViews';
+
+/** The size, depth and terminal rows (from the top edge) of a library device as the panel lays it out. */
+function placedOf(id: string) {
+  const def = getDef(id)!;
+  const panel = createPanel('t', { rails: [{ id: 'r', modules: 40 }] });
+  const item = createItem(id, { railId: 'r', slot: 0, poleConfig: def.poleConfigs?.[0] ?? '1P', params: defaultParams(def), on: true, x: 0, y: 0 });
+  panel.items.push(item);
+  const p = layoutPanel(panel).placed.get(item.id)!;
+  const h = p.h0 ?? p.h;
+  const rows = Array.from(new Set(p.terminals.map((t) => Math.round((t.y - p.y) * 2) / 2))).sort((a, b) => a - b);
+  return { def, w: p.w0 ?? p.w, h, d: depthOf(def), rows };
+}
+
+describe('the step follows the terminals', () => {
+  it('a breaker has the usual 22.5 mm shoulders at both edges', () => {
+    const { def, h, d, rows } = placedOf('mcb');
+    const z = zonesOf(def, 'modular', h, d, rows);
+    expect(z.top).toBeCloseTo(22.5, 1);
+    expect(z.bottom).toBeCloseTo(22.5, 1);
+  });
+
+  it('the DIN socket has terminals only at the top: its bottom is not recessed, so nothing of it is cut off', () => {
+    const { def, w, h, d, rows } = placedOf('socket');
+    expect(Math.max(...rows)).toBeLessThan(h / 2);
+    const z = zonesOf(def, 'modular', h, d, rows);
+    expect(z.bottom).toBe(0);
+    expect(z.top).toBeGreaterThan(0);
+    const side = defaultViews(def, w, h, rows).left!;
+    expect(side(d - 3, h - 4)).toBe(true); // the front, at the bottom edge
+    expect(side(d - 3, 6)).toBe(false); // the top shoulder is set back
+  });
+
+  it('the iEM2100 meters have their terminals at the bottom only: nothing is recessed at the top, so the display stays on the faceplate', () => {
+    for (const id of ['schneider-iem2100', 'schneider-iem2105']) {
+      const { def, w, h, d, rows } = placedOf(id);
+      expect(Math.min(...rows), id).toBeGreaterThan(h / 2);
+      const z = zonesOf(def, 'cased', h, d, rows);
+      expect(z.top, id).toBe(0);
+      expect(z.bottom, id).toBeGreaterThan(0);
+      expect(defaultViews(def, w, h, rows).right!(3, 3), id).toBe(true); // the top edge reaches the front
+      expect(defaultViews(def, w, h, rows).right!(3, h - 4), id).toBe(false); // the bottom shoulder is set back
+    }
+  });
+
+  it('the Shelly Pro units with two rows of terminals have deeper shoulders, so the terminals are on the set-back parts', () => {
+    const { def, h, d, rows } = placedOf('shelly-pro-2-v1');
+    const z = zonesOf(def, 'cased', h, d, rows);
+    const topRows = rows.filter((y) => y < h / 2);
+    const bottomRows = rows.filter((y) => y >= h / 2);
+    expect(topRows.length).toBe(2);
+    expect(bottomRows.length).toBe(2);
+    expect(z.top).toBeGreaterThan(Math.max(...topRows));
+    expect(z.bottom).toBeGreaterThan(h - Math.min(...bottomRows));
+    expect(z.top).toBeGreaterThan(22.5);
+    // a dimmer with three rows at the bottom has a still deeper bottom shoulder
+    const dim = placedOf('shelly-pro-dimmer-2pm');
+    expect(zonesOf(dim.def, 'cased', dim.h, dim.d, dim.rows).bottom).toBeGreaterThan(30);
+  });
+
+  it('every terminal of every DIN device is on a shoulder or at an edge with no faceplate over it, never on the raised faceplate', () => {
+    for (const def of allDefs()) {
+      if (def.mount !== 'din' || def.network || def.mounting === 'plate') continue;
+      const { w, h, d, rows } = placedOf(def.id);
+      const prof = profileOf(def, w, h, d);
+      if (prof !== 'modular' && prof !== 'cased') continue;
+      const z = zonesOf(def, prof, h, d, rows);
+      for (const y of rows) {
+        const onFaceplate = y > z.top + 0.5 && y < h - z.bottom - 0.5;
+        expect(onFaceplate, `${def.id}: terminal at ${y} (shoulders ${z.top.toFixed(1)} / ${z.bottom.toFixed(1)})`).toBe(false);
+      }
+    }
+  });
+
+  it('a rail-mount box raises a terminal strip along every edge that has terminals', () => {
+    const { def, w, h, d, rows } = placedOf('waveshare-esp32-s3-eth-8di-8ro');
+    const side = defaultViews(def, w, h, rows).left!;
+    expect(side(d - 3, 4)).toBe(true); // top strip
+    expect(side(d - 3, h - 4)).toBe(true); // bottom strip
+    expect(side(d - 3, h / 2)).toBe(false); // the body is lower than the strips
+    expect(side(5, h / 2)).toBe(true);
+  });
+});
+
+describe('ports of a switch', () => {
+  it('are drawn on the face they are on: front edge of the plan = the bottom face', () => {
+    const def = allDefs().find((d) => d.id === 'ubiquiti-usw-lite-8-poe')!;
+    const ports = def.network!.ports.map((q) => ({ x: q.x, back: q.side === 'back' }));
+    const art = sideArt({ profile: 'slab', w: 100, h: 164, d: 31.7, tile: 100, color: '#f1f3f5', ports });
+    expect((art.bottom!.match(/fill="#2b2f36"/g) ?? []).length).toBe(ports.filter((q) => !q.back).length);
+    expect(ports.length).toBeGreaterThanOrEqual(8);
+    expect(art.top).not.toContain('#2b2f36');
+    // ports on the back go on the top face
+    const withBack = sideArt({ profile: 'slab', w: 100, h: 60, d: 30, tile: 100, color: '#fff', ports: [{ x: 20 }, { x: 60, back: true }] });
+    expect((withBack.top!.match(/fill="#2b2f36"/g) ?? []).length).toBe(1);
+    expect((withBack.bottom!.match(/fill="#2b2f36"/g) ?? []).length).toBe(1);
+  });
+});

@@ -47,6 +47,24 @@ export function stepOf(def: Probe, profile: Profile, d: number): { height: numbe
   return { height: CUTOUT, recess: Math.min(28, d * 0.4) };
 }
 
+/**
+ * How tall the recessed shoulders are at the top and the bottom edge, from where the terminals are (y of each, from the top of
+ * the device). A shoulder is at least the usual size and tall enough for its terminals (with their screws and labels); an edge
+ * without terminals has no shoulder, so what is drawn there (the buttons of a meter, the receptacle of a socket) stays on the faceplate.
+ * Without terminal positions the usual symmetric step is used.
+ */
+export function zonesOf(def: Probe, profile: Profile, h: number, d: number, terms?: number[]): { top: number; bottom: number } {
+  const nominal = Math.max(0, (h - stepOf(def, profile, d).height) / 2);
+  if (!terms) return { top: nominal, bottom: nominal };
+  const cap = h * 0.4;
+  const top = terms.filter((y) => y < h / 2);
+  const bottom = terms.filter((y) => y >= h / 2);
+  return {
+    top: top.length ? Math.min(cap, Math.max(nominal, Math.max(...top) + 10)) : 0,
+    bottom: bottom.length ? Math.min(cap, Math.max(nominal, h - Math.min(...bottom) + 10)) : 0,
+  };
+}
+
 const roundRect = (u: number, v: number, W: number, H: number, r: number): boolean => {
   if (u < 0 || v < 0 || u > W || v > H) return false;
   const cx = u < r ? r : u > W - r ? W - r : u;
@@ -55,25 +73,29 @@ const roundRect = (u: number, v: number, W: number, H: number, r: number): boole
 };
 
 /** The outlines to carve with, per view; only the ones that cut something. */
-export function defaultViews(def: EquipmentDef, w: number, h: number): Partial<Record<ViewName, Silhouette>> {
+export function defaultViews(def: EquipmentDef, w: number, h: number, terms?: number[]): Partial<Record<ViewName, Silhouette>> {
   const d = deviceDepth(def);
   const profile = profileOf(def, w, h, d);
   switch (profile) {
     case 'modular':
     case 'cased': {
-      const { height, recess } = stepOf(def, profile, d);
+      const { recess } = stepOf(def, profile, d);
       const stepAt = Math.max(30, d - recess);
+      const zones = zonesOf(def, profile, h, d, terms);
       const side: Silhouette = (u, v) => {
         if (u < RAIL_GROOVE && Math.abs(v - h / 2) <= RAIL_WIDTH / 2) return false;
-        return u <= stepAt || Math.abs(v - h / 2) <= height / 2;
+        return u <= stepAt || (v >= zones.top && v <= h - zones.bottom);
       };
       return { left: side, right: (u, v) => side(d - u, v) };
     }
     case 'railbox': {
       // a body with the terminal strip standing out along the bottom edge; ears (flat flanges at the back) at both ends of a long one
       const body = Math.max(10, d - 10);
-      const strip = 26;
-      const side: Silhouette = (u, v) => u <= body || v >= h - strip;
+      // the terminal blocks stand out along every edge that has terminals
+      const edge = terms ? { top: terms.filter((y) => y < h / 2), bottom: terms.filter((y) => y >= h / 2) } : { top: [], bottom: [h - 14] };
+      const stripTop = edge.top.length ? Math.max(...edge.top) + 7 : 0;
+      const stripBottom = edge.bottom.length ? h - Math.min(...edge.bottom) + 7 : 0;
+      const side: Silhouette = (u, v) => u <= body || v <= stripTop || v >= h - stripBottom;
       const views: Partial<Record<ViewName, Silhouette>> = { left: side, right: (u, v) => side(d - u, v) };
       if (w >= 140) {
         const top: Silhouette = (u, v) => (u >= 10 && u <= w - 10) || v >= d - 10;
@@ -142,6 +164,10 @@ export interface SideArtInput {
   tile: number;
   color: string;
   vendor?: string;
+  /** Heights of the recessed shoulders (see zonesOf); missing = the usual step. */
+  zones?: { top: number; bottom: number };
+  /** Network switches: where the ports are (mm along the width) and whether they are on the back; they are drawn on the face they are on. */
+  ports?: { x: number; back?: boolean; sfp?: boolean }[];
 }
 
 const svg = (wmm: number, hmm: number, body: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wmm} ${hmm}" width="${wmm}" height="${hmm}">${body}</svg>`;
@@ -165,11 +191,13 @@ export function sideArt(i: SideArtInput): Partial<Record<DeviceSideView, string>
     const waveshare = /waveshare/i.test(vendor ?? '');
     const { height, recess } = stepOf({ id: '', vendor, mount: 'din', role: 'protection' } as Probe, profile, d);
     const stepAt = Math.max(30, d - recess);
+    const zTop = i.zones ? i.zones.top : (h - height) / 2;
+    const zBottom = i.zones ? i.zones.bottom : (h - height) / 2;
     // back: the channel for the rail and the spring clip below it
     out.back = svg(tile, h, base(tile, h, `<rect y="${n(h / 2 - RAIL_WIDTH / 2)}" width="${n(tile)}" height="${RAIL_WIDTH}" fill="${dark}"/>` + `<rect x="${n(tile * 0.18)}" y="${n(h - 13)}" width="${n(tile * 0.64)}" height="8" rx="1" fill="${waveshare ? '#c0392b' : '#9ca3af'}"/>` + line(0, h / 2 - RAIL_WIDTH / 2, tile, h / 2 - RAIL_WIDTH / 2, darker) + line(0, h / 2 + RAIL_WIDTH / 2, tile, h / 2 + RAIL_WIDTH / 2, darker)));
     // sides: the seam of the front panel; cased units have vent slits near the top
-    const vents = profile === 'cased' ? [0, 1, 2, 3].map((k) => line(8 + k * 3.2, h / 2 - height / 2 - 14, 8 + k * 3.2, h / 2 - height / 2 - 4, dark, 0.8)).join('') : '';
-    const side = svg(d, h, base(d, h, line(stepAt, h / 2 - height / 2, stepAt, h / 2 + height / 2, dark) + line(stepAt, h / 2 - height / 2, d, h / 2 - height / 2, dark) + line(stepAt, h / 2 + height / 2, d, h / 2 + height / 2, dark) + vents));
+    const vents = profile === 'cased' ? [0, 1, 2, 3].map((k) => line(8 + k * 3.2, Math.max(2, zTop - 14), 8 + k * 3.2, Math.max(4, zTop - 4), dark, 0.8)).join('') : '';
+    const side = svg(d, h, base(d, h, line(stepAt, zTop, stepAt, h - zBottom, dark) + (zTop ? line(stepAt, zTop, d, zTop, dark) : '') + (zBottom ? line(stepAt, h - zBottom, d, h - zBottom, dark) : '') + vents));
     out.left = side;
     out.right = side;
     // top and bottom (front edge at the bottom of the top view, at the top of the bottom view): a screw opening of the terminals
@@ -201,8 +229,14 @@ export function sideArt(i: SideArtInput): Partial<Record<DeviceSideView, string>
     out.left = svg(d, h, base(d, h));
     out.right = out.left;
     out.back = svg(tile, h, base(tile, h, foot(tile, h)));
-    out.top = svg(tile, d, base(tile, d, grille(tile, d)));
-    out.bottom = svg(tile, d, base(tile, d, foot(tile, d)));
+    // the ports of a switch that lies flat are on its edges: the front edge of the plan view is the bottom face, the far edge the top face
+    const portsOn = (back: boolean) => (i.ports ?? []).filter((q) => !!q.back === back).map((q) => {
+      const pw = q.sfp ? 13.4 : 12;
+      return `<rect x="${n(q.x - pw / 2)}" y="${n(d * 0.22)}" width="${n(pw)}" height="${n(Math.min(d * 0.56, 14))}" rx="1" fill="#2b2f36"/><rect x="${n(q.x - pw / 2 + 1.5)}" y="${n(d * 0.22 + 1.5)}" width="${n(pw - 3)}" height="2" fill="#c9a227"/>`;
+    }).join('');
+    const hasBack = (i.ports ?? []).some((q) => q.back);
+    out.top = svg(tile, d, base(tile, d, hasBack ? portsOn(true) : grille(tile, d)));
+    out.bottom = svg(tile, d, base(tile, d, (i.ports ?? []).some((q) => !q.back) ? portsOn(false) + foot(tile, d) : foot(tile, d)));
     return out;
   }
 
