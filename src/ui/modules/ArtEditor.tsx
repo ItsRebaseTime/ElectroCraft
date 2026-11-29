@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
-import { GRID, dragHandle, insertVertex, isMirrored, MIRROR_OF, moveShape, moveVertex, nearestEdge, outlineOfFace, removeVertex, resizeConfig, resizeHandle, roundVertex, setEdge, shapeAtPoint, shapeBounds, SOURCE_OF, faceSize, withFaceOutline, snap } from '../../model/artEdit';
+import { GRID, dragHandle, edgeAxis, insertStep, insertVertex, moveEdge, moveVertexOrtho, isMirrored, MIRROR_OF, moveShape, moveVertex, nearestEdge, outlineOfFace, removeVertex, resizeConfig, resizeHandle, roundVertex, setEdge, shapeAtPoint, shapeBounds, SOURCE_OF, faceSize, withFaceOutline, snap } from '../../model/artEdit';
 import { configFor, drawShapes, faceBackground, outlinePolygon, rectOutline, type Prim } from '../../model/deviceArt';
 import { showOptionsFor } from '../../model/customModule';
 import { FACE_NAMES, type CustomModule, type DeviceShape, type FaceName, type ShapeKind } from '../../model/types';
@@ -13,7 +13,8 @@ type Tool = 'select' | ShapeKind;
 type Drag =
   | { type: 'move'; id: string; sx: number; sy: number; orig: DeviceShape; started: boolean }
   | { type: 'handle'; id: string; started: boolean }
-  | { type: 'vertex'; index: number };
+  | { type: 'vertex'; index: number }
+  | { type: 'edge'; index: number; sx: number; sy: number; orig: ReturnType<typeof outlineOfFace> };
 
 const FACE_LABEL: Record<FaceName, string> = { front: 'Front', back: 'Back', left: 'Left', right: 'Right', top: 'Top', bottom: 'Bottom' };
 const TOOLS: { id: Tool; icon: string; label: string }[] = [
@@ -52,6 +53,7 @@ export function ArtEditor({ m, setM, preview }: { m: CustomModule; setM: (fn: (m
   const [tool, setTool] = useState<Tool>('select');
   const [selected, setSelected] = useState<string | null>(null);
   const [vertex, setVertex] = useState<number | null>(null);
+  const [ortho, setOrtho] = useState(true);
   const [zoom, setZoom] = useState(1);
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -132,6 +134,12 @@ export function ArtEditor({ m, setM, preview }: { m: CustomModule; setM: (fn: (m
         return;
       }
       const hit = nearestEdge(outline, p.x, p.y, 5 * mmPerPx);
+      if (hit && ortho && edgeAxis(outline, hit.index)) {
+        // a horizontal or vertical edge is dragged sideways; double-click adds a step
+        setVertex(null);
+        drag.current = { type: 'edge', index: hit.index, sx: p.x, sy: p.y, orig: outline };
+        return;
+      }
       if (hit) {
         const next = insertVertex(outline, hit.index, p);
         setArt((a) => ({ ...a, configs: { ...a.configs, [key]: withFaceOutline(a.configs[key] ?? cfg, face, next) } }));
@@ -163,7 +171,10 @@ export function ArtEditor({ m, setM, preview }: { m: CustomModule; setM: (fn: (m
     if (!d) return;
     const p = toMm(e);
     if (d.type === 'vertex') {
-      const next = moveVertex(outline, d.index, p.x, p.y, size);
+      const next = ortho ? moveVertexOrtho(outline, d.index, p.x, p.y, size) : moveVertex(outline, d.index, p.x, p.y, size);
+      setArt((a) => ({ ...a, configs: { ...a.configs, [key]: withFaceOutline(a.configs[key] ?? cfg, face, next) } }));
+    } else if (d.type === 'edge') {
+      const next = moveEdge(d.orig, d.index, p.x - d.sx, p.y - d.sy, size);
       setArt((a) => ({ ...a, configs: { ...a.configs, [key]: withFaceOutline(a.configs[key] ?? cfg, face, next) } }));
     } else if (d.type === 'move') {
       // a stretched shape moves by what its drawing moves
@@ -181,6 +192,14 @@ export function ArtEditor({ m, setM, preview }: { m: CustomModule; setM: (fn: (m
   };
   const onUp = () => {
     drag.current = null;
+  };
+  const onDouble = (e: { clientX: number; clientY: number }) => {
+    if (mode !== 'outline' || mirrored) return;
+    const p = toMm(e);
+    const hit = nearestEdge(outline, p.x, p.y, 5 * mmPerPx);
+    if (!hit) return;
+    const next = ortho ? insertStep(outline, hit.index, p) : insertVertex(outline, hit.index, p);
+    setArt((a) => ({ ...a, configs: { ...a.configs, [key]: withFaceOutline(a.configs[key] ?? cfg, face, next) } }));
   };
 
   // ---- keyboard
@@ -256,7 +275,7 @@ export function ArtEditor({ m, setM, preview }: { m: CustomModule; setM: (fn: (m
       )}
 
       <div className="art-canvas-wrap">
-        <svg ref={svgRef} className="mod-canvas art-canvas" role="img" aria-label={`${FACE_LABEL[face]} of the device`} viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} style={{ width: `${zoom * 100}%` }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+        <svg ref={svgRef} className="mod-canvas art-canvas" role="img" aria-label={`${FACE_LABEL[face]} of the device`} viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} style={{ width: `${zoom * 100}%` }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onDoubleClick={onDouble}>
           <defs>
             <pattern id="art-grid" width={5} height={5} patternUnits="userSpaceOnUse">
               <path d="M5 0H0V5" fill="none" stroke="#c9d1d9" strokeWidth={mmPerPx * 0.8} />
@@ -289,7 +308,7 @@ export function ArtEditor({ m, setM, preview }: { m: CustomModule; setM: (fn: (m
         {mode === 'outline'
           ? mirrored
             ? `This outline is the mirror image of the ${FACE_LABEL[MIRROR_OF[face]].toLowerCase()} one: changing it here changes both.`
-            : 'Drag the round handles. Click an edge to add a corner. Delete removes the selected corner.'
+            : 'Drag the round handles. Drag a straight edge sideways, double-click it to add a step. Delete removes the selected corner.'
           : tool === 'select'
             ? 'Click a shape to select it, drag to move, drag the square to resize.'
             : 'Click on the drawing to place the shape.'}
@@ -323,6 +342,8 @@ export function ArtEditor({ m, setM, preview }: { m: CustomModule; setM: (fn: (m
             outline={outline}
             vertex={vertex}
             readOnlyHint={mirrored}
+            ortho={ortho}
+            setOrtho={setOrtho}
             size={size}
             onChange={(o, v) => {
               setArt((a) => ({ ...a, configs: { ...a.configs, [key]: withFaceOutline(a.configs[key] ?? cfg, face, o) } }));
@@ -346,13 +367,16 @@ function outlineD(o: { points: { x: number; y: number; arc?: 1 | -1 }[] }): stri
 
 // ---------------------------------------------------------------- outline panel
 
-function OutlinePanel({ outline, vertex, size, onChange, reset, copyFrom, onCopy, readOnlyHint }: { outline: ReturnType<typeof outlineOfFace>; vertex: number | null; size: { w: number; h: number }; onChange: (o: ReturnType<typeof outlineOfFace>, vertex?: number | null) => void; reset: (r: number) => void; copyFrom: string[]; onCopy: (key: string) => void; readOnlyHint: boolean }) {
+function OutlinePanel({ outline, vertex, ortho, setOrtho, size, onChange, reset, copyFrom, onCopy, readOnlyHint }: { outline: ReturnType<typeof outlineOfFace>; vertex: number | null; ortho: boolean; setOrtho: (b: boolean) => void; size: { w: number; h: number }; onChange: (o: ReturnType<typeof outlineOfFace>, vertex?: number | null) => void; reset: (r: number) => void; copyFrom: string[]; onCopy: (key: string) => void; readOnlyHint: boolean }) {
   const [radius, setRadius] = useState(1.6);
   const v = vertex !== null ? outline.points[vertex] : null;
   return (
     <>
       <h4>Outline</h4>
       <p className="meta">Straight lines and quarter circles. {readOnlyHint ? 'Mirrored faces change the drawn one.' : ''}</p>
+      <label className="check" title="Moving a corner keeps its edges horizontal or vertical; drag an edge to move it sideways, double-click an edge to add a step">
+        <input type="checkbox" checked={ortho} onChange={(e) => setOrtho(e.target.checked)} /> Right angles
+      </label>
       <div className="row gap-s">
         <button className="small" onClick={() => reset(0)}>
           Rectangle
@@ -382,10 +406,10 @@ function OutlinePanel({ outline, vertex, size, onChange, reset, copyFrom, onCopy
           </div>
           <div className="row gap-s">
             <Field label="x">
-              <NumberField value={v.x} min={0} max={size.w} step={0.5} onCommit={(x) => onChange(moveVertex(outline, vertex, x, v.y, size))} />
+              <NumberField value={v.x} min={0} max={size.w} step={0.5} onCommit={(x) => onChange(ortho ? moveVertexOrtho(outline, vertex, x, v.y, size) : moveVertex(outline, vertex, x, v.y, size))} />
             </Field>
             <Field label="y">
-              <NumberField value={v.y} min={0} max={size.h} step={0.5} onCommit={(y) => onChange(moveVertex(outline, vertex, v.x, y, size))} />
+              <NumberField value={v.y} min={0} max={size.h} step={0.5} onCommit={(y) => onChange(ortho ? moveVertexOrtho(outline, vertex, v.x, y, size) : moveVertex(outline, vertex, v.x, y, size))} />
             </Field>
           </div>
           <Field label="Edge to the next corner">

@@ -21,9 +21,9 @@ export interface CarveInput {
    * It smooths the surface: the corners of the voxel staircase on arcs and slopes are moved onto the true outline and get its normal.
    */
   sdfs?: Partial<Record<ViewName, SignedDistance>>;
-  /** Largest number of voxels (default 6 000 000): bigger solids are sampled more coarsely. */
+  /** Largest number of voxels (default 600 000): bigger solids are sampled more coarsely. */
   maxVoxels?: number;
-  /** Smallest voxel in mm (default 0.5). */
+  /** Smallest voxel in mm (default 1). */
   minStep?: number;
   /** Maps a height on the front face (mm from the top) to the height in the front drawing it shows, so the drawing can be fitted to the faceplate. */
   frontV?: (v: number) => number;
@@ -73,9 +73,9 @@ export const tiled = (sil: Silhouette, tile: number): Silhouette => (u, v) => si
 
 export function carve(input: CarveInput): CarveMesh {
   const { w, h, d, views } = input;
-  const max = input.maxVoxels ?? 6_000_000;
-  // half a millimetre per voxel, coarser when the solid is large
-  const step = Math.max(input.minStep ?? 0.5, Math.cbrt((w * h * d) / max));
+  const max = input.maxVoxels ?? 600_000;
+  // about one millimetre per voxel, coarser when the solid is large
+  const step = Math.max(input.minStep ?? 1, Math.cbrt((w * h * d) / max));
   const nx = Math.max(1, Math.round(w / step));
   const ny = Math.max(1, Math.round(h / step));
   const nz = Math.max(1, Math.round(d / step));

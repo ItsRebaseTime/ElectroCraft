@@ -1,6 +1,6 @@
 // Editing operations on device art, used by the editor: outlines (vertices, straight and quarter-circle edges, mirrored pairs),
 // configuration sizes and shapes. Pure functions on copies: they return new objects.
-import { emptyConfig, mirrorOutline, newShape, rectOutline, widenConfig } from './deviceArt';
+import { emptyConfig, insidePolygon, mirrorOutline, newShape, outlinePolygon, rectOutline, widenConfig } from './deviceArt';
 import type { ConfigOutlines, DeviceArt, DeviceShape, FaceName, Outline, OutlinePoint } from './types';
 
 export const GRID = 0.5;
@@ -53,6 +53,74 @@ export function insertVertex(o: Outline, i: number, at?: { x: number; y: number 
   const pt: OutlinePoint = at ? { x: snap(at.x), y: snap(at.y) } : { x: snap((p.x + q.x) / 2), y: snap((p.y + q.y) / 2) };
   delete p.arc;
   out.points.splice(i + 1, 0, pt);
+  return out;
+}
+
+/** Is the straight edge leaving vertex `i` horizontal (`h`) or vertical (`v`)? Arcs, diagonals and zero-length edges are neither. */
+export function edgeAxis(o: Outline, i: number): 'h' | 'v' | null {
+  const p = o.points[i];
+  const q = o.points[(i + 1) % o.points.length];
+  if (!p || !q || p.arc) return null;
+  const dx = Math.abs(p.x - q.x);
+  const dy = Math.abs(p.y - q.y);
+  if (dx < 1e-6 && dy > 1e-6) return 'v';
+  if (dy < 1e-6 && dx > 1e-6) return 'h';
+  return null;
+}
+
+/** Move a vertex and keep the right angles: its horizontal or vertical neighbours follow, so the edges stay horizontal or vertical. */
+export function moveVertexOrtho(o: Outline, i: number, x: number, y: number, size: { w: number; h: number }, grid = GRID): Outline {
+  const out = moveVertex(o, i, x, y, size, grid);
+  const n = o.points.length;
+  const me = out.points[i];
+  if (!me) return out;
+  const prev = (i + n - 1) % n;
+  const next = (i + 1) % n;
+  const a = edgeAxis(o, prev);
+  if (a === 'v') out.points[prev].x = me.x;
+  else if (a === 'h') out.points[prev].y = me.y;
+  const b = edgeAxis(o, i);
+  if (b === 'v') out.points[next].x = me.x;
+  else if (b === 'h') out.points[next].y = me.y;
+  return out;
+}
+
+/** Move a horizontal or vertical edge sideways (both its corners), the edges next to it get longer or shorter. */
+export function moveEdge(o: Outline, i: number, dx: number, dy: number, size: { w: number; h: number }, grid = GRID): Outline {
+  const axis = edgeAxis(o, i);
+  if (!axis) return o;
+  const out = clone(o);
+  const j = (i + 1) % o.points.length;
+  for (const k of [i, j]) {
+    if (axis === 'h') out.points[k].y = Math.min(size.h, Math.max(0, snap(o.points[k].y + dy, grid)));
+    else out.points[k].x = Math.min(size.w, Math.max(0, snap(o.points[k].x + dx, grid)));
+  }
+  return out;
+}
+
+/** Make a notch in a horizontal or vertical edge (4 new corners, cut `depth` mm into the shape): its bottom can be dragged sideways to make a step. Other edges get one corner. */
+export function insertStep(o: Outline, i: number, at: { x: number; y: number }, len = 4, depth = 3): Outline {
+  const axis = edgeAxis(o, i);
+  if (!axis) return insertVertex(o, i, at);
+  const out = clone(o);
+  const p = out.points[i];
+  const q = out.points[(i + 1) % out.points.length];
+  const along = axis === 'h' ? 'x' : 'y';
+  const across = axis === 'h' ? 'y' : 'x';
+  const lo = Math.min(p[along], q[along]);
+  const hi = Math.max(p[along], q[along]);
+  const half = Math.min(len, (hi - lo) / 3) / 2;
+  const c = Math.min(hi - half, Math.max(lo + half, snap(at[along])));
+  const dir = q[along] > p[along] ? 1 : -1;
+  // into the shape: the side of the edge where the polygon is
+  const poly = outlinePolygon(o, 6);
+  const mid = { x: axis === 'h' ? c : p.x, y: axis === 'h' ? p.y : c };
+  const probe = { x: mid.x + (axis === 'h' ? 0 : 0.01), y: mid.y + (axis === 'h' ? 0.01 : 0) };
+  const inward = insidePolygon(poly, probe.x, probe.y) ? 1 : -1;
+  const pt = (al: number, off: number) => ({ [along]: al, [across]: p[across] + inward * off }) as unknown as OutlinePoint;
+  const pts = [pt(c - dir * half, 0), pt(c - dir * half, depth), pt(c + dir * half, depth), pt(c + dir * half, 0)];
+  delete p.arc;
+  out.points.splice(i + 1, 0, ...pts);
   return out;
 }
 

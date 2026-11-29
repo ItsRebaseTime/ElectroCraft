@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dragHandle, insertVertex, isMirrored, moveVertex, nearestEdge, outlineOfFace, removeVertex, resizeConfig, roundVertex, setEdge, shapeAt, shapeAtPoint, syncConfigs, withFaceOutline, faceSize } from './artEdit';
+import { dragHandle, edgeAxis, insertStep, insertVertex, moveEdge, moveVertexOrtho, isMirrored, moveVertex, nearestEdge, outlineOfFace, removeVertex, resizeConfig, roundVertex, setEdge, shapeAt, shapeAtPoint, syncConfigs, withFaceOutline, faceSize } from './artEdit';
 import { boxArt, newShape, outlinePolygon, rectOutline } from './deviceArt';
 import type { ConfigOutlines, Outline } from './types';
 
@@ -119,5 +119,30 @@ describe('shapes', () => {
     const t2 = shapeAtPoint('terminal', 9, 80, [t1]);
     expect(t1.terminal).toMatchObject({ name: 'T1', dir: 'up' });
     expect(t2.terminal).toMatchObject({ name: 'T2', dir: 'down' });
+  });
+});
+
+describe('right angles', () => {
+  const l = { points: [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 20 }, { x: 0, y: 20 }] };
+  it('moving a corner keeps its neighbours on the same lines', () => {
+    const o = moveVertexOrtho(l, 1, 24, 4, { w: 40, h: 40 });
+    expect(o.points).toEqual([{ x: 0, y: 4 }, { x: 24, y: 4 }, { x: 24, y: 20 }, { x: 0, y: 20 }]);
+    for (let i = 0; i < 4; i++) expect(edgeAxis(o, i)).not.toBeNull();
+  });
+  it('moving an edge moves both its corners sideways', () => {
+    const o = moveEdge(l, 0, 0, 6, { w: 40, h: 40 });
+    expect(o.points[0].y).toBe(6);
+    expect(o.points[1].y).toBe(6);
+    expect(o.points[2].y).toBe(20);
+  });
+  it('a step cuts a notch into an edge and its bottom can be moved sideways', () => {
+    const o = insertStep(l, 0, { x: 10, y: 0 });
+    expect(o.points.length).toBe(8);
+    expect(o.points[2]).toEqual({ x: 8, y: 3 });
+    for (let i = 0; i < 8; i++) expect(edgeAxis(o, i)).not.toBeNull();
+    const m = moveEdge(o, 2, 0, 5, { w: 40, h: 40 });
+    expect(m.points[2].y).toBe(8);
+    expect(m.points[3].y).toBe(8);
+    for (let i = 0; i < 8; i++) expect(edgeAxis(m, i)).not.toBeNull();
   });
 });

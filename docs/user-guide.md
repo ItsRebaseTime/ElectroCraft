@@ -499,7 +499,7 @@ A device has six faces: **Front, Back, Left, Right, Top, Bottom**. The flat 2D v
 * **Outline mode** draws the silhouette of a face from straight lines and quarter circles. Pick **Left**, **Top** or **Front**: drag the
   round corner handles, click an edge to add a corner, select a corner and press *Delete* to remove it, switch an edge between straight
   and a 90 degree arc, or start from *Rectangle* / *Rounded*. **Right, Bottom and Back are the mirror images** of Left, Top and Front, so
-  changing one changes its pair. The *Size of this configuration* box holds the height and depth (the width is poles times the tile
+  changing one changes its pair. With **Right angles** ticked (the default) a corner keeps its edges horizontal or vertical when you drag it, you can drag a straight horizontal or vertical edge sideways, and double-clicking an edge cuts a step into it. The *Size of this configuration* box holds the height and depth (the width is poles times the tile
   width). Every pole configuration (1P, 1P+N, 2P ...) has its **own outlines**; *Copy from configuration* copies them across.
 * **Colour:** each face has a fill and an outline colour.
 * **Shapes mode** adds **rectangles, circles, lines, text, polygons and terminals** to the selected face: pick a tool and click or drag on
