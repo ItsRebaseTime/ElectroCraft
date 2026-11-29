@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 2,
   "modules": [
     {
       "id": "rcbo",
@@ -151,6 +151,10 @@
         "stateful": true,
         "tripsOnOverload": true,
         "summary": "{curve}{In}/{IdN}mA {type}",
+        "dims": {
+          "depthMm": 70,
+          "source": "typical value for DIN 43880 modular devices (not a specific product)"
+        },
         "svg": [
           "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 9 90\" width=\"9\" height=\"90\">",
           "  <!--",

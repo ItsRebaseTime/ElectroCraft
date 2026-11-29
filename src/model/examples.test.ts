@@ -60,3 +60,24 @@ describe('the equipment catalogue', () => {
     }
   });
 });
+
+describe('the walls of the floor plan examples', () => {
+  const walls = import('./walls');
+  it.each([
+    ['house-floorplan.ec', ['Living room', 'Kitchen', 'Bedroom 1', 'Home office', 'Hall', 'Bathroom', 'Bedroom 2']],
+    ['apartment.ec', ['Bedroom 1', 'Office', 'Bathroom', 'Kitchen', 'Hall', 'Living room', 'Utility room']],
+  ])('%s has its walls traced: seven named rooms, all doors and windows on walls', async (f, names) => {
+    const { detectRooms, wallsOf, openingsOf } = await walls;
+    const { project, warnings } = parseProject(readFileSync(dir + f, 'utf8'));
+    expect(warnings).toEqual([]);
+    const plan = project.floorPlans[0];
+    const rooms = detectRooms(plan);
+    expect(rooms.map((r) => r.name).sort()).toEqual([...names].sort());
+    expect(wallsOf(plan).length).toBeGreaterThanOrEqual(10);
+    const ids = new Set(wallsOf(plan).map((w) => w.id));
+    expect(openingsOf(plan).every((o) => ids.has(o.wallId))).toBe(true);
+    expect(openingsOf(plan).filter((o) => o.kind === 'window').length).toBeGreaterThanOrEqual(7);
+    // the picture's scale is 100 px per metre: rooms are of a believable size
+    for (const r of rooms) expect(r.areaM2).toBeGreaterThan(3);
+  });
+});

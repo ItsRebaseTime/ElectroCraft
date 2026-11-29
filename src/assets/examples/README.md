@@ -19,8 +19,8 @@ button in the toolbar, *Example projects...* in the phone menu) under a name mad
 
 | file | what it shows |
 | --- | --- |
-| `apartment.ec` | the default: an apartment with a floor plan, every kind of outlet, a three-phase board and a media cabinet with a patch panel |
-| `house-floorplan.ec` | a smaller house with a floor plan |
+| `apartment.ec` | the default: an apartment with a floor plan, every kind of outlet, a three-phase board and a media cabinet with a patch panel; its walls, doors and windows are traced from the picture, so the 2D / 3D switch shows the apartment as a building |
+| `house-floorplan.ec` | a smaller house with a floor plan, its walls, doors and windows traced for 3D |
 | `sample-house.ec` | a flat (single phase) and a workshop (three phase) |
 | `us-sample-house.ec` | a US load center, split-phase |
 | `equipment-catalogue.ec` | every built-in device and shipped module: a *Generic* panel (the basic devices in their pole configurations, the module library, N / PE bars and a patch panel), a *Generic US* load center, and one panel per manufacturer folder of the module library (*Shelly*) |

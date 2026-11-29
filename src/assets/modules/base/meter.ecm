@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 2,
   "modules": [
     {
       "id": "meter",
@@ -69,6 +69,10 @@
           }
         ],
         "summary": "kWh {In}A",
+        "dims": {
+          "depthMm": 65,
+          "source": "typical value for DIN 43880 modular devices (not a specific product)"
+        },
         "svg": [
           "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 27 90\" width=\"27\" height=\"90\">",
           "  <!--",

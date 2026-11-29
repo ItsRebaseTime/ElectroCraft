@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 2,
   "modules": [
     {
       "id": "contactor",
@@ -93,6 +93,10 @@
         ],
         "stateful": true,
         "summary": "{In}A {cat}",
+        "dims": {
+          "depthMm": 68,
+          "source": "typical value for DIN 43880 modular devices (not a specific product)"
+        },
         "svg": [
           "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 18 90\" width=\"18\" height=\"90\">",
           "  <!--",

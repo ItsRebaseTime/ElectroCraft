@@ -1,6 +1,6 @@
 {
   "format": "electrocraft-modules",
-  "version": 1,
+  "version": 2,
   "modules": [
     {
       "id": "rcd",
@@ -109,6 +109,10 @@
         "stateful": true,
         "tripsOnOverload": true,
         "summary": "{In}A/{IdN}mA {type}",
+        "dims": {
+          "depthMm": 66,
+          "source": "typical value for DIN 43880 modular devices (not a specific product)"
+        },
         "svg": [
           "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 18 90\" width=\"18\" height=\"90\">",
           "  <!--",
