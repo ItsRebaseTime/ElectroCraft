@@ -2,8 +2,8 @@
 // images), with every face coloured and decorated with the shapes the device's art has on it. Geometry is cached per outline,
 // textures per drawing.
 import * as THREE from 'three';
-import { carve, VIEW_ORDER, type CarveMesh, type Silhouette, type ViewName } from '../model/carve';
-import { configFor, drawShapes, faceBackground, facesOf, primsToSvg, silhouetteOf, type Prim } from '../model/deviceArt';
+import { carve, VIEW_ORDER, type CarveMesh, type SignedDistance, type Silhouette, type ViewName } from '../model/carve';
+import { configFor, drawShapes, faceBackground, facesOf, primsToSvg, sdfOf, silhouetteOf, type Prim } from '../model/deviceArt';
 import type { Placed } from '../model/geometry';
 import { configKeyOf, deviceContexts } from '../render/deviceView';
 import { FACE_NAMES, type ConfigOutlines, type FaceName } from '../model/types';
@@ -31,7 +31,7 @@ function toGeometry(m: CarveMesh, w: number, h: number): THREE.BufferGeometry {
   g.setIndex(new THREE.BufferAttribute(m.indices, 1));
   for (const grp of m.groups) g.addGroup(grp.start, grp.count, VIEW_ORDER.indexOf(grp.view));
   g.translate(-w / 2, -h / 2, 0);
-  g.computeVertexNormals();
+  g.setAttribute('normal', new THREE.BufferAttribute(m.normals, 3));
   return g;
 }
 
@@ -43,8 +43,12 @@ export function deviceGeometry(p: Placed): THREE.BufferGeometry {
   let g = geometryCache.get(key);
   if (!g) {
     const views: Partial<Record<ViewName, Silhouette>> = {};
-    for (const name of FACE_NAMES) views[name] = silhouetteOf(faces[name].outline);
-    g = toGeometry(carve({ w: cfg.w, h: cfg.h, d: cfg.d, views }), cfg.w, cfg.h);
+    const sdfs: Partial<Record<ViewName, SignedDistance>> = {};
+    for (const name of FACE_NAMES) {
+      views[name] = silhouetteOf(faces[name].outline);
+      sdfs[name] = sdfOf(faces[name].outline);
+    }
+    g = toGeometry(carve({ w: cfg.w, h: cfg.h, d: cfg.d, views, sdfs }), cfg.w, cfg.h);
     geometryCache.set(key, g);
   }
   return g;
@@ -76,7 +80,10 @@ export function faceSvg(p: Placed, face: FaceName, marking: string): { svg: stri
   const { base, forPole } = deviceContexts({ placed: p, marking });
   const tiles = p.def.poleMode === 'none' ? 0 : p.kinds.length;
   const fa = art.faces[face];
+  // no outline stroke in 3D and the colour right up to the edge of the drawing, so the surfaces along arcs and slopes, which sample the
+  // texture next to the outline, do not show lines
   const bg = faceBackground(fa, view.outline, base);
+  if (bg.tag === 'path') bg.stroke = 'none';
   const prims: Prim[] = [
     { tag: 'rect', x: 0, y: 0, w: view.w, h: view.h, rx: 0, fill: bg.tag === 'path' ? bg.fill : '#e5e7eb', stroke: 'none', strokeWidth: 0, opacity: 1 },
     bg,

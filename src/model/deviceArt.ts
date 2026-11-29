@@ -74,6 +74,70 @@ export function silhouetteOf(o: Outline): (u: number, v: number) => boolean {
   return (u, v) => insidePolygon(poly, u, v);
 }
 
+/**
+ * Signed distance to an outline (negative inside) and the outward normal there, for smoothing the carved surface. Along arcs
+ * (neighbouring edges that turn by less than 35 degrees) the normal is blended between the edges, elsewhere it is the edge normal.
+ */
+export function sdfOf(o: Outline): (u: number, v: number) => { d: number; nu: number; nv: number } {
+  const poly = outlinePolygon(o, 16);
+  const n = poly.length;
+  if (n < 3) return () => ({ d: 1e9, nu: 0, nv: 0 });
+  // outward unit normal of every edge
+  const en: [number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    const a = poly[i];
+    const b = poly[(i + 1) % n];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const L = Math.hypot(dx, dy) || 1;
+    let nu = dy / L;
+    let nv = -dx / L;
+    if (insidePolygon(poly, (a.x + b.x) / 2 + nu * 1e-3, (a.y + b.y) / 2 + nv * 1e-3)) {
+      nu = -nu;
+      nv = -nv;
+    }
+    en.push([nu, nv]);
+  }
+  // the normal at the start of edge i: the average with the previous edge when the turn is gentle
+  const start = (i: number): [number, number] => {
+    const p = en[(i + n - 1) % n];
+    const q = en[i];
+    if (p[0] * q[0] + p[1] * q[1] < Math.cos((35 * Math.PI) / 180)) return q;
+    const x = p[0] + q[0];
+    const y = p[1] + q[1];
+    const L = Math.hypot(x, y) || 1;
+    return [x / L, y / L];
+  };
+  return (u, v) => {
+    let best = Infinity;
+    let bi = 0;
+    let bt = 0;
+    for (let i = 0; i < n; i++) {
+      const a = poly[i];
+      const b = poly[(i + 1) % n];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const L2 = dx * dx + dy * dy;
+      if (L2 < 1e-12) continue;
+      const t = Math.max(0, Math.min(1, ((u - a.x) * dx + (v - a.y) * dy) / L2));
+      const dist = Math.hypot(u - (a.x + t * dx), v - (a.y + t * dy));
+      if (dist < best) {
+        best = dist;
+        bi = i;
+        bt = t;
+      }
+    }
+    const s0 = start(bi);
+    const s1 = start((bi + 1) % n);
+    let nu = s0[0] * (1 - bt) + s1[0] * bt;
+    let nv = s0[1] * (1 - bt) + s1[1] * bt;
+    const L = Math.hypot(nu, nv) || 1;
+    nu /= L;
+    nv /= L;
+    return { d: insidePolygon(poly, u, v) ? -best : best, nu, nv };
+  };
+}
+
 /** Mirror an outline across the vertical line `u = W / 2` (`axis` u) or the horizontal line `v = H / 2` (`axis` v). Arcs keep their meaning. */
 export function mirrorOutline(o: Outline, axis: 'u' | 'v', size: number): Outline {
   return { points: o.points.map((p) => ({ x: axis === 'u' ? size - p.x : p.x, y: axis === 'v' ? size - p.y : p.y, ...(p.arc ? { arc: (-p.arc) as 1 | -1 } : {}) })) };
