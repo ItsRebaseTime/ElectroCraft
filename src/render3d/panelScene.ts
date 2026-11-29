@@ -94,10 +94,14 @@ export function buildPanelScene(panel: Panel, opts: {
       root.add(m);
     };
     for (const g of geoms) {
+      // a slot for every DIN rail (the height of a faceplate) and a wide opening for every mounting plate: the cover does not cover plates
       const slots = g.rails
-        .filter((r) => r.kind !== 'plate')
         .map((r) => {
           const pos = railPos(panel, r.id, geoms);
+          if (r.kind === 'plate') {
+            const y0 = (pos?.top ?? 0) + PLATE_Y0;
+            return { y0, y1: y0 + PLATE_H, x0: g.x + 6, x1: g.x + g.w - 6 };
+          }
           const c = (pos?.top ?? 0) + DIN_H / 2;
           return { y0: c - CUTOUT / 2, y1: c + CUTOUT / 2, x0: g.x + 6, x1: g.x + g.w - 6 };
         })
@@ -130,6 +134,13 @@ export function buildPanelScene(panel: Panel, opts: {
     // the 2D box is the turned one (x, y, w, h); the solid itself is built unturned and turned about its middle (clockwise seen from the front)
     group.position.set(p.x + p.w / 2, -(p.y + p.h / 2), base);
     if (p.rot) group.rotation.z = -(p.rot * Math.PI) / 180;
+    if (p.item.bar && p.def.role === 'patch') {
+      // a patch panel along the bottom or top edge lies flat, its jacks looking up from the floor or down from the ceiling
+      const sec = sections.find((s) => p.x + p.w / 2 >= s.x && p.x + p.w / 2 <= s.x + s.w) ?? sections[0];
+      const bottom = p.item.bar.edge === 'bottom';
+      group.rotation.set(bottom ? -Math.PI / 2 : Math.PI / 2, 0, 0);
+      group.position.set(p.x + p.w / 2, bottom ? -(sec.y + sec.h) + WALL_T : -sec.y - WALL_T, -ENCLOSURE_DEPTH + BACK_T + p.h / 2 + 20);
+    }
     group.userData = { itemId: p.item.id };
     root.add(group);
     items.set(p.item.id, group);
