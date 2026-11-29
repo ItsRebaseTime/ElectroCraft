@@ -46,6 +46,17 @@ bend points to take control.
 
 ![Editing a wire](docs/images/wire-editing.png)
 
+Wires leave a terminal straight out of the device and bend only outside it, so terminals at different heights (the two rows of a Shelly
+Pro) connect cleanly. The automatic router **bunches the neutral and earth wires** along the left or right side of the panel, each in a
+lane of its own, and keeps every route inside the enclosure. **Auto-route N / PE** also connects the neutral and earth wire ends of the
+floor plan devices to free spots on the bus bars, and **Unroute all** removes every wire of a panel.
+
+The devices that come from the floor plan, and the grid supply, stand in a **grid** above or below the panel (as wide as the enclosure) and
+each has **one cable** to the edge of the panel. The cable ends inside the panel in its **wire ends** (L1, N, PE ... coloured by
+conductor), which you wire like any terminal. Selecting a device, its cable or a wire into it outlines the whole run.
+
+![Floor plan devices with their cables, N and PE wires bunched on the sides](docs/images/panel-cables.png)
+
 ### See it working
 
 Turn on **Simulate**: live wires glow, animated dashes show the direction and amount of current, pilot lights and loads
@@ -74,8 +85,12 @@ cable per outlet for data), ready to be wired to the MCBs, terminal blocks and o
 Draw **walls** over the picture, set their height and thickness, and put **doors and windows** on them (width, height, height from
 the floor). The **2D / 3D** switch then shows the plan as a building: floors and ceilings, outlets at their heights, panels where
 they hang, and cables that climb the walls and go around doors and windows. Layers have heights, several floors stack into a
-building, a section cuts the walls open, and you can **walk through** the rooms. The panel planner has a 3D view too, with every
-device carved from its sides. **Export PDF > Wall layouts** prints each room's walls with their openings, outlets and cables.
+building, a section cuts the walls open, and you can **walk through** the rooms. The panel planner has a 3D view too: the enclosure
+and what is mounted in it, every device carved from its sides with the details of all six faces, a patch panel lying flat at the top or
+bottom, and an optional front cover that leaves mounting plates open.
+
+![A panel in 3D](docs/images/panel-3d.png)
+ **Export PDF > Wall layouts** prints each room's walls with their openings, outlets and cables.
 
 Draw shapes over the picture (rectangles, ellipses, lines and notes, in layers), and fade or hide the picture itself. Select several outlets (Ctrl+click or a box), copy them with Ctrl+C and paste them with Ctrl+V, here or on another floor plan. Speakers and an audio receiver / amplifier are floor plan objects too: speaker cables end at the receiver, which counts its channels.
 

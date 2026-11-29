@@ -211,6 +211,21 @@ try {
   await open(floorExample, '');
   await sleep(300);
   await shot('floor-panel-planner');
+  // the floor plan devices in a grid below the panel, each with one cable to its edge, and the N and PE wires bunched on the sides
+  await open(floorExample, '');
+  await driver.findElement(By.xpath("//button[contains(., 'Place below')]")).click();
+  await sleep(600);
+  await driver.executeScript("window.dispatchEvent(new Event('ec-fit'))");
+  await sleep(700);
+  await shot('panel-cables');
+  // the panel in 3D: the enclosure and what is mounted in it
+  await open(catalogue, '');
+  await (await driver.findElements(By.css('[aria-label="Dimension"] button')))[1].click();
+  await driver.wait(until.elementLocated(By.css('.view3d canvas')), 15000);
+  await sleep(1500);
+  await (await driver.findElements(By.css('[aria-label="Camera"] button')))[2].click();
+  await sleep(1200);
+  await shot('panel-3d');
   await open(floorExample, '#panel=2&select=item:1');
   await sleep(300);
   await shot('patch-panel');

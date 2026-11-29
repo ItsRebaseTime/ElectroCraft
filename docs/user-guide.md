@@ -234,8 +234,7 @@ Draw the walls over the picture of the plan to get a 3D model and wall layouts.
 The **2D / 3D** switch in the toolbar shows the current workspace in 3D. Drag to turn the view, wheel to zoom, right-drag to pan; the
 *Front / Top / Isometric* buttons and *Fit* frame it. Clicking something selects it, so its properties appear on the right.
 
-* **Panel in 3D:** the enclosure with its door and its plastic front cover with the 45 mm slots for the faceplates (both optional), the DIN rails and mounting plates, every device as a solid with its
-  artwork on the front and the wires as tubes in their colours. DIN devices have the stepped 45 mm front and the groove for the rail.
+* **Panel in 3D:** the enclosure with its door and its plastic front cover with the 45 mm slots for the faceplates (both optional; the cover leaves mounting plates open), the DIN rails and mounting plates, and every device mounted in the enclosure as a solid with the art of all six faces. DIN devices have the stepped 45 mm front and the groove for the rail; devices with two terminal rows have them on steps. A patch panel along the bottom or top edge lies flat, its jacks looking up or down. Wires, the supply and the floor plan devices are not drawn in 3D, and the light is flat with a weak directional one, so no side is dark.
 * **Floor plan in 3D:** walls with real heights and thicknesses, doors and windows cut into them (a door leaf, glass in a window),
   floors and ceilings of the rooms, room names and areas, the plan's picture on the floor, outlets at their heights and the panels
   where they hang. *Building* stacks all floor plans at their *floor above ground* heights. *Spread* pulls the layers apart,

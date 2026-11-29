@@ -41,7 +41,8 @@ Keep the working copy on a local disk: `node_modules` is slow and fragile on net
   by click, bend editing, the palette, the simulation, saving and real PDF export,
 * `layout-and-views`: panel deletion, right-click panning, wire visibility, and the phone layout (user agent, pinch zoom,
   sheets),
-* `modules`: designing, drawing, saving, placing, exporting and importing custom modules, desktop and phone,
+* `device-editor`: the device editor (outlines with mirrored faces, shapes, saving into the project, placing),
+* `library`, `relays`-style checks of the module library and relay circuits, `view3d` and `walls`: the 3D mode and the walls of floor plans,
 * `relays`: wired relay circuits (control relay follows its coil, impulse relay toggles and latches, reset),
 * `combs`: comb bars and row connectors (the Connectors group, drag and drop, the designer, Ctrl+C / Ctrl+V of devices),
 * `us-panel`: the US load center (sample, simulation, dragging between spaces and columns, AWG, creating a panel, PDF).
