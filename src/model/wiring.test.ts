@@ -145,3 +145,20 @@ describe('wiring tools', () => {
     expect(panel.wires.filter((w) => w.to.item === peBar.id).length).toBe(3);
   });
 });
+
+describe('wire conductor', () => {
+  it('a wire not connected to a source takes its conductor from its ends, so the visibility of N and PE applies to it', async () => {
+    const { wirePotential } = await import('./wirePotential');
+    const { simulate } = await import('./sim');
+    const { panel, loads } = rig(1);
+    const nBar = createItem('bus', { x: 0, y: 0, params: { role: 'N' }, poleConfig: '1P' });
+    const peBar = createItem('bus', { x: 0, y: 0, params: { role: 'PE' }, poleConfig: '1P' });
+    panel.items.push(nBar, peBar);
+    const load = panel.items.find((i) => i.id === loads[0])!;
+    const wn = connect(panel, [load, 'N'], [nBar, 'T0']);
+    const wp = connect(panel, [load, 'PE'], [peBar, 'T0']);
+    const sim = simulate(panel, layoutPanel(panel), { live: false, autoTrip: false, tripped: [] });
+    expect(wirePotential(panel, wn, sim.wires[wn.id])).toBe('N');
+    expect(wirePotential(panel, wp, sim.wires[wp.id])).toBe('PE');
+  });
+});

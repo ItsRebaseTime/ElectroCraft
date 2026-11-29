@@ -1,6 +1,7 @@
 // The panel as a 3D scene (millimetres; x to the right, y up, z towards the viewer). The layout comes from the same
 // layoutPanel the flat editor uses, so what stands where is identical in 2D and 3D.
 import * as THREE from 'three';
+import { wirePotential } from '../model/wirePotential';
 import { buildDeviceMesh } from './deviceModel';
 import { COVER_FRONT, COVER_T, CUTOUT, RAIL_STANDOFF } from '../model/panelCover';
 import { DIN_H, layoutPanel, MODULE, PLATE_H, PLATE_Y0, railPos, sectionGeometry } from '../model/geometry';
@@ -146,12 +147,13 @@ export function buildPanelScene(panel: Panel, opts: {
       const route = routes.get(w.id);
       if (!route) continue;
       const ws = sim.wires[w.id];
-      const cls = ws?.potential && ws.potential !== 'mixed' ? ws.potential : 'other';
+      const pot = wirePotential(panel, w, ws);
+      const cls = pot && pot !== 'mixed' ? pot : 'other';
       const picked = (opts.selected?.wires ?? []).includes(w.id);
       const vis = opts.options.wireVisibility?.[cls] ?? 'show';
       if (vis === 'hide' && !picked) continue;
       let key = w.color;
-      if (key === 'auto') key = ws?.potential === 'mixed' ? 'red' : ws?.potential ? potentialColorKey(ws.potential, opts.project.settings, region) : 'black';
+      if (key === 'auto') key = pot === 'mixed' ? 'red' : pot ? potentialColorKey(pot, opts.project.settings, region) : 'black';
       const c = colorByKey(key);
       const mat = new THREE.MeshStandardMaterial({ color: c.hex, roughness: 0.5, transparent: vis === 'fade' && !picked, opacity: vis === 'fade' && !picked ? 0.2 : 1, emissive: picked ? 0x2563eb : 0x000000, emissiveIntensity: 0.6 });
       const z = zWire + (n++ % 5) * 2.6; // wires of neighbouring lanes do not share a plane
