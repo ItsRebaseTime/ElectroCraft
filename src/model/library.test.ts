@@ -58,6 +58,12 @@ describe('module library (src/assets/modules)', () => {
     }
   });
 
+  it('every device has details on all six faces', () => {
+    for (const m of [...libraryModuleList(), ...allDefs().map((d) => moduleById([], d.id)).filter((x): x is CustomModule => !!x)]) {
+      for (const f of ['back', 'left', 'right', 'top', 'bottom'] as const) expect(m.device.art.faces[f].shapes.length, `${m.id} ${f}`).toBeGreaterThan(0);
+    }
+  });
+
   it('library ids do not clash with the built-in devices', () => {
     const ids = allDefs().map((d) => d.id);
     expect(new Set(ids).size).toBe(ids.length);
