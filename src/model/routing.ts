@@ -1,5 +1,5 @@
 import type { Panel, Vec, Wire } from './types';
-import { stubOf, termKey, type Layout } from './geometry';
+import { isUs, stubOf, termKey, type Layout } from './geometry';
 
 export interface Route {
   /** Full polyline from terminal A to terminal B, stubs included. */
@@ -191,11 +191,17 @@ export function computeRoutes(panel: Panel, layout: Layout): Map<string, Route> 
     const wantLast = (dirIndex(job.db) + 2) % 4; // the direction the wire travels into the terminal
     const span = Math.abs(job.a1.x - job.b1.x) + Math.abs(job.a1.y - job.b1.y);
 
+    // a wire stays inside the enclosure (plus what it needs to reach an end outside it: a supply above, a floor plan device below)
+    const e = layout.encl;
+    const bx0 = isUs(panel) ? -Infinity : Math.min(e.x, job.a1.x, job.b1.x) - 1;
+    const bx1 = isUs(panel) ? Infinity : Math.max(e.x + e.w, job.a1.x, job.b1.x) + 1;
+    const by0 = isUs(panel) ? -Infinity : Math.min(e.y, job.a1.y, job.b1.y) - 1;
+    const by1 = isUs(panel) ? Infinity : Math.max(e.y + e.h, job.a1.y, job.b1.y) + 1;
     const search = (margin: number): number => {
-      const wx0 = Math.min(job.a1.x, job.b1.x) - margin;
-      const wx1 = Math.max(job.a1.x, job.b1.x) + margin;
-      const wy0 = Math.min(job.a1.y, job.b1.y) - margin;
-      const wy1 = Math.max(job.a1.y, job.b1.y) + margin;
+      const wx0 = Math.max(bx0, Math.min(job.a1.x, job.b1.x) - margin);
+      const wx1 = Math.min(bx1, Math.max(job.a1.x, job.b1.x) + margin);
+      const wy0 = Math.max(by0, Math.min(job.a1.y, job.b1.y) - margin);
+      const wy1 = Math.min(by1, Math.max(job.a1.y, job.b1.y) + margin);
       run++;
       const heap = new Heap();
       const s0 = sn * 4 + dirIndex(job.da);

@@ -104,7 +104,7 @@ describe('wiring tools', () => {
     expect(CABLE_W).toBeGreaterThan(0);
   });
 
-  it('N and PE wires are routed in lanes outside the chosen side', () => {
+  it('N and PE wires are routed in lanes inside the chosen side of the enclosure', () => {
     const { panel } = rig();
     const sup = panel.items[0];
     const q = panel.items[1];
@@ -118,7 +118,10 @@ describe('wiring tools', () => {
     const enc = layoutPanel(panel).encl;
     const lanes = panel.wires.filter((w) => w.nodes).map((w) => w.nodes![0].x);
     expect(lanes.length).toBe(2);
-    for (const x of lanes) expect(x).toBeGreaterThan(enc.x + enc.w);
+    for (const x of lanes) {
+      expect(x).toBeLessThan(enc.x + enc.w); // inside the enclosure, on the right
+      expect(x).toBeGreaterThan(enc.x + enc.w - 40);
+    }
     expect(new Set(lanes).size).toBe(2);
     expect(panel.wires.find((w) => w.from.terminal === 'L1')!.nodes).toBeNull();
     expect(routeKind(panel, 'PE', 'left').routed).toBe(0);
@@ -160,5 +163,34 @@ describe('wire conductor', () => {
     const sim = simulate(panel, layoutPanel(panel), { live: false, autoTrip: false, tripped: [] });
     expect(wirePotential(panel, wn, sim.wires[wn.id])).toBe('N');
     expect(wirePotential(panel, wp, sim.wires[wp.id])).toBe('PE');
+  });
+});
+
+describe('automatic routes', () => {
+  it('stay inside the enclosure (plus what their ends outside it need)', () => {
+    const { panel, loads } = rig(6);
+    placeLinked(panel, 'bottom');
+    const q = panel.items[1];
+    const sup = panel.items[0];
+    connect(panel, [sup, 'L1'], [q, 'T0']);
+    for (const id of loads) {
+      const load = panel.items.find((i) => i.id === id)!;
+      connect(panel, [q, 'B0'], [load, 'L1']);
+      connect(panel, [sup, 'N'], [load, 'N']);
+    }
+    const layout = layoutPanel(panel);
+    const e = layout.encl;
+    for (const [id, r] of computeRoutes(panel, layout)) {
+      const w = panel.wires.find((x) => x.id === id)!;
+      const ends = [w.from, w.to].map((ref) => layout.terminals.get(termKey(ref.item, ref.terminal))!);
+      const y0 = Math.min(e.y, ...ends.flatMap((t) => [t.y, stubOf(t).y])) - 1.5;
+      const y1 = Math.max(e.y + e.h, ...ends.flatMap((t) => [t.y, stubOf(t).y])) + 1.5;
+      for (const p of r.pts) {
+        expect(p.x).toBeGreaterThanOrEqual(e.x - 1.5);
+        expect(p.x).toBeLessThanOrEqual(e.x + e.w + 1.5);
+        expect(p.y).toBeGreaterThanOrEqual(y0);
+        expect(p.y).toBeLessThanOrEqual(y1);
+      }
+    }
   });
 });

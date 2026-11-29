@@ -57,8 +57,8 @@ export function connectKind(panel: Panel, kind: 'N' | 'PE'): { connected: number
 
 /**
  * Route all wires of one kind (neutral or earth, by the conductor they carry) next to each other along the left or right side of the
- * enclosure: each leaves its terminal, runs sideways to its own lane outside the enclosure, along it, and back to its other terminal.
- * Wires that span more of the panel get the lanes farther out, so the lanes do not cross. The wire ends of floor plan devices that
+ * panel: each leaves its terminal, runs sideways to its own lane in the free strip between the devices and the edge of the enclosure,
+ * along it, and back to its other terminal. Wires that span more of the panel get the lanes nearer the edge, so the lanes do not cross. The wire ends of floor plan devices that
  * have no wire yet are connected to free spots on the bars first. Returns the numbers of wires routed, connected and without a spot.
  */
 export function routeKind(panel: Panel, kind: 'N' | 'PE', side: 'left' | 'right'): { routed: number; connected: number; missing: number } {
@@ -76,9 +76,14 @@ export function routeKind(panel: Panel, kind: 'N' | 'PE', side: 'left' | 'right'
   list.sort((p, q) => Math.abs(q.a.y - q.b.y) - Math.abs(p.a.y - p.b.y));
   const n = list.length;
   const e = layout.encl;
+  // the free strip between the edge of the enclosure and the devices on that side: the lanes go in there
+  const inside = [...layout.placed.values()].filter((p) => p.y >= e.y - 1 && p.y + p.h <= e.y + e.h + 1 && p.x >= e.x - 1 && p.x + p.w <= e.x + e.w + 1);
+  const free = side === 'left' ? Math.min(...inside.map((p) => p.x)) - e.x : e.x + e.w - Math.max(...inside.map((p) => p.x + p.w));
+  const strip = Number.isFinite(free) ? Math.max(0, free) : 0;
+  const pitch = Math.max(1.2, Math.min(3, (strip - 6) / Math.max(1, n - 1)));
   list.forEach(({ w, a, b }, rank) => {
-    const off = 12 + (n - 1 - rank) * 3; // the widest wire is the outermost
-    const x = side === 'left' ? e.x - off : e.x + e.w + off;
+    const off = 3 + rank * pitch; // the widest wire is the outermost, the nearest to the edge
+    const x = side === 'left' ? e.x + off : e.x + e.w - off;
     w.nodes = [{ x, y: a.y }, { x, y: b.y }];
   });
   return { routed: n, connected, missing };
