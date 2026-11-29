@@ -67,3 +67,18 @@ describe('carve', () => {
     expect(tri(m)).toBe(12);
   });
 });
+
+describe('front drawing map', () => {
+  it('lets the front texture show another height than the geometry', () => {
+    const plain = carve({ w: 10, h: 40, d: 10, views: {} });
+    const mapped = carve({ w: 10, h: 40, d: 10, views: {}, frontV: (v) => v / 2 });
+    const frontOf = (m: ReturnType<typeof carve>) => {
+      const g = m.groups.find((x) => x.view === 'front')!;
+      const vs = new Set<number>();
+      for (let i = g.start; i < g.start + g.count; i++) vs.add(Math.round(m.uvs[m.indices[i] * 2 + 1] * 1000) / 1000);
+      return [...vs].sort();
+    };
+    expect(frontOf(plain)).toEqual([0, 1]);
+    expect(frontOf(mapped)).toEqual([0.5, 1]); // the bottom edge shows the middle of the drawing
+  });
+});

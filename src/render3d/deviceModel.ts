@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import * as THREE from 'three';
 import { carve, tiled, VIEW_ORDER, viewSize, type CarveMesh, type Silhouette, type ViewName } from '../model/carve';
 import { deviceDepth } from '../model/deviceDims';
-import { caseColorOf, defaultViews, profileOf, sideArt, zonesOf } from '../model/deviceViews';
+import { caseColorOf, defaultViews, faceBounds, frontMapper, profileOf, sideArt, zonesOf } from '../model/deviceViews';
 import type { Placed } from '../model/geometry';
 import { DeviceView } from '../render/svgAsset';
 import { DEVICE_SIDE_VIEWS, type DeviceSideView } from '../model/types';
@@ -36,6 +36,12 @@ function toGeometry(m: CarveMesh, w: number, h: number): THREE.BufferGeometry {
   return g;
 }
 
+/** Width of one pole tile (the whole width for a fixed device): families are decided by this, so a 3P+N meter is the same as a 1P one. */
+export const tileWidth = (p: Placed): number => {
+  const w = p.w0 ?? p.w;
+  return p.poleW > 0 ? Math.min(p.poleW, w) : w;
+};
+
 /** Where the terminals of a device are, as distances from its top edge (distinct rows), or undefined when it has none or is turned. */
 function terminalRows(p: Placed, h: number): number[] | undefined {
   if (p.rot || !p.terminals.length) return undefined;
@@ -50,12 +56,21 @@ export function deviceGeometry(p: Placed): THREE.BufferGeometry {
   const d = deviceDepth(p.def);
   const own = sideOutlines.get(`${p.def.id}|${viewsKey(p)}`);
   const terms = terminalRows(p, h);
-  const key = `${p.def.id}|${w}|${h}|${d}|${viewsKey(p)}|${own ? Object.keys(own).join(',') : ''}|${terms ? terms.map((y) => Math.round(y)).join(',') : ''}`;
+  const profile = profileOf(p.def, tileWidth(p), h, d);
+  // a stepped device: its drawing is fitted to the faceplate, the standard slot of the panel's cover
+  let frontV: ((v: number) => number) | undefined;
+  let fitKey = '';
+  if (profile === 'modular' || profile === 'cased') {
+    const bounds = faceBounds(frontSvg(p, '').svg, h, terms);
+    frontV = frontMapper(h, zonesOf(p.def, profile, h, d), bounds);
+    fitKey = `${bounds.a0.toFixed(1)},${bounds.a1.toFixed(1)}`;
+  }
+  const key = `${p.def.id}|${w}|${h}|${d}|${viewsKey(p)}|${own ? Object.keys(own).join(',') : ''}|${fitKey}`;
   let g = geometryCache.get(key);
   if (!g) {
-    const views: Partial<Record<ViewName, Silhouette>> = { ...defaultViews(p.def, w, h, terms) };
+    const views: Partial<Record<ViewName, Silhouette>> = { ...defaultViews(p.def, w, h, terms, tileWidth(p)) };
     for (const side of DEVICE_SIDE_VIEWS) if (own?.[side]) views[side] = tiled(own[side]!, side === 'left' || side === 'right' ? 0 : p.poleW);
-    g = toGeometry(carve({ w, h, d, views }), w, h);
+    g = toGeometry(carve({ w, h, d, views, frontV }), w, h);
     geometryCache.set(key, g);
   }
   return g;
@@ -132,9 +147,8 @@ export function buildDeviceMesh(p: Placed, marking: string, color: number, onCha
     onChange();
   }, () => {});
   const tile = p.poleW > 0 ? Math.min(p.poleW, w) : w;
-  const profile = profileOf(p.def, w, h, d);
-  const zones = profile === 'modular' || profile === 'cased' ? zonesOf(p.def, profile, h, d, terminalRows(p, h)) : undefined;
-  const art = { ...sideArt({ profile, w, h, d, tile, color: sampled ?? '', vendor: p.def.vendor, zones, ports: p.def.network?.ports.map((q) => ({ x: q.x, back: q.side === 'back', sfp: q.kind === 'sfp' })) }), ...p.def.views };
+  const profile = profileOf(p.def, tileWidth(p), h, d);
+  const art = { ...sideArt({ profile, w, h, d, tile, color: sampled ?? '', vendor: p.def.vendor, ports: p.def.network?.ports.map((q) => ({ x: q.x, back: q.side === 'back', sfp: q.kind === 'sfp' })) }), ...p.def.views };
   if (p.def.views) {
     void loadSideOutlines(p, w, h, d).then((changed) => {
       if (changed) {

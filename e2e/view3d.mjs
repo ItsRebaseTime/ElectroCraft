@@ -23,6 +23,15 @@ try {
   await sleep(800);
   check('3D mode shows a canvas', (await d.findElements(By.css('.view3d canvas'))).length === 1);
   check('the flat editor is gone in 3D', (await d.findElements(By.css('.canvas'))).length === 0);
+  // the plastic cover with its slots adds meshes (a plate round every slot of every rail)
+  const meshCount = () => d.executeScript("let n = 0; document.querySelector('.view3d canvas').__ec3d.scene.traverse((o) => { if (o.isMesh) n++; }); return n;");
+  const before = await meshCount();
+  await (await d.findElement(By.xpath("//label[contains(., 'Cover')]//input"))).click();
+  await sleep(800);
+  const after = await meshCount();
+  check('the Cover toggle adds the plate with a slot for every rail', after > before, `${before} -> ${after}`);
+  await (await d.findElement(By.xpath("//label[contains(., 'Cover')]//input"))).click();
+  await sleep(500);
   if (SHOT) writeFileSync(SHOT, await d.takeScreenshot(), 'base64');
   if (SHOT) {
     const presets = await d.findElements(By.css('[aria-label="Camera"] button'));

@@ -154,78 +154,141 @@ describe('network switches', () => {
 import { layoutPanel } from './geometry';
 import { createItem, createPanel } from './project';
 import { defaultParams } from './defs';
-import { zonesOf } from './deviceViews';
+import { COVER_FRONT, COVER_T, faceBounds, frontMapper, zonesOf } from './deviceViews';
+import { frontSvg } from '../render3d/deviceModel';
+const frontSvgOf = (p: Parameters<typeof frontSvg>[0]) => frontSvg(p, '').svg;
 
 /** The size, depth and terminal rows (from the top edge) of a library device as the panel lays it out. */
-function placedOf(id: string) {
+function placedOf(id: string, poleConfig?: string) {
   const def = getDef(id)!;
   const panel = createPanel('t', { rails: [{ id: 'r', modules: 40 }] });
-  const item = createItem(id, { railId: 'r', slot: 0, poleConfig: def.poleConfigs?.[0] ?? '1P', params: defaultParams(def), on: true, x: 0, y: 0 });
+  const item = createItem(id, { railId: 'r', slot: 0, poleConfig: poleConfig ?? def.poleConfigs?.[0] ?? '1P', params: defaultParams(def), on: true, x: 0, y: 0 });
   panel.items.push(item);
   const p = layoutPanel(panel).placed.get(item.id)!;
   const h = p.h0 ?? p.h;
   const rows = Array.from(new Set(p.terminals.map((t) => Math.round((t.y - p.y) * 2) / 2))).sort((a, b) => a - b);
-  return { def, w: p.w0 ?? p.w, h, d: depthOf(def), rows };
+  const w = p.w0 ?? p.w;
+  return { def, w, h, d: depthOf(def), rows, tile: p.poleW > 0 ? Math.min(p.poleW, w) : w };
 }
 
-describe('the step follows the terminals', () => {
-  it('a breaker has the usual 22.5 mm shoulders at both edges', () => {
-    const { def, h, d, rows } = placedOf('mcb');
-    const z = zonesOf(def, 'modular', h, d, rows);
-    expect(z.top).toBeCloseTo(22.5, 1);
-    expect(z.bottom).toBeCloseTo(22.5, 1);
+describe('the faceplate fits the slot of the cover', () => {
+  const stepped = () => allDefs().filter((d) => {
+    if (d.mount !== 'din' || d.network || d.mounting === 'plate') return false;
+    const { tile, h, d: dep } = placedOf(d.id);
+    const pr = profileOf(d, tile, h, dep);
+    return pr === 'modular' || pr === 'cased';
   });
 
-  it('the DIN socket has terminals only at the top: its bottom is not recessed, so nothing of it is cut off', () => {
-    const { def, w, h, d, rows } = placedOf('socket');
-    expect(Math.max(...rows)).toBeLessThan(h / 2);
-    const z = zonesOf(def, 'modular', h, d, rows);
-    expect(z.bottom).toBe(0);
-    expect(z.top).toBeGreaterThan(0);
-    const side = defaultViews(def, w, h, rows).left!;
-    expect(side(d - 3, h - 4)).toBe(true); // the front, at the bottom edge
-    expect(side(d - 3, 6)).toBe(false); // the top shoulder is set back
-  });
-
-  it('the iEM2100 meters have their terminals at the bottom only: nothing is recessed at the top, so the display stays on the faceplate', () => {
-    for (const id of ['schneider-iem2100', 'schneider-iem2105']) {
-      const { def, w, h, d, rows } = placedOf(id);
-      expect(Math.min(...rows), id).toBeGreaterThan(h / 2);
-      const z = zonesOf(def, 'cased', h, d, rows);
-      expect(z.top, id).toBe(0);
-      expect(z.bottom, id).toBeGreaterThan(0);
-      expect(defaultViews(def, w, h, rows).right!(3, 3), id).toBe(true); // the top edge reaches the front
-      expect(defaultViews(def, w, h, rows).right!(3, h - 4), id).toBe(false); // the bottom shoulder is set back
+  it('every stepped device has a faceplate of exactly 45 mm (47.3 mm for Waveshare), centred on the rail, with equal shoulders', () => {
+    for (const def of stepped()) {
+      const { w, h, d, rows, tile } = placedOf(def.id);
+      const pr = profileOf(def, tile, h, d);
+      const z = zonesOf(def, pr, h, d);
+      const plate = h - z.top - z.bottom;
+      expect(plate, def.id).toBeCloseTo(/waveshare/i.test(def.vendor ?? '') ? 47.3 : 45, 1);
+      expect(z.top, def.id).toBeCloseTo(z.bottom, 5);
+      // the carved side agrees: the front of the faceplate reaches the front, the shoulders are set back
+      const side = defaultViews(def, w, h, rows, tile).left!;
+      expect(side(d - 1, h / 2), def.id).toBe(true);
+      expect(side(d - 1, z.top / 2), def.id).toBe(false);
+      expect(side(d - 1, h - z.bottom / 2), def.id).toBe(false);
     }
   });
 
-  it('the Shelly Pro units with two rows of terminals have deeper shoulders, so the terminals are on the set-back parts', () => {
-    const { def, h, d, rows } = placedOf('shelly-pro-2-v1');
-    const z = zonesOf(def, 'cased', h, d, rows);
-    const topRows = rows.filter((y) => y < h / 2);
-    const bottomRows = rows.filter((y) => y >= h / 2);
-    expect(topRows.length).toBe(2);
-    expect(bottomRows.length).toBe(2);
-    expect(z.top).toBeGreaterThan(Math.max(...topRows));
-    expect(z.bottom).toBeGreaterThan(h - Math.min(...bottomRows));
-    expect(z.top).toBeGreaterThan(22.5);
-    // a dimmer with three rows at the bottom has a still deeper bottom shoulder
-    const dim = placedOf('shelly-pro-dimmer-2pm');
-    expect(zonesOf(dim.def, 'cased', dim.h, dim.d, dim.rows).bottom).toBeGreaterThan(30);
-  });
-
-  it('every terminal of every DIN device is on a shoulder or at an edge with no faceplate over it, never on the raised faceplate', () => {
+  it('a device is the same family in every pole configuration: a 3P+N meter or a 4P contactor is as stepped as a 1P one', () => {
     for (const def of allDefs()) {
-      if (def.mount !== 'din' || def.network || def.mounting === 'plate') continue;
-      const { w, h, d, rows } = placedOf(def.id);
-      const prof = profileOf(def, w, h, d);
-      if (prof !== 'modular' && prof !== 'cased') continue;
-      const z = zonesOf(def, prof, h, d, rows);
-      for (const y of rows) {
-        const onFaceplate = y > z.top + 0.5 && y < h - z.bottom - 0.5;
-        expect(onFaceplate, `${def.id}: terminal at ${y} (shoulders ${z.top.toFixed(1)} / ${z.bottom.toFixed(1)})`).toBe(false);
+      const configs = def.poleConfigs ?? [];
+      if (def.mount !== 'din' || def.network || def.mounting === 'plate' || configs.length < 2) continue;
+      const first = placedOf(def.id, configs[0]);
+      const family = profileOf(def, first.tile, first.h, first.d);
+      for (const cfg of configs) {
+        const q = placedOf(def.id, cfg);
+        expect(profileOf(def, q.tile, q.h, q.d), `${def.id} ${cfg}`).toBe(family);
+        if (family === 'modular' || family === 'cased') {
+          // the faceplate of the widest configuration is still the 45 mm of the slot, and the shoulders are behind the cover
+          const side = defaultViews(def, q.w, q.h, q.rows, q.tile).left!;
+          const z = zonesOf(def, family, q.h, q.d);
+          expect(side(q.d - 1, q.h / 2), `${def.id} ${cfg}`).toBe(true);
+          expect(side(q.d - 1, z.top / 2), `${def.id} ${cfg}`).toBe(false);
+        }
       }
     }
+    // the meter in particular (3P+N is 144 mm wide)
+    const m = placedOf('meter', '3P+N');
+    expect(m.w).toBeGreaterThan(100);
+    expect(profileOf(m.def, m.tile, m.h, m.d)).toBe('cased');
+  });
+
+  it('behind the cover: everything outside the slot of every stepped device ends before the back of the cover, only the faceplate passes through', () => {
+    for (const def of stepped()) {
+      const { w, h, d, rows, tile } = placedOf(def.id);
+      const pr = profileOf(def, tile, h, d);
+      const z = zonesOf(def, pr, h, d);
+      const m = carve({ w, h, d, views: defaultViews(def, w, h, rows, tile) });
+      let maxOutside = 0;
+      let maxInside = 0;
+      for (let i = 0; i < m.positions.length; i += 3) {
+        const y = m.positions[i + 1];
+        const fromTop = h - y;
+        const zz = m.positions[i + 2];
+        if (fromTop < z.top - 0.6 || fromTop > h - z.bottom + 0.6) maxOutside = Math.max(maxOutside, zz);
+        else maxInside = Math.max(maxInside, zz);
+      }
+      expect(maxOutside, `${def.id}: shoulders`).toBeLessThanOrEqual(COVER_FRONT + 0.6);
+      expect(maxInside, `${def.id}: faceplate`).toBeCloseTo(d, 1);
+      expect(d, def.id).toBeGreaterThan(COVER_FRONT + COVER_T); // it stands out of the slot
+    }
+  }, 60000);
+
+  it('the DIN socket is a 45 mm faceplate like the others: shoulders at both edges, nothing of it below the slot', () => {
+    const { def, w, h, d, rows } = placedOf('socket');
+    const z = zonesOf(def, 'modular', h, d);
+    expect(z.top).toBeCloseTo(22.5, 5);
+    expect(z.bottom).toBeCloseTo(22.5, 5);
+    const side = defaultViews(def, w, h, rows).left!;
+    expect(side(d - 3, h - 4)).toBe(false); // the bottom shoulder is set back
+    expect(side(d - 3, h / 2)).toBe(true);
+  });
+
+  it('every device content (receptacle, display, buttons, labels) lies in its drawing between the terminals, and maps into the slot', () => {
+    for (const def of stepped()) {
+      const { h, d, rows, tile } = placedOf(def.id);
+      const pr = profileOf(def, tile, h, d);
+      const z = zonesOf(def, pr, h, d);
+      const panel = createPanel('t', { rails: [{ id: 'r', modules: 40 }] });
+      const item = createItem(def.id, { railId: 'r', slot: 0, poleConfig: def.poleConfigs?.[0] ?? '1P', params: defaultParams(def), on: true, x: 0, y: 0 });
+      panel.items.push(item);
+      const placed = layoutPanel(panel).placed.get(item.id)!;
+      const svg = frontSvgOf(placed);
+      const b = faceBounds(svg, h, rows);
+      const top = rows.filter((y) => y < h / 2);
+      const bottom = rows.filter((y) => y >= h / 2);
+      if (top.length) expect(b.a0, def.id).toBeGreaterThanOrEqual(Math.max(...top) + 4 - 1e-6); // the terminals are above the faceplate content
+      if (bottom.length) expect(b.a1, def.id).toBeLessThanOrEqual(Math.min(...bottom) - 4 + 1e-6);
+      expect(b.a1 - b.a0, def.id).toBeGreaterThan(10);
+      const f = frontMapper(h, z, b);
+      expect(f(0)).toBeCloseTo(0, 6);
+      expect(f(h)).toBeCloseTo(h, 6);
+      expect(f(z.top), def.id).toBeCloseTo(b.a0, 5); // the faceplate shows exactly the content ...
+      expect(f(h - z.bottom), def.id).toBeCloseTo(b.a1, 5);
+      let last = -1;
+      for (let v = 0; v <= h; v += 1) {
+        const m = f(v);
+        expect(m, `${def.id} at ${v}`).toBeGreaterThanOrEqual(last - 1e-9); // ... and the map never runs backwards
+        last = m;
+      }
+    }
+  });
+
+  it('the socket artwork now fits the slot itself: receptacle, LED and label are inside 45 mm, the terminals above', () => {
+    const { h, rows } = placedOf('socket');
+    const panel = createPanel('t', { rails: [{ id: 'r', modules: 40 }] });
+    const item = createItem('socket', { railId: 'r', slot: 0, poleConfig: '1P', params: defaultParams(getDef('socket')!), on: true, x: 0, y: 0 });
+    panel.items.push(item);
+    const b = faceBounds(frontSvgOf(layoutPanel(panel).placed.get(item.id)!), h, rows);
+    expect(b.a0).toBeGreaterThanOrEqual(22.5 - 1.5);
+    expect(b.a1).toBeLessThanOrEqual(67.5 + 1.5);
+    expect(Math.max(...rows)).toBeLessThan(b.a0);
   });
 
   it('a rail-mount box raises a terminal strip along every edge that has terminals', () => {

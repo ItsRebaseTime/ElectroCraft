@@ -6,6 +6,8 @@ interface View3D {
   on: boolean;
   /** Panel 3D: draw the wires. */
   wires: boolean;
+  /** Panel 3D: the plastic cover with slots for the faceplates. */
+  cover: boolean;
   /** Panel 3D: draw the enclosure door (closed) in front of the devices. */
   door: boolean;
   /** Floor 3D */
@@ -39,6 +41,7 @@ export const useView3D = create<View3D>((set) => ({
   on: false,
   wires: true,
   door: false,
+  cover: false,
   ceilings: true,
   floors: true,
   outlets: true,

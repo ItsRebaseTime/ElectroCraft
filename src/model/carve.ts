@@ -18,6 +18,8 @@ export interface CarveInput {
   views: Partial<Record<ViewName, Silhouette>>;
   /** Largest number of voxels (default 600 000): bigger solids are sampled more coarsely. */
   maxVoxels?: number;
+  /** Maps a height on the front face (mm from the top) to the height in the front drawing it shows, so the drawing can be fitted to the faceplate. */
+  frontV?: (v: number) => number;
 }
 
 export interface CarveMesh {
@@ -145,7 +147,8 @@ export function carve(input: CarveInput): CarveMesh {
             v[c] = cc * sizes[c];
             pts.push(v);
             pos.push(v[0], v[1], v[2]);
-            const [u, vv] = viewCoords(view, v[0], v[1], v[2], w, h, d);
+            const [u, vv0] = viewCoords(view, v[0], v[1], v[2], w, h, d);
+            const vv = view === 'front' && input.frontV ? input.frontV(vv0) : vv0;
             const vs = viewSize(view, w, h, d);
             uv.push(u / vs.u, 1 - vv / vs.v);
           }

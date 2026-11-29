@@ -8,6 +8,9 @@ import type { DeviceSideView, EquipmentDef } from './types';
 
 /** Height of the part of a modular device that stands through the 45 mm cutout of a cover. */
 export const CUTOUT = 45;
+/** Distance of the back of the front cover from the face of the rail, and its thickness: the shoulders of devices end behind it, the faceplates pass through its slots. */
+export const COVER_FRONT = 43;
+export const COVER_T = 3;
 /** Height of a DIN rail and how deep a device is grooved to sit on it. */
 export const RAIL_WIDTH = 35;
 export const RAIL_GROOVE = 7.5;
@@ -26,7 +29,8 @@ export function profileOf(def: Probe, w: number, h: number, d: number): Profile 
   if (def.network) return 'slab';
   if (def.mounting === 'plate') return /mean.?well|gledopto/i.test(vendor) || /^(meanwell|gledopto)/.test(def.id) ? 'bar' : 'slab';
   if (def.mount !== 'din' || def.role === 'bus' || def.role === 'patch') return 'box';
-  if (w >= 100 && h >= 60) return /waveshare/.test(vendor) || /^waveshare/.test(def.id) || d <= 45 ? 'railbox' : 'box';
+  // a wide fixed box (Waveshare's rail-mount cases); a wide multi-pole device is judged by one pole, which the caller passes as `w`
+  if (w >= 100 && h >= 60 && (/waveshare/.test(vendor) || /^waveshare/.test(def.id) || d <= 45)) return 'railbox';
   if (h < 60 || d < 50) return 'box';
   if (/waveshare|shelly/.test(vendor) || /^(waveshare|shelly)/.test(def.id) || def.role === 'meter' || /iem\d/.test(def.id)) return 'cased';
   return 'modular';
@@ -40,28 +44,94 @@ export function isModular(def: Probe, h: number, d: number, w = 18): boolean {
 
 /** Height of the front panel of a stepped device and how far the top and bottom parts are set back from it. */
 export function stepOf(def: Probe, profile: Profile, d: number): { height: number; recess: number } {
-  if (profile === 'cased') {
-    const waveshare = /waveshare/i.test(def.vendor ?? '') || /^waveshare/.test(def.id);
-    return { height: waveshare ? 47.3 : CUTOUT, recess: Math.max(10, d * 0.22) };
-  }
-  return { height: CUTOUT, recess: Math.min(28, d * 0.4) };
+  const height = profile === 'cased' && (/waveshare/i.test(def.vendor ?? '') || /^waveshare/.test(def.id)) ? 47.3 : CUTOUT;
+  // the front of the shoulders is 43 mm from the rail face, just behind the cover; what is deeper passes through its slot
+  return { height, recess: Math.max(10, d - COVER_FRONT) };
 }
 
 /**
- * How tall the recessed shoulders are at the top and the bottom edge, from where the terminals are (y of each, from the top of
- * the device). A shoulder is at least the usual size and tall enough for its terminals (with their screws and labels); an edge
- * without terminals has no shoulder, so what is drawn there (the buttons of a meter, the receptacle of a socket) stays on the faceplate.
- * Without terminal positions the usual symmetric step is used.
+ * The height of the recessed shoulders above and below the faceplate. In a real panel the front cover has a slot 45 mm high for
+ * the faceplates, centred on the rail, so every stepped device has a faceplate of exactly that height (47.3 mm for the Waveshare
+ * units) and a shoulder of the same height above and below it, whatever its terminals are.
  */
-export function zonesOf(def: Probe, profile: Profile, h: number, d: number, terms?: number[]): { top: number; bottom: number } {
+export function zonesOf(def: Probe, profile: Profile, h: number, d: number): { top: number; bottom: number } {
   const nominal = Math.max(0, (h - stepOf(def, profile, d).height) / 2);
-  if (!terms) return { top: nominal, bottom: nominal };
-  const cap = h * 0.4;
-  const top = terms.filter((y) => y < h / 2);
-  const bottom = terms.filter((y) => y >= h / 2);
-  return {
-    top: top.length ? Math.min(cap, Math.max(nominal, Math.max(...top) + 10)) : 0,
-    bottom: bottom.length ? Math.min(cap, Math.max(nominal, h - Math.min(...bottom) + 10)) : 0,
+  return { top: nominal, bottom: nominal };
+}
+
+export interface FaceBounds {
+  /** Where the faceplate content starts and ends in the front drawing (mm from its top): the terminal rows are above and below. */
+  a0: number;
+  a1: number;
+}
+
+const num = (e: Element, a: string) => Number(e.getAttribute(a) ?? 0) || 0;
+function boxOf(e: Element): { x0: number; x1: number; y0: number; y1: number } | null {
+  switch (e.localName) {
+    case 'rect':
+      return { x0: num(e, 'x'), x1: num(e, 'x') + num(e, 'width'), y0: num(e, 'y'), y1: num(e, 'y') + num(e, 'height') };
+    case 'circle':
+      return { x0: num(e, 'cx') - num(e, 'r'), x1: num(e, 'cx') + num(e, 'r'), y0: num(e, 'cy') - num(e, 'r'), y1: num(e, 'cy') + num(e, 'r') };
+    case 'ellipse':
+      return { x0: num(e, 'cx') - num(e, 'rx'), x1: num(e, 'cx') + num(e, 'rx'), y0: num(e, 'cy') - num(e, 'ry'), y1: num(e, 'cy') + num(e, 'ry') };
+    case 'text': {
+      const fs = parseFloat(e.getAttribute('font-size') ?? '3') || 3;
+      return { x0: num(e, 'x'), x1: num(e, 'x'), y0: num(e, 'y') - fs * 0.8, y1: num(e, 'y') + fs * 0.2 };
+    }
+    case 'line':
+      return { x0: num(e, 'x1'), x1: num(e, 'x2'), y0: Math.min(num(e, 'y1'), num(e, 'y2')), y1: Math.max(num(e, 'y1'), num(e, 'y2')) };
+    default:
+      return null;
+  }
+}
+
+/**
+ * Where the faceplate part of a front drawing lies: between the terminal rows at the top and bottom, as far as the drawn
+ * elements (a face plate, a display, a receptacle, buttons ...) reach. `rows` are the y of the terminals. The content of the
+ * drawing between these bounds is what has to fit the slot of the cover; the terminals are on the shoulders.
+ */
+export function faceBounds(svgText: string, h: number, rows: number[] = []): FaceBounds {
+  const topTerm = rows.filter((y) => y < h / 2);
+  const botTerm = rows.filter((y) => y >= h / 2);
+  const topZone = topTerm.length ? Math.max(...topTerm) + 9 : 0;
+  const botZone = botTerm.length ? h - (Math.min(...botTerm) - 9) : 0;
+  let fTop = Infinity;
+  let fBot = -Infinity;
+  if (typeof DOMParser !== 'undefined') {
+    const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+    const root = doc.documentElement;
+    const vb = (root.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number);
+    const width = vb[2] || 18;
+    for (const e of Array.from(root.getElementsByTagName('*'))) {
+      const b = boxOf(e);
+      if (!b || e.hasAttribute('data-terminal')) continue;
+      if (b.x1 - b.x0 >= width * 0.9 && b.y1 - b.y0 >= h * 0.8) continue; // the background of the whole device
+      if (b.y1 - b.y0 < 0.01 && b.x1 - b.x0 < 0.01) continue;
+      if (b.y1 <= topZone + 1 && topZone > 0) continue; // a terminal block, screw or label
+      if (b.y0 >= h - botZone - 1 && botZone > 0) continue;
+      fTop = Math.min(fTop, b.y0);
+      fBot = Math.max(fBot, b.y1);
+    }
+  }
+  const minTop = topTerm.length ? Math.max(...topTerm) + 4 : 0;
+  const maxBot = botTerm.length ? Math.min(...botTerm) - 4 : h;
+  let a0 = Number.isFinite(fTop) ? Math.max(fTop, minTop) : Math.max(topZone, h * 0.25);
+  let a1 = Number.isFinite(fBot) ? Math.min(fBot, maxBot) : Math.min(h - botZone, h * 0.75);
+  if (a1 - a0 < 10) [a0, a1] = [Math.max(topZone, h * 0.25), Math.min(h - botZone, h * 0.75)];
+  return { a0: Math.max(0, Math.min(a0, h / 2 - 5)), a1: Math.min(h, Math.max(a1, h / 2 + 5)) };
+}
+
+/**
+ * The vertical map from the geometry of a stepped device (shoulder, faceplate, shoulder) to its front drawing: the faceplate
+ * shows the content between the bounds, the shoulders the terminal rows above and below. Piecewise linear, continuous.
+ */
+export function frontMapper(h: number, zones: { top: number; bottom: number }, bounds: FaceBounds): (v: number) => number {
+  const s0 = zones.top;
+  const s1 = h - zones.bottom;
+  return (v) => {
+    if (v <= s0) return s0 > 0 ? (bounds.a0 * v) / s0 : v;
+    if (v >= s1) return zones.bottom > 0 ? bounds.a1 + ((v - s1) * (h - bounds.a1)) / (h - s1) : v;
+    return bounds.a0 + ((v - s0) * (bounds.a1 - bounds.a0)) / (s1 - s0);
   };
 }
 
@@ -73,15 +143,16 @@ const roundRect = (u: number, v: number, W: number, H: number, r: number): boole
 };
 
 /** The outlines to carve with, per view; only the ones that cut something. */
-export function defaultViews(def: EquipmentDef, w: number, h: number, terms?: number[]): Partial<Record<ViewName, Silhouette>> {
+/** `tile` is the width of one pole (the family is decided by it, so a 3P+N meter is like a 1P one); `w` is the whole width. */
+export function defaultViews(def: EquipmentDef, w: number, h: number, terms?: number[], tile = w): Partial<Record<ViewName, Silhouette>> {
   const d = deviceDepth(def);
-  const profile = profileOf(def, w, h, d);
+  const profile = profileOf(def, tile, h, d);
   switch (profile) {
     case 'modular':
     case 'cased': {
       const { recess } = stepOf(def, profile, d);
       const stepAt = Math.max(30, d - recess);
-      const zones = zonesOf(def, profile, h, d, terms);
+      const zones = zonesOf(def, profile, h, d);
       const side: Silhouette = (u, v) => {
         if (u < RAIL_GROOVE && Math.abs(v - h / 2) <= RAIL_WIDTH / 2) return false;
         return u <= stepAt || (v >= zones.top && v <= h - zones.bottom);
@@ -164,8 +235,6 @@ export interface SideArtInput {
   tile: number;
   color: string;
   vendor?: string;
-  /** Heights of the recessed shoulders (see zonesOf); missing = the usual step. */
-  zones?: { top: number; bottom: number };
   /** Network switches: where the ports are (mm along the width) and whether they are on the back; they are drawn on the face they are on. */
   ports?: { x: number; back?: boolean; sfp?: boolean }[];
 }
@@ -191,8 +260,8 @@ export function sideArt(i: SideArtInput): Partial<Record<DeviceSideView, string>
     const waveshare = /waveshare/i.test(vendor ?? '');
     const { height, recess } = stepOf({ id: '', vendor, mount: 'din', role: 'protection' } as Probe, profile, d);
     const stepAt = Math.max(30, d - recess);
-    const zTop = i.zones ? i.zones.top : (h - height) / 2;
-    const zBottom = i.zones ? i.zones.bottom : (h - height) / 2;
+    const zTop = (h - height) / 2;
+    const zBottom = zTop;
     // back: the channel for the rail and the spring clip below it
     out.back = svg(tile, h, base(tile, h, `<rect y="${n(h / 2 - RAIL_WIDTH / 2)}" width="${n(tile)}" height="${RAIL_WIDTH}" fill="${dark}"/>` + `<rect x="${n(tile * 0.18)}" y="${n(h - 13)}" width="${n(tile * 0.64)}" height="8" rx="1" fill="${waveshare ? '#c0392b' : '#9ca3af'}"/>` + line(0, h / 2 - RAIL_WIDTH / 2, tile, h / 2 - RAIL_WIDTH / 2, darker) + line(0, h / 2 + RAIL_WIDTH / 2, tile, h / 2 + RAIL_WIDTH / 2, darker)));
     // sides: the seam of the front panel; cased units have vent slits near the top

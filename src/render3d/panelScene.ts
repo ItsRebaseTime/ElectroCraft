@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { deviceDepth, RAIL_STANDOFF } from '../model/deviceDims';
 import { buildDeviceMesh } from './deviceModel';
+import { COVER_FRONT, COVER_T, CUTOUT } from '../model/deviceViews';
 import { DIN_H, layoutPanel, MODULE, PLATE_H, PLATE_Y0, railPos, sectionGeometry } from '../model/geometry';
 import { colorByKey, potentialColorKey } from '../model/colors';
 import { computeRoutes, simplify } from '../model/routing';
@@ -33,6 +34,8 @@ export interface PanelScene {
 
 export function buildPanelScene(panel: Panel, opts: {
     door: boolean;
+    /** The plastic cover with a slot of the faceplate height for every rail row. */
+    cover?: boolean;
     wires: boolean;
     project: Project;
     options: RenderOptions;
@@ -87,6 +90,37 @@ export function buildPanelScene(panel: Panel, opts: {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, plate ? 2 : 7.5), railMat);
       m.position.set(pos.x + w / 2, -(top + h / 2), -ENCLOSURE_DEPTH + BACK_T + (plate ? 1 : RAIL_STANDOFF + 3.75));
       root.add(m);
+    }
+  }
+
+  // the front cover: a plate with a slot (45 mm, centred on the rail) for the faceplates of every rail row
+  if (opts.cover) {
+    const coverMat = new THREE.MeshStandardMaterial({ color: 0xf3f4f6, roughness: 0.6 });
+    const railFace = -ENCLOSURE_DEPTH + BACK_T + RAIL_STANDOFF + 7.5;
+    const zc = railFace + COVER_FRONT + COVER_T / 2;
+    const box = (x0: number, x1: number, y0: number, y1: number) => {
+      if (x1 - x0 < 0.5 || y1 - y0 < 0.5) return;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, COVER_T), coverMat);
+      m.position.set((x0 + x1) / 2, -(y0 + y1) / 2, zc);
+      root.add(m);
+    };
+    for (const g of geoms) {
+      const slots = g.rails
+        .filter((r) => r.kind !== 'plate')
+        .map((r) => {
+          const pos = railPos(panel, r.id, geoms);
+          const c = (pos?.top ?? 0) + DIN_H / 2;
+          return { y0: c - CUTOUT / 2, y1: c + CUTOUT / 2, x0: g.x + 6, x1: g.x + g.w - 6 };
+        })
+        .sort((a, b) => a.y0 - b.y0);
+      let y = g.y + WALL_T;
+      for (const sl of slots) {
+        box(g.x + WALL_T, g.x + g.w - WALL_T, y, sl.y0);
+        box(g.x + WALL_T, sl.x0, sl.y0, sl.y1);
+        box(sl.x1, g.x + g.w - WALL_T, sl.y0, sl.y1);
+        y = sl.y1;
+      }
+      box(g.x + WALL_T, g.x + g.w - WALL_T, y, g.y + g.h - WALL_T);
     }
   }
 
