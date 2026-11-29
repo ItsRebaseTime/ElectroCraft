@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { buildModuleDef } from '../../model/customModule';
+import { terminalsOf } from '../../model/deviceArt';
 import type { CustomModule } from '../../model/types';
 import { useStore } from '../../store/store';
 import { Icon } from '../Icon';
@@ -15,18 +16,9 @@ export function ModulesMenuItems({ onDone, variant = 'sheet' }: { onDone: () => 
     <>
       <button
         className={cls}
+        title="Draw the outlines, colour the faces and add shapes, set poles, parameters and the simulation role"
         onClick={() => {
           useModuleUI.getState().openEditor(null);
-          onDone();
-        }}
-      >
-        <Icon name="newModule" size={size} /> Design a new module...
-      </button>
-      <button
-        className={cls}
-        title="A full device: pole configurations, parameters, simulation role and SVG artwork, started from the MCB"
-        onClick={() => {
-          useModuleUI.getState().openEditor(null, 'device');
           onDone();
         }}
       >
@@ -66,8 +58,7 @@ function ModuleChecklist({ modules, checked, setChecked }: { modules: CustomModu
             <span className="mod-check-text">
               <strong>{m.name}</strong>
               <small>
-                {m.widthMm !== undefined ? `${m.widthMm} mm` : `${m.widthModules} module${m.widthModules === 1 ? '' : 's'}`} wide, {m.terminals.length} connection{m.terminals.length === 1 ? '' : 's'}, {m.rating.In} A / {m.rating.Un} V, {m.shapes.length} shape
-                {m.shapes.length === 1 ? '' : 's'}
+                {Object.keys(m.device.art.configs).length} configuration{Object.keys(m.device.art.configs).length === 1 ? '' : 's'}, {terminalsOf(m.device.art).length} connection point{terminalsOf(m.device.art).length === 1 ? '' : 's'}, {m.device.art.faces.front.shapes.length} shape{m.device.art.faces.front.shapes.length === 1 ? '' : 's'} on the front
                 {def.stateful ? ', switch' : ''}
               </small>
             </span>

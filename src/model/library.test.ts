@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { allDefs, getAsset, getDef, isLibraryDef, libraryModuleList, moduleById, syncCustomModules } from './defs';
-import { buildModuleDef, cloneModule, newModule, parseModules, sanitizeModule, serializeModules } from './customModule';
+import { buildModuleDef, cloneModule, newDevice, parseModules, sanitizeModule, serializeModules } from './customModule';
+import { terminalsOf } from './deviceArt';
+import type { CustomModule } from './types';
 import { layoutPanel } from './geometry';
 import { addEquipment } from '../store/actions';
 import { connect, createItem, createPanel, createProject, parseProject, serializeProject } from './project';
@@ -26,6 +28,11 @@ const files = {
   ...Object.fromEntries(Object.entries(import.meta.glob('../assets/modules/*/*.ecm', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>).filter(([p]) => !p.includes('/base/'))),
 };
 
+/** Terminals of a module as the old flat list: id, label and the side they are on. */
+const termsOf = (m: CustomModule) => terminalsOf(m.device.art).map((t) => ({ id: t.name, label: t.label ?? t.name, side: t.dir === 'up' ? 'top' : 'bottom' }));
+const switchesOf = (m: CustomModule) => m.device.module?.switches ?? [];
+const inputsOf = (m: CustomModule) => m.device.module?.inputs ?? [];
+
 describe('module library (src/assets/modules)', () => {
   it('ships at least one module and every file is a valid module file', () => {
     expect(Object.keys(files).length).toBeGreaterThan(0);
@@ -47,7 +54,6 @@ describe('module library (src/assets/modules)', () => {
       expect(sanitizeModule(JSON.parse(JSON.stringify(m)))).toEqual(m);
       const def = getDef(m.id)!;
       expect(def.category).toBe('library');
-      if (!m.device) expect(def.role).toBe('module');
       expect(isLibraryDef(m.id)).toBe(true);
     }
   });
@@ -75,7 +81,7 @@ describe('module library (src/assets/modules)', () => {
 
   it('a project module cannot take over a library id', () => {
     const lib = libraryModuleList()[0];
-    const imposter = { ...newModule(), id: lib.id, name: 'Imposter' };
+    const imposter = { ...newDevice(), id: lib.id, name: 'Imposter' };
     syncCustomModules([imposter]);
     expect(getDef(lib.id)!.name).toBe(lib.name);
     syncCustomModules([]);
@@ -139,15 +145,15 @@ describe('Shelly Pro modules (src/assets/modules/Shelly)', () => {
     // the obsolete original Pro 1 / 1PM / 2 / 2PM (with the +12 terminal) are not shipped any more
     for (const id of ['shelly-pro-1-v0', 'shelly-pro-1pm-v0', 'shelly-pro-2-v0', 'shelly-pro-2pm-v0']) expect(getDef(id)).toBeUndefined();
     for (const id of ['shelly-pro-1-v1', 'shelly-pro-1pm-v1', 'shelly-pro-2-v1', 'mod-w4z1om1']) {
-      const labels = libraryModuleList().find((x) => x.id === id)!.terminals.map((t) => t.label);
+      const labels = termsOf(libraryModuleList().find((x) => x.id === id)!).map((t) => t.label);
       expect(labels).not.toContain('+12');
     }
     expect(byId('shelly-pro-3em-v1')).toBeTruthy();
     expect(byId('shelly-pro-3em-v2')).toBeTruthy();
     // the Dual Cover is like the 4PM: 5 terminals above, 5 below, four direction relays
     const dual = libraryModuleList().find((x) => x.id === 'shelly-pro-dual-cover-pm')!;
-    expect(dual.terminals.map((t) => t.label)).toEqual(['L', '▲1', '▼1', '▲2', '▼2', 'N', 'S1', 'S2', 'S3', 'S4']);
-    expect(dual.switches).toHaveLength(4);
+    expect(termsOf(dual).map((t) => t.label)).toEqual(['L', '▲1', '▼1', '▲2', '▼2', 'N', 'S1', 'S2', 'S3', 'S4']);
+    expect(switchesOf(dual)).toHaveLength(4);
     // no two Shelly modules share a name
     const names = shelly().map((d) => d.name);
     expect(new Set(names).size).toBe(names.length);
@@ -169,7 +175,7 @@ describe('Shelly Pro modules (src/assets/modules/Shelly)', () => {
   });
 
   it('the 0/1-10 V dimmer, the RGBWW controller and the add-ons are there', () => {
-    const labels = (id: string) => (libraryModuleList().find((x) => x.id === id)?.terminals ?? []).map((t) => t.label);
+    const labels = (id: string) => termsOf(libraryModuleList().find((x) => x.id === id)!).map((t) => t.label);
     expect(labels('shelly-pro-dimmer-0-1-10v-pm').sort()).toEqual(['+', 'I', 'L', 'N', 'O', 'SW1', 'SW2', '−'].sort());
     expect(labels('shelly-pro-rgbww-pm')).toHaveLength(12);
     expect(labels('shelly-pro-3em-switch-add-on')).toEqual(['I', 'O']);
@@ -208,11 +214,11 @@ describe('Shelly Pro modules (src/assets/modules/Shelly)', () => {
 
   it('a module with an exact width survives a file round trip', () => {
     const m = libraryModuleList().find((x) => x.id === 'shelly-pro-1-v1')!;
-    expect(m.widthMm).toBe(19);
+    expect(getAsset(m.id)!.width).toBe(19);
     const back = parseModules(serializeModules([m])).modules[0];
     expect(back).toEqual(m);
     const clone = cloneModule(m, []);
-    expect(clone.widthMm).toBe(19);
+    expect(clone.device.art).toEqual(m.device.art);
   });
 });
 
@@ -297,13 +303,13 @@ describe('Schneider Electric modules (src/assets/modules/Schneider)', () => {
 
   it('an iTL impulse relay toggles on each pulse', () => {
     const m = libraryModuleList().find((x) => x.id === 'schneider-itl-a9c30811')!;
-    expect(m.inputs[0].mode).toBe('toggle');
-    expect(m.switches).toHaveLength(1);
+    expect(inputsOf(m)[0].mode).toBe('toggle');
+    expect(switchesOf(m)).toHaveLength(1);
   });
 });
 
 describe('Waveshare modules (src/assets/modules/Waveshare)', () => {
-  const labelsOf = (id: string, side: 'top' | 'bottom') => libraryModuleList().find((x) => x.id === id)!.terminals.filter((t) => t.side === side).map((t) => t.label);
+  const labelsOf = (id: string, side: 'top' | 'bottom') => termsOf(libraryModuleList().find((x) => x.id === id)!).filter((t) => t.side === side).map((t) => t.label);
   const widthOf = (id: string) => getAsset(id)!.width;
 
   it('are listed under Waveshare with their real sizes', () => {
@@ -331,7 +337,7 @@ describe('Waveshare modules (src/assets/modules/Waveshare)', () => {
 
   it('a relay is a changeover contact: COM to NC released, COM to NO actuated', () => {
     const m = libraryModuleList().find((x) => x.id === 'waveshare-esp32-s3-eth-8di-8ro')!;
-    const k1 = m.switches.find((s) => s.name === 'K1')!;
+    const k1 = switchesOf(m).find((s) => s.name === 'K1')!;
     const panel: Panel = createPanel('T', { rails: [{ id: 'r1', modules: 14 }] });
     const sup = createItem('supply', { x: 0, y: -240 });
     const mod = createItem('waveshare-esp32-s3-eth-8di-8ro', { railId: 'r1', slot: 1 });

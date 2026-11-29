@@ -1,6 +1,7 @@
 import type { CustomModule, EquipmentDef, Item, ParamDef, ParamValue } from './types';
 import { buildModuleDef, parseModules } from './customModule';
-import { parseAsset, type ParsedAsset } from './asset';
+import { assetOf, type ParsedAsset } from './asset';
+import type { DeviceArt } from './types';
 
 
 /** Pole layout per configuration: L = switched phase pole, N = switched neutral pole. */
@@ -42,9 +43,9 @@ export const CATEGORY_ORDER = ['sources', 'protection', 'switching', 'connection
 const defs = new Map<string, EquipmentDef>();
 const assets = new Map<string, ParsedAsset>();
 
-export function registerEquipment(def: EquipmentDef, svgText: string) {
+export function registerEquipment(def: EquipmentDef, art: DeviceArt) {
   defs.set(def.id, def);
-  assets.set(def.id, parseAsset(svgText));
+  assets.set(def.id, assetOf(art));
 }
 
 // ---- built-in devices and the module library: .ecm module files bundled with the app
@@ -61,14 +62,14 @@ function loadShipped(files: Record<string, string>, base: boolean, vendorOf?: (p
   for (const [path, text] of Object.entries(files).sort(([a], [b]) => a.localeCompare(b))) {
     try {
       for (const m of parseModules(text).modules) {
-        if ((base && !m.device) || shippedModules.has(m.id) || defs.has(m.id)) {
-          console.warn(`${path}: "${m.name}" skipped (${base && !m.device ? 'built-in devices must be device modules' : `its id "${m.id}" is already used by another shipped module`})`);
+        if (shippedModules.has(m.id) || defs.has(m.id)) {
+          console.warn(`${path}: "${m.name}" skipped (its id "${m.id}" is already used by another shipped module)`);
           continue;
         }
-        const { def, svg } = buildModuleDef(m, m.device?.category ?? 'library');
+        const { def, art } = buildModuleDef(m);
         const vendor = vendorOf?.(path);
         if (vendor) def.vendor = vendor;
-        registerEquipment(def, svg);
+        registerEquipment(def, art);
         shippedModules.set(m.id, m);
         if (base) baseIds.add(m.id);
       }
@@ -110,8 +111,8 @@ export function syncCustomModules(modules: CustomModule[]) {
   for (const m of modules) {
     if (shippedModules.has(m.id)) continue; // ids of built-in devices and the library are reserved: those win
     try {
-      const { def, svg } = buildModuleDef(m);
-      registerEquipment(def, svg);
+      const { def, art } = buildModuleDef(m, 'custom');
+      registerEquipment(def, art);
       customIds.add(def.id);
     } catch (e) {
       console.warn(`Module ${m.id} could not be built`, e);
@@ -125,7 +126,7 @@ export const getDef = (id: string): EquipmentDef | undefined => defs.get(id);
 export const getAsset = (id: string): ParsedAsset | undefined => assets.get(id);
 export const allDefs = (): EquipmentDef[] => Array.from(defs.values()).filter((d) => !d.id.startsWith('__'));
 /** Draw a device that is not part of the project (the designer's preview); ids starting with __ never reach the palette. */
-export const registerPreview = (id: string, def: EquipmentDef, svg: string) => registerEquipment({ ...def, id }, svg);
+export const registerPreview = (id: string, def: EquipmentDef, art: DeviceArt) => registerEquipment({ ...def, id }, art);
 export const unregisterPreview = (id: string) => {
   defs.delete(id);
   assets.delete(id);

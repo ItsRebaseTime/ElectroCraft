@@ -12,21 +12,18 @@ import { useStore } from '../../store/store';
 interface ModuleUI {
   editorOpen: boolean;
   editingId: string | null;
-  /** What a new design starts as: a fixed-face module or a full device (poles, parameters, artwork). */
-  editorKind: 'module' | 'device';
   importing: { source: string; modules: CustomModule[] } | null;
   exporting: boolean;
-  openEditor: (id?: string | null, kind?: 'module' | 'device') => void;
+  openEditor: (id?: string | null) => void;
   closeEditor: () => void;
 }
 
 export const useModuleUI = create<ModuleUI>((set) => ({
   editorOpen: false,
   editingId: null,
-  editorKind: 'module',
   importing: null,
   exporting: false,
-  openEditor: (id = null, kind = 'module') => set({ editorOpen: true, editingId: id, editorKind: kind }),
+  openEditor: (id = null) => set({ editorOpen: true, editingId: id }),
   closeEditor: () => set({ editorOpen: false, editingId: null }),
 }));
 

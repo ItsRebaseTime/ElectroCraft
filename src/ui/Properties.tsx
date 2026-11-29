@@ -1,4 +1,4 @@
-import { bridgesOf, getDef, isLibraryDef, isShippedDef, moduleById, optionList, POLE_CONFIG_LABELS, paramVisible, poleKinds } from '../model/defs';
+import { bridgesOf, getDef, isLibraryDef, isShippedDef, optionList, POLE_CONFIG_LABELS, paramVisible, poleKinds } from '../model/defs';
 import { layoutPanel, sectionGeometry, termKey } from '../model/geometry';
 import { COMB_PHASES, combPins, rowLinkPairs } from '../model/comb';
 import { allConnectors, connectorOf } from '../model/connectors';
@@ -226,8 +226,7 @@ function ItemProps({ itemId }: { itemId: string }) {
       {def.role === 'module' && (def.module?.switches?.length ?? 0) > 0 && (
         <>
           <h4>Switches</h4>
-          {(moduleById(project.modules, def.id)?.switches ?? [])
-            .filter((sw) => def.module?.switches?.some((x) => x.id === sw.id))
+          {(def.module?.switches ?? [])
             .map((sw) => {
               const manual = Boolean(item.switchStates?.[sw.id]);
               // with the simulation on, show where inputs have put the switch
@@ -236,7 +235,7 @@ function ItemProps({ itemId }: { itemId: string }) {
               return (
                 <label key={sw.id} className="check sw-row">
                   <input type="checkbox" checked={manual} onChange={() => mutate((d) => toggleSwitch(panelIn(d, panel.id), item.id, sw.id))} title="Position set by hand; inputs can override it while the simulation runs" />
-                  <span className="sw-name">{sw.name}</span>
+                  <span className="sw-name">{sw.name ?? sw.id}</span>
                   <span className="badge">{contactLabel(sw)}</span>
                   <span className={`sw-state ${conducting ? 'closed' : ''}`}>{actuated ? 'actuated' : 'released'}, contact {conducting ? 'closed' : 'open'}</span>
                 </label>
@@ -247,15 +246,14 @@ function ItemProps({ itemId }: { itemId: string }) {
       {def.role === 'module' && (def.module?.inputs?.length ?? 0) > 0 && (
         <>
           <h4>Inputs</h4>
-          {(moduleById(project.modules, def.id)?.inputs ?? [])
-            .filter((inp) => def.module?.inputs?.some((x) => x.id === inp.id))
+          {(def.module?.inputs ?? [])
             .map((inp) => (
               <div key={inp.id} className="sw-row">
-                <span className="sw-name">{inp.name}</span>
+                <span className="sw-name">{inp.name ?? inp.id}</span>
                 <span className={`sw-state ${s?.inputs?.[inp.id] ? 'closed' : ''}`}>{simOn ? (s?.inputs?.[inp.id] ? 'energised' : 'not energised') : 'simulate to see'}</span>
                 <select
                   className="sw-mode"
-                  aria-label={`${inp.name} actuation`}
+                  aria-label={`${inp.name ?? inp.id} actuation`}
                   title={item.inputModes?.[inp.id] ? 'Overridden for this device' : "Module default"}
                   value={effectiveInputMode(item, inp)}
                   onChange={(e) => mutate((d) => setInputMode(panelIn(d, panel.id), item.id, inp.id, e.target.value === inp.mode ? null : (e.target.value as InputMode)))}

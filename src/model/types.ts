@@ -57,24 +57,98 @@ export interface ParamDef {
   group?: 'config' | 'rating';
 }
 
-/** The sides of a device other than the front (which is the device artwork itself), as seen from outside. */
-export type DeviceSideView = 'back' | 'left' | 'right' | 'top' | 'bottom';
-export const DEVICE_SIDE_VIEWS: DeviceSideView[] = ['back', 'left', 'right', 'top', 'bottom'];
+// ---------------------------------------------------------------- device art (outlines, faces and shapes, stored as JSON)
 
-/** Real size of a device for the 3D view. The width and height of the front come from its artwork. */
-export interface DeviceDims {
-  /** Front to back in mm (rail or mounting surface to the front face). */
-  depthMm: number;
-  /** Where the numbers come from, e.g. "datasheet" or "estimated from pictures". */
-  source?: string;
+export type FaceName = 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom';
+export const FACE_NAMES: FaceName[] = ['front', 'back', 'left', 'right', 'top', 'bottom'];
+
+/**
+ * A vertex of an outline. The edge from it to the next vertex is a straight line, or a quarter circle (`arc`): +1 has its centre
+ * on the left of the direction of travel (the arc bulges to the right), -1 on the right (it bulges to the left). Coordinates are
+ * mm in the drawing of the face (u to the right, v down).
+ */
+export interface OutlinePoint {
+  x: number;
+  y: number;
+  arc?: 1 | -1;
+}
+export interface Outline {
+  points: OutlinePoint[];
 }
 
 /**
- * Orthographic drawings of the other five sides, SVG with a viewBox in mm, one pole tile wide like the front art.
- * Seen from outside: left/right/back are W (or D) wide and H high, top/bottom are W wide and D deep (top: front edge at the
- * bottom of the drawing, bottom: front edge at the top). Anything drawn is solid, the transparent rest is carved away.
+ * The outlines of a device in one configuration (a pole configuration such as `3P+N`, a number of terminals, or `default`) and its
+ * size. Only left, top and front are drawn; right, bottom and back are their mirror images.
+ * left: depth (u, back to front) x height; top: width x depth (v = depth from the front edge); front: width x height.
  */
-export type DeviceViews = Partial<Record<DeviceSideView, string>>;
+export interface ConfigOutlines {
+  w: number;
+  h: number;
+  d: number;
+  left: Outline;
+  top: Outline;
+  front: Outline;
+}
+
+export type ShapeKind = 'rect' | 'circle' | 'text' | 'line' | 'polygon' | 'terminal';
+/** once: where it is on the device; pole: repeated for every pole (at the pitch of one tile); stretch: scaled over all poles. */
+export type ShapeRepeat = 'once' | 'pole' | 'stretch';
+
+/** A shape on a face. Coordinates are mm in the drawing of the face. */
+export interface DeviceShape {
+  id: string;
+  name: string;
+  kind: ShapeKind;
+  /** rect: top-left corner; circle, terminal: centre; text: the anchor point (on the baseline); line: the start. */
+  x: number;
+  y: number;
+  /** rect: size; line: the vector to its end. */
+  w: number;
+  h: number;
+  /** polygon: its corners as x, y, x, y ... relative to (x, y). */
+  points: number[];
+  /** circle, terminal: radius; rect: corner radius. */
+  r: number;
+  fill: string;
+  stroke: string;
+  strokeWidth: number;
+  opacity: number;
+  text: string;
+  fontSize: number;
+  anchor: 'start' | 'middle' | 'end';
+  bold: boolean;
+  /** Text: rotation in degrees about its anchor. */
+  rotate: number;
+  repeat: ShapeRepeat;
+  /** Shown only while this holds: `on,!tripped,lit,kind==lamp ...` (see expr.ts). */
+  show: string;
+  /** While this holds the fill is `activeFill` (an indicator light). */
+  activeWhen: string;
+  activeFill: string;
+  /** A looping animation of a shape in the flat view while it is shown (a load that is running). */
+  anim: '' | 'pulse' | 'spin';
+  /** A spinning shape turns about this point (mm, in the drawing of the face); 0, 0 = its own centre. */
+  animX: number;
+  animY: number;
+  /** A connection point (kind terminal): its name (`top` / `bottom` for the poles of a DIN device), the way a wire leaves, the label. */
+  terminal?: { name: string; dir: 'up' | 'down' | 'left' | 'right'; label: string; net: string };
+}
+
+export interface FaceArt {
+  /** Colour of the face and of its outline. */
+  fill: string;
+  stroke: string;
+  strokeWidth: number;
+  shapes: DeviceShape[];
+}
+
+export interface DeviceArt {
+  /** One pole tile (a fixed device: the whole device) in mm: the pole shapes repeat at this pitch. */
+  tile: { w: number; h: number };
+  /** By pole configuration (`1P`, `3P+N` ...), terminal count (`4`) or `default`. */
+  configs: Record<string, ConfigOutlines>;
+  faces: Record<FaceName, FaceArt>;
+}
 
 export interface EquipmentDef {
   id: string;
@@ -88,8 +162,6 @@ export interface EquipmentDef {
   designation: string;
   /** Key into the icon table (Material Design Icons). */
   icon: string;
-  /** Name of the artwork (informational; the SVG comes from the module's `device.svg`) */
-  asset: string;
   /** din = on a DIN rail (EU), us = in a US load-center breaker space, free = placed anywhere. */
   mount: 'din' | 'free' | 'us';
   /** Where a rail-mounted device can go: a DIN rail (default), a perforated mounting plate, or both. */
@@ -117,140 +189,8 @@ export interface EquipmentDef {
   summary?: string;
   /** Network switches: ports, PoE and power options. */
   network?: NetworkInfo;
-  /** 3D: real depth of the device. */
-  dims?: DeviceDims;
-  /** 3D: drawings of the sides (the front is the artwork). */
-  views?: DeviceViews;
-  /** Custom modules: terminal ids that are joined inside the device, one list per internal net. */
-  module?: {
-    groups: string[][];
-    switches?: { id: string; no: string[]; nc: string[] }[];
-    inputs?: { id: string; terminal: string; ref: string; mode: InputMode; targets: string[] }[];
-  };
-}
-
-// ---------------------------------------------------------------- custom modules (stored in the project)
-
-/**
- * When a shape is drawn: always, with the module lever on/off, tripped, powered/unpowered, or following one of the
- * module's switches: `sw:<id>` actuated, `rel:<id>` released, `closed:<id>` contact closed, `open:<id>` contact open.
- */
-export type ModuleShapeShow = string;
-
-/**
- * How an input drives its target switches:
- * momentary = the switch is actuated while the input is energised; toggle = each time the input becomes energised the switch
- * changes position (and stays there); set / reset = the input becoming energised actuates / releases the switch (latching).
- */
-export type InputMode = 'momentary' | 'toggle' | 'set' | 'reset';
-
-/**
- * A module input (like a relay coil or a control input): when its terminal carries a live phase (and, if a return terminal is
- * chosen, the return terminal is on the neutral or another phase) the input is energised and operates the target switches.
- */
-export interface ModuleInput {
-  id: string;
-  name: string;
-  /** The input terminal (a terminal id of the module). */
-  terminal: string;
-  /** Optional return terminal, like the second coil terminal; empty = none. */
-  ref: string;
-  mode: InputMode;
-  /** Ids of the switches this input operates. */
-  targets: string[];
-}
-
-/**
- * An internal switch of a module with a changeover contact: the `no` terminals (normally open contact) are joined while
- * the switch is actuated, the `nc` terminals (normally closed contact) while it is released. Either list can be empty;
- * a terminal in both lists is a common terminal.
- */
-export interface ModuleSwitch {
-  id: string;
-  name: string;
-  no: string[];
-  nc: string[];
-  /** Draw the switch widget on the module face. A hidden switch still works and can drive other shapes (indicator lights). */
-  visible: boolean;
-  /** Position of the switch widget on the module face (mm). */
-  x: number;
-  y: number;
-}
-
-export interface ModuleShape {
-  id: string;
-  name: string;
-  type: 'rect' | 'circle' | 'text';
-  /** rect: top-left corner; circle: centre; text: left-centre of the text box (text is centred on x). */
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  r: number;
-  rx: number;
-  fill: string;
-  stroke: string;
-  strokeWidth: number;
-  opacity: number;
-  text: string;
-  fontSize: number;
-  /** Text: rotation in degrees (clockwise) about the middle of the text; missing = 0. */
-  rotate?: number;
-  show: ModuleShapeShow;
-  /** Indicator light behaviour: while this condition holds (same choices as `show`, 'never' = off) the shape uses `activeFill`. */
-  activeWhen: ModuleShapeShow;
-  /** Fill (colour for text) used while `activeWhen` holds. */
-  activeFill: string;
-}
-
-export interface ModuleTerminal {
-  id: string;
-  side: 'top' | 'bottom';
-  row: number;
-  col: number;
-  /** Connection marking printed next to the terminal. */
-  label: string;
-  /** Terminals with the same net are connected inside the module. */
-  net: string;
-}
-
-/** isolated: no internal connections, columns: top and bottom terminals of a column are joined, bus: everything joined, custom: nets typed per terminal. */
-export type ModuleBehaviour = 'isolated' | 'columns' | 'bus' | 'custom';
-
-/**
- * A module that is a full device instead of a fixed face: pole configurations (width and terminals follow the poles),
- * parameters, a simulation role, a mounting kind and artwork written as SVG with the layer conventions of the built-in
- * devices. All built-in devices are modules of this kind.
- */
-export interface ModuleDevice {
-  /** Palette group (project modules are always listed under Custom modules). */
-  category: Category;
-  role: Exclude<Role, 'module'>;
-  /** Key into the icon table. */
-  icon: string;
-  mount: 'din' | 'free' | 'us';
-  mounting?: 'din' | 'plate' | 'both';
-  region?: 'eu' | 'us' | 'all';
-  tileAxis?: 'x' | 'y';
-  mirrorTerminals?: boolean;
-  noStrip?: boolean;
-  hidden?: boolean;
-  poleMode: 'config' | 'count' | 'none';
-  poleConfigs?: string[];
-  count?: { min: number; max: number; default: number; label: string };
-  params: ParamDef[];
-  stateful?: boolean;
-  tripsOnOverload?: boolean;
-  /** Label strip text, e.g. "{curve}{In}". */
-  summary?: string;
-  /** Network switches: ports, PoE and power options (the ports are terminals of the artwork). */
-  network?: NetworkInfo;
-  /** 3D: real depth of the device. */
-  dims?: DeviceDims;
-  /** 3D: drawings of the other sides; the front is `svg`. */
-  views?: DeviceViews;
-  /** Artwork: SVG text using the conventions of docs/equipment-assets.md. */
-  svg: string;
+  /** Modules with internal connections: which terminals are joined, the switches and the inputs that operate them. */
+  module?: ModuleLogic;
 }
 
 /** A data port of a network switch (the terminal of the same id is where its wire starts). */
@@ -302,14 +242,77 @@ export interface NetworkInfo {
   power: NetworkPower[];
 }
 
-/** The terminals of one side of a module: a grid of rows and columns, optionally in a box of its own and with the screw size of each row. */
-export interface ModuleTerminalBlock {
-  rows: number;
-  cols: number;
-  /** The box (mm, from the top left of the face) the terminals are drawn in; missing = the full width from the edge of the module. */
-  box?: { x: number; y: number; w: number; h: number };
-  /** Conductor cross-section (mm²) each row's screw is made for, row 0 first (the one nearest the edge); missing = an automatic size. */
-  sizes?: number[];
+// ---------------------------------------------------------------- modules (stored in the project or shipped as .ecm files)
+
+/**
+ * How an input drives its target switches:
+ * momentary = the switch is actuated while the input is energised; toggle = each time the input becomes energised the switch
+ * changes position (and stays there); set / reset = the input becoming energised actuates / releases the switch (latching).
+ */
+export type InputMode = 'momentary' | 'toggle' | 'set' | 'reset';
+
+/**
+ * A module input (like a relay coil or a control input): when its terminal carries a live phase (and, if a return terminal is
+ * chosen, the return terminal is on the neutral or another phase) the input is energised and operates the target switches.
+ */
+export interface ModuleInput {
+  id: string;
+  name?: string;
+  /** The input terminal (a terminal id of the module). */
+  terminal: string;
+  /** Optional return terminal, like the second coil terminal; empty = none. */
+  ref: string;
+  mode: InputMode;
+  /** Ids of the switches this input operates. */
+  targets: string[];
+}
+
+/**
+ * An internal switch of a module with a changeover contact: the `no` terminals (normally open contact) are joined while
+ * the switch is actuated, the `nc` terminals (normally closed contact) while it is released. Either list can be empty;
+ * a terminal in both lists is a common terminal.
+ */
+export interface ModuleSwitch {
+  id: string;
+  name?: string;
+  no: string[];
+  nc: string[];
+}
+
+/** What a module does inside: terminals that are joined (one list per internal net), switches, and the inputs that operate them. */
+export interface ModuleLogic {
+  groups: string[][];
+  switches?: ModuleSwitch[];
+  inputs?: ModuleInput[];
+}
+
+/** A device: what the simulator needs to know, and its art. */
+export interface ModuleDevice {
+  category: Category;
+  role: Role;
+  /** Key into the icon table. */
+  icon: string;
+  mount: 'din' | 'free' | 'us';
+  mounting?: 'din' | 'plate' | 'both';
+  region?: 'eu' | 'us' | 'all';
+  tileAxis?: 'x' | 'y';
+  mirrorTerminals?: boolean;
+  noStrip?: boolean;
+  hidden?: boolean;
+  poleMode: 'config' | 'count' | 'none';
+  poleConfigs?: string[];
+  count?: { min: number; max: number; default: number; label: string };
+  params: ParamDef[];
+  stateful?: boolean;
+  tripsOnOverload?: boolean;
+  /** Label strip text, e.g. "{curve}{In}". */
+  summary?: string;
+  /** Network switches: ports, PoE and power options (the ports are terminals of the art). */
+  network?: NetworkInfo;
+  /** Modules with internal connections (role module). */
+  module?: ModuleLogic;
+  /** Outlines per configuration, a colour for every face and the shapes on them. */
+  art: DeviceArt;
 }
 
 export interface CustomModule {
@@ -318,33 +321,7 @@ export interface CustomModule {
   description: string;
   /** Letter code for automatic markings (F, Q, K, X, H ...). */
   designation: string;
-  /** Width in modules of 18 mm (multiples of 0.5; rounded when `widthMm` is set). */
-  widthModules: number;
-  /** Exact width in mm for a device that is not a whole number of modules wide (a Shelly Pro is 19 mm); overrides `widthModules`. */
-  widthMm?: number;
-  /** Where the module can be mounted: only on a DIN rail (default), only on a perforated mounting plate, or both. */
-  mounting?: 'din' | 'plate' | 'both';
-  heightMm: number;
-  /** 3D: real depth of a module with a designed face (device modules carry theirs in `device.dims`). */
-  dims?: DeviceDims;
-  color: string;
-  stroke: string;
-  rating: { In: number; Un: number };
-  behaviour: ModuleBehaviour;
-  /** Has an on/off lever; open modules do not conduct. */
-  switchable: boolean;
-  /** Opens when the current exceeds the rating (breaker or fuse like). */
-  trips: boolean;
-  /** Independent internal switches, each joining the terminals chosen for it. */
-  switches: ModuleSwitch[];
-  /** Inputs that actuate switches. */
-  inputs: ModuleInput[];
-  top: ModuleTerminalBlock;
-  bottom: ModuleTerminalBlock;
-  terminals: ModuleTerminal[];
-  shapes: ModuleShape[];
-  /** Present for device modules; the designed-face fields above are then unused. */
-  device?: ModuleDevice;
+  device: ModuleDevice;
 }
 
 export interface Item {

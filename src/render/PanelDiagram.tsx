@@ -11,7 +11,7 @@ import { markingOf } from '../model/marking';
 import { simplify, type Route } from '../model/routing';
 import type { SimResult } from '../model/sim';
 import type { Panel, Project, RenderOptions, RowLink, Selection, Vec, Wire, WireDraft } from '../model/types';
-import { DeviceView } from './svgAsset';
+import { DeviceView } from './deviceView';
 import { poeReports } from '../model/poe';
 import { FLOOR_PORT } from '../model/floorSync';
 import { labelLines, wrapText } from './labels';

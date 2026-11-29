@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { cloneModule, deviceModuleFrom, parseModules, sanitizeDevice, sanitizeModule, sanitizeSvg, serializeModules, buildModuleDef } from './customModule';
+import { cloneModule, deviceModuleFrom, parseModules, sanitizeDevice, sanitizeModule, serializeModules, buildModuleDef } from './customModule';
 import { allDefs, getAsset, getDef, isLibraryDef, isShippedDef, moduleById, syncCustomModules } from './defs';
+import { boxArt } from './deviceArt';
 import { layoutPanel } from './geometry';
 import { connect, createItem, createPanel } from './project';
 import { simulate } from './sim';
@@ -30,10 +31,11 @@ describe('built-in devices are module files', () => {
 });
 
 describe('device modules', () => {
-  it('survive a file round trip, with the artwork stored one line per item', () => {
+  it('survive a file round trip', () => {
     const m = cloneModule(moduleById([], 'mcb')!, []);
     const text = serializeModules([m]);
-    expect(Array.isArray(JSON.parse(text).modules[0].device.svg)).toBe(true);
+    expect(JSON.parse(text).modules[0].device.art.faces.front.shapes.length).toBeGreaterThan(0);
+    expect(text).not.toContain('<svg');
     const back = parseModules(text);
     expect(back.warnings).toEqual([]);
     expect(back.modules[0]).toEqual(m);
@@ -43,20 +45,20 @@ describe('device modules', () => {
   it('are validated: bad roles, unusable artwork and bad parameters are dropped or rejected', () => {
     const ok = moduleById([], 'mcb')!.device!;
     expect(sanitizeDevice({ ...ok, role: 'warp-drive' })).toBeNull();
-    expect(sanitizeDevice({ ...ok, svg: 'not svg' })).toBeNull();
+    expect(sanitizeDevice({ ...ok, art: 'not art' })).toBeNull();
     const d = sanitizeDevice({ ...ok, poleMode: 'config', poleConfigs: ['9P', '2P'], params: [{ key: 'bad key!', type: 'number' }, { key: 'ok', type: 'bogus', default: 5 }] })!;
     expect(d.poleConfigs).toEqual(['2P']);
     expect(d.params).toEqual([{ key: 'ok', label: 'ok', type: 'text', default: 5 }]);
   });
 
-  it('artwork is limited to drawing: scripts, links and handlers are removed', () => {
-    const dirty = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 90"><script>alert(1)</script><a href="javascript:x"><rect onclick="x()" width="1" height="1" fill="url(https://evil/x)"/></a><foreignObject/><circle data-terminal="top" cx="4" cy="5" r="2" href="x"/></svg>';
-    const clean = sanitizeSvg(dirty)!;
-    expect(clean).not.toMatch(/script|onclick|href|foreignObject|<a|https/);
-    expect(clean).toContain('data-terminal="top"');
-    const fine = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 90"><g data-show="on"><circle data-terminal="top" cx="4" cy="5" r="2" fill="{{role#hex}}"/></g></svg>';
-    expect(sanitizeSvg(fine)).toBe(fine); // untouched text comes back as it was
-    expect(sanitizeSvg('<html/>')).toBeNull();
+  it('artwork is data: bad colours, shapes and outlines are repaired or dropped', () => {
+    const ok = moduleById([], 'mcb')!.device;
+    const dirty = structuredClone(ok);
+    dirty.art.faces.front.fill = 'url(https://evil/x)';
+    dirty.art.faces.front.shapes.push({ ...dirty.art.faces.front.shapes[0], fill: 'javascript:x', kind: 'script' as never });
+    const clean = sanitizeDevice(dirty)!;
+    expect(JSON.stringify(clean)).not.toMatch(/evil|javascript|script/);
+    expect(clean.art.faces.front.shapes.length).toBe(ok.art.faces.front.shapes.length);
   });
 
   it('a copy of the MCB behaves exactly like the built-in one in the simulation', () => {
@@ -84,10 +86,10 @@ describe('device modules', () => {
 
   it('can be built from any definition and artwork', () => {
     const base = getDef('rcd')!;
-    const m = deviceModuleFrom(base, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 90"><circle data-terminal="top" cx="4" cy="5" r="2"/><circle data-terminal="bottom" cx="4" cy="85" r="2"/></svg>');
-    const { def, svg } = buildModuleDef(m, 'protection');
+    const m = deviceModuleFrom(base, boxArt(9, 90, 60, '#eceff3'));
+    const { def, art } = buildModuleDef(m, 'protection');
     expect(def.role).toBe('protection');
     expect(def.params.length).toBe(base.params.length);
-    expect(svg).toContain('data-terminal="top"');
+    expect(art.faces.front.fill).toBe('#eceff3');
   });
 });

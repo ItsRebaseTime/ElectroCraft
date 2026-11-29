@@ -4,7 +4,7 @@ import { getAsset } from '../model/defs';
 import type { Placed } from '../model/geometry';
 import { createItem } from '../model/project';
 import type { EquipmentDef } from '../model/types';
-import { DeviceView } from '../render/svgAsset';
+import { DeviceView } from '../render/deviceView';
 import { addEquipment } from '../store/actions';
 import { selectActivePanel, useStore } from '../store/store';
 import { Icon } from './Icon';

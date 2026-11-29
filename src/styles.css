@@ -1165,7 +1165,21 @@ button.small {
   gap: 8px;
 }
 .me-tabs {
-  display: none;
+  display: flex;
+  gap: 4px;
+  padding: 0 16px 6px;
+}
+.me-tabs button {
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px 6px 0 0;
+  background: var(--panel-2);
+}
+.me-tabs button.on {
+  background: var(--panel);
+  border-bottom-color: var(--panel);
+  font-weight: 600;
 }
 .me-body {
   flex: 1;
@@ -1248,6 +1262,15 @@ button.small {
   width: 36px;
   padding: 0;
   justify-content: center;
+}
+.me-tools .seg button {
+  width: auto;
+  padding: 0 9px;
+}
+.art-size {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .me-tools .sep {
   width: 1px;
@@ -1969,4 +1992,128 @@ label.button-like {
   width: 100%;
   height: 100%;
   min-height: 260px;
+}
+
+/* the device designer: outlines, faces and shapes */
+.dev-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-top: 1px solid var(--border);
+  padding: 10px 16px 16px;
+}
+.art-layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+}
+.art-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.art-preview .me-canvas-wrap {
+  flex: 1;
+  min-height: 240px;
+  position: relative;
+}
+.art-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 6px 14px;
+  min-height: 0;
+}
+.art-editor > .art-bar,
+.art-editor > .art-tools {
+  grid-column: 1;
+}
+.art-canvas-wrap {
+  grid-column: 1;
+  grid-row: 3;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--canvas);
+  min-height: 260px;
+}
+.art-canvas {
+  display: block;
+  min-width: 100%;
+  touch-action: none;
+  user-select: none;
+}
+.art-hint {
+  grid-column: 1;
+  grid-row: 4;
+}
+.art-side {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+  overflow-y: auto;
+  min-height: 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+.art-side h4,
+.dev-settings h4,
+.dev-params h4,
+.logic-editor h4 {
+  margin: 12px 0 6px;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.art-tools {
+  display: flex;
+  gap: 4px;
+}
+.shape-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  max-height: 160px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.shape-list li {
+  padding: 2px 8px;
+}
+.shape-list li.sel {
+  background: var(--accent-soft);
+}
+.dev-settings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.dev-params,
+.logic-editor {
+  max-width: 760px;
+}
+.logic-editor section {
+  margin-bottom: 18px;
+}
+@media (max-width: 1100px) {
+  .art-layout {
+    grid-template-columns: 1fr;
+  }
+  .art-editor {
+    grid-template-columns: 1fr;
+  }
+  .art-side {
+    grid-column: 1;
+    grid-row: auto;
+    border-left: 0;
+    padding-left: 0;
+  }
+  .dev-settings {
+    grid-template-columns: 1fr;
+  }
 }

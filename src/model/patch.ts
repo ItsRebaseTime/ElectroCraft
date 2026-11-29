@@ -1,8 +1,9 @@
 // Keystone patch panels: a grid of jacks (rows x columns) along the top or bottom edge of a panel section. The artwork is
 // generated for the chosen size, every jack is a terminal of its own (jacks are never joined), so the network cables that
 // come from the floor plan can be wired to them one by one.
-import { parseAsset, type ParsedAsset } from './asset';
-import type { Item } from './types';
+import { assetOf, type ParsedAsset } from './asset';
+import { boxArt, newShape, rectOutline } from './deviceArt';
+import type { DeviceArt, Item } from './types';
 
 export const PATCH_ID = 'keystone';
 export const PATCH_PITCH_X = 14;
@@ -35,33 +36,32 @@ export const patchNumber = (id: string, cols: number): number => {
   return m ? Number(m[1]) * cols + Number(m[2]) + 1 : 0;
 };
 
-/** SVG of a patch panel; the wire connection of every jack is on the side that faces into the enclosure. */
-export function patchSvg(rows: number, cols: number, _edge: 'top' | 'bottom' = 'top'): string {
+/** The art of a patch panel: a grid of jacks, each with two connection points (the floor plan cable below, the switch / device above). */
+export function patchArt(rows: number, cols: number, _edge: 'top' | 'bottom' = 'top'): DeviceArt {
   const { w, h } = patchSize(rows, cols);
-  const parts: string[] = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">`];
-  parts.push(`<g data-layer="body"><rect x="0.3" y="0.3" width="${w - 0.6}" height="${h - 0.6}" rx="1.6" fill="#cfd5dc" stroke="#6b7480" stroke-width="0.6"/></g>`);
-  parts.push('<g data-layer="jacks">');
+  const art = boxArt(w, h, 30, '#cfd5dc');
+  art.faces.front.stroke = '#6b7480';
+  art.configs.default.front = rectOutline(w, h, 1.6);
+  const shapes = art.faces.front.shapes;
+  let n = 0;
+  const id = () => `p${++n}`;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const x = PATCH_PAD + c * PATCH_PITCH_X;
       const y = PATCH_PAD + r * PATCH_PITCH_Y;
       const cx = x + PATCH_PITCH_X / 2;
-      const n = r * cols + c + 1;
-      // the jack with its number, and two connection points: the floor plan cable at the bottom and the switch / device at the top
-      parts.push(`<rect x="${x + 1.5}" y="${y + 11}" width="${PATCH_PITCH_X - 3}" height="7.4" rx="0.9" fill="#2d343c"/>`);
-      parts.push(`<rect x="${x + 3.2}" y="${y + 12.6}" width="${PATCH_PITCH_X - 6.4}" height="4.2" rx="0.5" fill="#0f1317"/>`);
-      parts.push(`<text x="${cx}" y="${y + 23.6}" font-size="2.6" text-anchor="middle" fill="#2a3138" font-family="Helvetica, Arial, sans-serif">${n}</text>`);
-      const upY = y + 1.6;
-      const downY = y + PATCH_PITCH_Y - 1.6;
-      // the floor plan cable is always on the bottom side of a jack, the switch / device on the top side
-      const outer = { y: downY, dir: 'down' };
-      const inner = { y: upY, dir: 'up' };
-      parts.push(`<circle data-terminal="${patchPortId(r, c)}" data-dir="${outer.dir}" data-label="${n}" cx="${cx}" cy="${outer.y}" r="1.5" fill="#9aa4af" stroke="#4c5560" stroke-width="0.4"/>`);
-      parts.push(`<circle data-terminal="${patchDevicePort(patchPortId(r, c))}" data-dir="${inner.dir}" data-label="${n}" cx="${cx}" cy="${inner.y}" r="1.5" fill="#cfe0f3" stroke="#4c5560" stroke-width="0.4"/>`);
+      const num = r * cols + c + 1;
+      shapes.push(
+        newShape('rect', { id: id(), x: x + 1.5, y: y + 11, w: PATCH_PITCH_X - 3, h: 7.4, r: 0.9, fill: '#2d343c', stroke: 'none', strokeWidth: 0 }),
+        newShape('rect', { id: id(), x: x + 3.2, y: y + 12.6, w: PATCH_PITCH_X - 6.4, h: 4.2, r: 0.5, fill: '#0f1317', stroke: 'none', strokeWidth: 0 }),
+        newShape('text', { id: id(), x: cx, y: y + 23.6, text: String(num), fontSize: 2.6, fill: '#2a3138' }),
+        // the floor plan cable is always on the bottom side of a jack, the switch / device on the top side
+        newShape('terminal', { id: id(), x: cx, y: y + PATCH_PITCH_Y - 1.6, r: 1.5, fill: '#9aa4af', stroke: '#4c5560', strokeWidth: 0.4, terminal: { name: patchPortId(r, c), dir: 'down', label: '', net: '' } }),
+        newShape('terminal', { id: id(), x: cx, y: y + 1.6, r: 1.5, fill: '#cfe0f3', stroke: '#4c5560', strokeWidth: 0.4, terminal: { name: patchDevicePort(patchPortId(r, c)), dir: 'up', label: '', net: '' } }),
+      );
     }
   }
-  parts.push('</g></svg>');
-  return parts.join('');
+  return art;
 }
 
 const cache = new Map<string, ParsedAsset>();
@@ -72,7 +72,7 @@ export function patchAsset(item: Pick<Item, 'params' | 'bar'>): ParsedAsset {
   const key = `${rows}x${cols}x${edge}`;
   let a = cache.get(key);
   if (!a) {
-    a = parseAsset(patchSvg(rows, cols, edge));
+    a = assetOf(patchArt(rows, cols, edge));
     cache.set(key, a);
   }
   return a;
@@ -82,26 +82,24 @@ export function patchAsset(item: Pick<Item, 'params' | 'bar'>): ParsedAsset {
  * An N / PE / phase bar along the top or bottom edge of a section: one flat strip of the bar's colour with a screw per
  * terminal (like the US bars). The terminal ids are those of the tall DIN version: B# on a top bar, T# on a bottom bar.
  */
-export function barStripSvg(edge: 'top' | 'bottom'): string {
+export function barStripArt(edge: 'top' | 'bottom'): DeviceArt {
   const top = edge === 'top';
-  const name = top ? 'bottom' : 'top';
-  const dir = top ? 'down' : 'up';
-  return [
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 14" width="9" height="14">',
-    '<g data-scope="pole" data-layer="body">',
-    '<rect x="0" y="0.3" width="9" height="13.4" fill="{{role#hex}}"/>',
-    '<path d="M0 0.3h9M0 13.7h9" stroke="#4c5560" stroke-width="0.6"/>',
-    `<circle data-terminal="${name}" data-dir="${dir}" cx="4.5" cy="7" r="2.7" fill="#8f99a4" stroke="#4c5560" stroke-width="0.5"/>`,
-    '<path d="M3.1 7h2.8" stroke="#3b444d" stroke-width="0.7"/>',
-    '</g></svg>',
-  ].join('');
+  const art = boxArt(9, 14, 20, '{{role#hex}}');
+  art.faces.front.stroke = '#4c5560';
+  art.configs.default.front = rectOutline(9, 14);
+  art.faces.front.shapes.push(
+    newShape('line', { id: 'e1', x: 0, y: 0.3, w: 9, h: 0, stroke: '#4c5560', strokeWidth: 0.6, repeat: 'pole' }),
+    newShape('line', { id: 'e2', x: 0, y: 13.7, w: 9, h: 0, stroke: '#4c5560', strokeWidth: 0.6, repeat: 'pole' }),
+    newShape('terminal', { id: 't', x: 4.5, y: 7, r: 2.7, fill: '#8f99a4', stroke: '#4c5560', strokeWidth: 0.5, repeat: 'pole', terminal: { name: top ? 'bottom' : 'top', dir: top ? 'down' : 'up', label: '', net: '' } }),
+  );
+  return art;
 }
 
 const stripCache = new Map<string, ParsedAsset>();
 export function barStripAsset(edge: 'top' | 'bottom'): ParsedAsset {
   let a = stripCache.get(edge);
   if (!a) {
-    a = parseAsset(barStripSvg(edge));
+    a = assetOf(barStripArt(edge));
     stripCache.set(edge, a);
   }
   return a;

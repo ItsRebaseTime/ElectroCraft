@@ -1,30 +1,18 @@
 // The panel as a 3D scene (millimetres; x to the right, y up, z towards the viewer). The layout comes from the same
 // layoutPanel the flat editor uses, so what stands where is identical in 2D and 3D.
 import * as THREE from 'three';
-import { deviceDepth, RAIL_STANDOFF } from '../model/deviceDims';
 import { buildDeviceMesh } from './deviceModel';
-import { COVER_FRONT, COVER_T, CUTOUT } from '../model/deviceViews';
+import { COVER_FRONT, COVER_T, CUTOUT, RAIL_STANDOFF } from '../model/panelCover';
 import { DIN_H, layoutPanel, MODULE, PLATE_H, PLATE_Y0, railPos, sectionGeometry } from '../model/geometry';
 import { colorByKey, potentialColorKey } from '../model/colors';
 import { computeRoutes, simplify } from '../model/routing';
 import { simulate } from '../model/sim';
-import type { Category, Panel, Project, RenderOptions } from '../model/types';
+import type { Panel, Project, RenderOptions } from '../model/types';
 
 export const ENCLOSURE_DEPTH = 200;
 const BACK_T = 3;
 const WALL_T = 3;
 
-const CATEGORY_COLOR: Record<Category, number> = {
-  protection: 0xf1f5f9,
-  switching: 0xe2e8f0,
-  connection: 0xd6c9a8,
-  indication: 0xfbbf24,
-  sockets: 0xe5e7eb,
-  sources: 0x94a3b8,
-  loads: 0xcbd5e1,
-  custom: 0xdbeafe,
-  library: 0xf1f5f9,
-};
 
 export interface PanelScene {
   root: THREE.Group;
@@ -126,17 +114,15 @@ export function buildPanelScene(panel: Panel, opts: {
 
   // devices: carved solids with their artwork; DIN ones stand on the rail, the rest on the back plate
   for (const p of layout.placed.values()) {
-    const depth = deviceDepth(p.def);
     const onRail = p.def.mount === 'din' && !p.item.bar;
     const base = onRail ? -ENCLOSURE_DEPTH + BACK_T + RAIL_STANDOFF + 7.5 : -ENCLOSURE_DEPTH + BACK_T;
-    const mesh = buildDeviceMesh(p, '', CATEGORY_COLOR[p.def.category] ?? 0xe5e7eb, opts.onChange ?? (() => {}));
+    const mesh = buildDeviceMesh(p, '', opts.onChange ?? (() => {}));
     const group = new THREE.Group();
     group.add(mesh);
     // the 2D box is the turned one (x, y, w, h); the solid itself is built unturned and turned about its middle (clockwise seen from the front)
     group.position.set(p.x + p.w / 2, -(p.y + p.h / 2), base);
     if (p.rot) group.rotation.z = -(p.rot * Math.PI) / 180;
     group.userData = { itemId: p.item.id };
-    void depth;
     root.add(group);
     items.set(p.item.id, group);
   }
