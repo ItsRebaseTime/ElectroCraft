@@ -48,7 +48,7 @@ export function routeKind(panel: Panel, kind: 'N' | 'PE', side: 'left' | 'right'
  */
 export function placeLinked(panel: Panel, edge?: 'top' | 'bottom'): number {
   const layout = layoutPanel(panel);
-  const items = panel.items.filter((i) => i.link && layout.placed.get(i.id) && !i.railId && !i.bar);
+  const items = panel.items.filter((i) => i.link && layout.placed.get(i.id)?.def.mount === 'free' && !i.railId && !i.bar);
   if (!items.length) return 0;
   const e = layout.encl;
   const above = items.filter((i) => layout.placed.get(i.id)!.y + layout.placed.get(i.id)!.h <= e.y + 1).length;

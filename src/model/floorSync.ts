@@ -1,6 +1,6 @@
 // Keeps the panels in step with the floor plans: every circuit that ends at a panel becomes an item in that panel
 // (a load for a power circuit, a cable for a network / coax / fibre circuit) that the user wires to the panel's modules.
-import { getAsset } from './defs';
+import { getAsset, getDef } from './defs';
 import { circuitPhases, circuitPoints, circuitTopology, circuitWatts, circuitMetres, mediumInfo, pointCount, pointPhases, pointWatts } from './floor';
 import { enclosureRect } from './geometry';
 import { createItem } from './project';
@@ -191,7 +191,13 @@ export function syncFloorLinks(project: Project): boolean {
     }
   }
   // new floor plan devices: arrange all of them in the grid at the panel
-  for (const panel of project.panels) if (created.has(panel.id)) placeLinked(panel);
+  for (const panel of project.panels) {
+    if (!created.has(panel.id)) continue;
+    // not when other free devices (supplies, loads) stand around the enclosure: they would be in the way
+    const e = enclosureRect(panel);
+    const foreign = panel.items.some((i) => !i.link && getDef(i.defId)?.mount === 'free' && i.y >= e.y + e.h - 1);
+    if (!foreign) placeLinked(panel);
+  }
   return changed;
 }
 
