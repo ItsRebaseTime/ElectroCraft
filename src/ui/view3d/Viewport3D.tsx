@@ -48,10 +48,8 @@ export function Viewport3D({ build, preset, onPick, pickKeys = ['itemId', 'wireI
     const scene = new THREE.Scene();
     const overlay = new THREE.Group();
     scene.add(overlay);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8b8f98, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.4);
-    sun.position.set(-300, 500, 800);
-    scene.add(sun);
+    // flat light: every face shows its own colour, no side is darker than another (no shading or shadows)
+    scene.add(new THREE.AmbientLight(0xffffff, Math.PI));
     const camera = new THREE.PerspectiveCamera(35, 1, 1, 200000);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = false;
