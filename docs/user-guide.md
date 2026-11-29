@@ -484,134 +484,97 @@ In the phone layout:
   larger on touch screens,
 * a bar above the bottom navigation shows the selection with **Edit**, **Duplicate** and **Delete**.
 
-## Custom modules
+## Designing a device
 
-**Modules > Design a new module...** opens the designer (full screen on a phone, with *Module* and *Design* tabs).
+**Modules > Design a new device...** opens the device editor (full screen on a phone). It is the one way to make a device, and every built-in
+device is made with it. **Copy to project to edit...** (in the properties of a placed device, and on library entries) opens a copy of that
+device instead. The editor has three tabs: **Shape and look**, **Device** and **Parameters**.
 
-![Module designer](images/module-designer.png)
+![The device editor](images/device-designer.png)
 
-* **General:** name, description and the marking letter used for automatic markings (an `X` gives `-X1`, `-X2`).
-* **Size and look:** width in modules (steps of half a module), height, body and outline colour.
-* **Ratings:** current and voltage (they become editable parameters of every placed copy). Tick **Has an on/off switch**
-  for a lever (open modules do not conduct) and **Trips on overload** for breaker or fuse behaviour.
-* **Connections:** rows (0-3) and columns (0-24) for the **top** and the **bottom** separately, so a module can have, say,
-  four terminals on top and two rows of two below. Each connection has an editable **marking**; *Renumber* numbers them
-  from the top row.
-* **Switches:** a module can have any number of internal **switches** (*Add switch*). Each switch has a name and a
-  **changeover contact** made of two lists of terminals, which you tick from the module's connections:
-  the **NO contact** (normally open) joins its terminals while the switch is **actuated**, the **NC contact** (normally
-  closed) joins its terminals while the switch is **released**. Fill only one list for a plain NO or NC contact (the badge
-  shows **NO**, **NC**, or **CO** when both are used). Put the same terminal in both lists to get a **common terminal**:
-  actuating then switches it from the NC terminal to the NO terminal. Lists can hold more than two terminals, like a
-  multi-pole contact, and every switch is independent. A switch is drawn as a small widget on the module face; drag it, or
-  type x and y. **Untick "Show the switch on the module face"** to hide the widget: a hidden switch still works, and its state
-  can drive other shapes (below), which is how you imitate indicator lights. The *master on/off lever* option is separate: it
-  cuts the always-on connections chosen under *Inside the module*.
-* **Inputs:** an input is a terminal that **operates switches when it is energised**, like the coil of a relay or contactor.
-  *Add input* (needs at least one switch) and choose the **input terminal**, an optional **return terminal** (the other coil
-  terminal) and the **switches it operates**. An input is energised when its terminal carries a live phase; with a return
-  terminal it also needs the neutral (or another phase) there, so a coil only pulls in when it is wired both ways. The mode
-  decides what energising does:
-  * **Follow the input:** the switch is actuated for as long as the input is energised (a relay or contactor),
-  * **Toggle on each rising edge:** every time the input becomes energised the switch changes position and stays there (an
-    impulse relay or latching contactor),
+### Shape and look
+
+A device has six faces: **Front, Back, Left, Right, Top, Bottom**. The flat 2D view of the app draws the front; the 3D view shows all six.
+
+* **Outline mode** draws the silhouette of a face from straight lines and quarter circles. Pick **Left**, **Top** or **Front**: drag the
+  round corner handles, click an edge to add a corner, select a corner and press *Delete* to remove it, switch an edge between straight
+  and a 90 degree arc, or start from *Rectangle* / *Rounded*. **Right, Bottom and Back are the mirror images** of Left, Top and Front, so
+  changing one changes its pair. The *Size of this configuration* box holds the height and depth (the width is poles times the tile
+  width). Every pole configuration (1P, 1P+N, 2P ...) has its **own outlines**; *Copy from configuration* copies them across.
+* **Colour:** each face has a fill and an outline colour.
+* **Shapes mode** adds **rectangles, circles, lines, text, polygons and terminals** to the selected face: pick a tool and click or drag on
+  the drawing, drag to move, drag the square to resize. The shape panel has the position, size, colours, text and its **Repeat** (once,
+  once per pole, or stretched across all poles), **Shown when** (always, on, off, tripped, carrying current ... or a switch or input of a
+  module), **Change colour when** (indicator lights), **Animation** (pulse, spin) and rotation. Text may use tokens such as `{{In}}`,
+  `{{Un}}`, `{{marking}}` and `{{curve}}`. Textures (rail grooves, vents, labels) are made from shapes too; no images are involved.
+* **Terminals** are shapes: place one on the front face, name it, set its direction and label. A terminal named `top` or `bottom` that
+  repeats once per pole becomes the `T0`, `B0`, `T1`... terminals of every pole.
+* The **preview** next to the drawing has controls for the poles, the parameters and the *On / Tripped / Current* states, and a **3D**
+  button that shows the device carved from the outlines.
+
+### Device
+
+* **General:** name, description, marking letter (an `X` gives `-X1`, `-X2`), palette group and icon.
+* **Behaviour:** the **role** tells the simulator what the device is (protection, switch, meter, terminal block, bus bar, indicator lamp,
+  load, supply, US breaker, US main, or a **module** with internal logic) and so which terminals it expects; **mounting** is DIN rail,
+  free (like a supply or load) or US breaker space; *Offered in* picks European or US panels; *Poles repeat* sets whether pole tiles
+  go along the rail or down a column. Tick *has an on/off state* for a lever, *trips* for breaker or fuse behaviour; the label text
+  (tokens such as `{curve}{In}`) is what the label strip shows.
+* **Poles:** *Fixed layout*, *Choose a configuration* (tick which of 1P, 1P+N, 2P, 3P, 3P+N, 4P are offered) or a *Free number of
+  terminals* with a minimum, maximum and default (bus bars and terminal blocks).
+* **Inside the module** (role *module*): which terminals are joined, the switches and the inputs, below.
+
+### Parameters
+
+Each parameter becomes a field in the properties panel. Choose its key, label, type (choice, number, text, yes/no), section
+(configuration or rating), default, an optional *show only when* condition such as `phases>=2`, and for choices the options (value,
+label and an optional colour for `{{param#hex}}` tokens). The simulator reads a fixed set of keys: `In`, `Un`, `P`, `cosphi`,
+`phases`, `curve`, `IdN`, `type`, `Icn`, `Uc`, `feeder`, `role` and `count`.
+
+### Switches, inputs and joined terminals of a module
+
+* **Joined terminals:** groups of terminals that are one conductor (a bar, or top joined to bottom per column).
+* **Switches:** a module can have any number of internal **switches**. Each has a name and a **changeover contact** made of two lists of
+  terminals: the **NO contact** (normally open) joins its terminals while the switch is **actuated**, the **NC contact** (normally
+  closed) joins its terminals while the switch is **released**. Fill only one list for a plain NO or NC contact (the badge shows
+  **NO**, **NC**, or **CO** when both are used). The same terminal in both lists is a **common terminal**: actuating switches it from
+  the NC terminal to the NO terminal. A tripped module opens all of its contacts. Shapes can follow a switch (*Shown when*), which is
+  how you build indicator lights.
+* **Inputs:** an input is a terminal that **operates switches when it is energised**, like the coil of a relay or contactor: choose the
+  **input terminal**, an optional **return terminal** and the **switches it operates**. It is energised when its terminal carries a
+  live phase (with a return terminal, also the neutral or another phase there). The mode decides what energising does:
+  * **Follow the input:** the switch is actuated for as long as the input is energised (relay, contactor),
+  * **Toggle on each rising edge:** every time the input becomes energised the switch changes position and stays (impulse relay),
   * **Set** / **Reset:** becoming energised actuates / releases the switch and it stays (the two coils of a latching relay).
 
-  An input can drive several switches and a switch can be driven by several inputs. Input terminals are ringed in blue on the
-  canvas. Shapes can follow an input (*energised* / *not energised*), so a lit lamp on the module can show the coil. The
-  *In ...* boxes above the canvas preview an energised input (the preview does not remember earlier pulses).
-* **Inside the module:** *Top joined to bottom, per column*, *All terminals joined* (a bar), *Nothing joined*, or *Custom
-  nets*, where terminals with the same net name are joined. The simulation follows these connections.
-* **Connections:** each side (top, bottom) has rows and columns of terminals. The screws of every row can be made for a **conductor size**
-  picked from the common cross-sections (0.5, 0.75, 1, 1.5, 2.5, 4, 6, 10, 16, 25 ... 95 mm²; a bigger section is a bigger screw), or left
-  automatic. *Own box for the terminals* places the terminals of a side in a box you set (its x, y, width and height in mm, drawn as a dashed
-  guide in the designer): the columns share its width and the rows its height, so a block of terminals can sit anywhere on the face and be as
-  small or large as the real one.
-* **Design:** draw with the **rectangle**, **circle** and **text** tools, drag to move, use the handle to resize, and set
-  colours, outline, opacity and the corner radius in the shape panel. Shapes can be reordered. A text can be **rotated** (the *Rotation* field in degrees, or the -90° and +90° buttons: -90° reads upwards, good for narrow
-  19 mm faces). Text may use tokens such as
-  `{{In}}`, `{{Un}}` and `{{marking}}`. Each shape can be shown **always**, with the master lever **on** or **off**, when
-  **tripped**, when **carrying current** or **not powered**, or by the state of one of the module's switches (*actuated*,
-  *released*, *contact closed*, *contact open*): these are the animation layers. The *On / Tripped / Current* boxes and one
-  box per switch above the canvas preview them.
-* **Indicator lights:** below *Visible when*, **Change colour when** turns a shape into a light. It takes the same
-  conditions (switch on or off, tripped, carrying current, a switch actuated or a contact closed, an input energised ...);
-  while the condition holds, the shape is drawn with the **Active fill** (the **Active colour** for text) instead of its normal
-  fill. So a circle that is grey normally and green with *Input COIL: energised* is a coil lamp. Only the fill changes; use
-  *Visible when* as well if the shape should appear or disappear.
+On a placed module the properties panel lists every switch with a checkbox (actuated or released) and shows whether a contact is
+closed. Every input has a drop-down for how **this device** reacts; the module's own mode is marked *(default)*. In simulation mode you can
+**click a switch on the module** to flip just that switch.
+
+![A placed module with its input modes](images/module-instance.png)
+
+**Indicator lights:** *Change colour when* turns a shape into a light. While its condition holds (a switch actuated, an input
+energised, tripped, carrying current ...) the shape is drawn with the **Active fill** instead of its normal fill.
 
 ![Change colour when, with the active fill](images/indicator-light.png)
 
-On a placed module, the properties panel lists every switch (including hidden ones) with a checkbox (actuated or released)
-and shows whether a contact is closed. Every input has a drop-down for how **this device** reacts (follow, toggle, set,
-reset); the module's own mode is marked *(default)*. Pick another one to override it for this copy only, and pick the default
-again to clear the override, so two relays made from the same module can behave differently. **Clone as new module...**
-under *Custom module* makes a copy of the module and opens it in the designer.
+### Saving, sharing and the library
 
-![A placed module with its input modes](images/module-instance.png)
- In simulation mode you can also **click a visible switch widget on the module** to flip
-just that switch;
-clicking elsewhere on a module with a master lever flips the lever. A tripped module opens all of its contacts.
+**Save to project** stores the device inside the `.ec` file and adds it to the **Custom modules** group of the palette, where the pencil
+edits it, the clone button copies it (*X copy*, *X copy 2* ...) and the bin deletes it (devices that use it are removed too). Changing a
+saved device updates every placed copy; wires to connections that no longer exist are dropped.
 
-**Save to project** stores the module inside the `.ec` file and adds it to the **Custom modules** group of the palette,
-where the pencil edits it, the clone button copies it as the base of a variation (the copy is named *X copy*, *X copy 2* ...
-and opens in the designer) and the bin deletes it (devices that use it are removed too). Changing a saved module updates
-every placed copy; wires to connections that no longer exist are dropped.
+**Export modules...** writes a `.ecm` file; **Import modules...** accepts a `.ecm` file or a whole `.ec` project and lets you choose
+which to add (ids and names are made unique). Module files of earlier versions (with SVG artwork) are not read.
 
-The app also ships a **Module library**: ready-made modules (a fused distribution block, a pushbutton contact block, a
-changeover selector, a control relay, an impulse relay) in their own palette group. They are read-only; the copy button
-(or *Copy to project to edit...* on a placed one) turns one into a normal, editable project module.
-
-**Manufacturer modules.** Real products are kept in a folder per manufacturer and listed in a palette group of their own. **Schneider** has the
-Easy9 and Resi9 home devices (MCB, RCBO, RCCB, SPD, switch disconnectors, plus Acti9 contactors, impulse relays and meters, with their module widths and
-rating / curve choices). **Waveshare** has the industrial ESP32 / RP2350 relay, input and CAN / RS485 controllers (8 and 6 relay boards, the 8 input / 8 output board and the 23 mm wide DIN modules). **Shelly**: the Pro series for the DIN rail, with their real terminal names and widths (Pro 1, 1PM, 2, 2PM, 3, 4PM, Dual Cover PM,
-Dimmer 1PM, 2PM and 0/1-10V PM, RGBWW PM, 3EM, 3EM-400, 3EM-3CT63, EM-50, the 3EM Switch and Modbus add-ons and the Pro 1CB to 4CB smart breakers). Each hardware revision on the market is its own module (*Pro 4PM (V1)* and *(V2)* have different
-terminals), so pick the one on the label of the unit. A placed unit carries the manufacturer and model for the equipment
-list of the exports. The relays follow their switch inputs in the simulation (feed SW1 and the relay of channel 1 closes, a
-lamp light on the module shows it), the dimmers pass their supply to the output while the channel is on, and the energy meters
-only show their terminals. Units are not all a whole number of modules wide: a Shelly Pro 1, 2 or a meter is **19 mm**, a
-Pro 3 or 4PM about 53 mm; devices that are not whole half-modules wide sit right against their neighbours on the rail.
-The designer's width is in millimetres for the same reason.
-
-![Shelly Pro units on a rail, and the Shelly group of the equipment list](images/shelly-modules.png)
-
-**Export modules...** writes a `.ecm` file; **Import modules...** accepts a `.ecm` file or a whole `.ec` project and lets
-you choose which modules to add (ids and names are made unique). There is an example in
-[examples/fused-distribution-block.ecm](examples/fused-distribution-block.ecm), a pushbutton block with NO and NC contacts in
-[examples/pushbutton-contact-block.ecm](examples/pushbutton-contact-block.ecm), and a hidden changeover switch that drives two
-indicator lamps in [examples/changeover-selector.ecm](examples/changeover-selector.ecm), and a control relay and an impulse relay
-in [examples/relay-modules.ecm](examples/relay-modules.ecm), wired up in [examples/relay-circuits.ec](../src/assets/examples/relay-circuits.ec).
+The app ships a **Module library** with ready-made modules (a fused distribution block, a pushbutton contact block, a changeover
+selector, a control relay, an impulse relay) and the products of **Schneider** (Easy9 and Resi9 devices, Acti9 contactors, impulse relays
+and meters), **Waveshare** (ESP32 / RP2350 relay, input and CAN / RS485 controllers), **Shelly** (the Pro series for the DIN rail, each
+hardware revision a module of its own, so pick the one on the label), **Gledopto**, **Mean Well** and **Ubiquiti**. They are read-only; the copy
+button turns one into an editable project module. A placed unit carries the manufacturer and model for the equipment list of the exports.
+Units are not all a whole number of modules wide (a Shelly Pro 1 is 19 mm); such devices sit right against their neighbours on the rail.
+[examples/relay-circuits.ec](../src/assets/examples/relay-circuits.ec) wires up a control relay and an impulse relay, and
 [examples/relay-indicator.ec](../src/assets/examples/relay-indicator.ec) has a relay whose lamp changes colour while its coil is energised.
-
-## Designing a device
-
-A **device** is a module with everything the built-in devices have: pole configurations that change its width and
-terminals, parameters, a simulation role, a mounting kind and SVG artwork. All built-in devices are devices of this kind.
-**Modules > Design a new device...** opens the device designer on a copy of the MCB; **Copy to project to edit...** (in the
-properties of any placed device, and on library entries) starts from that device instead. Saved devices appear under
-*Custom modules* like other project modules, and can be exported to `.ecm`.
-
-![The device designer](images/device-designer.png)
-
-* **General:** name, description, marking letter, palette group (used when the device ships with the app) and icon.
-* **Behaviour:** the **role** tells the simulator what the device is (protection, switch, meter, terminal block, bus bar,
-  indicator lamp, load, supply, US breaker, US main) and so which terminals it expects; **mounting** is DIN rail, free
-  (like a supply or load) or US breaker space; *Offered in* picks European or US panels; *Poles repeat* sets whether pole
-  tiles go along the rail or down a column. Tick *has an on/off state* for a lever or knob, *trips* for breaker or fuse
-  behaviour, and the label text (tokens such as `{curve}{In}`) is what the label strip shows.
-* **Poles:** *Fixed layout*, *Choose a configuration* (tick which of 1P, 1P+N, 2P, 3P, 3P+N, 4P are offered) or a *Free
-  number of terminals* with a minimum, maximum and default (bus bars and terminal blocks).
-* **Parameters:** each becomes a field in the properties panel. Choose its key, label, type (choice, number, text, yes/no),
-  section (configuration or rating), default, an optional *show only when* condition such as `phases>=2`, and for choices
-  the options (value, label and an optional colour for `{{param#hex}}` tokens). The simulator reads a fixed set of keys:
-  `In`, `Un`, `P`, `cosphi`, `phases`, `curve`, `IdN`, `type`, `Icn`, `Uc`, `feeder`, `role` and `count`.
-* **Artwork:** the SVG source, with a live preview above it. The preview has controls for the poles, the first choice
-  parameters and the *On / Tripped / Current* states, so you can check every layer. Terminals are circles with
-  `data-terminal`; the conventions (layers per pole, `data-show` conditions, tokens, animation) are in
-  [equipment-assets.md](equipment-assets.md). **Open SVG file...** loads artwork drawn in an SVG editor. The artwork may
-  only contain drawing elements: scripts, links and event handlers are removed.
-
-On a phone the designer has *Device*, *Artwork* and *Parameters* tabs.
 
 ## US load centers
 

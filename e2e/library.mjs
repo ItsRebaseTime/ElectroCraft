@@ -64,7 +64,7 @@ try {
   const added = st.panels[0].items.slice(before);
   check('two Shelly Pro 1PM (V1) are placed with the manufacturer filled in', added.length === 2 && added.every((i) => i.manufacturer === 'Shelly' && i.model === 'Pro 1PM (V1)'), JSON.stringify(added.map((i) => [i.railId, i.slot])));
   // 19 mm wide: the placed unit is narrower than one 18 mm module plus 1 mm, measured against a neighbouring 1P breaker
-  const widths = await d.executeScript(`const w = (id) => document.querySelector('.canvas g[data-hit="i:' + id + '"] rect').getBoundingClientRect().width; const mcb = ${JSON.stringify(st.panels[0].items.find((i) => i.defId === 'mcb')?.id)}; return [w(${JSON.stringify(added[0].id)}), mcb ? w(mcb) : 0];`);
+  const widths = await d.executeScript(`const w = (id) => document.querySelector('.canvas g[data-hit="i:' + id + '"]').getBoundingClientRect().width; const mcb = ${JSON.stringify(st.panels[0].items.find((i) => i.defId === 'mcb')?.id)}; return [w(${JSON.stringify(added[0].id)}), mcb ? w(mcb) : 0];`);
   check('a Shelly Pro 1PM (V1) is 19/18 as wide as a one module breaker', widths[1] > 0 && Math.abs(widths[0] / widths[1] - 19 / 18) < 0.03, JSON.stringify(widths));
 } finally {
   await d.quit();

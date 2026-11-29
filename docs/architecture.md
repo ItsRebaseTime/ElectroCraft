@@ -21,14 +21,16 @@ src/
   model/        pure TypeScript, no React: the heart of the app
     types.ts      data model (Project > Panel > Item / Wire / Rail)
     defs.ts       loads the module files (built-in devices, module library), pole configurations
-    asset.ts      parses an equipment SVG into drawable nodes and terminals
+    deviceArt.ts  the art of a device: outlines (lines and quarter arcs), faces, shapes, terminals, validation
+    artEdit.ts    editing operations of the device editor: mirrored outlines, corners, shapes, per-configuration sizes
+    asset.ts      the drawable asset of a device (size, terminals, art) read from its art
     expr.ts       data-show expressions and {{tokens}} used by assets
     geometry.ts   layout: where every device and terminal is, rail snapping
     routing.ts    automatic orthogonal wire routing
     sim.ts        conductor identity, energised wires, currents, trips
     marking.ts    automatic IEC 81346 / simple markings
     colors.ts     wire colours and the conductor colour convention
-    customModule.ts  custom modules: terminals, generated SVG + definition, validation, .ecm files
+    customModule.ts  device modules: definition + art, switches and inputs, validation, .ecm files
     comb.ts       comb bars and row connectors: which terminals they join, columns, snapping, the physical-fit rules
     connectors.ts the connector parts (built-in and the project's own variations)
     floor.ts      floor plans: outlets, circuits, cable paths and lengths, validation of loaded plans
@@ -38,13 +40,12 @@ src/
     route3d.ts    cables in 3D: climb the wall faces, go around doors and windows (grid search with a bend penalty)
     wallLayout.ts the walls of a room unfolded into elevations (what is on each wall)
     walk.ts       where a person may walk: walls stop them, doors and openings let them through
-    carve.ts      devices carved from the outlines of their sides (voxels, greedy quads, per-view texture coordinates)
-    deviceViews.ts / deviceDims.ts  default side outlines and depths of devices
+    carve.ts      devices carved from the outlines of their sides (voxels, greedy quads, per-face texture coordinates)
     project.ts    create / validate / migrate project files
     sample.ts     the built-in sample project
   render/       SVG drawing, shared by the editor and the exports
     PanelDiagram.tsx  enclosure, rails, devices, label strips, wires, handles
-    svgAsset.tsx      turns an equipment SVG into React, applying layers by state
+    deviceView.tsx    draws the shapes of a device's front face as SVG, applying show conditions by state
     labels.ts         text for label strips
     exportSvg.tsx     static SVG of a panel (used by PDF and SVG export)
     WallLayout.tsx    the wall elevations and plan view of a room (used by the wall layout PDF)
@@ -54,7 +55,7 @@ src/
   ui/           React components: editor canvas, toolbar, palette, properties, dialogs
     layout.ts       user-agent based choice between desktop and phone layout
     MobileApp.tsx   phone layout: bottom navigation, sheets, selection bar
-    modules/        module designer, import/export dialogs, module operations
+    modules/        the device editor (outlines, shapes, logic, preview), import/export dialogs, module operations
     connectors/     the Connectors group state (armed part, drag), the connector designer and the part previews
     floor/          floor plan workspace: canvas, outlet and panel palette, properties, state, walls layer
     view3d/         the 3D mode: the viewport (camera, picking, walking), the panel and floor plan views, state
@@ -104,12 +105,12 @@ device, and items whose circuit is gone are removed with their wires. The images
 enclosure and a lane per wire, next to the gutters above and below the panel. Placement (`findSlot`), markings and the
 editor's drag logic branch on the panel type; the simulator treats the bus as nodes (see [simulation.md](simulation.md)).
 
-## Custom modules
+## Device modules
 
-A module is plain data in `project.modules`. `buildModuleDef()` turns it into an SVG and an equipment definition, and
-`syncCustomModules()` registers them in the same registry as the built-in devices whenever the project changes (the store
-calls it on load, edit, undo and redo, and it only rebuilds when the modules actually changed). Everything downstream, the
-palette, layout, simulation, rendering and PDF, therefore needs no special case beyond the simulator's `module` role.
+A device is plain data: `buildModuleDef()` turns a module into an equipment definition and its art, and `syncCustomModules()`
+registers them in the same registry as the built-in devices whenever the project changes (the store calls it on load, edit, undo and
+redo, and it only rebuilds when the modules actually changed). Everything downstream, the palette, layout, simulation, rendering and
+PDF, therefore needs no special case beyond the simulator's `module` role.
 
 ## Layout detection and touch
 
@@ -121,10 +122,12 @@ hit areas (`touchHit`).
 
 ## Equipment assets
 
-An equipment SVG is parsed once (`asset.ts`) into top-level nodes marked as per-pole or per-device, plus its terminals.
-`DeviceView` then draws it: pole tiles are repeated per pole, stretched layers are scaled across the device, and any
-element with `data-show` is evaluated against the device's state (on, tripped, powered, lit...) and parameters.
-Terminals are read from the SVG, so a new device is a module file and needs no code. See [equipment-assets.md](equipment-assets.md).
+The art of a device (`deviceArt.ts`) is data: an outline per configuration for the front, left and top faces (the other three are
+mirrors), a colour per face and a list of shapes per face. `asset.ts` reads a device's size and terminals from it. `DeviceView` then
+draws the front face: shapes with `repeat: pole` are repeated per pole tile, stretched shapes are scaled across the device, and any
+shape with a `show` condition is evaluated against the device's state (on, tripped, powered, lit...) and parameters. The 3D view
+carves the device from the six silhouettes and textures each face from its shapes (`render3d/deviceModel.ts`). A new device is a
+module file and needs no code. See [equipment-assets.md](equipment-assets.md).
 
 ## Layout and routing
 

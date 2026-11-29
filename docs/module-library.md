@@ -16,9 +16,8 @@ in the palette as a group named **Shelly** (the folder name; underscores become 
 manufacturer's modules are library modules in every other respect (read-only, copy to project, permanent ids). A unit placed from
 such a group gets the manufacturer (the folder name) and the model (the module name without the manufacturer) filled in.
 
-**Width.** A module is `widthModules` wide (multiples of 0.5 of 18 mm). A device that is not (a Shelly Pro 1 is 19 mm) sets
-`widthMm`: the face, the terminal pitch and the space on the rail follow it, and the next device snaps right against it.
-In the designer the width is typed in millimetres.
+**Width.** A device is as wide as its art (`tile` and the configuration's `w`). One that is not a multiple of 9 mm (a Shelly Pro 1 is
+19 mm) simply has that width: the face, the terminal pitch and the space on the rail follow it, and the next device snaps right against it.
 
 ### Shelly Pro
 
@@ -162,7 +161,7 @@ The built-in devices (MCB, RCD, RCBO, isolator, SPD, meter, terminal blocks, bus
 **device modules** too, in [src/assets/modules/base](../src/assets/modules/base). A device module is a module file whose
 `device` section carries what a fixed-face module cannot express: pole configurations (1P ... 3P+N change width and terminals),
 parameters (trip curve, sensitivity, rating ...), the simulation role (protection, switch, source, load ...), the mounting
-(DIN rail, free, US breaker space) and SVG artwork ([format](equipment-assets.md)). The designer edits all of it
+(DIN rail, free, US breaker space) and art, outlines, faces and shapes ([format](equipment-assets.md)). The device editor edits all of it
 (**Modules > Design a new device...**), so a copy of any built-in device can be changed and shared like any module.
 
 Their ids are permanent and they are always present (no separate palette group); the files in

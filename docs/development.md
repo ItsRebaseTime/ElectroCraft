@@ -52,15 +52,15 @@ npm i --no-save selenium-webdriver     # not saved to package.json
 npm run test:e2e
 ```
 
-`node e2e/screenshots.mjs` regenerates the images in [images/](images), including the phone and module designer shots (it also
+`node e2e/screenshots.mjs` regenerates the images in [images/](images), including the phone and device editor shots (it also
 needs `pdftoppm` from poppler).
 The example projects in [src/assets/examples](../src/assets/examples) are the inputs for those screenshots (and they ship with the app: see the README there). The end-to-end tests start from `sample-house.ec` (`e2e/fixtures.mjs`), since the app opens the apartment on a first start.
 
 ## Adding a device
 
 1. In the app choose **Modules > Design a new device...** (it starts as a copy of the MCB), or **Copy to project to edit...** on
-   a placed device. Set the role, mounting, pole configurations and parameters, and draw the SVG (one pole tile for DIN
-   devices) following [equipment-assets.md](equipment-assets.md). The preview updates as you work.
+   a placed device. Set the role, mounting, pole configurations and parameters, draw the outlines and shapes (one pole tile for DIN
+   devices) following [equipment-assets.md](equipment-assets.md). The preview, flat and 3D, updates as you work.
 2. **Export** it and put the `.ecm` file in `src/assets/modules/base/` with a permanent id (or in `src/assets/modules/`
    for the optional module library, see [module-library.md](module-library.md)).
 3. If you want a custom palette icon, add a Material Design Icon to `src/ui/Icon.tsx`.

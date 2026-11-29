@@ -75,45 +75,38 @@ Terminal blocks use `params.count` (number of terminals) and `params.bridges` (`
 }
 ```
 
-## Custom module
+## Custom module (device module)
+
+Every device a project adds is a **device module**: an identity, the definition of a device and its art (no SVG). The fields of the
+definition and of the art are described in [equipment-assets.md](equipment-assets.md); in the file:
 
 ```jsonc
 {
   "id": "mod-k3j2h1", "name": "Fused distribution block", "description": "", "designation": "Q",
-  "widthModules": 4, "heightMm": 90,   // optional "network": { widthMm, depthMm, heightMm, color, ports: [{ id, label, kind: "rj45" | "sfp", speed, x, row?, poe?: { std, maxW }, poeIn? }], back: [...], power: [{ id, label, source, budgetW }] } on a device module = a network switch (ports are terminals of its artwork, the choice of power is its "power" parameter); items on a plate may have "rot" (90, 180, 270) and "stackOn" (the id of the device under it); floor plan network outlets may have "poeWatts"; optional "mounting": "plate" | "both" = may sit on a mounting plate (rail with "kind": "plate"), default DIN rail only; optional "widthMm": 19 = an exact width in mm (a Shelly Pro unit); widthModules is then the rounded number of modules
-  "color": "#dfe6ee", "stroke": "#69747f",
-  "rating": { "In": 40, "Un": 400 },
-  "behaviour": "columns",                        // isolated | columns | bus | custom
-  "switchable": true, "trips": true,              // master lever / trips on overload
-  "switches": [ { "id": "ksel", "name": "SEL", "no": ["T0_0", "B0_0"], "nc": ["T0_0", "B0_1"], "visible": false, "x": 18, "y": 62 } ],
-  "inputs": [ { "id": "kcoil", "name": "COIL", "terminal": "T0_1", "ref": "B0_2", "mode": "momentary", "targets": ["ksel"] } ],
-  "top": { "rows": 1, "cols": 4 }, "bottom": { "rows": 2, "cols": 2, "box": { "x": 2, "y": 60, "w": 14, "h": 22 }, "sizes": [2.5, 1.5] },   // optional box (mm) the terminals of a side are laid out in, optional screw size per row (mm², row 0 nearest the edge; 0 = automatic)
-  "terminals": [ { "id": "T0_0", "side": "top", "row": 0, "col": 0, "label": "1", "net": "c0" } ],
-  "shapes": [ { "id": "s1", "type": "rect", "name": "Label plate", "x": 6, "y": 15, "w": 60, "h": 12, "fill": "#2a3340",
-                "stroke": "none", "strokeWidth": 0.3, "opacity": 1, "show": "always" } ]
+  "device": {
+    "category": "custom", "role": "module", "icon": "module", "mount": "din", "poleMode": "none",
+    "params": [ { "key": "In", "label": "Rated current", "type": "number", "default": 40 } ],
+    "module": {                                   // role "module": internal connections
+      "groups": [ ["T0_0", "B0_0"] ],
+      "switches": [ { "id": "ksel", "name": "SEL", "no": ["T0_0", "B0_0"], "nc": ["T0_0", "B0_1"] } ],
+      "inputs": [ { "id": "kcoil", "name": "COIL", "terminal": "T0_1", "ref": "B0_2", "mode": "momentary", "targets": ["ksel"] } ]
+    },
+    "art": {
+      "tile": { "w": 18, "h": 90 },
+      "configs": { "default": { "w": 72, "h": 90, "d": 66, "front": { "points": [ ... ] }, "left": { "points": [ ... ] }, "top": { "points": [ ... ] } } },
+      "faces": { "front": { "fill": "#dfe6ee", "stroke": "#69747f", "strokeWidth": 0.6, "shapes": [ { "id": "s1", "kind": "rect", "name": "Label plate", "x": 6, "y": 15, "w": 60, "h": 12, "fill": "#2a3340", "repeat": "once", "show": "" } ] }, "back": { ... }, "left": { ... }, "right": { ... }, "top": { ... }, "bottom": { ... } }
+    }
+  }
 }
 ```
 
-A `text` shape may have `"rotate"`, an angle in degrees (clockwise, -180 to 180, turned about the middle of the text; -90 reads upwards; omitted when 0).
-
-`show` is `always`, `on`, `off`, `tripped`, `powered` or `unpowered`, or follows a switch: `sw:<id>` (actuated), `rel:<id>`
-(released), `closed:<id>` (a contact of the switch is conducting), `open:<id>`, or an input: `in:<id>` (energised), `nin:<id>`. A shape can also be an indicator light: `activeWhen` takes the same values
-(or `never`, the default) and `activeFill` is the fill (colour for text) used instead of `fill` while it holds.
-
-An input has a `terminal`, an optional `ref` (return terminal, empty = none), a `mode` (`momentary` = follow, `toggle`, `set`,
-`reset`) and the `targets` (switch ids) it operates. A switch has a changeover contact: while it is actuated the `no` terminals are joined, while it is released the `nc` terminals
-are joined (either list may be empty; a terminal in both is a common terminal). `visible: false` hides its widget on the module
-face; it keeps working. Files from the first version, with one `contact` (`NO` / `NC`) and a `terminals` list, are read as a `no` or
-`nc` list. Placed copies are ordinary items whose `defId` is the
-module's `id`. Their `switchStates` (`{ "ksta": true }`) tell which switches are actuated (default: released). An optional `inputModes` (`{ "kcoil": "toggle" }`) overrides the
-`mode` of an input for that one placed copy. Terminal ids are `T<row>_<col>` (top) and `B<row>_<col>` (bottom).
-
-A module can also be a **device module**: it has a `device` object (and no designed face). Its fields are the ones of an
-equipment definition: `category`, `role`, `icon`, `mount` (`din`, `free`, `us`), optional `region`, `tileAxis`,
-`mirrorTerminals`, `noStrip`, `poleMode` (`config`, `count`, `none`) with `poleConfigs` or `count`, `params`, `stateful`,
-`tripsOnOverload`, `summary`, and the artwork `svg` (a string, or an array of lines). See
-[equipment-assets.md](equipment-assets.md). Placed copies are ordinary items (`defId` = the module's `id`) with `poleConfig`
-and `params`, like the built-in devices, which are device modules shipped with the app.
+Terminals are `terminal` shapes of the front face (`"terminal": { "name": "T0_0", "dir": "up", "label": "1", "net": "" }`). Optional device
+fields: `network` (a network switch: `{ widthMm, depthMm, heightMm, color, ports: [{ id, label, kind: "rj45" | "sfp", speed, x, row?, poe?, poeIn? }], back, power }`;
+its ports are terminals of the art), `mounting` (`plate` | `both` = may also sit on a mounting plate), `stateful`, `tripsOnOverload`, `summary`,
+`region`, `tileAxis`, `mirrorTerminals`, `noStrip`. Placed copies are ordinary items whose `defId` is the module's `id`; their `switchStates`
+(`{ "ksel": true }`) tell which switches are actuated (default released) and an optional `inputModes` (`{ "kcoil": "toggle" }`) overrides the
+`mode` of an input for that one copy. Items on a plate may have `rot` (90, 180, 270) and `stackOn` (the id of the device under it); floor plan
+network outlets may have `poeWatts`. The built-in devices are device modules shipped with the app.
 
 ### Floor plans
 
@@ -195,9 +188,9 @@ live in the app and are not stored):
 
 ### Module files (`.ecm`)
 
-`{ "format": "electrocraft-modules", "version": 2, "modules": [ CustomModule, ... ] }`. Importing also accepts a whole
-`.ec` project and takes its `modules`. Version 2 added the 3D fields of a module (`dims`, `views`, see *equipment-assets.md*);
-version 1 files are read as they are.
+`{ "format": "electrocraft-modules", "version": 3, "modules": [ CustomModule, ... ] }`. Importing also accepts a whole
+`.ec` project and takes its `modules`. Version 3 replaced the SVG artwork by outlines, faces and shapes; files of earlier versions are
+refused (the app is in beta, there is no migration).
 
 ## Compatibility
 

@@ -130,11 +130,6 @@ try {
   await driver.findElement(By.xpath("//div[contains(@class,'connector-editor')]//button[text()='Cancel']")).click();
   await open(usSample, '#sim&z=1.5&x=318&y=-47');
   await shot('us-panel');
-  await open(moduleExample, '#z=2&x=170&y=40');
-  await driver.findElement(By.css('button[aria-label^="Edit Fused"]')).click();
-  await driver.wait(until.elementLocated(By.css('.module-editor')), 5000);
-  await sleep(500);
-  await shot('module-designer');
   // sections side by side, with N / PE bars along their top and bottom edges
   await open(sectionsExample, '#sim');
   await driver.executeScript("document.querySelectorAll('*').forEach((e) => { if (e.scrollHeight > e.clientHeight + 40 && /props|side|right/.test(String(e.className))) e.scrollTop = 0; })");
@@ -145,7 +140,7 @@ try {
   await driver.findElement(By.css('button[aria-label^="Edit Control relay"]')).click();
   await driver.wait(until.elementLocated(By.css('.module-editor')), 5000);
   await sleep(500);
-  await driver.findElement(By.xpath("//div[contains(@class,'shape-row')][contains(., 'Coil lamp')]")).click();
+  await driver.findElement(By.xpath("(//ul[@aria-label='Shapes of this face']//*[contains(., 'Circle')])[2]")).click();
   await sleep(500);
   await shot('indicator-light');
   // floor plan: the whole house, a selected circuit, and the panel planner it feeds
@@ -220,11 +215,11 @@ try {
   await sleep(300);
   await shot('patch-panel');
 
-  // the device designer (starts as a copy of the MCB)
+  // the device editor
   await open(sample, '');
   await driver.findElement(By.xpath("//button[contains(., 'Modules')]")).click();
   await driver.findElement(By.xpath("//button[contains(., 'Design a new device')]")).click();
-  await driver.wait(until.elementLocated(By.css('svg.dev-preview')), 5000);
+  await driver.wait(until.elementLocated(By.css('.art-canvas')), 5000);
   await sleep(600);
   await shot('device-designer');
   await open(sample, '#export');

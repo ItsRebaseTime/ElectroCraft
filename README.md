@@ -15,7 +15,7 @@ watch current flow, and export a clean PDF with markings and ratings. It runs in
 ### Lay out the board
 
 Place equipment on DIN rails; it snaps to the module grid and never overlaps. Choose poles and phases (1P, 1P+N, 2P, 3P,
-3P+N) and set ratings: current, trip curve, RCD sensitivity and type, voltage, load power. Every device is a plain SVG
+3P+N) and set ratings: current, trip curve, RCD sensitivity and type, voltage, load power. Every device is plain data (outlines, faces and shapes)
 file, so you can restyle or add your own.
 
 ![Equipment catalogue](docs/images/equipment.png)
@@ -101,29 +101,27 @@ The older [house-floorplan.ec](src/assets/examples/house-floorplan.ec) is a smal
 A project holds any number of panels, grouped by **floor and room**. Every device gets an automatic **IEC 81346**
 marking (`-F1`, `-Q1`, `-X2`...), or your own text. Projects are saved as small, readable `.ec` files.
 
-### Design your own modules
+### Design your own devices
 
-Missing a device? Open the **module designer**: choose the width, the number of connection rows and columns on the top
-and the bottom (they can differ), the current and voltage rating, the connection markings and the colours, and draw the
-face with rectangles, circles and text. Give it **several internal switches**, each with a normally-open and/or
-normally-closed contact (or both, as a changeover) joining the terminals you choose. Shapes can follow a switch, the trip or
-the current state, and a switch can be hidden, so a module can show indicator lights. A shape can also act as a **light**:
-it **changes its fill colour** to a second colour while a condition you pick holds (a coil is energised, a contact is closed,
-the module is tripped ...). **Inputs** (relay coils) operate the switches when energised,
-following, toggling or latching them, so you can build relays, contactors and impulse relays that react in the simulation. Modules are saved inside the project and can be exported to a `.ecm` file and imported into any
-other project. A **module library** ships with the app (a fused distribution block, a pushbutton contact block, a changeover selector, a control relay and an impulse relay): they are in the palette of every project, and a copy can be made editable. Manufacturer folders add real products with their true widths and terminals: **Schneider Electric** Easy9 / Resi9 home devices (breakers, RCDs, RCBOs, surge protection, switches, contactors, impulse relays, meters), the **Shelly Pro** series and the **Waveshare** industrial ESP32 controllers (relays, dimmers and energy meters, some of them 19 mm wide). Adding one is just dropping a `.ecm` file into a folder ([how](docs/module-library.md)).
+Missing a device? Open the **device editor** (**Modules > Design a new device...**). Draw the **outline** of the device with straight
+lines and quarter circles for its left, top and front (the right, bottom and back are mirrors, so changing one changes its pair; every
+pole configuration has its own outlines), choose a **colour for each of the six faces** and add **shapes** (rectangles, circles, lines,
+text, polygons and connection points) to any face. Shapes can repeat per pole, follow the state of the device (on, tripped, carrying
+current, a switch or input) and **change colour** like a lamp. The same data gives the flat 2D picture (the front face) and the 3D solid,
+and no images or SVG are involved: textures are shapes too.
 
-![Module designer](docs/images/module-designer.png)
+Then set what the device *is*: pole configurations that set the width and terminals (1P to 3P+N, or a free number of terminals), parameters
+with options, a simulation role (protection, switch, meter, bus bar, lamp, load, supply, US breaker, or a **module** with internal logic),
+and DIN, free or US mounting. A module can have **several internal switches** with normally-open and/or normally-closed contacts (or a
+changeover) and **inputs** (relay coils) that operate them, following, toggling or latching, so you can build relays, contactors and
+impulse relays that react in the simulation. Devices are saved inside the project and can be exported to a `.ecm` file and imported into
+any other project. All built-in devices are device modules (`.ecm` files in `src/assets/modules/base`), so any of them can be copied
+and changed. A **module library** ships with the app (a fused distribution block, a pushbutton contact block, a changeover selector, a
+control relay and an impulse relay), and manufacturer folders add real products with their true widths and terminals: **Schneider Electric**
+Easy9 / Resi9 home devices, the **Shelly Pro** series, the **Waveshare** industrial ESP32 controllers, **Gledopto**, **Mean Well** and
+**Ubiquiti**. Adding one is just dropping a `.ecm` file into a folder ([how](docs/module-library.md)).
 
-![A shape that lights up while the coil is energised](docs/images/indicator-light.png)
-
-For devices with more to them, the **device designer** has everything the built-in devices have: pole configurations that
-set the width and terminals (1P to 3P+N, or a free number of terminals), parameters with options, a simulation role
-(protection, switch, meter, bus bar, lamp, load, supply, US breaker ...), DIN, free or US mounting, and SVG artwork with a
-live preview. All built-in devices are device modules (`.ecm` files in `src/assets/modules/base`), so any of them can be
-copied and changed.
-
-![The device designer](docs/images/device-designer.png)
+![The device editor](docs/images/device-designer.png)
 
 **Clone** any module (pencil, clone and bin buttons in the palette, or *Clone as new module...* on a placed one) to start
 a variation from it. How an input actuates its switches (follow, toggle, set, reset) is the module's default, and can be
@@ -207,7 +205,7 @@ The app opens the example **apartment** on a first start; the download button in
 | --- | --- |
 | [User guide](docs/user-guide.md) | every feature, shortcuts, troubleshooting |
 | [Examples](src/assets/examples) | the example projects that ship with the app (the apartment is the default), and how to add one |
-| [Equipment assets](docs/equipment-assets.md) | add or restyle devices: device modules with SVG artwork |
+| [Equipment assets](docs/equipment-assets.md) | add or restyle devices: device modules: outlines, faces and shapes |
 | [Module library](docs/module-library.md) | ship custom modules with the app as `.ecm` files |
 | [Simulation model](docs/simulation.md) | what is computed and what is not |
 | [Project file format](docs/project-file-format.md) | the `.ec` format |
