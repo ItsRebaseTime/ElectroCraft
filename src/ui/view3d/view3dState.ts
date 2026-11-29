@@ -13,6 +13,7 @@ interface View3D {
   floors: boolean;
   outlets: boolean;
   cables: boolean;
+  panelDetail: boolean;
   image: boolean;
   imageOpacity: number;
   roomLabels: boolean;
@@ -20,6 +21,12 @@ interface View3D {
   spread: number;
   /** Section: walls are cut at this height (mm); null = whole. */
   cutAt: number | null;
+  /** Vertical sections: the plan is cut at this x / z (mm); null = whole. */
+  cutX: number | null;
+  cutZ: number | null;
+  /** The measure tool is on, and the last distance measured (mm). */
+  measure: boolean;
+  measured: number | null;
   /** Show every floor plan stacked into a building, not just the one being edited. */
   building: boolean;
   set: (patch: Partial<Omit<View3D, 'set' | 'setOn' | 'setWires' | 'setDoor'>>) => void;
@@ -36,11 +43,16 @@ export const useView3D = create<View3D>((set) => ({
   floors: true,
   outlets: true,
   cables: true,
+  panelDetail: true,
   image: true,
   imageOpacity: 0.6,
   roomLabels: true,
   spread: 0,
   cutAt: null,
+  cutX: null,
+  cutZ: null,
+  measure: false,
+  measured: null,
   building: false,
   set: (patch) => set(patch),
   setOn: (on) => set({ on }),

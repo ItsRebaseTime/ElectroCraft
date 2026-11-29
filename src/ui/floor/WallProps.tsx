@@ -162,6 +162,12 @@ export function WallPlanSettings({ plan }: { plan: FloorPlan }) {
       <Field label="Floor above ground" hint="mm; stacks the plans of a building in 3D">
         <NumberField value={plan.elevationMm ?? 0} min={-20000} max={500000} step={100} onCommit={(v) => edit(plan.id, (p) => void (v ? (p.elevationMm = v) : delete p.elevationMm))} />
       </Field>
+      <Field label="Offset east" hint="mm from the building's origin to this plan's left edge (3D building)">
+        <NumberField value={plan.offsetMm?.x ?? 0} min={-1000000} max={1000000} step={100} onCommit={(v) => edit(plan.id, (p) => void (p.offsetMm = { x: v, z: p.offsetMm?.z ?? 0 }))} />
+      </Field>
+      <Field label="Offset south" hint="mm from the origin to this plan's top edge">
+        <NumberField value={plan.offsetMm?.z ?? 0} min={-1000000} max={1000000} step={100} onCommit={(v) => edit(plan.id, (p) => void (p.offsetMm = { x: p.offsetMm?.x ?? 0, z: v }))} />
+      </Field>
       {rooms.length > 0 && (
         <>
           <h4>Rooms</h4>

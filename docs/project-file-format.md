@@ -157,6 +157,7 @@ files without them open as before. Lengths of walls and openings are millimetres
 ```jsonc
 {
   "ceilingHeightMm": 2500, "elevationMm": 0,                       // ceiling height; height of this floor above the ground (stacks plans into a building)
+  "offsetMm": { "x": 0, "z": 0 },                                   // where the plan sits in the building (east / south of its origin)
   "wallDefaults": { "thicknessMm": 150, "heightMm": 2500 },        // what new walls get
   "walls": [ { "id": "w1", "x1": 200, "y1": 200, "x2": 700, "y2": 200, "thicknessMm": 150, "heightMm": 2500, "baseMm": 0, "color": "#e8e4dc", "layer": "walls" } ],
   "openings": [ { "id": "o1", "wallId": "w1", "kind": "door", "t": 0.45, "widthMm": 900, "heightMm": 2100, "sillMm": 0, "swing": "right" } ],  // kind: door | window | opening; t = 0..1 along the wall (the middle of it)

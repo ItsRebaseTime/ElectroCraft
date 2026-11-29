@@ -107,6 +107,12 @@ try {
   st = await state(d);
   check('two sockets are wired in a circuit', st.floorPlans[0].points.length === 2 && st.floorPlans[0].circuits.length === 1);
 
+  // a panel placed on the plan
+  await click(d, "//button[contains(@class,'kind')][contains(., 'Flat board')]");
+  await clickPlan(d, 650, 500);
+  st = await state(d);
+  check('a panel is placed on the plan', st.floorPlans[0].panels.length === 1);
+
   // the wall layouts export lists the room
   await click(d, "//button[contains(., 'Export PDF')]");
   await click(d, "//span[@aria-label='What to export']//button[contains(., 'Wall layouts')]");
@@ -127,8 +133,34 @@ try {
     return [walls.size, glass, boxes, points.size, circuits.size];`);
   check('the 3D view builds all four walls', counts[0] === 4, `${counts}`);
   check('the window has glass in 3D', counts[1] >= 1, `${counts[1]}`);
+  const panelMeshes = await d.executeScript(`
+    const { scene } = document.querySelector('.view3d canvas').__ec3d; let n = 0;
+    scene.traverse((o) => { if (o.isMesh && o.userData.markerId) n++; }); return n;`);
+  check('the panel on the plan shows its devices in 3D', panelMeshes > 20, `${panelMeshes} meshes`);
   check('the sockets and their cable are in 3D', counts[3] === 2 && counts[4] === 1, `${counts}`);
   if (SHOT) writeFileSync(SHOT, await d.takeScreenshot(), 'base64');
+
+  // measure two points on the floor, cut the plan, and the picture button
+  await click(d, "//button[contains(., 'Measure')]");
+  const c = await d.findElement(By.css('.view3d canvas'));
+  // two points of the room's floor (3 m apart) as pixels of the canvas, from the camera
+  const px = await d.executeScript(`
+    const cv = document.querySelector('.view3d canvas'); const { camera } = cv.__ec3d; const r = cv.getBoundingClientRect();
+    return [[3000, 0, 4000], [6000, 0, 4000]].map(([x, y, z]) => { const v = camera.position.clone().set(x, y, z).project(camera); return [Math.round((v.x * r.width) / 2), Math.round((-v.y * r.height) / 2)]; });`);
+  for (const [x, y] of px) {
+    await d.actions({ async: true }).move({ origin: c, x, y }).click().perform();
+    await sleep(300);
+  }
+  await sleep(300);
+  const readout = await d.findElement(By.xpath("//button[contains(., 'Measure')]/following-sibling::span[1]")).getText();
+  check('two clicks measure a distance', /\d\.\d{3} m/.test(readout), readout);
+  await click(d, "//button[contains(., 'Measure')]");
+  const cutX = await d.findElement(By.xpath("//label[contains(@class,'slider')][contains(., 'Cut x')]//input"));
+  await d.executeScript("const e = arguments[0]; const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(e, '4000'); e.dispatchEvent(new Event('input', { bubbles: true }));", cutX);
+  await sleep(500);
+  const clipped = await d.executeScript("return document.querySelector('.view3d canvas').__ec3d.scene !== undefined");
+  check('a vertical cut can be set', clipped && /4\.00 m/.test(await d.findElement(By.xpath("//label[contains(@class,'slider')][contains(., 'Cut x')]")).getText()));
+  check('there is a picture button', (await d.findElements(By.xpath("//button[contains(., 'Picture')]"))).length === 1);
 
   // walk through the room at eye height
   const cam = () => d.executeScript("const { camera } = document.querySelector('.view3d canvas').__ec3d; return [camera.position.x, camera.position.y, camera.position.z];");

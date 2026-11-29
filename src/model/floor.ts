@@ -655,6 +655,7 @@ function sanitizeWalls(plan: FloorPlan, o: Partial<FloorPlan>) {
   if (defaults && typeof defaults === 'object') plan.wallDefaults = { thicknessMm: finite(defaults.thicknessMm, 20, 2000, 150), heightMm: finite(defaults.heightMm, 100, 20_000, 2500) };
   if (typeof o.ceilingHeightMm === 'number') plan.ceilingHeightMm = finite(o.ceilingHeightMm, 500, 20_000, 2500);
   if (typeof o.elevationMm === 'number') plan.elevationMm = finite(o.elevationMm, -20_000, 500_000, 0);
+  if (o.offsetMm && typeof o.offsetMm === 'object' && (o.offsetMm.x || o.offsetMm.z)) plan.offsetMm = { x: finite(o.offsetMm.x, -1e6, 1e6, 0), z: finite(o.offsetMm.z, -1e6, 1e6, 0) };
   const walls: FloorWall[] = [];
   for (const q of (Array.isArray(o.walls) ? o.walls : []).slice(0, 5000)) {
     if (!q || typeof q !== 'object') continue;

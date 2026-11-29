@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { layerElevation, toWorld, wallPieces, cutPieces } from '../model/floor3d';
 import { enclosureRect } from '../model/geometry';
 import { mediumInfo, floorKind } from '../model/floor';
+import { buildPanelScene } from './panelScene';
+import { DEFAULT_RENDER_OPTIONS } from '../model/types';
 import { circuitRoutes3D, faceFrame, nearestFace, pointHeightMm } from '../model/route3d';
 import type { FloorCircuit, FloorPlan, FloorPoint, Project } from '../model/types';
 import { ceilingHeight, detectRooms, wallsOf } from '../model/walls';
@@ -25,6 +27,8 @@ export interface FloorSceneOptions {
   cutAt: number | null;
   outlets: boolean;
   cables: boolean;
+  /** Draw the real panel (devices, rails) at each marker instead of a box. */
+  panelDetail: boolean;
   pointVis: (plan: FloorPlan, p: FloorPoint) => Vis;
   circuitVis: (plan: FloorPlan, c: FloorCircuit) => Vis;
   layerVis: (plan: FloorPlan, layerId: string) => Vis;
@@ -73,7 +77,7 @@ export function buildFloorScene(o: FloorSceneOptions): THREE.Group {
 
 function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
   const g = new THREE.Group();
-  g.position.y = plan.elevationMm ?? 0;
+  g.position.set(plan.offsetMm?.x ?? 0, plan.elevationMm ?? 0, plan.offsetMm?.z ?? 0);
   const ceil = ceilingHeight(plan);
   const layerIndex = (id: string | undefined) => Math.max(0, plan.layers.findIndex((l) => l.id === id));
   const layerY = (id: string | undefined) => layerElevation(plan, plan.layers.find((l) => l.id === id)) + layerIndex(id) * o.spread;
@@ -177,10 +181,27 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
       pg.position.set(c.x, layerY(mk.layer ?? wallsLayer.id) + (mk.heightMm ?? 1000) + enc.h / 2, c.z);
       pg.rotation.y = -((mk.rot ?? 0) * Math.PI) / 180;
       pg.userData = { markerId: mk.id };
-      const body = new THREE.Mesh(new THREE.BoxGeometry(enc.w, enc.h, depth), mat(0x9ca3af, sel ? { emissive: SEL, emissiveIntensity: 0.35 } : {}, fade));
-      const door = new THREE.Mesh(new THREE.BoxGeometry(enc.w - 20, enc.h - 20, 6), mat(0xdbe4ee, {}, fade));
-      door.position.z = depth / 2 + 3; // the front faces +z (towards the bottom of the plan)
-      pg.add(body, door);
+      if (o.panelDetail) {
+        // the real panel scene (devices, rails, enclosure), centred on the marker with its front forward
+        const inner = buildPanelScene(panel, { door: false, wires: false, project: o.project, options: DEFAULT_RENDER_OPTIONS, onChange: o.onChange }).root;
+        const box = new THREE.Box3().setFromObject(inner);
+        const c = box.getCenter(new THREE.Vector3());
+        inner.position.set(-c.x, -c.y, depth / 2 - box.max.z);
+        if (fade) inner.traverse((n) => ((n as THREE.Mesh).material && (((n as THREE.Mesh).material as THREE.Material).transparent = true, ((n as THREE.Mesh).material as THREE.Material).opacity = 0.3)));
+        pg.add(inner);
+        if (sel) {
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(enc.w + 30, enc.h + 30, depth + 30), new THREE.MeshBasicMaterial({ color: SEL, wireframe: true }));
+          frame.raycast = () => {};
+          pg.add(frame);
+        }
+        // a click anywhere on it picks the marker
+        pg.traverse((n) => ((n as THREE.Mesh).isMesh ? (n.userData = { ...n.userData, markerId: mk.id }) : undefined));
+      } else {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(enc.w, enc.h, depth), mat(0x9ca3af, sel ? { emissive: SEL, emissiveIntensity: 0.35 } : {}, fade));
+        const door = new THREE.Mesh(new THREE.BoxGeometry(enc.w - 20, enc.h - 20, 6), mat(0xdbe4ee, {}, fade));
+        door.position.z = depth / 2 + 3; // the front faces +z (towards the bottom of the plan)
+        pg.add(body, door);
+      }
       const tag = label(panel.code || panel.name, panel.code ? panel.name : null, Math.max(900, enc.w * 1.4));
       tag.position.set(0, enc.h / 2 + 180, 0);
       pg.add(tag);

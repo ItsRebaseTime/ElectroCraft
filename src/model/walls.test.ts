@@ -194,3 +194,13 @@ describe('from shapes and files', () => {
     expect(plan.openings).toBeUndefined();
   });
 });
+
+describe('building offset', () => {
+  it('is kept through saving and loading, and absent when zero', () => {
+    const p = createFloorPlan('t');
+    p.offsetMm = { x: 1500, z: -200 };
+    expect(sanitizeFloorPlans(JSON.parse(JSON.stringify([p])))[0].offsetMm).toEqual({ x: 1500, z: -200 });
+    p.offsetMm = { x: 0, z: 0 };
+    expect(sanitizeFloorPlans(JSON.parse(JSON.stringify([p])))[0].offsetMm).toBeUndefined();
+  });
+});

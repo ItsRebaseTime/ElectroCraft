@@ -13,6 +13,7 @@ export default function Panel3D() {
   const selection = useStore((s) => s.selection);
   const door = useView3D((s) => s.door);
   const wires = useView3D((s) => s.wires);
+  const measure = useView3D((s) => s.measure);
   const [preset, setPreset] = useState<ViewPreset>('front');
   const build = useCallback(
     (redraw: () => void) =>
@@ -34,7 +35,7 @@ export default function Panel3D() {
   }, []);
   return (
     <div className="view3d-wrap">
-      <Viewport3D build={build} preset={preset} onPick={onPick} />
+      <Viewport3D build={build} preset={preset} onPick={onPick} measure={measure} onMeasured={(mm) => useView3D.getState().set({ measured: mm })} shotName={`${panel.name} 3D`} />
       <View3DBar preset={preset} onPreset={setPreset}>
         <label className="check">
           <input type="checkbox" checked={wires} onChange={(e) => useView3D.getState().setWires(e.target.checked)} /> Wires

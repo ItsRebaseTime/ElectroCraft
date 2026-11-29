@@ -1,4 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
+import * as THREE from 'three';
+import { planBounds } from '../../model/floor3d';
 import { buildFloorScene } from '../../render3d/floorScene';
 import { ceilingHeight } from '../../model/walls';
 import { useStore } from '../../store/store';
@@ -36,6 +38,7 @@ export default function Floor3D() {
         cutAt: v.cutAt,
         outlets: v.outlets,
         cables: v.cables,
+        panelDetail: v.panelDetail,
         pointVis: (p, q) => pointVisibility(ui, p, q),
         circuitVis: (p, q) => circuitVisibility(ui, p, q),
         layerVis: (p, l) => layerVisibility(ui, p.id, l),
@@ -44,7 +47,7 @@ export default function Floor3D() {
         onChange: redraw,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [project, plan?.id, v.building, v.ceilings, v.floors, v.image, v.imageOpacity, v.roomLabels, v.spread, v.cutAt, v.outlets, v.cables, ui.layerVis, ui.objVis, sel.kind, sel.id, sel.ids],
+    [project, plan?.id, v.building, v.ceilings, v.floors, v.image, v.imageOpacity, v.roomLabels, v.spread, v.cutAt, v.outlets, v.cables, v.panelDetail, ui.layerVis, ui.objVis, sel.kind, sel.id, sel.ids],
   );
   const onPick = useCallback((data: Record<string, unknown> | null) => {
     const fl = useFloorUI.getState();
@@ -60,10 +63,25 @@ export default function Floor3D() {
   const walkMode: WalkMode | null = walking ? { start: startPosition(plan), base: plan.elevationMm ?? 0, eye: EYE, move: (x, z, dx, dz) => walkStep(plan, x, z, dx, dz), onExit: () => setWalking(false) } : null;
   const ceil = ceilingHeight(plan);
   const set = useView3D.getState().set;
+  const bounds = planBounds(plan);
+  const clip: THREE.Plane[] | null =
+    v.cutX === null && v.cutZ === null
+      ? null
+      : [
+          ...(v.cutX !== null ? [new THREE.Plane(new THREE.Vector3(-1, 0, 0), v.cutX)] : []), // keeps x <= cutX
+          ...(v.cutZ !== null ? [new THREE.Plane(new THREE.Vector3(0, 0, -1), v.cutZ)] : []), // keeps z <= cutZ
+        ];
+  const range = (lo: number, hi: number, value: number | null, key: 'cutX' | 'cutZ', label: string, title: string) => (
+    <label className="slider" title={title}>
+      {label}
+      <input type="range" min={Math.floor(lo)} max={Math.ceil(hi) + 200} step={50} value={value ?? Math.ceil(hi) + 200} onChange={(e) => set({ [key]: Number(e.target.value) >= Math.ceil(hi) + 200 ? null : Number(e.target.value) })} />
+      <span className="meta">{value === null ? 'off' : `${(value / 1000).toFixed(2)} m`}</span>
+    </label>
+  );
   const cableTitle = `Cables follow the walls and go around doors and windows: ${total.toFixed(1)} m in all`;
   return (
     <div className="view3d-wrap">
-      <Viewport3D build={build} preset={preset} onPick={onPick} walk={walkMode} pickKeys={['wallId', 'openingId', 'markerId', 'pointId', 'circuitId']} />
+      <Viewport3D build={build} preset={preset} onPick={onPick} walk={walkMode} clip={clip} measure={v.measure} onMeasured={(mm) => useView3D.getState().set({ measured: mm })} shotName={`${plan.name} 3D`} pickKeys={['wallId', 'openingId', 'markerId', 'pointId', 'circuitId']} />
       {walking && <div className="floor-hint">Walk with W A S D or the arrow keys (Shift runs), look by dragging. Esc to leave.</div>}
       <View3DBar preset={preset} onPreset={setPreset}>
         <button className={`small ${walking ? 'on' : ''}`} aria-pressed={walking} title="Walk through the rooms at eye height" onClick={() => setWalking(!walking)}>
@@ -81,6 +99,11 @@ export default function Floor3D() {
         <label className="check" title={cableTitle}>
           <input type="checkbox" checked={v.cables} onChange={(e) => set({ cables: e.target.checked })} /> Cables
         </label>
+        {plan.panels.length > 0 && (
+          <label className="check" title="Show the devices inside the panels">
+            <input type="checkbox" checked={v.panelDetail} onChange={(e) => set({ panelDetail: e.target.checked })} /> Panel detail
+          </label>
+        )}
         <label className="check">
           <input type="checkbox" checked={v.roomLabels} onChange={(e) => set({ roomLabels: e.target.checked })} /> Rooms
         </label>
@@ -99,6 +122,8 @@ export default function Floor3D() {
           <input type="range" min={0} max={ceil + 300} step={50} value={v.cutAt ?? ceil + 300} onChange={(e) => set({ cutAt: Number(e.target.value) >= ceil + 300 ? null : Number(e.target.value) })} />
           <span className="meta">{v.cutAt === null ? 'off' : `${(v.cutAt / 1000).toFixed(2)} m`}</span>
         </label>
+        {range(bounds.x0, bounds.x1, v.cutX, 'cutX', 'Cut x', 'Cut the plan with a vertical plane from the left (seen from the top of the plan)')}
+        {range(bounds.z0, bounds.z1, v.cutZ, 'cutZ', 'Cut y', 'Cut the plan with a vertical plane from the top of the plan')}
         <label className="slider" title="Pull the layers apart">
           Spread
           <input type="range" min={0} max={2000} step={100} value={v.spread} onChange={(e) => set({ spread: Number(e.target.value) })} />

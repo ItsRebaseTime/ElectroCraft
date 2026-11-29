@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { useStore } from '../../store/store';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 export type ViewPreset = 'front' | 'top' | 'iso';
@@ -17,7 +18,10 @@ export interface WalkMode {
   onExit: () => void;
 }
 
-export function Viewport3D({ build, preset, onPick, pickKeys = ['itemId', 'wireId'], walk = null }: { build: (redraw: () => void) => THREE.Object3D; preset: ViewPreset; onPick?: PickHandler; pickKeys?: string[]; walk?: WalkMode | null }) {
+export function Viewport3D({ build, preset, onPick, pickKeys = ['itemId', 'wireId'], walk = null, clip = null, measure = false, onMeasured, shotName = '3d view' }: { build: (redraw: () => void) => THREE.Object3D; preset: ViewPreset; onPick?: PickHandler; pickKeys?: string[]; walk?: WalkMode | null; /** Planes that cut the scene away (keeps what is on the positive side of each). */ clip?: THREE.Plane[] | null; /** Clicks measure the distance between two points of the scene. */ measure?: boolean; onMeasured?: (mm: number | null) => void; shotName?: string }) {
+  const measuring = useRef({ on: measure, cb: onMeasured });
+  measuring.current = { on: measure, cb: onMeasured };
+  const points = useRef<THREE.Vector3[]>([]);
   const walkRef = useRef<WalkMode | null>(walk);
   walkRef.current = walk;
   const keys = useRef(pickKeys);
@@ -25,7 +29,7 @@ export function Viewport3D({ build, preset, onPick, pickKeys = ['itemId', 'wireI
   const pick = useRef(onPick);
   pick.current = onPick;
   const host = useRef<HTMLDivElement>(null);
-  const ctx = useRef<{ scene: THREE.Scene; camera: THREE.PerspectiveCamera; controls: OrbitControls; content: THREE.Object3D | null; render: () => void } | null>(null);
+  const ctx = useRef<{ renderer: THREE.WebGLRenderer; overlay: THREE.Group; scene: THREE.Scene; camera: THREE.PerspectiveCamera; controls: OrbitControls; content: THREE.Object3D | null; render: () => void } | null>(null);
   const [failed, setFailed] = useState(false);
 
   // renderer, camera and controls live as long as the component
@@ -42,6 +46,8 @@ export function Viewport3D({ build, preset, onPick, pickKeys = ['itemId', 'wireI
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
+    const overlay = new THREE.Group();
+    scene.add(overlay);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x8b8f98, 1.6));
     const sun = new THREE.DirectionalLight(0xffffff, 1.4);
     sun.position.set(-300, 500, 800);
@@ -50,6 +56,27 @@ export function Viewport3D({ build, preset, onPick, pickKeys = ['itemId', 'wireI
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = false;
     const render = () => renderer.render(scene, camera);
+    const addMeasurePoint = (p: THREE.Vector3) => {
+      const pts = points.current.length >= 2 ? [] : points.current;
+      pts.push(p.clone());
+      points.current = pts;
+      overlay.clear();
+      const mat = new THREE.MeshBasicMaterial({ color: 0xdc2626, depthTest: false });
+      const size = Math.max(8, camera.position.distanceTo(p) / 120);
+      for (const q of pts) {
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(size, 12, 8), mat);
+        dot.position.copy(q);
+        dot.renderOrder = 20;
+        overlay.add(dot);
+      }
+      if (pts.length === 2) {
+        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xdc2626, depthTest: false }));
+        line.renderOrder = 20;
+        overlay.add(line);
+        measuring.current.cb?.(pts[0].distanceTo(pts[1]));
+      } else measuring.current.cb?.(null);
+      render();
+    };
     // a click (not a drag) picks what is under the pointer
     let down: { x: number; y: number } | null = null;
     const canvas = renderer.domElement;
@@ -61,6 +88,10 @@ export function Viewport3D({ build, preset, onPick, pickKeys = ['itemId', 'wireI
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
       const content = ctx.current?.content;
       const hit = content ? ray.intersectObject(content, true)[0] : undefined;
+      if (measuring.current.on) {
+        if (hit) addMeasurePoint(hit.point);
+        return;
+      }
       let o: THREE.Object3D | null = hit?.object ?? null;
       while (o && !keys.current.some((k) => o!.userData[k])) o = o.parent;
       pick.current(o ? o.userData : null);
@@ -76,7 +107,7 @@ export function Viewport3D({ build, preset, onPick, pickKeys = ['itemId', 'wireI
     };
     const ro = new ResizeObserver(resize);
     ro.observe(el);
-    ctx.current = { scene, camera, controls, content: null, render };
+    ctx.current = { renderer, overlay, scene, camera, controls, content: null, render };
     (renderer.domElement as HTMLCanvasElement & { __ec3d?: unknown }).__ec3d = { scene, camera };
     resize();
     return () => {
@@ -197,6 +228,38 @@ export function Viewport3D({ build, preset, onPick, pickKeys = ['itemId', 'wireI
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [!!walk]);
+
+  // section planes
+  useEffect(() => {
+    const c = ctx.current;
+    if (!c) return;
+    c.renderer.clippingPlanes = clip ?? [];
+    c.render();
+  }, [clip]);
+
+  // leaving the measure tool clears the points
+  useEffect(() => {
+    if (measure) return;
+    points.current = [];
+    ctx.current?.overlay.clear();
+    ctx.current?.render();
+  }, [measure]);
+
+  // the screenshot button
+  useEffect(() => {
+    const onShot = async () => {
+      const c = ctx.current;
+      if (!c) return;
+      c.render();
+      const blob: Blob | null = await new Promise((r) => c.renderer.domElement.toBlob(r, 'image/png'));
+      if (!blob) return;
+      const { saveFile, PNG_FILE } = await import('../../io/files');
+      const saved = await saveFile(`${shotName}.png`, new Uint8Array(await blob.arrayBuffer()), PNG_FILE);
+      if (saved) useStore.getState().notify(`Saved ${saved}`);
+    };
+    window.addEventListener('ec-shot', onShot);
+    return () => window.removeEventListener('ec-shot', onShot);
+  }, [shotName]);
 
   // presets and the fit button
   useEffect(() => {

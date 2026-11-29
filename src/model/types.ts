@@ -633,6 +633,8 @@ export interface FloorLayer {
   name: string;
   /** 3D: height of the layer above the floor of the plan, in mm; missing = the usual one of the layer (floor 0, ceiling at the ceiling height). */
   elevationMm?: number;
+  /** 3D: where this plan's top left corner is in the building, mm east / south of the building origin (aligns plans with pictures of different sizes). */
+  offsetMm?: { x: number; z: number };
 }
 
 /** A wall: a straight piece between two points of the plan drawing, with a thickness and a height (mm). */
@@ -701,6 +703,8 @@ export interface FloorPlan {
   ceilingHeightMm?: number;
   /** 3D: height of the floor of this plan above the ground (mm), for plans stacked into a building. */
   elevationMm?: number;
+  /** 3D: where this plan's top left corner is in the building, mm east / south of the building origin (aligns plans with pictures of different sizes). */
+  offsetMm?: { x: number; z: number };
 }
 
 /** Which conductor a wire belongs to, for visibility settings. */

@@ -20,6 +20,7 @@ export interface FileKind {
 export const EC_FILE: FileKind = { name: 'ElectroCraft project', extension: 'ec', mime: 'application/json' };
 export const ECM_FILE: FileKind = { name: 'ElectroCraft module', extension: 'ecm', mime: 'application/json' };
 export const PDF_FILE: FileKind = { name: 'PDF document', extension: 'pdf', mime: 'application/pdf' };
+export const PNG_FILE: FileKind = { name: 'PNG image', extension: 'png', mime: 'image/png' };
 export const SVG_FILE: FileKind = { name: 'SVG image', extension: 'svg', mime: 'image/svg+xml' };
 
 const isTauri = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
