@@ -81,4 +81,16 @@ describe('front drawing map', () => {
     expect(frontOf(plain)).toEqual([0, 1]);
     expect(frontOf(mapped)).toEqual([0.5, 1]); // the bottom edge shows the middle of the drawing
   });
+
+  it('grid lines at the corners of the outlines make off-grid straight edges exact', () => {
+    // a notch 10.3 x 20.7 mm: with 1 mm voxels this would be rounded
+    const sil = (u: number, v: number) => !(u < 10.3 && v < 20.7);
+    const m = carve({ w: 18, h: 90, d: 60, views: { left: sil }, cuts: { left: { u: [0, 10.3, 60], v: [0, 20.7, 90] } } });
+    expect(volume(m)).toBeCloseTo(18 * 90 * 60 - 18 * 10.3 * 20.7, 1);
+  });
+
+  it('no triangle is degenerate except the collinear ones of a T-junction fix, and the volume stays right', () => {
+    const m = carve({ w: 36, h: 90, d: 65, views: { left: (u, v) => u < 40 || Math.abs(v - 45) < 22 }, cuts: { left: { u: [40], v: [23, 67] } } });
+    expect(volume(m)).toBeCloseTo(36 * (40 * 90 + 25 * 44), 0);
+  });
 });

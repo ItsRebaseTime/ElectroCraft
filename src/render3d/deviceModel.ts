@@ -44,11 +44,13 @@ export function deviceGeometry(p: Placed): THREE.BufferGeometry {
   if (!g) {
     const views: Partial<Record<ViewName, Silhouette>> = {};
     const sdfs: Partial<Record<ViewName, SignedDistance>> = {};
+    const cuts: Partial<Record<ViewName, { u: number[]; v: number[] }>> = {};
     for (const name of FACE_NAMES) {
       views[name] = silhouetteOf(faces[name].outline);
       sdfs[name] = sdfOf(faces[name].outline);
+      cuts[name] = { u: faces[name].outline.points.map((p) => p.x), v: faces[name].outline.points.map((p) => p.y) };
     }
-    g = toGeometry(carve({ w: cfg.w, h: cfg.h, d: cfg.d, views, sdfs }), cfg.w, cfg.h);
+    g = toGeometry(carve({ w: cfg.w, h: cfg.h, d: cfg.d, views, sdfs, cuts }), cfg.w, cfg.h);
     geometryCache.set(key, g);
   }
   return g;
