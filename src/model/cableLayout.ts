@@ -4,7 +4,7 @@
 import type { Vec } from './types';
 
 export interface CableLine {
-  /** Cables of the same group may touch (the stretches of one chain); different groups are kept apart. */
+  /** Kept for the caller's own use; every cable is kept apart from every other, those of one chain too. */
   group: string;
   /** The route, at right angles (as drawn by `circuitPaths`). */
   pts: Vec[];
@@ -70,6 +70,9 @@ function segmentsOf(lines: Vec[][]): Seg[] {
   return out;
 }
 
+/** Two stretches are kept apart when they are of different cables, or of one cable but not next to each other (a cable that doubles back). */
+const apart = (a: { line: number; i: number }, b: { line: number; i: number }) => a.line !== b.line || Math.abs(a.i - b.i) > 1;
+
 /** Give overlapping stretches of different groups lanes side by side. */
 export function layoutCables(cables: CableLine[], gap = LANE_GAP, hopRadius = HOP_RADIUS): LaidCable[] {
   const lines = cables.map((c) => simplify(c.pts));
@@ -81,7 +84,7 @@ export function layoutCables(cables: CableLine[], gap = LANE_GAP, hopRadius = HO
     const mine = segs.filter((s) => s.horizontal === horizontal);
     const parent = mine.map((_, i) => i);
     const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
-    const conflict = (a: Seg, b: Seg) => cables[a.line].group !== cables[b.line].group && Math.abs(a.c - b.c) < gap * 0.6 && Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo) > 2;
+    const conflict = (a: Seg, b: Seg) => apart(a, b) && Math.abs(a.c - b.c) < gap * 0.6 && Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo) > 2;
     for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) if (conflict(mine[i], mine[j])) parent[find(i)] = find(j);
     const comps = new Map<number, number[]>();
     mine.forEach((_, i) => comps.set(find(i), [...(comps.get(find(i)) ?? []), i]));
@@ -143,7 +146,7 @@ export function layoutCables(cables: CableLine[], gap = LANE_GAP, hopRadius = HO
   const margin = hopRadius + 2;
   for (const h of after.filter((s) => s.horizontal)) {
     for (const v of after.filter((s) => !s.horizontal)) {
-      if (h.line === v.line || cables[h.line].group === cables[v.line].group) continue;
+      if (!apart(h, v)) continue;
       if (v.c > h.lo + margin && v.c < h.hi - margin && h.c > v.lo + margin && h.c < v.hi - margin) {
         const pts = shifted[h.line];
         hops[h.line].push({ seg: h.i, x: v.c, y: h.c, dir: pts[h.i + 1].x >= pts[h.i].x ? 1 : -1 });

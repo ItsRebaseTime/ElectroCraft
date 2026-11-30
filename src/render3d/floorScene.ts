@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { layerElevation, toWorld, wallPieces, cutPieces } from '../model/floor3d';
 import { enclosureRect } from '../model/geometry';
-import { circuitTopology, mediumInfo, floorKind } from '../model/floor';
+import { mediumInfo, floorKind } from '../model/floor';
 import { buildPanelScene } from './panelScene';
 import { DEFAULT_RENDER_OPTIONS } from '../model/types';
 import { circuitRoutes3D, faceFrame, nearestFace, pointHeightMm } from '../model/route3d';
@@ -253,7 +253,7 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
   // cables: tubes along their 3D routes, like in 2D: a black outline, cables of different chains side by side, a hop where they cross
   if (o.cables) {
     const shown = plan.circuits.filter((c) => o.circuitVis(plan, c) !== 'hide');
-    const items = shown.flatMap((c) => circuitRoutes3D(plan, o.project, c).map((route, i) => ({ c, group: circuitTopology(c) === 'chain' ? c.id : `${c.id}:${i}`, pts: route.pts })));
+    const items = shown.flatMap((c) => circuitRoutes3D(plan, o.project, c).map((route, i) => ({ c, group: `${c.id}:${i}`, pts: route.pts })));
     const laid = layoutCables3D(plan, items.map((x) => ({ group: x.group, pts: x.pts })));
     const black = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide });
     shown.forEach((c) => {

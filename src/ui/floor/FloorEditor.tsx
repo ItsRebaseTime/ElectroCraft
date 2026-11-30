@@ -1036,7 +1036,7 @@ export function FloorEditor() {
 
           {/* cables: black outline; cables of different chains side by side, and a hop where one crosses another */}
           {(() => {
-            const items = shownCircuits.flatMap((c) => circuitPaths(plan, c).map((pts, i) => ({ c, i, line: { group: circuitTopology(c) === 'chain' ? c.id : `${c.id}:${i}`, pts } })));
+            const items = shownCircuits.flatMap((c) => circuitPaths(plan, c).map((pts, i) => ({ c, i, line: { group: `${c.id}:${i}`, pts } })));
             const laid = layoutCables(items.map((x) => x.line));
             const laidOf = (c: FloorCircuit) => items.flatMap((x, n) => (x.c.id === c.id ? [{ i: x.i, laid: laid[n] }] : []));
             const body = shownCircuits.map((c) => {

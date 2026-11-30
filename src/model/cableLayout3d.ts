@@ -47,6 +47,8 @@ interface Seg {
   hi: number;
 }
 
+const apart = (a: { line: number; i: number }, b: { line: number; i: number }) => a.line !== b.line || Math.abs(a.i - b.i) > 1;
+
 export function layoutCables3D(plan: FloorPlan, cables: Cable3D[], gap = LANE_GAP_3D): Vec3[][] {
   const ceil = ceilingHeight(plan);
   const lines = cables.map((c) => simplify(c.pts));
@@ -75,7 +77,7 @@ export function layoutCables3D(plan: FloorPlan, cables: Cable3D[], gap = LANE_GA
     const [pa, pb] = [lines[a.line][a.i], lines[b.line][b.i]];
     return ([0, 1, 2] as Axis[]).every((ax) => ax === a.axis || Math.abs(get(pa, ax) - get(pb, ax)) < gap * 0.6);
   };
-  const conflict = (a: Seg, b: Seg) => a.axis === b.axis && a.across === b.across && cables[a.line].group !== cables[b.line].group && near(a, b) && Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo) > 5;
+  const conflict = (a: Seg, b: Seg) => a.axis === b.axis && a.across === b.across && apart(a, b) && near(a, b) && Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo) > 5;
   const parent = segs.map((_, i) => i);
   const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
   for (let i = 0; i < segs.length; i++) for (let j = i + 1; j < segs.length; j++) if (conflict(segs[i], segs[j])) parent[find(i)] = find(j);
@@ -138,7 +140,7 @@ export function layoutCables3D(plan: FloorPlan, cables: Cable3D[], gap = LANE_GA
   });
   for (const s1 of all) {
     for (const s2 of all) {
-      if (s1.axis === s2.axis || rank[s1.axis] > rank[s2.axis] || s1.line === s2.line || cables[s1.line].group === cables[s2.line].group) continue;
+      if (s1.axis === s2.axis || rank[s1.axis] > rank[s2.axis] || !apart(s1, s2)) continue;
       const [a1, b1] = [moved[s1.line][s1.i], moved[s1.line][s1.i + 1]];
       const [a2, b2] = [moved[s2.line][s2.i], moved[s2.line][s2.i + 1]];
       const n = (3 - s1.axis - s2.axis) as Axis;

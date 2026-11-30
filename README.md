@@ -96,7 +96,7 @@ the walls **fanned out in a row like a box laid flat** (the ceiling and the floo
 
 ![A wall layout page: the four walls in a row with the ceiling above and the floor below, with dimension lines](docs/images/wall-layout.png)
 
-Cables are drawn with a **black outline**, cables of different chains side by side and with an arch where one crosses another, in 2D and in 3D; speaker cables always run one wire per speaker to the receiver.
+Cables are drawn with a **black outline**, no two cables on top of each other (those of one chain too) and with an arch where one crosses another, in 2D and in 3D; speaker cables always run one wire per speaker to the receiver.
 
 **Optimize cables** re-routes every circuit for the least cable in 3D (every outlet stays in its circuit, but the order of a chain may change; the panel feed point, the corners and the detours round doors, windows and stairs are chosen).
 

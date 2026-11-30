@@ -13,10 +13,14 @@ describe('cable layout', () => {
     expect(Math.abs(out[0].pts[1].y - out[1].pts[1].y)).toBeGreaterThanOrEqual(7);
   });
 
-  it('cables of the same chain may share a line', () => {
+  it('cables of the same chain do not overlap either', () => {
     const out = layoutCables([line('a', [0, 100], [100, 100]), line('a', [20, 100], [80, 100])]);
-    expect(out[0].pts).toEqual([{ x: 0, y: 100 }, { x: 100, y: 100 }]);
-    expect(out[1].pts).toEqual([{ x: 20, y: 100 }, { x: 80, y: 100 }]);
+    expect(Math.abs(out[0].pts[1].y - out[1].pts[1].y)).toBeGreaterThanOrEqual(7);
+  });
+
+  it('a cable that doubles back along itself is kept apart from itself', () => {
+    const out = layoutCables([line('a', [0, 100], [100, 100], [100, 120], [20, 120], [20, 100.5], [60, 100.5])]);
+    expect(out[0].pts.length).toBeGreaterThan(6);
   });
 
   it('the end of a cable stays at its outlet, with a small jog to its lane', () => {
@@ -39,8 +43,8 @@ describe('cable layout', () => {
     expect(p.base).toContain('M55');
   });
 
-  it('no hop for cables of one chain, for a T and for a cable that only touches', () => {
-    expect(layoutCables([line('a', [0, 50], [100, 50]), line('a', [50, 0], [50, 100])])[0].hops).toHaveLength(0);
+  it('cables of one chain hop too; no hop for a T or for a cable that only touches', () => {
+    expect(layoutCables([line('a', [0, 50], [100, 50]), line('a', [50, 0], [50, 100])])[0].hops).toHaveLength(1);
     expect(layoutCables([line('a', [0, 50], [100, 50]), line('b', [50, 50], [50, 100])])[0].hops).toHaveLength(0);
   });
 
