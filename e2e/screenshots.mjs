@@ -253,13 +253,12 @@ try {
   writeFileSync(join(OUT, 'pdf-export.png'), readFileSync(join(DL, png)));
   console.log('wrote pdf-export');
 
-  // wall layouts: the walls unfolded round the plan of a room, with the dimension lines of everything on them
+  // wall layouts: the walls of a room fanned out in a row with the ceiling and the floor, with the dimension lines of everything on them
   rmSync(DL, { recursive: true, force: true });
   mkdirSync(DL, { recursive: true });
   await open(houseExample, '#export');
   await driver.findElement(By.xpath("//button[normalize-space()='Wall layouts']")).click();
   await sleep(400);
-  await driver.findElement(By.xpath("//label[contains(., 'Walls round the plan')]//input")).click();
   await driver.findElement(By.css('.modal-actions .primary')).click();
   await driver.wait(async () => readdirSync(DL).some((f) => f.endsWith('.pdf')), 60000);
   await sleep(500);

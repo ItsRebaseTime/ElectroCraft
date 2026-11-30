@@ -92,9 +92,9 @@ bottom, and an optional front cover that leaves mounting plates open.
 ![A panel in 3D](docs/images/panel-3d.png)
  **Export PDF > Wall layouts** prints each room's walls with their openings, outlets and cables, with **dimension lines** for everything
 that stands on a wall (heights from the floor, distances from the corners, windows and doors, lights from two walls), optionally with the
-walls **unfolded round the plan like a box** and with **3D views** of every room and of the whole floor.
+the walls **fanned out in a row like a box laid flat** (the ceiling and the floor hinged on one wall) and with **3D views** of every room and of the whole floor.
 
-![A wall layout page: the walls unfolded round the plan, with dimension lines](docs/images/wall-layout.png)
+![A wall layout page: the four walls in a row with the ceiling above and the floor below, with dimension lines](docs/images/wall-layout.png)
 
 Outlets and devices **snap to walls** when you drag them close, and a **dimension to a wall** keeps a device at a set distance from the
 wall face when the wall or the device moves.

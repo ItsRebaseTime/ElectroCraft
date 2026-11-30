@@ -261,8 +261,10 @@ and each kind of cable and outlet (power, network ... ) separately.
   nearest end of the wall, for every window its height from the floor, its own height and its distance from the wall, for every door its
   distance from the wall, and the length and height of every wall. In the plan view every light gets its distance from the two nearest walls.
   Each group can be switched off.
-* **Walls round the plan like an unfolded box:** the plan view in the middle and every wall folded out from its edge, so the room reads like
-  a box laid flat (rooms whose walls would overlap when unfolded keep the rows).
+* **The walls are fanned out like a box laid flat:** all the walls of the room side by side, left to right in the order they come round
+  the room, at their real size; the **ceiling** is hinged on the top edge of the longest wall and the **floor** on its bottom edge, so the
+  whole room is one drawing. The floor shows the outlets and devices on the floor, the ceiling its lights and ceiling devices with their
+  distances from the walls. *Floor and ceiling* can be switched off.
 * **3D views of every room** and **of the whole floor** add pages with four pictures each (from two corners, from above and from the side;
   the walls are cut at 1.5 m so you can see in, and a room's page shows only that room).
 * On a phone the export dialog scrolls and its **Cancel** and **Export** buttons stay in view.

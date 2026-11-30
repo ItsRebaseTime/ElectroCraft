@@ -52,13 +52,16 @@ describe('wall layout dimensions', () => {
     expect(dimsHeight(e, DEFAULT_WALL_LAYOUT_OPTIONS)).toBeGreaterThan(dimsHeight(e, { ...DEFAULT_WALL_LAYOUT_OPTIONS, deviceDims: false, openingDims: false }) - 1);
   });
 
-  it('can arrange the walls as an unfolded box round the plan', () => {
+  it('fans the walls out in a row with the floor and the ceiling on one wall', () => {
     const { project, plan, r } = room();
-    const rows = roomSheet(project, plan, r, DEFAULT_WALL_LAYOUT_OPTIONS);
-    const net = roomSheet(project, plan, r, { ...DEFAULT_WALL_LAYOUT_OPTIONS, unfolded: true });
-    expect(net.svg).toContain('matrix(');
-    expect(rows.svg).not.toContain('matrix(');
-    // a cross: wider and taller than the plan alone, but the walls no longer sit in rows below it
-    expect(net.width).toBeGreaterThan(5000);
+    const sheet = roomSheet(project, plan, r, DEFAULT_WALL_LAYOUT_OPTIONS);
+    // four walls side by side, left to right: 5.06 m scale is not needed: the sheet is at least the four wall lengths wide
+    expect(sheet.width).toBeGreaterThan(2 * (4000 + 3000));
+    for (const label of ['Wall A', 'Wall B', 'Wall C', 'Wall D']) expect(sheet.svg).toContain(label);
+    expect(sheet.svg).toContain('>Ceiling<');
+    expect(sheet.svg).toContain('Floor,');
+    const bare = roomSheet(project, plan, r, { ...DEFAULT_WALL_LAYOUT_OPTIONS, planView: false });
+    expect(bare.svg).not.toContain('>Ceiling<');
+    expect(bare.height).toBeLessThan(sheet.height);
   });
 });

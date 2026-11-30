@@ -180,3 +180,24 @@ describe('a cable in 3D', () => {
     expect(r.pts[0]).toMatchObject({ x: 3000, y: 300, z: 4000 });
   });
 });
+
+describe('cables do not float', () => {
+  it('a run across a room lies on the floor or the ceiling, not in the air', () => {
+    const plan = createFloorPlan('P');
+    plan.pxPerM = 50;
+    addWall(plan, 0, 0, 200, 0);
+    addWall(plan, 200, 0, 200, 150);
+    addWall(plan, 200, 150, 0, 150);
+    addWall(plan, 0, 150, 0, 0);
+    // an island of two outlets in the middle of the room, 2 m apart, far from every wall
+    const a = addFloorPoint(plan, 'socket', 70, 75, 1);
+    const b = addFloorPoint(plan, 'socket', 130, 75, 1);
+    const r = routeCable3D(plan, { panels: [] }, [{ x: a.x, y: a.y }, { x: b.x, y: b.y }], { trunkY: 300 });
+    // every segment that moves horizontally is at the floor (or the ceiling)
+    for (let i = 1; i < r.pts.length; i++) {
+      const p = r.pts[i - 1];
+      const q = r.pts[i];
+      if (Math.hypot(q.x - p.x, q.z - p.z) > 1) expect(Math.min(p.y, q.y) <= CLEARANCE + 0.5 || Math.max(p.y, q.y) >= 2500 - CLEARANCE - 0.5).toBe(true);
+    }
+  });
+});

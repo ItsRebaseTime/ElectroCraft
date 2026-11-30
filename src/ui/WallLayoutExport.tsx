@@ -10,7 +10,7 @@ import { activePlan, useFloorUI } from './floor/floorState';
 
 type Flag = keyof Omit<WallLayoutOptions, 'media'>;
 const FLAGS: [Flag, string][] = [
-  ['planView', 'Plan view of the room'],
+  ['planView', 'Floor and ceiling (hinged on the longest wall)'],
   ['dimensions', 'Wall lengths and heights'],
   ['openings', 'Doors and windows'],
   ['openingLabels', 'Their sizes and height from the floor'],
@@ -23,7 +23,6 @@ const FLAGS: [Flag, string][] = [
   ['deviceDims', 'Dimension lines: devices (height from the floor, distance from the wall)'],
   ['openingDims', 'Dimension lines: doors and windows (height from the floor, distance from the wall)'],
   ['lightDims', 'Dimension lines: lights (distance from two walls, in the plan view)'],
-  ['unfolded', 'Walls round the plan like an unfolded box (needs the plan view)'],
   ['legend', 'Legend'],
 ];
 

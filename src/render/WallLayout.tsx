@@ -1,6 +1,6 @@
 import type * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { floorKind, FLOOR_MEDIA, mediumInfo } from '../model/floor';
+import { floorKind, FLOOR_MEDIA, mediumInfo, pointLayer } from '../model/floor';
 import { roomElevations, type FaceElevation } from '../model/wallLayout';
 import type { FloorMedium, FloorPlan, Project } from '../model/types';
 import { openingEnds, openingsOf, wallsOf, type Room } from '../model/walls';
@@ -20,7 +20,7 @@ export interface WallLayoutOptions {
   /** Length and height of every wall. */
   dimensions: boolean;
   panels: boolean;
-  /** A plan view of the room above its walls. */
+  /** The floor and the ceiling, hinged on one wall of the row of walls. */
   planView: boolean;
   /** Names of the cables. */
   cableLabels: boolean;
@@ -31,8 +31,6 @@ export interface WallLayoutOptions {
   openingDims: boolean;
   /** Plan view: the distance of every light from the two nearest walls. */
   lightDims: boolean;
-  /** Arrange the walls round the plan view like an unfolded box (floor in the middle, a wall on each side of it). */
-  unfolded: boolean;
 }
 
 export const DEFAULT_WALL_LAYOUT_OPTIONS: WallLayoutOptions = {
@@ -51,7 +49,6 @@ export const DEFAULT_WALL_LAYOUT_OPTIONS: WallLayoutOptions = {
   deviceDims: true,
   openingDims: true,
   lightDims: true,
-  unfolded: false,
 };
 
 export interface SheetSvg {
@@ -185,10 +182,6 @@ function Elevation({ e, o, project }: { e: FaceElevation; o: WallLayoutOptions; 
   const Y = (y: number) => H - y; // up -> down
   return (
     <g fontFamily={FONT}>
-      <text x={0} y={-140} fontSize={FS * 1.3} fontWeight="bold" fill={INK}>
-        Wall {e.label}
-        <tspan fontWeight="normal" fontSize={FS}> - {m(e.lengthMm)} x {m(e.topMm - e.baseMm)} m</tspan>
-      </text>
       <rect x={0} y={Y(e.topMm)} width={e.lengthMm} height={e.topMm - e.baseMm} fill="#f8fafc" stroke={INK} strokeWidth={10} />
       <line x1={-100} y1={Y(0)} x2={e.lengthMm + 100} y2={Y(0)} stroke={INK} strokeWidth={6} strokeDasharray="40 30" />
       {o.openings &&
@@ -257,31 +250,41 @@ function Elevation({ e, o, project }: { e: FaceElevation; o: WallLayoutOptions; 
           <Dim x1={-230} y1={Y(e.topMm)} x2={-230} y2={Y(e.baseMm)} text={`${fmt(e.topMm - e.baseMm)} mm`} vertical />
         </>
       )}
+      <text x={70} y={FS * 1.7} fontSize={FS * 1.3} fontWeight="bold" fill={INK}>
+        Wall {e.label}
+        <tspan fontWeight="normal" fontSize={FS}> - {m(e.lengthMm)} x {m(e.topMm - e.baseMm)} m</tspan>
+      </text>
       <title>{project.name}</title>
     </g>
   );
 }
 
-/** Plan view of the room: its walls, doors and windows, outlets. */
-function PlanView({ plan, room, o }: { plan: FloorPlan; room: Room; o: WallLayoutOptions }) {
-  const pts = room.polygon.map((p) => toWorld(plan, p));
-  const toW = (p: { x: number; y: number }) => toWorld(plan, p);
+/**
+ * The floor or the ceiling of the room, as one end of the fan-out: the room seen from above (floor) or from below (ceiling), its walls
+ * with doors and windows, and the outlets on that surface. `tf` puts a point of the plan (mm) where it goes on the sheet.
+ */
+function SurfaceView({ plan, room, o, tf, kind }: { plan: FloorPlan; room: Room; o: WallLayoutOptions; tf: (p: { x: number; z: number }) => { x: number; y: number }; kind: 'floor' | 'ceiling' }) {
+  const world = room.polygon.map((p) => toWorld(plan, p));
+  const pts = world.map(tf);
   const ids = new Set(room.wallIds);
+  const poly = pts.map((p) => `${p.x},${p.y}`).join(' ');
+  const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length;
+  const cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+  const here = (p: FloorPlan['points'][number]) => (pointLayer(plan, p) === 'ceiling') === (kind === 'ceiling');
   return (
     <g fontFamily={FONT}>
-      <polygon points={pts.map((p) => `${p.x},${p.z}`).join(' ')} fill="#f8fafc" stroke="none" />
-      {/* the walls along the edges of the room only (a wall shared with the next room goes on past it) */}
+      <polygon points={poly} fill={kind === 'floor' ? '#f8fafc' : '#f1f5f9'} stroke="none" />
       {room.polygon.map((a, i) => {
         const b = room.polygon[(i + 1) % room.polygon.length];
         const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
         const w = wallsOf(plan).find((q) => ids.has(q.id) && distToWall(q, mid) < 1.5);
         if (!w) return null;
-        const pa = toW(a);
-        const pb = toW(b);
+        const pa = tf(toWorld(plan, a));
+        const pb = tf(toWorld(plan, b));
         return (
           <g key={i}>
-            <line x1={pa.x} y1={pa.z} x2={pb.x} y2={pb.z} stroke={INK} strokeWidth={w.thicknessMm + 16} />
-            <line x1={pa.x} y1={pa.z} x2={pb.x} y2={pb.z} stroke="#9ca3af" strokeWidth={w.thicknessMm} />
+            <line x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y} stroke={INK} strokeWidth={w.thicknessMm + 16} />
+            <line x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y} stroke="#9ca3af" strokeWidth={w.thicknessMm} />
           </g>
         );
       })}
@@ -290,42 +293,48 @@ function PlanView({ plan, room, o }: { plan: FloorPlan; room: Room; o: WallLayou
           .filter((q) => ids.has(q.wallId))
           .map((q) => {
             const w = wallsOf(plan).find((x) => x.id === q.wallId)!;
-            const [a, b] = openingEnds(plan, w, q).map(toW);
-            if (!nearEdge(pts, { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, 60)) return null;
-            return <line key={q.id} x1={a.x} y1={a.z} x2={b.x} y2={b.z} stroke={q.kind === 'window' ? '#2563eb' : '#f59e0b'} strokeWidth={Math.max(60, w.thicknessMm * 0.7)} />;
+            const [a, b] = openingEnds(plan, w, q).map((v) => toWorld(plan, v));
+            if (!nearEdge(world, { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, 60)) return null;
+            const ta = tf(a);
+            const tb = tf(b);
+            return <line key={q.id} x1={ta.x} y1={ta.y} x2={tb.x} y2={tb.y} stroke={q.kind === 'window' ? '#2563eb' : '#f59e0b'} strokeWidth={Math.max(60, w.thicknessMm * 0.7)} />;
           })}
       {o.outlets &&
-        plan.points.map((p) => {
-          const w = toW(p);
-          const inside = pts.length > 2 && pointIn(pts, w);
-          if (!inside && !nearEdge(pts, w, 400)) return null;
+        plan.points.filter(here).map((p) => {
+          const w = toWorld(plan, p);
+          const inside = world.length > 2 && pointIn(world, w);
+          if (!inside && !nearEdge(world, w, 400)) return null;
+          const t = tf(w);
           const info = mediumInfo(floorKind(p.kind).medium);
           return (
             <g key={p.id}>
-              <circle cx={w.x} cy={w.z} r={70} fill={info.color} stroke="#ffffff" strokeWidth={8} />
-              {o.outletLabels && <Tag x={w.x} y={w.z - 110} size={FS * 0.8} text={p.label} />}
+              <circle cx={t.x} cy={t.y} r={70} fill={info.color} stroke="#ffffff" strokeWidth={8} />
+              {o.outletLabels && <Tag x={t.x} y={t.y - 110} size={FS * 0.8} text={p.label} />}
             </g>
           );
         })}
-      {o.lightDims &&
+      {kind === 'ceiling' &&
+        o.lightDims &&
         plan.points
           .filter((p) => p.kind === 'light')
           .map((p) => {
-            const w = toW(p);
-            if (!(pts.length > 2 && pointIn(pts, w))) return null;
+            const w = toWorld(plan, p);
+            if (!(world.length > 2 && pointIn(world, w))) return null;
+            const t = tf(w);
             return (
               <g key={`ld-${p.id}`}>
-                {lightWalls(pts, w).map((l, i) => (
-                  <DimLine key={i} x1={w.x} y1={w.z} x2={l.fx} y2={l.fz} text={fmt(l.d)} color="#b45309" />
-                ))}
+                {lightWalls(world, w).map((l, i) => {
+                  const f = tf({ x: l.fx, z: l.fz });
+                  return <DimLine key={i} x1={t.x} y1={t.y} x2={f.x} y2={f.y} text={fmt(l.d)} vertical={Math.abs(f.y - t.y) > Math.abs(f.x - t.x)} color="#b45309" />;
+                })}
               </g>
             );
           })}
-      <text x={(Math.min(...pts.map((p) => p.x)) + Math.max(...pts.map((p) => p.x))) / 2} y={(Math.min(...pts.map((p) => p.z)) + Math.max(...pts.map((p) => p.z))) / 2} fontSize={FS * 1.6} textAnchor="middle" fill={INK} fontWeight="bold">
-        {room.name}
+      <text x={cx} y={cy} fontSize={FS * 1.5} textAnchor="middle" fill={INK} fontWeight="bold">
+        {kind === 'floor' ? room.name : 'Ceiling'}
       </text>
-      <text x={(Math.min(...pts.map((p) => p.x)) + Math.max(...pts.map((p) => p.x))) / 2} y={(Math.min(...pts.map((p) => p.z)) + Math.max(...pts.map((p) => p.z))) / 2 + FS * 1.5} fontSize={FS} textAnchor="middle" fill="#4b5563">
-        {room.areaM2.toFixed(1)} m²
+      <text x={cx} y={cy + FS * 1.5} fontSize={FS} textAnchor="middle" fill="#4b5563">
+        {kind === 'floor' ? `Floor, ${room.areaM2.toFixed(1)} m²` : room.name}
       </text>
     </g>
   );
@@ -391,87 +400,56 @@ function mediaUsed(els: FaceElevation[], o: WallLayoutOptions): FloorMedium[] {
   return FLOOR_MEDIA.filter((x) => used.has(x.id)).map((x) => x.id);
 }
 
-/** The elevations round the plan view like an unfolded box: each wall hinged on its floor edge and folded outwards. Null when they would overlap. */
-function unfoldedLayout(els: FaceElevation[], pts: { x: number; z: number }[], o: WallLayoutOptions): { e: FaceElevation; m: [number, number, number, number, number, number]; box: [number, number, number, number] }[] | null {
-  const out: { e: FaceElevation; m: [number, number, number, number, number, number]; box: [number, number, number, number] }[] = [];
-  for (const e of els) {
-    const L = e.lengthMm || 1;
-    const dx = (e.b.x - e.a.x) / L;
-    const dz = (e.b.z - e.a.z) / L;
-    // folded out: away from the room, which is where the left normal of the walk a -> b does not point when the room is on its right
-    const cx = pts.reduce((a, q) => a + q.x, 0) / pts.length;
-    const cz = pts.reduce((a, q) => a + q.z, 0) / pts.length;
-    let fx = dz;
-    let fz = -dx;
-    const mx = (e.a.x + e.b.x) / 2;
-    const mz = (e.a.z + e.b.z) / 2;
-    if ((cx - mx) * fx + (cz - mz) * fz > 0) {
-      fx = -fx;
-      fz = -fz; // pointing into the room: the other way round (a wall seen from outside would be mirrored, so this room does not unfold)
-      return null;
-    }
-    const extra = dimsHeight(e, o);
-    const H = e.topMm;
-    // the floor line moves out by the room the dimensions need, so they do not lie on the plan
-    const ax = e.a.x + fx * extra;
-    const az = e.a.z + fz * extra;
-    const m: [number, number, number, number, number, number] = [dx, dz, -fx, -fz, ax + H * fx, az + H * fz];
-    const corner = (X: number, Yl: number) => ({ x: m[0] * X + m[2] * Yl + m[4], z: m[1] * X + m[3] * Yl + m[5] });
-    const cs = [corner(0, -330), corner(L, -330), corner(L, H + extra), corner(0, H + extra)];
-    out.push({ e, m, box: [Math.min(...cs.map((q) => q.x)), Math.min(...cs.map((q) => q.z)), Math.max(...cs.map((q) => q.x)), Math.max(...cs.map((q) => q.z))] });
-  }
-  for (let i = 0; i < out.length; i++) {
-    for (let j = i + 1; j < out.length; j++) {
-      const a = out[i].box;
-      const b = out[j].box;
-      if (a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]) return null;
-    }
-  }
-  return out;
-}
 
-/** The sheet of one room: its title, the plan view and the walls unfolded, as an SVG at real size. */
+/**
+ * The sheet of one room, the walls fanned out like a box laid flat: all the walls in a row, left to right as they come round the room,
+ * the ceiling hinged on the top edge of one wall and the floor on its bottom edge (the longest wall). Real size, as an SVG.
+ */
 export function roomSheet(project: Project, plan: FloorPlan, room: Room, o: WallLayoutOptions): SheetSvg {
   const els = roomElevations(plan, project, room);
-  const pts = room.polygon.map((p) => toWorld(plan, p));
-  const net = o.unfolded && o.planView && els.length >= 3 ? unfoldedLayout(els, pts, o) : null;
-  if (net) return netSheet(project, plan, room, o, els, net, pts);
-  const longest = Math.max(1000, ...els.map((e) => e.lengthMm));
-  const x0 = Math.min(...pts.map((p) => p.x));
-  const z0 = Math.min(...pts.map((p) => p.z));
-  const pw = Math.max(...pts.map((p) => p.x)) - x0;
-  const ph = Math.max(...pts.map((p) => p.z)) - z0;
   const pad = 700;
-  const gap = 900;
-  // pack the walls in rows no wider than the longest of them plus the room's plan, or about twice the longest
-  const rowTarget = Math.max(longest + pad, Math.min(els.reduce((a, e) => a + e.lengthMm + gap, 0), longest * 2.1));
-  let width = Math.max(rowTarget, pw + 2 * pad) + 2 * pad;
-  const rows: { e: FaceElevation; x: number }[][] = [];
-  let row: { e: FaceElevation; x: number }[] = [];
-  let cx = 0;
-  for (const e of els) {
-    if (row.length && cx + e.lengthMm > rowTarget) {
-      rows.push(row);
-      row = [];
-      cx = 0;
-    }
-    row.push({ e, x: cx });
-    cx += e.lengthMm + gap;
-  }
-  if (row.length) rows.push(row);
   const titleH = 700;
-  const planH = o.planView ? ph + 2 * 400 + 300 : 0;
-  let y = titleH + planH;
-  const placed: { e: FaceElevation; x: number; y: number }[] = [];
-  for (const r of rows) {
-    const rowH = Math.max(...r.map((q) => q.e.topMm + dimsHeight(q.e, o))) + 700;
-    for (const q of r) placed.push({ e: q.e, x: q.x + pad, y: y + 300 + (rowH - 700 - dimsHeight(q.e, o) - q.e.topMm) });
-    y += rowH + 300;
+  const world = room.polygon.map((p) => toWorld(plan, p));
+  // the wall the floor and the ceiling are hinged on
+  const ci = els.reduce((best, e, i) => (e.lengthMm > els[best].lengthMm ? i : best), 0);
+  const xs: number[] = [];
+  let acc = 0;
+  for (const e of els) {
+    xs.push(acc);
+    acc += e.lengthMm;
+  }
+  const Hmax = Math.max(1, ...els.map((e) => e.topMm));
+  const e0 = els[ci];
+  let floorG: React.ReactNode = null;
+  let ceilG: React.ReactNode = null;
+  let minY = -450;
+  let maxY = Math.max(...els.map((e) => dimsHeight(e, o))) + 700;
+  let minX = 0;
+  let maxX = acc;
+  if (e0 && o.planView) {
+    const L = e0.lengthMm || 1;
+    const d = { x: (e0.b.x - e0.a.x) / L, z: (e0.b.z - e0.a.z) / L };
+    const n = { x: -d.z, z: d.x }; // into the room
+    const s = (p: { x: number; z: number }) => (p.x - e0.a.x) * d.x + (p.z - e0.a.z) * d.z;
+    const t = (p: { x: number; z: number }) => (p.x - e0.a.x) * n.x + (p.z - e0.a.z) * n.z;
+    const depth = Math.max(...world.map(t), 1000);
+    const x0 = xs[ci];
+    const wallTop = Hmax - e0.topMm; // the top edge of the wall on the sheet (the floor line is at Hmax)
+    const yF = Hmax + dimsHeight(e0, o) + 500;
+    const yC = wallTop;
+    floorG = <SurfaceView plan={plan} room={room} o={o} kind="floor" tf={(p) => ({ x: x0 + s(p), y: yF + t(p) })} />;
+    ceilG = <SurfaceView plan={plan} room={room} o={o} kind="ceiling" tf={(p) => ({ x: x0 + s(p), y: yC - t(p) })} />;
+    minY = yC - depth - 500;
+    maxY = yF + depth + 400;
+    minX = Math.min(minX, x0 + Math.min(...world.map(s)) - 300);
+    maxX = Math.max(maxX, x0 + Math.max(...world.map(s)) + 300);
   }
   const legendMedia = o.legend ? mediaUsed(els, o) : [];
   const legendH = legendMedia.length ? 400 : 0;
-  const height = y + legendH + pad / 2;
-  width = Math.max(width, 6000);
+  const width = Math.max(maxX - minX + 2 * pad, 6000);
+  const height = maxY - minY + titleH + 2 * pad + legendH;
+  const ox = pad - minX + (width - (maxX - minX + 2 * pad)) / 2;
+  const oy = titleH + pad - minY;
   const inner = renderToStaticMarkup(
     <>
       <rect width={width} height={height} fill="#ffffff" />
@@ -482,16 +460,19 @@ export function roomSheet(project: Project, plan: FloorPlan, room: Room, o: Wall
           {room.areaM2.toFixed(1)} m² - {plan.name}
         </tspan>
       </text>
-      {o.planView && (
-        <g transform={`translate(${pad + (width - 2 * pad - pw) / 2 - x0} ${titleH + 400 - z0})`}>
-          <PlanView plan={plan} room={room} o={o} />
-        </g>
-      )}
-      {placed.map(({ e, x, y: ey }) => (
-        <g key={e.wallId} transform={`translate(${x} ${ey})`}>
-          <Elevation e={e} o={o} project={project} />
-        </g>
-      ))}
+      <g transform={`translate(${ox} ${oy})`}>
+        {ceilG}
+        {floorG}
+        {els.map((e, i) => (
+          <g key={e.wallId} transform={`translate(${xs[i]} ${Hmax - e.topMm})`}>
+            <Elevation e={e} o={o} project={project} />
+          </g>
+        ))}
+        {/* the corners where the walls are hinged */}
+        {xs.slice(1).map((x, i) => (
+          <line key={i} x1={x} y1={0} x2={x} y2={Hmax} stroke={INK} strokeWidth={14} />
+        ))}
+      </g>
       {legendMedia.length > 0 && (
         <g transform={`translate(${pad} ${height - pad / 2 - 150})`} fontFamily={FONT} fontSize={FS}>
           {legendMedia.map((id, i) => (
@@ -509,59 +490,3 @@ export function roomSheet(project: Project, plan: FloorPlan, room: Room, o: Wall
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}mm" height="${height}mm">${inner}</svg>`;
   return { svg, inner, width, height };
 }
-
-
-/** A room as an unfolded box: the plan view in the middle and every wall folded out from its edge. */
-function netSheet(project: Project, plan: FloorPlan, room: Room, o: WallLayoutOptions, els: FaceElevation[], net: NonNullable<ReturnType<typeof unfoldedLayout>>, pts: { x: number; z: number }[]): SheetSvg {
-  const pad = 700;
-  const titleH = 700;
-  const px0 = Math.min(...pts.map((p) => p.x));
-  const pz0 = Math.min(...pts.map((p) => p.z));
-  const px1 = Math.max(...pts.map((p) => p.x));
-  const pz1 = Math.max(...pts.map((p) => p.z));
-  const bx0 = Math.min(px0, ...net.map((n) => n.box[0]));
-  const bz0 = Math.min(pz0, ...net.map((n) => n.box[1]));
-  const bx1 = Math.max(px1, ...net.map((n) => n.box[2]));
-  const bz1 = Math.max(pz1, ...net.map((n) => n.box[3]));
-  const legendMedia = o.legend ? mediaUsed(els, o) : [];
-  const legendH = legendMedia.length ? 400 : 0;
-  const width = Math.max(bx1 - bx0 + 2 * pad, 6000);
-  const height = bz1 - bz0 + titleH + 2 * pad + legendH;
-  const ox = pad - bx0 + (width - (bx1 - bx0 + 2 * pad)) / 2;
-  const oz = titleH + pad - bz0;
-  const inner = renderToStaticMarkup(
-    <>
-      <rect width={width} height={height} fill="#ffffff" />
-      <text x={pad} y={430} fontSize={FS * 3.2} fontWeight="bold" fill={INK} fontFamily={FONT}>
-        {room.name}
-        <tspan fontSize={FS * 1.8} fontWeight="normal" fill="#4b5563">
-          {'  '}
-          {room.areaM2.toFixed(1)} m² - {plan.name}
-        </tspan>
-      </text>
-      <g transform={`translate(${ox} ${oz})`}>
-        <PlanView plan={plan} room={room} o={o} />
-        {net.map(({ e, m }) => (
-          <g key={e.wallId} transform={`matrix(${m.join(' ')})`}>
-            <Elevation e={e} o={o} project={project} />
-          </g>
-        ))}
-      </g>
-      {legendMedia.length > 0 && (
-        <g transform={`translate(${pad} ${height - pad / 2 - 150})`} fontFamily={FONT} fontSize={FS}>
-          {legendMedia.map((id, i) => (
-            <g key={id} transform={`translate(${i * 1700} 0)`}>
-              <rect width={90} height={90} rx={12} fill={mediaInfoColor(id)} />
-              <text x={130} y={80} fill={INK}>
-                {mediumInfo(id).label}
-              </text>
-            </g>
-          ))}
-        </g>
-      )}
-    </>,
-  );
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}mm" height="${height}mm">${inner}</svg>`;
-  return { svg, inner, width, height };
-}
-const mediaInfoColor = (id: FloorMedium) => mediumInfo(id).color;
