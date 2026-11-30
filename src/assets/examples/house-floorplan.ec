@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-20T19:53:06.769Z",
-  "modified": "2026-11-30T20:49:35.906Z",
+  "modified": "2026-11-30T21:01:34.753Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -173,7 +173,7 @@
           "description": "Living room sockets",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 11.3 m, Ground floor",
+          "note": "3x1.5 mm², 4 outlets, about 14.5 m, Ground floor",
           "link": {
             "circuit": "cc6e6wtv"
           }
@@ -836,7 +836,7 @@
           "description": "Oven",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 3.8 m, Ground floor",
+          "note": "3x1.5 mm², 1 outlet, about 2.3 m, Ground floor",
           "link": {
             "circuit": "cpj85okn"
           }
@@ -2019,7 +2019,7 @@
         {
           "id": "p88fbftc",
           "kind": "fiber",
-          "x": 106,
+          "x": 700,
           "y": 835,
           "label": "FO1",
           "count": 2,
@@ -2028,7 +2028,7 @@
         {
           "id": "p2icnb9j",
           "kind": "amp",
-          "x": 411,
+          "x": 620,
           "y": 430,
           "label": "AMP1",
           "watts": 150,
@@ -2048,7 +2048,7 @@
           "id": "ph67r6ao",
           "kind": "speaker",
           "x": 552,
-          "y": 130,
+          "y": 110,
           "label": "SP2",
           "count": 2,
           "layer": "walls"
@@ -2129,24 +2129,32 @@
           "color": "#e8710a",
           "nodes": [
             {
+              "point": "p7mf479w"
+            },
+            {
+              "x": 65,
+              "y": 65
+            },
+            {
               "point": "p1zu7trr"
             },
             {
-              "x": 411,
+              "x": 426,
               "y": 334
-            },
-            {
-              "point": "p2icnb9j"
             },
             {
               "point": "p1tx2xl1"
             },
             {
               "x": 426,
-              "y": 65
+              "y": 444
             },
             {
-              "point": "p7mf479w"
+              "x": 620,
+              "y": 444
+            },
+            {
+              "point": "p2icnb9j"
             }
           ],
           "layer": "walls",
@@ -2205,8 +2213,8 @@
           "layer": "floor",
           "run": [
             {
-              "x": 830,
-              "y": 340
+              "x": 864,
+              "y": 411
             }
           ],
           "panel": "mu0yar7b",
@@ -2230,8 +2238,8 @@
               "point": "p6eqg7f9"
             },
             {
-              "x": 950,
-              "y": 520
+              "x": 1009,
+              "y": 65
             },
             {
               "point": "p57s7dxn"
@@ -2342,8 +2350,8 @@
             ],
             "ph0j2mnl": [
               {
-                "x": 90,
-                "y": 835
+                "x": 106,
+                "y": 825
               }
             ],
             "pivkumuv": [
@@ -2386,8 +2394,8 @@
           "bends": {
             "p0z9y78d": [
               {
-                "x": 90,
-                "y": 421
+                "x": 250,
+                "y": 825
               }
             ],
             "pwqfh0nh": [
@@ -2441,8 +2449,8 @@
           "bends": {
             "p416shho": [
               {
-                "x": 411,
-                "y": 130
+                "x": 65,
+                "y": 430
               }
             ],
             "ph67r6ao": [

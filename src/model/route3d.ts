@@ -377,7 +377,7 @@ export function detour(plan: FloorPlan, plans: FloorPlan[], a: XZ, b: XZ, ceilin
  * One cable along a drawn path (the polyline of the 2D plan, in pixels). Outlets on the path (within 1.5 px) get a drop to their
  * height, a panel at its end gets a rise to the top of its enclosure; the run itself is at `trunkY`.
  */
-export function routeCable3D(plan: FloorPlan, project: RouteProject, path: Vec[], opts: { trunkY: number; faceTol?: number }): CableRoute3D {
+export function routeCable3D(plan: FloorPlan, project: RouteProject, path: Vec[], opts: { trunkY: number; faceTol?: number; outlets?: string[]; markers?: string[] }): CableRoute3D {
   const tol = opts.faceTol ?? 250;
   const plans = project.floorPlans ?? [plan];
   const ceil = ceilingHeight(plan);
@@ -387,13 +387,14 @@ export function routeCable3D(plan: FloorPlan, project: RouteProject, path: Vec[]
   const wps: Waypoint[] = [];
   path.forEach((v, i) => {
     const w = toWorld(plan, v);
-    const outlet = plan.points.find((p) => Math.hypot(p.x - v.x, p.y - v.y) < 1.5);
-    const marker = outlet ? undefined : plan.panels.find((m) => Math.hypot(m.x - v.x, m.y - v.y) < 1.5);
+    // only the outlets and the panel this cable belongs to (when known): passing another outlet is not a stop
+    const outlet = plan.points.find((p) => (!opts.outlets || opts.outlets.includes(p.id)) && Math.hypot(p.x - v.x, p.y - v.y) < 1.5);
+    const marker = outlet ? undefined : plan.panels.find((m) => (!opts.markers || opts.markers.includes(m.id)) && Math.hypot(m.x - v.x, m.y - v.y) < 1.5);
     const first = i === 0;
     const last = i === path.length - 1;
     const levels: number[] = [];
     const bends: boolean[] = [];
-    const own = outlet ? pointHeightMm(plan, outlet) : marker ? markerTopMm(plan, project, marker.id) : null;
+    const own = outlet ? Math.max(CLEARANCE, pointHeightMm(plan, outlet)) : marker ? markerTopMm(plan, project, marker.id) : null;
     if (own === null) levels.push(trunk), bends.push(true);
     else if (first) levels.push(own, trunk), bends.push(false, true);
     else if (last) levels.push(trunk, own), bends.push(true, false);
@@ -468,14 +469,18 @@ export function trunkHeight(plan: FloorPlan, c: FloorCircuit): number {
   if (le > 0) return Math.max(100, Math.min(ceilingHeight(plan) - 100, le));
   const pts = circuitPoints(plan, c);
   if (!pts.length) return 300;
-  const avg = pts.reduce((s, p) => s + pointHeightMm(plan, p), 0) / pts.length;
-  return Math.max(100, Math.min(ceilingHeight(plan) - 100, avg));
+  // the usual (median) height of its outlets, so the run does not wander up and down at every outlet
+  const hs = pts.map((p) => pointHeightMm(plan, p)).sort((a, b) => a - b);
+  const med = hs.length % 2 ? hs[(hs.length - 1) / 2] : (hs[hs.length / 2 - 1] + hs[hs.length / 2]) / 2;
+  return Math.max(100, Math.min(ceilingHeight(plan) - 100, med));
 }
 
 /** Every cable of a circuit in 3D. */
 export function circuitRoutes3D(plan: FloorPlan, project: RouteProject, c: FloorCircuit): CableRoute3D[] {
   const trunkY = trunkHeight(plan, c);
-  return circuitPaths(plan, c).map((path) => routeCable3D(plan, project, path, { trunkY }));
+  const outlets = [...circuitPoints(plan, c).map((p) => p.id), ...(c.hub ? [c.hub] : [])];
+  const markers = c.panel ? [c.panel] : [];
+  return circuitPaths(plan, c).map((path) => routeCable3D(plan, project, path, { trunkY, outlets, markers }));
 }
 
 /** Total length of the cable of a circuit in metres, following the walls in 3D (a data outlet with several ports has a cable for each). */

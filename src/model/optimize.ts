@@ -7,7 +7,8 @@ import { circuitHub, circuitPaths, circuitPoints, circuitTopology, mediumInfo, p
 import { toWorld } from './floor3d';
 import { circuitRoutes3D, detour, trunkHeight, type RouteProject } from './route3d';
 import type { FloorCircuit, FloorNode, FloorPlan, FloorPoint, Vec } from './types';
-import { ceilingHeight, mmToPx } from './walls';
+import { blockedSpans } from './route3d';
+import { ceilingHeight, mmToPx, wallLengthMm, wallsOf } from './walls';
 
 /** What passing through a wall costs, in mm of cable. */
 export const WALL_PENALTY = 400;
@@ -25,18 +26,43 @@ const same = (a: Vec, b: Vec) => Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.
 export function circuitCost(plan: FloorPlan, project: RouteProject, c: FloorCircuit, others?: Vec[][]): number {
   const perPort = circuitTopology(c) === 'star' && !mediumInfo(c.medium).chainable;
   const pts = circuitPoints(plan, c);
-  return circuitRoutes3D(plan, project, c).reduce((a, r, i) => a + (r.length + WALL_PENALTY * r.crossings) * (perPort && pts[i] ? pointCount(pts[i]) : 1), 0) + THROUGH_PENALTY * throughHits(plan, c) + CROSS_PENALTY * crossingsWith(circuitPaths(plan, c), others ?? otherPaths(plan, c));
+  return circuitRoutes3D(plan, project, c).reduce((a, r, i) => a + (r.length + WALL_PENALTY * r.crossings) * (perPort && pts[i] ? pointCount(pts[i]) : 1), 0) + THROUGH_PENALTY * throughHits(plan, c) + CROSS_PENALTY * crossingsWith(circuitPaths(plan, c), others ?? otherPaths(plan, c)) + SPAN_PENALTY * spanViolations(plan, c) + BEND_PENALTY * circuitPaths(plan, c).reduce((a, p) => a + Math.max(0, p.length - 2), 0);
 }
 
 /** What a crossing (or an overlap) with another cable costs, in mm of cable: the fewer, the clearer the drawing. */
 export const CROSS_PENALTY = 800;
+
+/** What a cable through the span of a door, window or opening costs, in mm of cable: never acceptable. */
+export const SPAN_PENALTY = 30000;
+/** What each bend of a drawn route costs, in mm of cable: fewer bends, fewer zigzags. */
+export const BEND_PENALTY = 120;
+
+/** How many times the drawn routes of a circuit go through a wall inside a door, window or opening. */
+export function spanViolations(plan: FloorPlan, c: FloorCircuit): number {
+  let n = 0;
+  for (const path of circuitPaths(plan, c))
+    for (let i = 1; i < path.length; i++) {
+      const [a, b] = [path[i - 1], path[i]];
+      for (const w of wallsOf(plan)) {
+        const d1x = b.x - a.x, d1y = b.y - a.y, d2x = w.x2 - w.x1, d2y = w.y2 - w.y1;
+        const den = d1x * d2y - d1y * d2x;
+        if (Math.abs(den) < 1e-9) continue;
+        const t = ((w.x1 - a.x) * d2y - (w.y1 - a.y) * d2x) / den;
+        const u = ((w.x1 - a.x) * d1y - (w.y1 - a.y) * d1x) / den;
+        if (t <= 0.001 || t >= 0.999 || u < 0 || u > 1) continue;
+        const s = u * wallLengthMm(plan, w);
+        if (blockedSpans(plan, w).some(([lo, hi]) => s > lo + 60 && s < hi - 60)) n++;
+      }
+    }
+  return n;
+}
 
 /** The drawn routes of all the other circuits of the plan. */
 export function otherPaths(plan: FloorPlan, c: FloorCircuit): Vec[][] {
   return plan.circuits.filter((x) => x.id !== c.id).flatMap((x) => circuitPaths(plan, x));
 }
 
-/** How many times routes cross or run on top of each other (right-angled routes as drawn). */
+/** How many times routes cross each other (right-angled routes as drawn; running along each other is settled by lanes in the drawing). */
 export function crossingsWith(mine: Vec[][], others: Vec[][]): number {
   const segs = (paths: Vec[][]) => paths.flatMap((p) => p.slice(1).map((q, i) => [p[i], q] as const));
   const [A, B] = [segs(mine), segs(others)];
@@ -51,10 +77,6 @@ export function crossingsWith(mine: Vec[][], others: Vec[][]): number {
         if (b1.x > Math.min(a1.x, a2.x) + 2 && b1.x < Math.max(a1.x, a2.x) - 2 && a1.y > Math.min(b1.y, b2.y) + 2 && a1.y < Math.max(b1.y, b2.y) - 2) n++;
       } else if (av && bh) {
         if (a1.x > Math.min(b1.x, b2.x) + 2 && a1.x < Math.max(b1.x, b2.x) - 2 && b1.y > Math.min(a1.y, a2.y) + 2 && b1.y < Math.max(a1.y, a2.y) - 2) n++;
-      } else if (ah && bh && Math.abs(a1.y - b1.y) < 6) {
-        if (Math.min(Math.max(a1.x, a2.x), Math.max(b1.x, b2.x)) - Math.max(Math.min(a1.x, a2.x), Math.min(b1.x, b2.x)) > 4) n++;
-      } else if (av && bv && Math.abs(a1.x - b1.x) < 6) {
-        if (Math.min(Math.max(a1.y, a2.y), Math.max(b1.y, b2.y)) - Math.max(Math.min(a1.y, a2.y), Math.min(b1.y, b2.y)) > 4) n++;
       }
     }
   }

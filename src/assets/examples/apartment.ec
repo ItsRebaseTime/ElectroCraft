@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-20T20:44:49.427Z",
-  "modified": "2026-11-30T20:49:33.755Z",
+  "modified": "2026-11-30T21:01:32.594Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -239,7 +239,7 @@
           "description": "Sockets living room",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 5 outlets, about 18.6 m, 3rd floor",
+          "note": "3x1.5 mm², 5 outlets, about 19.5 m, 3rd floor",
           "link": {
             "circuit": "cvx3c65i"
           }
@@ -261,7 +261,7 @@
           "description": "Sockets bedroom and office",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 20.1 m, 3rd floor",
+          "note": "3x1.5 mm², 4 outlets, about 20.4 m, 3rd floor",
           "link": {
             "circuit": "c7wthf87"
           }
@@ -283,7 +283,7 @@
           "description": "Sockets kitchen",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 8.5 m, 3rd floor",
+          "note": "3x1.5 mm², 4 outlets, about 8.6 m, 3rd floor",
           "link": {
             "circuit": "c7dlt998"
           }
@@ -371,7 +371,7 @@
           "description": "Washing machine",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 5.2 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 4.8 m, 3rd floor",
           "link": {
             "circuit": "c3tk630d"
           }
@@ -2202,7 +2202,7 @@
         {
           "id": "p4qk05sk",
           "kind": "socket",
-          "x": 470,
+          "x": 900,
           "y": 830,
           "label": "S3",
           "watts": 150,
@@ -2260,7 +2260,7 @@
         {
           "id": "pjqaxs41",
           "kind": "socket",
-          "x": 1030,
+          "x": 1000,
           "y": 70,
           "label": "S9",
           "count": 2,
@@ -2270,7 +2270,7 @@
         {
           "id": "pd26pvo3",
           "kind": "socket",
-          "x": 1036,
+          "x": 1030,
           "y": 70,
           "label": "S10",
           "count": 2,
@@ -2436,7 +2436,7 @@
         {
           "id": "ppt4q1wg",
           "kind": "speaker",
-          "x": 546,
+          "x": 800,
           "y": 830,
           "label": "SP2",
           "layer": "walls"
@@ -2516,8 +2516,8 @@
               "point": "pliv5r6d"
             },
             {
-              "x": 400,
-              "y": 670
+              "x": 720,
+              "y": 640
             },
             {
               "point": "pjvmg3vu"
@@ -2545,8 +2545,8 @@
               "point": "pcolsp43"
             },
             {
-              "x": 570,
-              "y": 240
+              "x": 240,
+              "y": 230
             },
             {
               "point": "pnuimcsf"
@@ -2620,8 +2620,8 @@
               "point": "paqbnsed"
             },
             {
-              "x": 70,
-              "y": 830
+              "x": 400,
+              "y": 740
             },
             {
               "point": "p52fv6ra"
@@ -2630,7 +2630,7 @@
               "point": "p4qk05sk"
             },
             {
-              "x": 470,
+              "x": 900,
               "y": 690
             },
             {
@@ -2683,11 +2683,10 @@
           "run": [
             {
               "x": 1230,
-              "y": 180
+              "y": 70
             }
           ],
-          "panel": "modu8ylc",
-          "feed": "pxl36nr5"
+          "panel": "modu8ylc"
         },
         {
           "id": "c7dlt998",
@@ -2699,14 +2698,6 @@
           "nodes": [
             {
               "point": "pjqaxs41"
-            },
-            {
-              "x": 1030,
-              "y": 84
-            },
-            {
-              "x": 1036,
-              "y": 84
             },
             {
               "point": "pd26pvo3"
@@ -2813,12 +2804,8 @@
           "layer": "floor",
           "run": [
             {
-              "x": 812,
-              "y": 375
-            },
-            {
-              "x": 812,
-              "y": 417
+              "x": 770,
+              "y": 415
             }
           ],
           "panel": "modu8ylc"
@@ -2859,8 +2846,8 @@
           "layer": "floor",
           "run": [
             {
-              "x": 935,
-              "y": 415
+              "x": 1230,
+              "y": 525
             }
           ],
           "panel": "modu8ylc"
@@ -3014,26 +3001,6 @@
           ],
           "layer": "walls",
           "bends": {
-            "pu4jtpw9": [
-              {
-                "x": 364,
-                "y": 816
-              },
-              {
-                "x": 400,
-                "y": 816
-              }
-            ],
-            "ppt4q1wg": [
-              {
-                "x": 546,
-                "y": 816
-              },
-              {
-                "x": 400,
-                "y": 816
-              }
-            ],
             "p1n3c22l": [
               {
                 "x": 400,
