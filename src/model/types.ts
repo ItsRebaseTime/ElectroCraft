@@ -631,6 +631,26 @@ export interface FloorWall {
   layer?: string;
 }
 
+/** A staircase from this plan up to the plan above, straight or spiral. Its opening in the floor above is a rectangle, or a circle for a spiral. */
+export interface FloorStair {
+  id: string;
+  kind: 'straight' | 'spiral';
+  /** The centre of the stair in plan pixels (the middle of the flight, or of the spiral). */
+  x: number;
+  y: number;
+  /** Straight: width and length of the flight, mm. */
+  widthMm: number;
+  lengthMm: number;
+  /** Spiral: radius of the stair and so of its round opening, mm. */
+  radiusMm: number;
+  /** Straight: degrees the flight is turned (0 = the stair climbs towards the east, 90 = towards the south); spiral: where it starts. */
+  angle: number;
+  /** Spiral: the way it turns going up, seen from above. */
+  turn: 'cw' | 'ccw';
+  /** Number of steps; missing = as many as the rise needs (about 175 mm each). */
+  steps?: number;
+}
+
 /** A dimension from a device (outlet) to the face of a wall: the perpendicular distance is kept when the wall or the device moves. */
 export interface FloorDimension {
   id: string;
@@ -692,6 +712,8 @@ export interface FloorPlan {
   wallDefaults?: { thicknessMm: number; heightMm: number };
   /** Distances from devices to walls that are kept when walls or devices move. */
   dimensions?: FloorDimension[];
+  /** Stairs that start on this plan and lead up to the plan above; the floor above has an opening for them. */
+  stairs?: FloorStair[];
   /** 3D: height of the ceiling above the floor (mm). */
   ceilingHeightMm?: number;
   /** 3D: height of the floor of this plan above the ground (mm), for plans stacked into a building. */

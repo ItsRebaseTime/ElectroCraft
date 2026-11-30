@@ -229,6 +229,7 @@ Draw the walls over the picture of the plan to get a 3D model and wall layouts.
   (sockets 300 mm, switches 1100 mm, lights and Wi-Fi at the ceiling).
 * An outlet or device **snaps to a wall** when you drag it (or place it) close to a wall: it lands flush on the face of the wall, on the side it came from. Hold `Alt` to move it freely.
 * A **dimension to a wall**: select an outlet and press *Add a dimension to a wall* under *Distances to walls* in its properties, then click a wall. The distance from the wall face is kept: move the wall and the device moves with it, drag the device and it slides along the wall, or type another distance (mm) in the list. The dimension is drawn on the plan in violet.
+* **Stairs** (the stairs button in the toolbar, or *Stairs* in the list on the left): click the plan to place a **straight** or a **spiral** stair that leads up from this floor to the next one (the plan with the next higher *floor above ground*). Select it to change its kind, size (width and length, or radius), the direction it climbs or where the spiral starts and which way it turns, and the number of steps (by default one step per 175 mm of rise). A straight stair makes a **rectangular opening** in the floor above, a spiral stair a **round opening**; the floor above shows it dashed in amber, the 3D view cuts it out of the floor and the ceiling and draws the steps (and the pole of a spiral). Drag a stair to move it, `Delete` removes it.
 * A panel on the plan has a **layer**, a **height** (bottom of the enclosure above that layer) and a **turn** for the 3D view.
 
 ### 3D
@@ -245,7 +246,7 @@ The **2D / 3D** switch in the toolbar shows the current workspace in 3D. Drag to
 * **Cables in 3D** follow the walls: from an outlet the cable climbs the wall to its run (the height of its layer, or the height of
   its outlets), stays on the wall face, goes **over, under or beside doors and windows** with the fewest bends, and ends at the top of
   the panel. Where it goes from one wall to another it goes through the wall. *In 3D: ... m* in the cable's properties is its length
-  that way. The cables you draw in 2D are unchanged; the 3D route follows their path.
+  that way. The cables you draw in 2D are unchanged; the 3D route follows their path. A cable **never goes through a wall inside a door, window or opening** (it runs on along the wall to the nearest place beside it and goes through there), and a cable on the floor or the ceiling **goes round the openings of stairs**, so it does not run under a door or through a stair hole.
 * **Walk** puts you at eye height (1.6 m) in the biggest room: `W A S D` or the arrow keys, `Shift` to run, drag to look, `Esc` to
   leave. Walls stop you; doors and openings let you through, windows do not.
 

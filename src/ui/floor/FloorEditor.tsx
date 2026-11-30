@@ -8,6 +8,8 @@ import { useStore } from '../../store/store';
 import { addDimension, dimensionLine, snapToWalls } from '../../model/dimensions';
 import { addOpening, addWall, mmToPx, moveOpening, moveWallEnd, moveWalls, OPENING_PRESETS, removeOpenings, removeWalls, snapPoint, nearestWall, wallsOf, openingsOf } from '../../model/walls';
 import { WallsLayer } from './WallsLayer';
+import { StairsLayer } from './StairsLayer';
+import { addStair, removeStairs } from '../../model/stairs';
 import { Icon, iconPath } from '../Icon';
 import { copySelectedOutlets, pasteOutlets } from './floorClipboard';
 import { activePlan, objVisibility, circuitVisibility, imageVisibility, markerVisibility, NONE, pointVisibility, selectedIds, shapeVisibility, useFloorUI, type FloorViewport } from './floorState';
@@ -30,7 +32,9 @@ type Drag =
   // walls: moved as a whole, one end moved, and an opening slid along its wall
   | { type: 'wallmove'; ids: string[]; from: Map<string, { x1: number; y1: number; x2: number; y2: number }>; sx: number; sy: number; started: boolean }
   | { type: 'wallend'; id: string; end: 1 | 2; sx: number; sy: number; started: boolean }
-  | { type: 'openmove'; id: string; sx: number; sy: number; started: boolean };
+  | { type: 'openmove'; id: string; sx: number; sy: number; started: boolean }
+  // a stair moved
+  | { type: 'stairmove'; id: string; ox: number; oy: number; sx: number; sy: number; started: boolean };
 
 function hitOf(target: EventTarget | null): { kind: string; id: string } | null {
   const v = (target as Element | null)?.closest?.('[data-hit]')?.getAttribute('data-hit');
@@ -379,6 +383,7 @@ export function FloorEditor() {
       else if (s.kind === 'circuit') removeFloorCircuit(p, s.id!);
       else if (s.kind === 'wall') removeWalls(p, ids);
       else if (s.kind === 'opening') removeOpenings(p, ids);
+      else if (s.kind === 'stair') removeStairs(p, ids);
     });
     useFloorUI.getState().select(NONE);
     useFloorUI.getState().setCircuit(null);
@@ -471,6 +476,14 @@ export function FloorEditor() {
         return;
       }
     }
+    if (!panning && u.tool === 'select' && hit?.kind === 'st') {
+      const st = (plan.stairs ?? []).find((x) => x.id === hit.id);
+      if (st) {
+        useFloorUI.getState().select({ kind: 'stair', id: st.id, ids: [st.id] });
+        dragRef.current = { type: 'stairmove', id: st.id, ox: st.x, oy: st.y, sx: e.clientX, sy: e.clientY, started: false };
+        return;
+      }
+    }
     if (!panning && u.tool === 'select' && hit?.kind === 'o') {
       useFloorUI.getState().select({ kind: 'opening', id: hit.id, ids: [hit.id] });
       dragRef.current = { type: 'openmove', id: hit.id, sx: e.clientX, sy: e.clientY, started: false };
@@ -556,7 +569,7 @@ export function FloorEditor() {
     }
     const u = uiRef.current;
     pointerAt.current = toPlan(e.clientX, e.clientY);
-    if (u.tool === 'circuit' || u.tool === 'scale' || u.tool === 'wall' || u.tool === 'door' || u.tool === 'window') setCursor(pointerAt.current);
+    if (u.tool === 'circuit' || u.tool === 'scale' || u.tool === 'wall' || u.tool === 'door' || u.tool === 'window' || u.tool === 'stair') setCursor(pointerAt.current);
     const d = dragRef.current;
     if (!d) return;
     if (d.type === 'shapemove') {
@@ -575,6 +588,22 @@ export function FloorEditor() {
             q.x = Math.round(s.x + dx / z);
             q.y = Math.round(s.y + dy / z);
           }
+        }
+      }, false);
+      return;
+    }
+    if (d.type === 'stairmove') {
+      if (!d.started) {
+        if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < CLICK_SLOP) return;
+        d.started = true;
+        useStore.getState().checkpoint();
+      }
+      const z = vpRef.current.z;
+      edit((p) => {
+        const q = (p.stairs ?? []).find((x) => x.id === d.id);
+        if (q) {
+          q.x = Math.round(d.ox + (e.clientX - d.sx) / z);
+          q.y = Math.round(d.oy + (e.clientY - d.sy) / z);
         }
       }, false);
       return;
@@ -691,7 +720,7 @@ export function FloorEditor() {
     const down = downAt.current;
     dragRef.current = null;
     downAt.current = null;
-    if (d?.type === 'shapemove' || d?.type === 'wallmove' || d?.type === 'wallend' || d?.type === 'openmove') return;
+    if (d?.type === 'shapemove' || d?.type === 'wallmove' || d?.type === 'wallend' || d?.type === 'openmove' || d?.type === 'stairmove') return;
     if (d?.type === 'shaperesize') {
       // a new shape that was only clicked gets the usual size; the others are turned the right way round
       edit((p) => {
@@ -732,7 +761,16 @@ export function FloorEditor() {
       if (hit?.kind === 'c') u.select({ kind: 'circuit', id: hit.id });
       else if (hit?.kind === 'p') u.select({ kind: 'point', id: hit.id, ids: [hit.id] });
       else if (hit?.kind === 'm') u.select({ kind: 'marker', id: hit.id });
+      else if (hit?.kind === 'st') u.select({ kind: 'stair', id: hit.id, ids: [hit.id] });
       else u.select(NONE);
+    } else if (u.tool === 'stair') {
+      let id = '';
+      const kind = u.stairKind;
+      edit((pl) => {
+        id = addStair(pl, kind, { x: Math.round(at.x), y: Math.round(at.y) }).id;
+      });
+      u.select({ kind: 'stair', id, ids: [id] });
+      u.setTool('select');
     } else if (u.tool === 'wall') {
       const z = vpRef.current.z;
       const q = snapPoint(p, at, { tolerance: 10 / z, from: u.wallDraft ?? undefined });
@@ -945,6 +983,8 @@ export function FloorEditor() {
               ghost={ghostOpening}
             />
           )}
+          {/* stairs, and the openings of the stairs of the floor below */}
+          <StairsLayer plan={plan} plans={project.floorPlans} k={k} selected={sel.kind === 'stair' ? sel.id : null} />
           {/* dimensions from devices to walls */}
           {(plan.dimensions ?? []).map((d) => {
             const l = dimensionLine(plan, d);
@@ -1129,6 +1169,7 @@ export function FloorEditor() {
       {ui.tool === 'wall' && <div className="floor-hint">{ui.wallDraft ? 'Click to add the next wall; click the last point again, press Enter or Esc to finish.' : 'Click where the wall starts. Walls snap to each other and to straight lines.'}</div>}
       {(ui.tool === 'door' || ui.tool === 'window') && <div className="floor-hint">Click on a wall to place it. Size and height are set in the properties.</div>}
       {ui.tool === 'panel' && <div className="floor-hint">Click the plan to place the panel.</div>}
+      {ui.tool === 'stair' && <div className="floor-hint">Click the plan to place the {ui.stairKind} stair. It leads up to the next floor; set its size and direction in the properties.</div>}
       {ui.tool === 'scale' && <div className="floor-hint">{ui.scaleDraft?.b ? 'Enter the real distance in the properties panel.' : ui.scaleDraft ? 'Click the other end of something you know the length of.' : 'Click one end of something you know the length of (a wall, a door).'}</div>}
       <span className="floor-zoom" aria-hidden>
         {Math.round(vp.z * 100)}%

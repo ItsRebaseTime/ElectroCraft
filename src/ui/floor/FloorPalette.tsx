@@ -29,6 +29,7 @@ export function FloorTools({ className = 'tool' }: { className?: string }) {
       {btn('wall', 'wall', 'Draw walls (for the 3D view)')}
       {btn('door', 'door', 'Place a door on a wall')}
       {btn('window', 'window', 'Place a window on a wall')}
+      {btn('stair', 'stairs', 'Place a stair that leads up to the next floor')}
       {btn('circuit', 'cable', 'Connect outlets with a cable and bring it to a panel')}
       {btn('panel', 'placePanel', 'Place a panel')}
       {btn('scale', 'ruler', 'Set the scale of the plan')}
@@ -251,6 +252,33 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
                 Make walls from {ui.selection.kind === 'shape' ? 'the selected shapes' : 'all lines and rectangles'}
               </button>
               <p className="meta">Walls show in the 3D view with their height and thickness; doors and windows are cut into them.</p>
+            </div>
+
+            <div className="group">
+              <div className="group-head static">
+                <Icon name="stairs" size={16} /> Stairs <span className="meta count">{(plan.stairs?.length ?? 0) || ''}</span>
+              </div>
+              {(['straight', 'spiral'] as const).map((k) => (
+                <div key={k} className="kind-row">
+                  <button
+                    className={`entry kind ${ui.tool === 'stair' && ui.stairKind === k ? 'sel' : ''}`}
+                    onClick={() => {
+                      ui.setStairKind(k);
+                      onPicked?.();
+                    }}
+                  >
+                    <span className="kind-glyph shape" aria-hidden>
+                      <Icon name="stairs" size={20} />
+                    </span>
+                    <span className="entry-text">
+                      <span className="entry-name">{k === 'straight' ? 'Straight stair' : 'Spiral stair'}</span>
+                      <span className="entry-sub">{k === 'straight' ? 'Rectangular opening in the floor above' : 'Round opening in the floor above'}</span>
+                    </span>
+                    <Icon name="plus" size={16} />
+                  </button>
+                </div>
+              ))}
+              <p className="meta">A stair leads from this floor up to the next one. Cables keep out of its opening.</p>
             </div>
 
             <div className="group">

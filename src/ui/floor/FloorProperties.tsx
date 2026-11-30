@@ -14,6 +14,7 @@ import { copySelectedOutlets, pasteOutlets } from './floorClipboard';
 import { HiddenObjects, VisSeg } from './FloorVisibility';
 import { circuitMetres3D, pointHeightMm } from '../../model/route3d';
 import { OpeningProps, WallPlanSettings, WallProps } from './WallProps';
+import { StairProps } from './StairProps';
 
 const edit = (planId: string, fn: (p: FloorPlan, d: Project) => void) =>
   useStore.getState().mutate((d) => {
@@ -770,6 +771,7 @@ export function FloorProperties() {
   if (s.kind === 'circuit' && s.id && plan.circuits.some((c) => c.id === s.id)) return <CircuitProps plan={plan} circuitId={s.id} />;
   if (s.kind === 'marker' && s.id && plan.panels.some((m) => m.id === s.id)) return <MarkerProps plan={plan} markerId={s.id} />;
   if (s.kind === 'wall' && selectedIds(s).some((id) => (plan.walls ?? []).some((w) => w.id === id))) return <WallProps plan={plan} ids={selectedIds(s)} />;
+  if (s.kind === 'stair' && s.id && (plan.stairs ?? []).some((q) => q.id === s.id)) return <StairProps plan={plan} id={s.id} />;
   if (s.kind === 'opening' && s.id && (plan.openings ?? []).some((o) => o.id === s.id)) return <OpeningProps plan={plan} id={s.id} />;
   return <PlanProps plan={plan} />;
 }

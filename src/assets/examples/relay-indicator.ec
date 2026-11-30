@@ -5,7 +5,7 @@
   "author": "",
   "revision": "A",
   "created": "2026-11-19T17:12:03.951Z",
-  "modified": "2026-11-19T17:12:03.951Z",
+  "modified": "2026-11-30T17:56:15.504Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -94,7 +94,8 @@
             "kind": "lamp",
             "phases": 1,
             "P": 100,
-            "cosphi": 1
+            "cosphi": 1,
+            "U": 0
           },
           "on": true,
           "description": "Lamp",
@@ -188,7 +189,9 @@
           "section": 2.5
         }
       ],
-      "notes": ""
+      "notes": "",
+      "region": "eu",
+      "usPhases": 2
     },
     {
       "id": "p7serqwy",
@@ -264,7 +267,8 @@
             "kind": "lamp",
             "phases": 1,
             "P": 100,
-            "cosphi": 1
+            "cosphi": 1,
+            "U": 0
           },
           "on": true,
           "description": "Lamp",
@@ -358,7 +362,9 @@
           "section": 2.5
         }
       ],
-      "notes": ""
+      "notes": "",
+      "region": "eu",
+      "usPhases": 2
     }
   ],
   "modules": [
@@ -378,57 +384,25 @@
             "key": "In",
             "label": "Rated current",
             "type": "number",
+            "default": 10,
             "unit": "A",
             "min": 0,
             "max": 1000,
             "step": 1,
-            "default": 10,
             "group": "rating"
           },
           {
             "key": "Un",
             "label": "Rated voltage",
             "type": "number",
+            "default": 230,
             "unit": "V",
             "min": 0,
             "max": 1500,
             "step": 1,
-            "default": 230,
             "group": "rating"
           }
         ],
-        "stateful": false,
-        "tripsOnOverload": false,
-        "summary": "{In}A",
-        "module": {
-          "groups": [],
-          "switches": [
-            {
-              "id": "kcont",
-              "name": "K",
-              "no": [
-                "T0_1",
-                "B0_1"
-              ],
-              "nc": [
-                "T0_1",
-                "B0_2"
-              ]
-            }
-          ],
-          "inputs": [
-            {
-              "id": "kcoil",
-              "name": "COIL",
-              "terminal": "T0_0",
-              "ref": "B0_0",
-              "mode": "momentary",
-              "targets": [
-                "kcont"
-              ]
-            }
-          ]
-        },
         "art": {
           "tile": {
             "w": 36,
@@ -439,66 +413,6 @@
               "w": 36,
               "h": 90,
               "d": 65,
-              "front": {
-                "points": [
-                  {
-                    "x": 1.6,
-                    "y": 0
-                  },
-                  {
-                    "x": 34.4,
-                    "y": 0,
-                    "arc": -1
-                  },
-                  {
-                    "x": 36,
-                    "y": 1.6
-                  },
-                  {
-                    "x": 36,
-                    "y": 88.4,
-                    "arc": -1
-                  },
-                  {
-                    "x": 34.4,
-                    "y": 90
-                  },
-                  {
-                    "x": 1.6,
-                    "y": 90,
-                    "arc": -1
-                  },
-                  {
-                    "x": 0,
-                    "y": 88.4
-                  },
-                  {
-                    "x": 0,
-                    "y": 1.6,
-                    "arc": -1
-                  }
-                ]
-              },
-              "top": {
-                "points": [
-                  {
-                    "x": 0,
-                    "y": 0
-                  },
-                  {
-                    "x": 36,
-                    "y": 0
-                  },
-                  {
-                    "x": 36,
-                    "y": 65
-                  },
-                  {
-                    "x": 0,
-                    "y": 65
-                  }
-                ]
-              },
               "left": {
                 "points": [
                   {
@@ -558,6 +472,66 @@
                   {
                     "x": 0,
                     "y": 27.5
+                  }
+                ]
+              },
+              "top": {
+                "points": [
+                  {
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "x": 36,
+                    "y": 0
+                  },
+                  {
+                    "x": 36,
+                    "y": 65
+                  },
+                  {
+                    "x": 0,
+                    "y": 65
+                  }
+                ]
+              },
+              "front": {
+                "points": [
+                  {
+                    "x": 1.6,
+                    "y": 0
+                  },
+                  {
+                    "x": 34.4,
+                    "y": 0,
+                    "arc": -1
+                  },
+                  {
+                    "x": 36,
+                    "y": 1.6
+                  },
+                  {
+                    "x": 36,
+                    "y": 88.4,
+                    "arc": -1
+                  },
+                  {
+                    "x": 34.4,
+                    "y": 90
+                  },
+                  {
+                    "x": 1.6,
+                    "y": 90,
+                    "arc": -1
+                  },
+                  {
+                    "x": 0,
+                    "y": 88.4
+                  },
+                  {
+                    "x": 0,
+                    "y": 1.6,
+                    "arc": -1
                   }
                 ]
               }
@@ -592,7 +566,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "s2",
@@ -617,7 +593,9 @@
                   "show": "!in-kcoil",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "s3",
@@ -642,7 +620,9 @@
                   "show": "in-kcoil",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "s4",
@@ -668,6 +648,8 @@
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
                   "anim": "",
+                  "animX": 0,
+                  "animY": 0,
                   "terminal": {
                     "name": "T0_0",
                     "dir": "up",
@@ -698,7 +680,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "s6",
@@ -724,6 +708,8 @@
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
                   "anim": "",
+                  "animX": 0,
+                  "animY": 0,
                   "terminal": {
                     "name": "T0_1",
                     "dir": "up",
@@ -754,7 +740,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "s8",
@@ -780,6 +768,8 @@
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
                   "anim": "",
+                  "animX": 0,
+                  "animY": 0,
                   "terminal": {
                     "name": "B0_0",
                     "dir": "down",
@@ -810,7 +800,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "s10",
@@ -836,6 +828,8 @@
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
                   "anim": "",
+                  "animX": 0,
+                  "animY": 0,
                   "terminal": {
                     "name": "B0_1",
                     "dir": "down",
@@ -866,7 +860,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "s12",
@@ -892,6 +888,8 @@
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
                   "anim": "",
+                  "animX": 0,
+                  "animY": 0,
                   "terminal": {
                     "name": "B0_2",
                     "dir": "down",
@@ -922,7 +920,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 }
               ]
             },
@@ -954,7 +954,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "t2",
@@ -979,7 +981,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "t3",
@@ -1004,7 +1008,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "t4",
@@ -1029,7 +1035,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 }
               ]
             },
@@ -1061,7 +1069,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "t6",
@@ -1086,7 +1096,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "t7",
@@ -1111,7 +1123,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 }
               ]
             },
@@ -1143,7 +1157,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "rt6",
@@ -1168,7 +1184,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "rt7",
@@ -1193,7 +1211,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 }
               ]
             },
@@ -1225,7 +1245,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "t9",
@@ -1250,7 +1272,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 }
               ]
             },
@@ -1282,7 +1306,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "t11",
@@ -1307,11 +1333,43 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 }
               ]
             }
           }
+        },
+        "summary": "{In}A",
+        "module": {
+          "groups": [],
+          "switches": [
+            {
+              "id": "kcont",
+              "name": "K",
+              "no": [
+                "T0_1",
+                "B0_1"
+              ],
+              "nc": [
+                "T0_1",
+                "B0_2"
+              ]
+            }
+          ],
+          "inputs": [
+            {
+              "id": "kcoil",
+              "name": "COIL",
+              "terminal": "T0_0",
+              "ref": "B0_0",
+              "mode": "momentary",
+              "targets": [
+                "kcont"
+              ]
+            }
+          ]
         }
       }
     },
@@ -1331,54 +1389,25 @@
             "key": "In",
             "label": "Rated current",
             "type": "number",
+            "default": 10,
             "unit": "A",
             "min": 0,
             "max": 1000,
             "step": 1,
-            "default": 10,
             "group": "rating"
           },
           {
             "key": "Un",
             "label": "Rated voltage",
             "type": "number",
+            "default": 230,
             "unit": "V",
             "min": 0,
             "max": 1500,
             "step": 1,
-            "default": 230,
             "group": "rating"
           }
         ],
-        "stateful": false,
-        "tripsOnOverload": false,
-        "summary": "{In}A",
-        "module": {
-          "groups": [],
-          "switches": [
-            {
-              "id": "kimp",
-              "name": "K",
-              "no": [
-                "T0_1",
-                "B0_1"
-              ],
-              "nc": []
-            }
-          ],
-          "inputs": [
-            {
-              "id": "kcoil",
-              "name": "PULSE",
-              "terminal": "T0_0",
-              "ref": "B0_0",
-              "mode": "toggle",
-              "targets": [
-                "kimp"
-              ]
-            }
-          ]
-        },
         "art": {
           "tile": {
             "w": 36,
@@ -1389,66 +1418,6 @@
               "w": 36,
               "h": 90,
               "d": 65,
-              "front": {
-                "points": [
-                  {
-                    "x": 1.6,
-                    "y": 0
-                  },
-                  {
-                    "x": 34.4,
-                    "y": 0,
-                    "arc": -1
-                  },
-                  {
-                    "x": 36,
-                    "y": 1.6
-                  },
-                  {
-                    "x": 36,
-                    "y": 88.4,
-                    "arc": -1
-                  },
-                  {
-                    "x": 34.4,
-                    "y": 90
-                  },
-                  {
-                    "x": 1.6,
-                    "y": 90,
-                    "arc": -1
-                  },
-                  {
-                    "x": 0,
-                    "y": 88.4
-                  },
-                  {
-                    "x": 0,
-                    "y": 1.6,
-                    "arc": -1
-                  }
-                ]
-              },
-              "top": {
-                "points": [
-                  {
-                    "x": 0,
-                    "y": 0
-                  },
-                  {
-                    "x": 36,
-                    "y": 0
-                  },
-                  {
-                    "x": 36,
-                    "y": 65
-                  },
-                  {
-                    "x": 0,
-                    "y": 65
-                  }
-                ]
-              },
               "left": {
                 "points": [
                   {
@@ -1510,6 +1479,66 @@
                     "y": 27.5
                   }
                 ]
+              },
+              "top": {
+                "points": [
+                  {
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "x": 36,
+                    "y": 0
+                  },
+                  {
+                    "x": 36,
+                    "y": 65
+                  },
+                  {
+                    "x": 0,
+                    "y": 65
+                  }
+                ]
+              },
+              "front": {
+                "points": [
+                  {
+                    "x": 1.6,
+                    "y": 0
+                  },
+                  {
+                    "x": 34.4,
+                    "y": 0,
+                    "arc": -1
+                  },
+                  {
+                    "x": 36,
+                    "y": 1.6
+                  },
+                  {
+                    "x": 36,
+                    "y": 88.4,
+                    "arc": -1
+                  },
+                  {
+                    "x": 34.4,
+                    "y": 90
+                  },
+                  {
+                    "x": 1.6,
+                    "y": 90,
+                    "arc": -1
+                  },
+                  {
+                    "x": 0,
+                    "y": 88.4
+                  },
+                  {
+                    "x": 0,
+                    "y": 1.6,
+                    "arc": -1
+                  }
+                ]
               }
             }
           },
@@ -1542,7 +1571,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "s2",
@@ -1567,7 +1598,9 @@
                   "show": "sw-kimp",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "s3",
@@ -1592,7 +1625,9 @@
                   "show": "!sw-kimp",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "s4",
@@ -1618,6 +1653,8 @@
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
                   "anim": "",
+                  "animX": 0,
+                  "animY": 0,
                   "terminal": {
                     "name": "T0_0",
                     "dir": "up",
@@ -1648,7 +1685,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "s6",
@@ -1674,6 +1713,8 @@
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
                   "anim": "",
+                  "animX": 0,
+                  "animY": 0,
                   "terminal": {
                     "name": "T0_1",
                     "dir": "up",
@@ -1704,7 +1745,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "s8",
@@ -1730,6 +1773,8 @@
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
                   "anim": "",
+                  "animX": 0,
+                  "animY": 0,
                   "terminal": {
                     "name": "B0_0",
                     "dir": "down",
@@ -1760,7 +1805,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "s10",
@@ -1786,6 +1833,8 @@
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
                   "anim": "",
+                  "animX": 0,
+                  "animY": 0,
                   "terminal": {
                     "name": "B0_1",
                     "dir": "down",
@@ -1816,7 +1865,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 }
               ]
             },
@@ -1848,7 +1899,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "t2",
@@ -1873,7 +1926,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "t3",
@@ -1898,7 +1953,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "t4",
@@ -1923,7 +1980,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 }
               ]
             },
@@ -1955,7 +2014,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "t6",
@@ -1980,7 +2041,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "t7",
@@ -2005,7 +2068,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 }
               ]
             },
@@ -2037,7 +2102,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "rt6",
@@ -2062,7 +2129,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "rt7",
@@ -2087,7 +2156,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 }
               ]
             },
@@ -2119,7 +2190,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "t9",
@@ -2144,7 +2217,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 }
               ]
             },
@@ -2176,7 +2251,9 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 },
                 {
                   "id": "t11",
@@ -2201,13 +2278,44 @@
                   "show": "",
                   "activeWhen": "",
                   "activeFill": "#2e9e44",
-                  "anim": ""
+                  "anim": "",
+                  "animX": 0,
+                  "animY": 0
                 }
               ]
             }
           }
+        },
+        "summary": "{In}A",
+        "module": {
+          "groups": [],
+          "switches": [
+            {
+              "id": "kimp",
+              "name": "K",
+              "no": [
+                "T0_1",
+                "B0_1"
+              ],
+              "nc": []
+            }
+          ],
+          "inputs": [
+            {
+              "id": "kcoil",
+              "name": "PULSE",
+              "terminal": "T0_0",
+              "ref": "B0_0",
+              "mode": "toggle",
+              "targets": [
+                "kimp"
+              ]
+            }
+          ]
         }
       }
     }
-  ]
+  ],
+  "connectors": [],
+  "floorPlans": []
 }

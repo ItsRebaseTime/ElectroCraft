@@ -8,6 +8,7 @@ import { buildPanelScene } from './panelScene';
 import { DEFAULT_RENDER_OPTIONS } from '../model/types';
 import { circuitRoutes3D, faceFrame, nearestFace, pointHeightMm } from '../model/route3d';
 import type { FloorCircuit, FloorPlan, FloorPoint, Project } from '../model/types';
+import { inPolygon, slabOpenings, stairRise, stairSteps } from '../model/stairs';
 import { ceilingHeight, detectRooms, wallsOf } from '../model/walls';
 
 export type Vis = 'show' | 'fade' | 'hide';
@@ -102,8 +103,17 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
   if (o.floors || o.ceilings || o.roomLabels) {
     for (const r of rooms) {
       const pts = r.polygon.map((p) => toWorld(plan, p));
-      const shape = new THREE.Shape(pts.map((p) => new THREE.Vector2(p.x, -p.z)));
-      const flat = new THREE.ShapeGeometry(shape);
+      // the floor and the ceiling have holes where stairs go through them
+      const holesIn = (through: 'floor' | 'ceiling') =>
+        slabOpenings(o.plans, plan)
+          .filter((h) => h.through === through && inPolygon(pts, { x: h.outline.reduce((a, q) => a + q.x, 0) / h.outline.length, z: h.outline.reduce((a, q) => a + q.z, 0) / h.outline.length }))
+          .map((h) => new THREE.Path(h.outline.map((q) => new THREE.Vector2(q.x, -q.z))));
+      const slab = (through: 'floor' | 'ceiling') => {
+        const sh = new THREE.Shape(pts.map((p) => new THREE.Vector2(p.x, -p.z)));
+        sh.holes = holesIn(through);
+        return new THREE.ShapeGeometry(sh);
+      };
+      const flat = slab('floor');
       if (o.floors) {
         const f = new THREE.Mesh(flat, mat(0xd9d4c8, { side: THREE.DoubleSide }));
         f.rotation.x = -Math.PI / 2;
@@ -111,7 +121,7 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
         g.add(f);
       }
       if (o.ceilings && o.cutAt === null) {
-        const c = new THREE.Mesh(flat.clone(), mat(0xffffff, { side: THREE.DoubleSide, opacity: 0.22 }, false));
+        const c = new THREE.Mesh(slab('ceiling'), mat(0xffffff, { side: THREE.DoubleSide, opacity: 0.22 }, false));
         (c.material as THREE.MeshStandardMaterial).transparent = true;
         c.rotation.x = -Math.PI / 2;
         c.position.y = ceil + layerIndex(plan.layers.find((l) => l.id === 'ceiling')?.id) * o.spread;
@@ -125,6 +135,28 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
         g.add(s);
       }
     }
+  }
+
+  // stairs: steps from the floor up to the floor above
+  const rise = stairRise(o.plans, plan);
+  for (const st of plan.stairs ?? []) {
+    const sg = new THREE.Group();
+    const m = mat(0xb8a98f);
+    for (const step of stairSteps(plan, st, rise)) {
+      const shape = new THREE.Shape(step.poly.map((q) => new THREE.Vector2(q.x, -q.z)));
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: step.thick, bevelEnabled: false });
+      const mesh = new THREE.Mesh(geo, m);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.y = step.top - step.thick;
+      sg.add(mesh);
+    }
+    if (st.kind === 'spiral') {
+      const c = toWorld(plan, st);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(35, 35, rise, 12), mat(0x6b7280));
+      pole.position.set(c.x, rise / 2, c.z);
+      sg.add(pole);
+    }
+    g.add(sg);
   }
 
   // walls

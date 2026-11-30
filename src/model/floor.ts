@@ -1,6 +1,6 @@
 // Floor plans: outlets, cable circuits and the places of the panels. Pure helpers on the project data; the part that
 // creates the matching items in the panels is floorSync.ts.
-import type { FloorCircuit, FloorDimension, FloorLayer, FloorOpening, FloorRoomLabel, FloorWall, FloorShape, FloorShapeType, FloorMedium, FloorNode, FloorPanelMarker, FloorPlan, FloorPoint, Project, Vec } from './types';
+import type { FloorCircuit, FloorDimension, FloorStair, FloorLayer, FloorOpening, FloorRoomLabel, FloorWall, FloorShape, FloorShapeType, FloorMedium, FloorNode, FloorPanelMarker, FloorPlan, FloorPoint, Project, Vec } from './types';
 
 const rid = () => Math.random().toString(36).slice(2, 9);
 export const floorUid = (prefix: string) => prefix + rid();
@@ -720,6 +720,28 @@ function sanitizeDimensions(plan: FloorPlan, o: Partial<FloorPlan>) {
   if (out.length) plan.dimensions = out;
 }
 
+/** Stairs of a plan read from a file. */
+function sanitizeStairs(plan: FloorPlan, o: Partial<FloorPlan>) {
+  const out: FloorStair[] = [];
+  for (const q of (Array.isArray(o.stairs) ? o.stairs : []).slice(0, 200)) {
+    if (!q || typeof q !== 'object') continue;
+    const d = q as Partial<FloorStair>;
+    out.push({
+      id: typeof d.id === 'string' && d.id ? d.id.slice(0, 40) : floorUid('st'),
+      kind: d.kind === 'spiral' ? 'spiral' : 'straight',
+      x: finite(d.x, -COORD, COORD, 0),
+      y: finite(d.y, -COORD, COORD, 0),
+      widthMm: finite(d.widthMm, 400, 5000, 1000),
+      lengthMm: finite(d.lengthMm, 600, 12000, 3000),
+      radiusMm: finite(d.radiusMm, 500, 3000, 1000),
+      angle: finite(d.angle, -360, 360, 0),
+      turn: d.turn === 'cw' ? 'cw' : 'ccw',
+      ...(typeof d.steps === 'number' && Number.isFinite(d.steps) ? { steps: Math.round(finite(d.steps, 2, 60, 16)) } : {}),
+    });
+  }
+  if (out.length) plan.stairs = out;
+}
+
 export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
   if (!Array.isArray(raw)) return [];
   const ids = new Set<string>();
@@ -815,6 +837,7 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
     }
     sanitizeWalls(plan, o);
     sanitizeDimensions(plan, o);
+    sanitizeStairs(plan, o);
     const pointIds = new Set(plan.points.map((p) => p.id));
     const used = new Set<string>();
     for (const c of (Array.isArray(o.circuits) ? o.circuits : []).slice(0, 1000)) {

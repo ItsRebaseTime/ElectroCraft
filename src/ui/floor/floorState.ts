@@ -2,9 +2,9 @@ import { create } from 'zustand';
 import { circuitLayer, pointLayer, planOf, shapeLayer, type FloorClip } from '../../model/floor';
 import type { FloorCircuit, FloorPanelMarker, FloorPlan, FloorPoint, FloorShape, FloorShapeType, Project, Vec } from '../../model/types';
 
-export type FloorTool = 'select' | 'point' | 'shape' | 'circuit' | 'panel' | 'scale' | 'pan' | 'wall' | 'door' | 'window';
+export type FloorTool = 'select' | 'point' | 'shape' | 'circuit' | 'panel' | 'scale' | 'pan' | 'wall' | 'door' | 'window' | 'stair';
 export interface FloorSelection {
-  kind: 'point' | 'shape' | 'circuit' | 'marker' | 'wall' | 'opening' | null;
+  kind: 'point' | 'shape' | 'circuit' | 'marker' | 'wall' | 'opening' | 'stair' | null;
   id: string | null;
   /** Several outlets (or several shapes) selected at once (Ctrl+click, or a box for outlets); `id` is one of them. */
   ids?: string[];
@@ -51,6 +51,8 @@ interface FloorUI {
   wallDraft: Vec | null;
   /** The door / window preset (OPENING_PRESETS) the opening tools place. */
   openingPreset: string;
+  /** The kind of stair the stair tool places. */
+  stairKind: 'straight' | 'spiral';
   /** Two clicks of the scale tool, waiting for the real distance. */
   scaleDraft: { a: Vec; b?: Vec } | null;
   setView: (v: 'panel' | 'floor') => void;
@@ -76,6 +78,7 @@ interface FloorUI {
   setDimFor: (id: string | null) => void;
   setWallDraft: (p: Vec | null) => void;
   setOpeningPreset: (id: string, kind: 'door' | 'window') => void;
+  setStairKind: (k: 'straight' | 'spiral') => void;
 }
 
 export const NONE: FloorSelection = { kind: null, id: null };
@@ -100,6 +103,7 @@ export const useFloorUI = create<FloorUI>((set) => ({
   scaleDraft: null,
   wallDraft: null,
   openingPreset: 'door',
+  stairKind: 'straight',
   setView: (view) => set({ view }),
   setPlan: (planId) => set({ planId, selection: NONE, circuitId: null, scaleDraft: null }),
   setTool: (tool) => set({ tool, circuitId: null, scaleDraft: null, wallDraft: null }),
@@ -138,6 +142,7 @@ export const useFloorUI = create<FloorUI>((set) => ({
   setDimFor: (dimFor) => set({ dimFor }),
   setWallDraft: (wallDraft) => set({ wallDraft }),
   setOpeningPreset: (openingPreset, kind) => set({ openingPreset, tool: kind, circuitId: null, scaleDraft: null, wallDraft: null }),
+  setStairKind: (stairKind) => set({ stairKind, tool: 'stair', circuitId: null, scaleDraft: null, wallDraft: null }),
 }));
 
 /** The plan being edited: the chosen one, or the first. */

@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-19T19:59:58.713Z",
-  "modified": "2026-11-19T19:59:58.714Z",
+  "modified": "2026-11-30T17:56:15.500Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -54,9 +54,9 @@
           "y": 0,
           "poleConfig": "1P",
           "params": {
-            "count": 10,
             "role": "N",
-            "In": 100
+            "In": 100,
+            "count": 10
           },
           "on": true,
           "description": "Neutral bar",
@@ -74,9 +74,9 @@
           "y": 0,
           "poleConfig": "1P",
           "params": {
-            "count": 10,
             "role": "PE",
-            "In": 100
+            "In": 100,
+            "count": 10
           },
           "on": true,
           "description": "Earth bar",
@@ -94,9 +94,9 @@
           "y": 0,
           "poleConfig": "1P",
           "params": {
-            "count": 16,
             "role": "N",
-            "In": 100
+            "In": 100,
+            "count": 16
           },
           "on": true,
           "description": "Neutral bar",
@@ -114,9 +114,9 @@
           "y": 0,
           "poleConfig": "1P",
           "params": {
-            "count": 16,
             "role": "PE",
-            "In": 100
+            "In": 100,
+            "count": 16
           },
           "on": true,
           "description": "Earth bar",
@@ -266,7 +266,8 @@
             "kind": "lamp",
             "phases": 1,
             "P": 600,
-            "cosphi": 1
+            "cosphi": 1,
+            "U": 0
           },
           "on": true,
           "description": "Lighting",
@@ -283,7 +284,8 @@
             "kind": "socket",
             "phases": 1,
             "P": 2300,
-            "cosphi": 1
+            "cosphi": 1,
+            "U": 0
           },
           "on": true,
           "description": "Sockets",
@@ -300,7 +302,8 @@
             "kind": "heater",
             "phases": 1,
             "P": 3000,
-            "cosphi": 1
+            "cosphi": 1,
+            "U": 0
           },
           "on": true,
           "description": "Oven",
@@ -317,7 +320,8 @@
             "kind": "lamp",
             "phases": 1,
             "P": 300,
-            "cosphi": 1
+            "cosphi": 1,
+            "U": 0
           },
           "on": true,
           "description": "Garden lights",
@@ -664,6 +668,8 @@
         }
       ],
       "notes": "",
+      "region": "eu",
+      "usPhases": 2,
       "sections": [
         {
           "id": "main",
@@ -676,5 +682,7 @@
       ]
     }
   ],
-  "modules": []
+  "modules": [],
+  "connectors": [],
+  "floorPlans": []
 }

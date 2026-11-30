@@ -6,6 +6,7 @@ import { circuitLayer, circuitPaths, circuitPoints, circuitTopology, floorKind, 
 import { layerElevation, toWorld } from './floor3d';
 import { enclosureRect } from './geometry';
 import type { FloorCircuit, FloorPlan, FloorWall, Project, Vec } from './types';
+import { inPolygon, slabOpenings } from './stairs';
 import { ceilingHeight, openingsOf, wallLengthMm, wallsOf } from './walls';
 
 export interface Vec3 {
@@ -23,6 +24,9 @@ export const GRID = 100;
 /** Bend penalty in mm of cable: a bend is worth this much extra length. */
 export const BEND_COST = 150;
 
+/** What the router needs of a project: the panels, and the plans of the building when there are stair openings to keep out of. */
+export type RouteProject = Pick<Project, 'panels'> & Partial<Pick<Project, 'floorPlans'>>;
+
 const dist3 = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
 // ---------------------------------------------------------------- heights
@@ -37,7 +41,7 @@ export function pointHeightMm(plan: FloorPlan, p: { kind: string; layer?: string
 }
 
 /** Top of the enclosure of a panel marker above the floor (mm). */
-export function markerTopMm(plan: FloorPlan, project: Pick<Project, 'panels'>, markerId: string): number {
+export function markerTopMm(plan: FloorPlan, project: RouteProject, markerId: string): number {
   const mk = plan.panels.find((m) => m.id === markerId);
   const panel = mk && project.panels.find((p) => p.id === mk.panelId);
   if (!mk || !panel) return 1500;
@@ -247,17 +251,132 @@ interface Waypoint {
   face?: { face: Face; s: number };
 }
 
-const segCross = (a: Vec, b: Vec, c: Vec, d: Vec) => {
-  const o = (p: Vec, q: Vec, r: Vec) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
-  return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
-};
+type XZ = { x: number; z: number };
+
+/** Where the segment a-b meets the segment c-d: the fraction along each, or null. */
+function meet(a: XZ, b: XZ, c: XZ, d: XZ): { t: number; u: number } | null {
+  const rx = b.x - a.x;
+  const rz = b.z - a.z;
+  const sx = d.x - c.x;
+  const sz = d.z - c.z;
+  const den = rx * sz - rz * sx;
+  if (Math.abs(den) < 1e-9) return null;
+  const t = ((c.x - a.x) * sz - (c.z - a.z) * sx) / den;
+  const u = ((c.x - a.x) * rz - (c.z - a.z) * rx) / den;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? { t, u } : null;
+}
+
+/** Space kept beside a door, window or opening where a cable may not pass through the wall, and round a stair hole. */
+export const SPAN_MARGIN = 100;
+
+/** Spans along a wall (mm from its start) that a cable may not cross: the doors, windows and openings with a margin, merged. */
+export function blockedSpans(plan: FloorPlan, wall: FloorWall): [number, number][] {
+  const L = wallLengthMm(plan, wall);
+  const raw = openingsOf(plan)
+    .filter((o) => o.wallId === wall.id)
+    .map((o): [number, number] => [o.t * L - o.widthMm / 2 - SPAN_MARGIN, o.t * L + o.widthMm / 2 + SPAN_MARGIN])
+    .sort((x, y) => x[0] - y[0]);
+  const out: [number, number][] = [];
+  for (const r of raw) {
+    const last = out[out.length - 1];
+    if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]);
+    else out.push([...r]);
+  }
+  return out;
+}
+
+/**
+ * The way from a to b over the floor or the ceiling (mm in the plan's world): the points after a up to b, and the walls it goes
+ * through. It does not go through a wall inside the span of a door, window or opening (it turns to the nearest place beside it
+ * and goes through there), and it goes round the holes of stairs in the floor or the ceiling.
+ */
+export function detour(plan: FloorPlan, plans: FloorPlan[], a: XZ, b: XZ, ceiling: boolean, depth = 0): { pts: XZ[]; crossings: number } {
+  const len = Math.hypot(b.x - a.x, b.z - a.z);
+  if (depth > 6 || len < 1) return { pts: [b], crossings: 0 };
+  let crossings = 0;
+  // the first wall that is crossed inside a blocked span
+  let hit: { t: number; wall: FloorWall; s: number; spans: [number, number][] } | null = null;
+  for (const wall of wallsOf(plan)) {
+    const w1 = toWorld(plan, { x: wall.x1, y: wall.y1 });
+    const w2 = toWorld(plan, { x: wall.x2, y: wall.y2 });
+    const m = meet(a, b, w1, w2);
+    if (!m || m.t * len < 1 || (1 - m.t) * len < 1) continue;
+    const L = wallLengthMm(plan, wall);
+    const spans = blockedSpans(plan, wall);
+    const s = m.u * L;
+    if (spans.some(([lo, hi]) => s > lo && s < hi)) {
+      if (!hit || m.t < hit.t) hit = { t: m.t, wall, s, spans };
+    } else crossings++;
+  }
+  if (hit) {
+    const { wall, spans, s } = hit;
+    const w1 = toWorld(plan, { x: wall.x1, y: wall.y1 });
+    const w2 = toWorld(plan, { x: wall.x2, y: wall.y2 });
+    const L = wallLengthMm(plan, wall);
+    const span = spans.find(([lo, hi]) => s > lo && s < hi)!;
+    const cands = [span[0], span[1]].filter((c) => c >= 0 && c <= L);
+    // nowhere beside the span: the wall is all door or window; go through its middle rather than fail
+    if (!cands.length) cands.push(s);
+    let best: XZ | null = null;
+    let bestLen = Infinity;
+    for (const c of cands) {
+      const p = { x: w1.x + ((w2.x - w1.x) * c) / L, z: w1.z + ((w2.z - w1.z) * c) / L };
+      const l = Math.hypot(p.x - a.x, p.z - a.z) + Math.hypot(b.x - p.x, b.z - p.z);
+      if (l < bestLen) [best, bestLen] = [p, l];
+    }
+    const p = best!;
+    const d1 = detour(plan, plans, a, p, ceiling, depth + 1);
+    const d2 = detour(plan, plans, p, b, ceiling, depth + 1);
+    return { pts: [...d1.pts, ...d2.pts], crossings: d1.crossings + d2.crossings + 1 };
+  }
+  // stair holes
+  const holes = slabOpenings(plans, plan)
+    .filter((o) => (ceiling ? o.through === 'ceiling' : true))
+    .map((o) => o.outline)
+    .filter((poly) => !inPolygon(poly, a) && !inPolygon(poly, b));
+  const crosses = (poly: XZ[], p: XZ, q: XZ) => poly.some((v, i) => meet(p, q, v, poly[(i + 1) % poly.length]) !== null);
+  for (const poly of holes) {
+    if (!crosses(poly, a, b)) continue;
+    const cx = poly.reduce((acc, v) => acc + v.x, 0) / poly.length;
+    const cz = poly.reduce((acc, v) => acc + v.z, 0) / poly.length;
+    const out = poly.map((v) => {
+      const l = Math.hypot(v.x - cx, v.z - cz) || 1;
+      return { x: v.x + ((v.x - cx) / l) * SPAN_MARGIN * 1.5, z: v.z + ((v.z - cz) / l) * SPAN_MARGIN * 1.5 };
+    });
+    const dd = (p: XZ, q: XZ) => Math.hypot(p.x - q.x, p.z - q.z);
+    let best: XZ[] | null = null;
+    let bestLen = Infinity;
+    for (const v1 of out) {
+      if (!crosses(poly, a, v1) && !crosses(poly, v1, b) && dd(a, v1) + dd(v1, b) < bestLen) [best, bestLen] = [[v1], dd(a, v1) + dd(v1, b)];
+      if (crosses(poly, a, v1)) continue;
+      for (const v2 of out) {
+        if (v2 === v1 || crosses(poly, v1, v2) || crosses(poly, v2, b)) continue;
+        const l = dd(a, v1) + dd(v1, v2) + dd(v2, b);
+        if (l < bestLen) [best, bestLen] = [[v1, v2], l];
+      }
+    }
+    if (best) {
+      const chain = [a, ...best, b];
+      const pts: XZ[] = [];
+      let n = 0;
+      for (let i = 1; i < chain.length; i++) {
+        const d = detour(plan, plans, chain[i - 1], chain[i], ceiling, depth + 1);
+        pts.push(...d.pts);
+        n += d.crossings;
+      }
+      return { pts, crossings: n };
+    }
+  }
+  return { pts: [b], crossings };
+}
 
 /**
  * One cable along a drawn path (the polyline of the 2D plan, in pixels). Outlets on the path (within 1.5 px) get a drop to their
  * height, a panel at its end gets a rise to the top of its enclosure; the run itself is at `trunkY`.
  */
-export function routeCable3D(plan: FloorPlan, project: Pick<Project, 'panels'>, path: Vec[], opts: { trunkY: number; faceTol?: number }): CableRoute3D {
+export function routeCable3D(plan: FloorPlan, project: RouteProject, path: Vec[], opts: { trunkY: number; faceTol?: number }): CableRoute3D {
   const tol = opts.faceTol ?? 250;
+  const plans = project.floorPlans ?? [plan];
   const ceil = ceilingHeight(plan);
   const trunk = Math.min(ceil, Math.max(0, opts.trunkY));
   // a cable never floats: away from a wall face it lies on the floor or on the ceiling, whichever its run is nearer to
@@ -290,11 +409,6 @@ export function routeCable3D(plan: FloorPlan, project: Pick<Project, 'panels'>, 
     if (!l || dist3(l, p) > 0.5) pts.push(p);
   };
   let crossings = 0;
-  const horizontalCrossings = (a: Waypoint, b: Waypoint) => {
-    const pa = { x: pxFromMm(plan, a.x), y: pxFromMm(plan, a.z) };
-    const pb = { x: pxFromMm(plan, b.x), y: pxFromMm(plan, b.z) };
-    return wallsOf(plan).filter((w) => segCross(pa, pb, { x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 })).length;
-  };
   for (let i = 0; i < wps.length; i++) {
     const b = wps[i];
     const a = wps[i - 1];
@@ -326,8 +440,10 @@ export function routeCable3D(plan: FloorPlan, project: Pick<Project, 'panels'>, 
     }
     const hop: Waypoint = { x: b.x, z: b.z, y: ay, face: b.face ? { face: b.face.face, s: b.face.s } : undefined };
     if (Math.hypot(hop.x - a.x, hop.z - a.z) > 0.5) {
-      crossings += horizontalCrossings(a, hop);
-      add({ x: hop.x, y: hop.y, z: hop.z });
+      // keep out of the spans of doors, windows and openings in the walls, and out of the stair holes in the floor or ceiling
+      const d = detour(plan, plans, a, hop, ay > ceil / 2);
+      crossings += d.crossings;
+      for (const q of d.pts) add({ x: q.x, y: ay, z: q.z });
     }
     if (Math.abs(b.y - ay) > 0.5) {
       const f = b.face?.face;
@@ -341,7 +457,6 @@ export function routeCable3D(plan: FloorPlan, project: Pick<Project, 'panels'>, 
   return { pts, length, crossings };
 }
 
-const pxFromMm = (plan: Pick<FloorPlan, 'pxPerM'>, mm: number) => (mm / 1000) * (plan.pxPerM > 0 ? plan.pxPerM : 50);
 
 /** Height the run of a circuit follows: the height of its layer, else the average height of its outlets (so sockets run along their own height). */
 export function trunkHeight(plan: FloorPlan, c: FloorCircuit): number {
@@ -355,13 +470,13 @@ export function trunkHeight(plan: FloorPlan, c: FloorCircuit): number {
 }
 
 /** Every cable of a circuit in 3D. */
-export function circuitRoutes3D(plan: FloorPlan, project: Pick<Project, 'panels'>, c: FloorCircuit): CableRoute3D[] {
+export function circuitRoutes3D(plan: FloorPlan, project: RouteProject, c: FloorCircuit): CableRoute3D[] {
   const trunkY = trunkHeight(plan, c);
   return circuitPaths(plan, c).map((path) => routeCable3D(plan, project, path, { trunkY }));
 }
 
 /** Total length of the cable of a circuit in metres, following the walls in 3D (a data outlet with several ports has a cable for each). */
-export function circuitMetres3D(plan: FloorPlan, project: Pick<Project, 'panels'>, c: FloorCircuit): number {
+export function circuitMetres3D(plan: FloorPlan, project: RouteProject, c: FloorCircuit): number {
   const perPort = circuitTopology(c) === 'star' && !mediumInfo(c.medium).chainable;
   const pts = circuitPoints(plan, c);
   return circuitRoutes3D(plan, project, c).reduce((a, r, i) => a + r.length * (perPort && pts[i] ? pointCount(pts[i]) : 1), 0) / 1000;

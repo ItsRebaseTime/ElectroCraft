@@ -39,7 +39,8 @@ src/
     floorSync.ts  keeps the panels in step with the floor plans (a load or cable item per circuit)
     walls.ts      walls, doors and windows: drawing helpers, snapping, room detection (planar faces of the wall graph)
     floor3d.ts    what the 3D floor plan is made of: layer heights, wall pieces around openings, section cuts
-    route3d.ts    cables in 3D: climb the wall faces, go around doors and windows (grid search with a bend penalty)
+    stairs.ts     stairs between floors: openings (rectangle / circle), steps, the openings in the floor and ceiling of a plan
+    route3d.ts    cables in 3D (also `detour`: keeps out of door / window spans and stair holes): climb the wall faces, go around doors and windows (grid search with a bend penalty)
     wallLayout.ts the walls of a room unfolded into elevations (what is on each wall)
     walk.ts       where a person may walk: walls stop them, doors and openings let them through
     carve.ts      devices carved from the outlines of their sides (voxels, greedy quads, per-face texture coordinates)

@@ -5,7 +5,7 @@
   "author": "",
   "revision": "A",
   "created": "2026-11-21T08:46:45.073Z",
-  "modified": "2026-11-21T08:46:45.074Z",
+  "modified": "2026-11-30T17:56:15.506Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -193,10 +193,11 @@
           "y": 468,
           "poleConfig": "1P",
           "params": {
-            "cosphi": 1,
             "kind": "lamp",
             "phases": 1,
-            "P": 480
+            "P": 480,
+            "cosphi": 1,
+            "U": 0
           },
           "on": true,
           "description": "Bedroom lights",
@@ -210,10 +211,11 @@
           "y": 468,
           "poleConfig": "1P",
           "params": {
-            "cosphi": 1,
             "kind": "socket",
             "phases": 1,
-            "P": 1500
+            "P": 1500,
+            "cosphi": 1,
+            "U": 0
           },
           "on": true,
           "description": "Kitchen receptacles",
@@ -227,10 +229,11 @@
           "y": 468,
           "poleConfig": "1P",
           "params": {
-            "cosphi": 0.9,
             "kind": "motor",
             "phases": 2,
-            "P": 3500
+            "P": 3500,
+            "cosphi": 0.9,
+            "U": 0
           },
           "on": true,
           "description": "Air conditioner",
@@ -244,10 +247,11 @@
           "y": 468,
           "poleConfig": "1P",
           "params": {
-            "cosphi": 1,
             "kind": "heater",
             "phases": 2,
-            "P": 8000
+            "P": 8000,
+            "cosphi": 1,
+            "U": 0
           },
           "on": true,
           "description": "Range",
@@ -261,10 +265,11 @@
           "y": 468,
           "poleConfig": "1P",
           "params": {
-            "cosphi": 1,
             "kind": "heater",
             "phases": 2,
-            "P": 5000
+            "P": 5000,
+            "cosphi": 1,
+            "U": 0
           },
           "on": true,
           "description": "Dryer",
@@ -565,5 +570,6 @@
     }
   ],
   "modules": [],
+  "connectors": [],
   "floorPlans": []
 }

@@ -96,6 +96,8 @@ the walls **fanned out in a row like a box laid flat** (the ceiling and the floo
 
 ![A wall layout page: the four walls in a row with the ceiling above and the floor below, with dimension lines](docs/images/wall-layout.png)
 
+**Stairs** (straight or spiral) lead from one floor to the next: the floor above gets a rectangular or round opening, the 3D view draws the steps, and cables keep out of door and window spans and of the stair openings.
+
 Outlets and devices **snap to walls** when you drag them close, and a **dimension to a wall** keeps a device at a set distance from the
 wall face when the wall or the device moves.
 

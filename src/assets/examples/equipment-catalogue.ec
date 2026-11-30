@@ -5,7 +5,7 @@
   "author": "",
   "revision": "A",
   "created": "2026-11-18T20:40:21.485Z",
-  "modified": "2026-11-23T17:53:51.792Z",
+  "modified": "2026-11-30T17:56:15.472Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -2568,7 +2568,9 @@
         }
       ],
       "wires": [],
-      "notes": ""
+      "notes": "",
+      "region": "eu",
+      "usPhases": 2
     }
   ],
   "modules": [],

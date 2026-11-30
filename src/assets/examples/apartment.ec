@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-20T20:44:49.427Z",
-  "modified": "2026-11-23T20:59:08.997Z",
+  "modified": "2026-11-30T17:56:15.460Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -137,8 +137,8 @@
         {
           "id": "ir07rtgz",
           "defId": "load",
-          "x": 25,
-          "y": 650,
+          "x": 58,
+          "y": 580,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -159,8 +159,8 @@
         {
           "id": "i701e4lc",
           "defId": "load",
-          "x": 181,
-          "y": 650,
+          "x": 200,
+          "y": 580,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -181,8 +181,8 @@
         {
           "id": "in23a78d",
           "defId": "load",
-          "x": 25,
-          "y": 794,
+          "x": 58,
+          "y": 678,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -203,8 +203,8 @@
         {
           "id": "iy1rjmvy",
           "defId": "load",
-          "x": 181,
-          "y": 794,
+          "x": 200,
+          "y": 678,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -225,8 +225,8 @@
         {
           "id": "imqna7gz",
           "defId": "load",
-          "x": 25,
-          "y": 938,
+          "x": 58,
+          "y": 776,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -247,8 +247,8 @@
         {
           "id": "iqc2fr26",
           "defId": "load",
-          "x": 181,
-          "y": 938,
+          "x": 200,
+          "y": 776,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -269,8 +269,8 @@
         {
           "id": "iz410zoy",
           "defId": "load",
-          "x": 25,
-          "y": 1082,
+          "x": 58,
+          "y": 874,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -291,8 +291,8 @@
         {
           "id": "ijwi2gz3",
           "defId": "load",
-          "x": 181,
-          "y": 1082,
+          "x": 200,
+          "y": 874,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -313,8 +313,8 @@
         {
           "id": "iuyfd3gh",
           "defId": "load",
-          "x": 25,
-          "y": 1226,
+          "x": 58,
+          "y": 972,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -335,8 +335,8 @@
         {
           "id": "ioyqeofc",
           "defId": "load",
-          "x": 181,
-          "y": 1226,
+          "x": 200,
+          "y": 972,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -357,8 +357,8 @@
         {
           "id": "inzaf1zx",
           "defId": "load",
-          "x": 25,
-          "y": 1370,
+          "x": 58,
+          "y": 1070,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -379,8 +379,8 @@
         {
           "id": "iq3zcg85",
           "defId": "load",
-          "x": 181,
-          "y": 1370,
+          "x": 200,
+          "y": 1070,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -401,8 +401,8 @@
         {
           "id": "is5x8iyh",
           "defId": "load",
-          "x": 25,
-          "y": 1514,
+          "x": 58,
+          "y": 1168,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -423,8 +423,8 @@
         {
           "id": "i8fhbdw8",
           "defId": "load",
-          "x": 181,
-          "y": 1514,
+          "x": 200,
+          "y": 1168,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -1669,8 +1669,8 @@
         {
           "id": "ie8fmkq9",
           "defId": "floor_port",
-          "x": 21,
-          "y": 410,
+          "x": 9,
+          "y": 332,
           "poleConfig": "1P",
           "params": {
             "medium": "network"
@@ -1689,8 +1689,8 @@
         {
           "id": "ia408i4f",
           "defId": "floor_port",
-          "x": 73,
-          "y": 410,
+          "x": 67,
+          "y": 332,
           "poleConfig": "1P",
           "params": {
             "medium": "network"
@@ -1710,7 +1710,7 @@
           "id": "ircxwn4i",
           "defId": "floor_port",
           "x": 125,
-          "y": 410,
+          "y": 332,
           "poleConfig": "1P",
           "params": {
             "medium": "network"
@@ -1729,8 +1729,8 @@
         {
           "id": "iadh9hfp",
           "defId": "floor_port",
-          "x": 177,
-          "y": 410,
+          "x": 183,
+          "y": 332,
           "poleConfig": "1P",
           "params": {
             "medium": "network"
@@ -1749,8 +1749,8 @@
         {
           "id": "ilyexfuk",
           "defId": "floor_port",
-          "x": 229,
-          "y": 410,
+          "x": 241,
+          "y": 332,
           "poleConfig": "1P",
           "params": {
             "medium": "network"
@@ -1769,8 +1769,8 @@
         {
           "id": "i0eg9u4t",
           "defId": "floor_port",
-          "x": 21,
-          "y": 458,
+          "x": 9,
+          "y": 368,
           "poleConfig": "1P",
           "params": {
             "medium": "network"
@@ -1789,8 +1789,8 @@
         {
           "id": "iubkwwou",
           "defId": "floor_port",
-          "x": 73,
-          "y": 458,
+          "x": 67,
+          "y": 368,
           "poleConfig": "1P",
           "params": {
             "medium": "coax"
@@ -1810,7 +1810,7 @@
           "id": "i1ddmmgn",
           "defId": "floor_port",
           "x": 125,
-          "y": 458,
+          "y": 368,
           "poleConfig": "1P",
           "params": {
             "medium": "coax"
@@ -1829,8 +1829,8 @@
         {
           "id": "idhxzhou",
           "defId": "floor_port",
-          "x": 177,
-          "y": 458,
+          "x": 183,
+          "y": 368,
           "poleConfig": "1P",
           "params": {
             "medium": "fiber"
@@ -3053,6 +3053,7 @@
         "w": 1400,
         "h": 900
       },
+      "ceilingHeightMm": 2500,
       "walls": [
         {
           "id": "w1",
@@ -3339,8 +3340,7 @@
           "y": 650,
           "name": "Utility room"
         }
-      ],
-      "ceilingHeightMm": 2500
+      ]
     }
   ]
 }

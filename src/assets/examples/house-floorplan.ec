@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-20T19:53:06.769Z",
-  "modified": "2026-11-23T20:59:09.003Z",
+  "modified": "2026-11-30T17:56:15.498Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -137,8 +137,8 @@
         {
           "id": "i6397995",
           "defId": "load",
-          "x": 33,
-          "y": 650,
+          "x": 46,
+          "y": 568,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -159,8 +159,8 @@
         {
           "id": "i0gsnqxg",
           "defId": "load",
-          "x": 189,
-          "y": 650,
+          "x": 176,
+          "y": 568,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -181,8 +181,8 @@
         {
           "id": "is2cj2ea",
           "defId": "load",
-          "x": 33,
-          "y": 794,
+          "x": 46,
+          "y": 666,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -203,8 +203,8 @@
         {
           "id": "i19x39yr",
           "defId": "load",
-          "x": 189,
-          "y": 794,
+          "x": 176,
+          "y": 666,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -225,8 +225,8 @@
         {
           "id": "iijb5a3y",
           "defId": "load",
-          "x": 33,
-          "y": 938,
+          "x": 46,
+          "y": 764,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -338,6 +338,72 @@
           "model": "",
           "railId": "a3",
           "slot": 4
+        },
+        {
+          "id": "inthxmeu",
+          "defId": "load",
+          "x": 176,
+          "y": 764,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "lamp",
+            "phases": 1,
+            "P": 240,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "First floor lighting",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 4 outlets, about 29.4 m, First floor",
+          "link": {
+            "circuit": "ccvklmfu"
+          }
+        },
+        {
+          "id": "i3o5aodz",
+          "defId": "load",
+          "x": 46,
+          "y": 862,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "socket",
+            "phases": 1,
+            "P": 450,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Bedroom sockets",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 3 outlets, about 14.6 m, First floor",
+          "link": {
+            "circuit": "ciz25htd"
+          }
+        },
+        {
+          "id": "iwctvhs6",
+          "defId": "load",
+          "x": 176,
+          "y": 862,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "socket",
+            "phases": 1,
+            "P": 450,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Landing and bedroom 2 sockets",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 3 outlets, about 16.3 m, First floor",
+          "link": {
+            "circuit": "c45og7cm"
+          }
         }
       ],
       "wires": [
@@ -734,8 +800,8 @@
         {
           "id": "ivgnlyvk",
           "defId": "load",
-          "x": 33,
-          "y": 650,
+          "x": 52,
+          "y": 556,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -756,8 +822,8 @@
         {
           "id": "ib6lzx1a",
           "defId": "load",
-          "x": 189,
-          "y": 650,
+          "x": 170,
+          "y": 556,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -1125,8 +1191,8 @@
         {
           "id": "ihkknnxp",
           "defId": "floor_port",
-          "x": 13,
-          "y": 410,
+          "x": 19,
+          "y": 344,
           "poleConfig": "1P",
           "params": {
             "medium": "network"
@@ -1145,8 +1211,8 @@
         {
           "id": "iocirc3d",
           "defId": "floor_port",
-          "x": 65,
-          "y": 410,
+          "x": 81,
+          "y": 344,
           "poleConfig": "1P",
           "params": {
             "medium": "network"
@@ -1165,8 +1231,8 @@
         {
           "id": "iiqfqxal",
           "defId": "floor_port",
-          "x": 117,
-          "y": 410,
+          "x": 143,
+          "y": 344,
           "poleConfig": "1P",
           "params": {
             "medium": "network"
@@ -1185,8 +1251,8 @@
         {
           "id": "i877384z",
           "defId": "floor_port",
-          "x": 169,
-          "y": 410,
+          "x": 205,
+          "y": 344,
           "poleConfig": "1P",
           "params": {
             "medium": "network"
@@ -1205,8 +1271,8 @@
         {
           "id": "ioimukr0",
           "defId": "floor_port",
-          "x": 221,
-          "y": 410,
+          "x": 267,
+          "y": 344,
           "poleConfig": "1P",
           "params": {
             "medium": "network"
@@ -1225,8 +1291,8 @@
         {
           "id": "iumvb531",
           "defId": "floor_port",
-          "x": 273,
-          "y": 410,
+          "x": 19,
+          "y": 380,
           "poleConfig": "1P",
           "params": {
             "medium": "network"
@@ -1245,8 +1311,8 @@
         {
           "id": "ii8bag02",
           "defId": "floor_port",
-          "x": 13,
-          "y": 458,
+          "x": 81,
+          "y": 380,
           "poleConfig": "1P",
           "params": {
             "medium": "network"
@@ -1265,8 +1331,8 @@
         {
           "id": "iofa3v59",
           "defId": "floor_port",
-          "x": 65,
-          "y": 458,
+          "x": 143,
+          "y": 380,
           "poleConfig": "1P",
           "params": {
             "medium": "network"
@@ -1285,8 +1351,8 @@
         {
           "id": "i0vuiiqd",
           "defId": "floor_port",
-          "x": 117,
-          "y": 458,
+          "x": 205,
+          "y": 380,
           "poleConfig": "1P",
           "params": {
             "medium": "network"
@@ -1305,8 +1371,8 @@
         {
           "id": "ij431r4b",
           "defId": "floor_port",
-          "x": 169,
-          "y": 458,
+          "x": 267,
+          "y": 380,
           "poleConfig": "1P",
           "params": {
             "medium": "network"
@@ -1325,8 +1391,8 @@
         {
           "id": "ifefglqf",
           "defId": "floor_port",
-          "x": 221,
-          "y": 458,
+          "x": 19,
+          "y": 416,
           "poleConfig": "1P",
           "params": {
             "medium": "coax"
@@ -1345,8 +1411,8 @@
         {
           "id": "ichsmd3m",
           "defId": "floor_port",
-          "x": 273,
-          "y": 458,
+          "x": 81,
+          "y": 416,
           "poleConfig": "1P",
           "params": {
             "medium": "coax"
@@ -1365,8 +1431,8 @@
         {
           "id": "i8o4nt9f",
           "defId": "floor_port",
-          "x": 13,
-          "y": 506,
+          "x": 143,
+          "y": 416,
           "poleConfig": "1P",
           "params": {
             "medium": "coax"
@@ -1385,8 +1451,8 @@
         {
           "id": "ii6axl48",
           "defId": "floor_port",
-          "x": 65,
-          "y": 506,
+          "x": 205,
+          "y": 416,
           "poleConfig": "1P",
           "params": {
             "medium": "fiber"
@@ -1405,8 +1471,8 @@
         {
           "id": "isfz3ofo",
           "defId": "floor_port",
-          "x": 117,
-          "y": 506,
+          "x": 267,
+          "y": 416,
           "poleConfig": "1P",
           "params": {
             "medium": "fiber"
@@ -2270,6 +2336,7 @@
         "w": 1400,
         "h": 900
       },
+      "ceilingHeightMm": 2500,
       "walls": [
         {
           "id": "w1",
@@ -2540,7 +2607,373 @@
           "name": "Bedroom 2"
         }
       ],
-      "ceilingHeightMm": 2500
+      "elevationMm": 0,
+      "stairs": [
+        {
+          "id": "stmhkdrj",
+          "kind": "straight",
+          "x": 640,
+          "y": 690,
+          "widthMm": 1000,
+          "lengthMm": 3000,
+          "radiusMm": 1000,
+          "angle": 90,
+          "turn": "ccw"
+        }
+      ]
+    },
+    {
+      "id": "fimqoubp",
+      "name": "First floor",
+      "layers": [
+        {
+          "id": "floor",
+          "name": "Floor"
+        },
+        {
+          "id": "walls",
+          "name": "Walls"
+        },
+        {
+          "id": "ceiling",
+          "name": "Ceiling"
+        }
+      ],
+      "shapes": [],
+      "w": 1400,
+      "h": 900,
+      "pxPerM": 100,
+      "points": [
+        {
+          "id": "peg2xjqy",
+          "kind": "light",
+          "x": 300,
+          "y": 240,
+          "label": "L1",
+          "layer": "ceiling",
+          "watts": 60
+        },
+        {
+          "id": "p7qxcjgn",
+          "kind": "light",
+          "x": 950,
+          "y": 240,
+          "label": "L2",
+          "layer": "ceiling",
+          "watts": 60
+        },
+        {
+          "id": "paxc1n8p",
+          "kind": "light",
+          "x": 560,
+          "y": 640,
+          "label": "L3",
+          "layer": "ceiling",
+          "watts": 60
+        },
+        {
+          "id": "pb5c6wji",
+          "kind": "light",
+          "x": 1170,
+          "y": 640,
+          "label": "L4",
+          "layer": "ceiling",
+          "watts": 60
+        },
+        {
+          "id": "p5xwnd96",
+          "kind": "socket",
+          "x": 80,
+          "y": 300,
+          "label": "S1",
+          "layer": "walls",
+          "watts": 150
+        },
+        {
+          "id": "pp27q5uk",
+          "kind": "socket",
+          "x": 540,
+          "y": 300,
+          "label": "S2",
+          "layer": "walls",
+          "watts": 150
+        },
+        {
+          "id": "pvxisrnh",
+          "kind": "socket",
+          "x": 700,
+          "y": 70,
+          "label": "S3",
+          "layer": "walls",
+          "watts": 150
+        },
+        {
+          "id": "pvxcs97f",
+          "kind": "socket",
+          "x": 1320,
+          "y": 560,
+          "label": "S4",
+          "layer": "walls",
+          "watts": 150
+        },
+        {
+          "id": "pggqkhgt",
+          "kind": "socket",
+          "x": 1020,
+          "y": 700,
+          "label": "S5",
+          "layer": "walls",
+          "watts": 150
+        },
+        {
+          "id": "pssbvz9h",
+          "kind": "socket",
+          "x": 420,
+          "y": 840,
+          "label": "S6",
+          "layer": "walls",
+          "watts": 150
+        }
+      ],
+      "panels": [
+        {
+          "id": "m2cznm57",
+          "panelId": "pmhjjvxp",
+          "x": 470,
+          "y": 445
+        }
+      ],
+      "circuits": [
+        {
+          "id": "ccvklmfu",
+          "name": "First floor lighting",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "peg2xjqy"
+            },
+            {
+              "point": "p7qxcjgn"
+            },
+            {
+              "point": "paxc1n8p"
+            },
+            {
+              "point": "pb5c6wji"
+            }
+          ],
+          "layer": "ceiling",
+          "panel": "m2cznm57"
+        },
+        {
+          "id": "ciz25htd",
+          "name": "Bedroom sockets",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "p5xwnd96"
+            },
+            {
+              "point": "pp27q5uk"
+            },
+            {
+              "point": "pvxisrnh"
+            }
+          ],
+          "layer": "walls",
+          "panel": "m2cznm57"
+        },
+        {
+          "id": "c45og7cm",
+          "name": "Landing and bedroom 2 sockets",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "pvxcs97f"
+            },
+            {
+              "point": "pggqkhgt"
+            },
+            {
+              "point": "pssbvz9h"
+            }
+          ],
+          "layer": "walls",
+          "panel": "m2cznm57"
+        }
+      ],
+      "elevationMm": 2750,
+      "ceilingHeightMm": 2500,
+      "walls": [
+        {
+          "id": "wjp42v14",
+          "x1": 55,
+          "y1": 55,
+          "x2": 1345,
+          "y2": 55,
+          "thicknessMm": 150,
+          "heightMm": 2500
+        },
+        {
+          "id": "wisicd9o",
+          "x1": 1345,
+          "y1": 55,
+          "x2": 1345,
+          "y2": 845,
+          "thicknessMm": 150,
+          "heightMm": 2500
+        },
+        {
+          "id": "w70vtlaa",
+          "x1": 1345,
+          "y1": 845,
+          "x2": 55,
+          "y2": 845,
+          "thicknessMm": 150,
+          "heightMm": 2500
+        },
+        {
+          "id": "wm4k7qve",
+          "x1": 55,
+          "y1": 845,
+          "x2": 55,
+          "y2": 55,
+          "thicknessMm": 150,
+          "heightMm": 2500
+        },
+        {
+          "id": "wg82c5ft",
+          "x1": 55,
+          "y1": 430,
+          "x2": 1345,
+          "y2": 430,
+          "thicknessMm": 150,
+          "heightMm": 2500
+        },
+        {
+          "id": "waezev50",
+          "x1": 561,
+          "y1": 55,
+          "x2": 561,
+          "y2": 430,
+          "thicknessMm": 150,
+          "heightMm": 2500
+        },
+        {
+          "id": "w3yse68q",
+          "x1": 1000,
+          "y1": 430,
+          "x2": 1000,
+          "y2": 845,
+          "thicknessMm": 150,
+          "heightMm": 2500
+        }
+      ],
+      "openings": [
+        {
+          "id": "os9kqtbh",
+          "wallId": "wjp42v14",
+          "kind": "window",
+          "t": 0.18992248062015504,
+          "widthMm": 1200,
+          "heightMm": 1200,
+          "sillMm": 900
+        },
+        {
+          "id": "oqc2e01f",
+          "wallId": "wjp42v14",
+          "kind": "window",
+          "t": 0.6550387596899225,
+          "widthMm": 1200,
+          "heightMm": 1200,
+          "sillMm": 900
+        },
+        {
+          "id": "oj0jgwfr",
+          "wallId": "wisicd9o",
+          "kind": "window",
+          "t": 0.23417721518987342,
+          "widthMm": 1200,
+          "heightMm": 1200,
+          "sillMm": 900
+        },
+        {
+          "id": "om4qpmqs",
+          "wallId": "w70vtlaa",
+          "kind": "window",
+          "t": 0.13178294573643412,
+          "widthMm": 1200,
+          "heightMm": 1200,
+          "sillMm": 900
+        },
+        {
+          "id": "oc938s4h",
+          "wallId": "w70vtlaa",
+          "kind": "window",
+          "t": 0.810077519379845,
+          "widthMm": 1200,
+          "heightMm": 1200,
+          "sillMm": 900
+        },
+        {
+          "id": "ofpbwyul",
+          "wallId": "wm4k7qve",
+          "kind": "window",
+          "t": 0.25949367088607594,
+          "widthMm": 1200,
+          "heightMm": 1200,
+          "sillMm": 900
+        },
+        {
+          "id": "opysf164",
+          "wallId": "wg82c5ft",
+          "kind": "door",
+          "t": 0.26744186046511625,
+          "widthMm": 900,
+          "heightMm": 2100,
+          "sillMm": 0,
+          "swing": "right"
+        },
+        {
+          "id": "osmsyv4r",
+          "wallId": "wg82c5ft",
+          "kind": "door",
+          "t": 0.5775193798449613,
+          "widthMm": 900,
+          "heightMm": 2100,
+          "sillMm": 0,
+          "swing": "right"
+        },
+        {
+          "id": "o8aye9de",
+          "wallId": "w3yse68q",
+          "kind": "door",
+          "t": 0.5060240963855421,
+          "widthMm": 900,
+          "heightMm": 2100,
+          "sillMm": 0,
+          "swing": "right"
+        },
+        {
+          "id": "o1awkxow",
+          "wallId": "waezev50",
+          "kind": "door",
+          "t": 0.28,
+          "widthMm": 900,
+          "heightMm": 2100,
+          "sillMm": 0,
+          "swing": "right"
+        }
+      ]
     }
   ]
 }
