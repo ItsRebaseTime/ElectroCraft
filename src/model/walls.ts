@@ -40,6 +40,10 @@ export function removeWalls(plan: FloorPlan, ids: string[]) {
   const set = new Set(ids);
   plan.walls = wallsOf(plan).filter((w) => !set.has(w.id));
   plan.openings = openingsOf(plan).filter((o) => !set.has(o.wallId));
+  if (plan.dimensions) {
+    plan.dimensions = plan.dimensions.filter((d) => !set.has(d.wall));
+    if (!plan.dimensions.length) delete plan.dimensions;
+  }
 }
 
 const NEAR = 0.75; // px: ends closer than this are the same point

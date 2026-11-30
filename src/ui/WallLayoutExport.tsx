@@ -20,6 +20,10 @@ const FLAGS: [Flag, string][] = [
   ['wires', 'Cables'],
   ['cableLabels', 'Cable names'],
   ['panels', 'Panels'],
+  ['deviceDims', 'Dimension lines: devices (height from the floor, distance from the wall)'],
+  ['openingDims', 'Dimension lines: doors and windows (height from the floor, distance from the wall)'],
+  ['lightDims', 'Dimension lines: lights (distance from two walls, in the plan view)'],
+  ['unfolded', 'Walls round the plan like an unfolded box (needs the plan view)'],
   ['legend', 'Legend'],
 ];
 
@@ -123,6 +127,12 @@ export function WallLayoutExport({ onClose }: { onClose: () => void }) {
           </fieldset>
           <fieldset>
             <legend>Document</legend>
+            <label className="check" title="Pages with four 3D pictures of every selected room (walls cut at 1.5 m)">
+              <input type="checkbox" checked={pdf.renders.rooms} onChange={(e) => setPdf({ ...pdf, renders: { ...pdf.renders, rooms: e.target.checked } })} /> 3D views of every room
+            </label>
+            <label className="check" title="A page with four 3D pictures of the whole floor">
+              <input type="checkbox" checked={pdf.renders.floor} onChange={(e) => setPdf({ ...pdf, renders: { ...pdf.renders, floor: e.target.checked } })} /> 3D views of the whole floor
+            </label>
             <label className="check">
               <input type="checkbox" checked={pdf.titleBlock} onChange={(e) => setPdf({ ...pdf, titleBlock: e.target.checked })} /> Title and scale
             </label>

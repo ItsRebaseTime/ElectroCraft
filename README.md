@@ -90,7 +90,16 @@ and what is mounted in it, every device carved from its sides with the details o
 bottom, and an optional front cover that leaves mounting plates open.
 
 ![A panel in 3D](docs/images/panel-3d.png)
- **Export PDF > Wall layouts** prints each room's walls with their openings, outlets and cables.
+ **Export PDF > Wall layouts** prints each room's walls with their openings, outlets and cables, with **dimension lines** for everything
+that stands on a wall (heights from the floor, distances from the corners, windows and doors, lights from two walls), optionally with the
+walls **unfolded round the plan like a box** and with **3D views** of every room and of the whole floor.
+
+![A wall layout page: the walls unfolded round the plan, with dimension lines](docs/images/wall-layout.png)
+
+Outlets and devices **snap to walls** when you drag them close, and a **dimension to a wall** keeps a device at a set distance from the
+wall face when the wall or the device moves.
+
+![A dimension from a socket to a wall](docs/images/floor-dimension.png)
 
 Draw shapes over the picture (rectangles, ellipses, lines and notes, in layers), and fade or hide the picture itself. Select several outlets (Ctrl+click or a box), copy them with Ctrl+C and paste them with Ctrl+V, here or on another floor plan. Speakers and an audio receiver / amplifier are floor plan objects too: speaker cables end at the receiver, which counts its channels.
 

@@ -227,6 +227,8 @@ Draw the walls over the picture of the plan to get a 3D model and wall layouts.
 * The layers have a **height** (mm above the floor) in the layer list: the floor and walls layers at 0, the ceiling layer at the
   ceiling height. An outlet's height is its own setting, else the height of its layer, else the usual height of its kind
   (sockets 300 mm, switches 1100 mm, lights and Wi-Fi at the ceiling).
+* An outlet or device **snaps to a wall** when you drag it (or place it) close to a wall: it lands flush on the face of the wall, on the side it came from. Hold `Alt` to move it freely.
+* A **dimension to a wall**: select an outlet and press *Add a dimension to a wall* under *Distances to walls* in its properties, then click a wall. The distance from the wall face is kept: move the wall and the device moves with it, drag the device and it slides along the wall, or type another distance (mm) in the list. The dimension is drawn on the plan in violet.
 * A panel on the plan has a **layer**, a **height** (bottom of the enclosure above that layer) and a **turn** for the 3D view.
 
 ### 3D
@@ -254,6 +256,16 @@ size, with doors and windows (with their sizes and height from the floor), outle
 cables along the wall, and a plan view of the room. Choose the rooms (one, several or all), a page for each room or all rooms on one
 page, and what to show: plan view, wall dimensions, openings and their sizes, outlets, labels and heights, cables and their names,
 and each kind of cable and outlet (power, network ... ) separately.
+
+* **Dimension lines** mark everything that stands on a wall: for every outlet and switch its height from the floor and its distance from the
+  nearest end of the wall, for every window its height from the floor, its own height and its distance from the wall, for every door its
+  distance from the wall, and the length and height of every wall. In the plan view every light gets its distance from the two nearest walls.
+  Each group can be switched off.
+* **Walls round the plan like an unfolded box:** the plan view in the middle and every wall folded out from its edge, so the room reads like
+  a box laid flat (rooms whose walls would overlap when unfolded keep the rows).
+* **3D views of every room** and **of the whole floor** add pages with four pictures each (from two corners, from above and from the side;
+  the walls are cut at 1.5 m so you can see in, and a room's page shows only that room).
+* On a phone the export dialog scrolls and its **Cancel** and **Export** buttons stay in view.
 
 ## Placing equipment
 

@@ -1,6 +1,6 @@
 // Floor plans: outlets, cable circuits and the places of the panels. Pure helpers on the project data; the part that
 // creates the matching items in the panels is floorSync.ts.
-import type { FloorCircuit, FloorLayer, FloorOpening, FloorRoomLabel, FloorWall, FloorShape, FloorShapeType, FloorMedium, FloorNode, FloorPanelMarker, FloorPlan, FloorPoint, Project, Vec } from './types';
+import type { FloorCircuit, FloorDimension, FloorLayer, FloorOpening, FloorRoomLabel, FloorWall, FloorShape, FloorShapeType, FloorMedium, FloorNode, FloorPanelMarker, FloorPlan, FloorPoint, Project, Vec } from './types';
 
 const rid = () => Math.random().toString(36).slice(2, 9);
 export const floorUid = (prefix: string) => prefix + rid();
@@ -305,6 +305,10 @@ export function attachHub(plan: FloorPlan, circuitId: string, pointId: string | 
 
 export function removeFloorPoint(plan: FloorPlan, pointId: string) {
   plan.points = plan.points.filter((p) => p.id !== pointId);
+  if (plan.dimensions) {
+    plan.dimensions = plan.dimensions.filter((d) => d.point !== pointId);
+    if (!plan.dimensions.length) delete plan.dimensions;
+  }
   for (const c of plan.circuits) {
     c.nodes = c.nodes.filter((n) => !('point' in n) || n.point !== pointId);
     if (c.feed === pointId) c.feed = undefined;
@@ -703,6 +707,19 @@ function sanitizeWalls(plan: FloorPlan, o: Partial<FloorPlan>) {
   if (rooms.length) plan.rooms = rooms;
 }
 
+/** Dimensions of a plan read from a file: only between outlets and walls that exist. */
+function sanitizeDimensions(plan: FloorPlan, o: Partial<FloorPlan>) {
+  const out: FloorDimension[] = [];
+  for (const q of (Array.isArray(o.dimensions) ? o.dimensions : []).slice(0, 5000)) {
+    if (!q || typeof q !== 'object') continue;
+    const d = q as Partial<FloorDimension>;
+    if (typeof d.point !== 'string' || typeof d.wall !== 'string') continue;
+    if (!plan.points.some((p) => p.id === d.point) || !(plan.walls ?? []).some((w) => w.id === d.wall)) continue;
+    out.push({ id: typeof d.id === 'string' && d.id ? d.id.slice(0, 40) : floorUid('d'), point: d.point, wall: d.wall, side: d.side === -1 ? -1 : 1, mm: finite(d.mm, 0, 100_000, 0) });
+  }
+  if (out.length) plan.dimensions = out;
+}
+
 export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
   if (!Array.isArray(raw)) return [];
   const ids = new Set<string>();
@@ -797,6 +814,7 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
       plan.shapes.push(shape);
     }
     sanitizeWalls(plan, o);
+    sanitizeDimensions(plan, o);
     const pointIds = new Set(plan.points.map((p) => p.id));
     const used = new Set<string>();
     for (const c of (Array.isArray(o.circuits) ? o.circuits : []).slice(0, 1000)) {

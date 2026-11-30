@@ -440,9 +440,12 @@ export interface WallPdfOptions {
   layoutOptions: WallLayoutOptions;
   titleBlock: boolean;
   pageNumbers: boolean;
+  /** Pages with 3D pictures from several sides: of the whole floor and of every room. */
+  renders: { floor: boolean; rooms: boolean };
 }
 
 export const DEFAULT_WALL_PDF_OPTIONS: Omit<WallPdfOptions, 'planId' | 'layoutOptions'> = {
+  renders: { floor: false, rooms: false },
   roomIds: [],
   layout: 'perRoom',
   pageSize: 'a4',
@@ -525,6 +528,52 @@ export async function buildWallLayoutPdf(project: Project, opts: WallPdfOptions)
       doc.setFontSize(7.5);
       doc.setTextColor(90);
       doc.text(`Wall layouts, scale 1:${Math.round(1 / scale)}${project.author ? ` - ${project.author}` : ''} - rev. ${project.revision}`, M, ph - M + 1);
+    }
+  }
+  // pages of 3D pictures: the whole floor, then every room, each from four sides
+  if (opts.renders.floor || opts.renders.rooms) {
+    const { renderFloorViews, RENDER_VIEWS } = await import('../render3d/floorRender');
+    const jobs: { title: string; room: (typeof rooms)[number] | null }[] = [];
+    if (opts.renders.floor) jobs.push({ title: `${plan.name} - whole floor`, room: null });
+    if (opts.renders.rooms) for (const r of rooms) jobs.push({ title: r.name, room: r });
+    for (const job of jobs) {
+      const pics = await renderFloorViews(project, plan, job.room);
+      const orientation: Orientation = 'landscape';
+      doc.addPage(opts.pageSize, orientation);
+      const { pw, ph } = pageDims(opts.pageSize, orientation);
+      dims.push({ pw, ph });
+      const head = 12;
+      const cellW = (pw - 2 * M - 6) / 2;
+      const cellH = (ph - 2 * M - bottom - head - 6) / 2;
+      const aspect = 1.5;
+      const w = Math.min(cellW, cellH * aspect);
+      const h = w / aspect;
+      doc.setFont(FONT, 'bold');
+      doc.setFontSize(14);
+      doc.setTextColor(30);
+      doc.text(job.title, M, M + 6);
+      doc.setFont(FONT, 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(90);
+      doc.text('3D views (walls cut at 1.5 m)', pw - M, M + 6, { align: 'right' });
+      pics.forEach((pic, i) => {
+        const cx = M + (i % 2) * (cellW + 6) + (cellW - w) / 2;
+        const cy = M + head + Math.floor(i / 2) * (cellH + 6) + (cellH - h) / 2;
+        doc.addImage(pic, 'JPEG', cx, cy, w, h);
+        doc.setFontSize(7.5);
+        doc.setTextColor(90);
+        doc.text(RENDER_VIEWS[i].label, cx + 1.5, cy + h - 2);
+      });
+      if (opts.titleBlock) {
+        doc.setFont(FONT, 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(30);
+        doc.text(`${project.name} - ${job.title}`, M, ph - M - 3);
+        doc.setFont(FONT, 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(90);
+        doc.text(`3D views${project.author ? ` - ${project.author}` : ''} - rev. ${project.revision}`, M, ph - M + 1);
+      }
     }
   }
   doc.deletePage(1);

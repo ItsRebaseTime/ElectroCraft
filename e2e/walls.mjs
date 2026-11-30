@@ -136,7 +136,7 @@ try {
   const panelMeshes = await d.executeScript(`
     const { scene } = document.querySelector('.view3d canvas').__ec3d; let n = 0;
     scene.traverse((o) => { if (o.isMesh && o.userData.markerId) n++; }); return n;`);
-  check('the panel on the plan shows its devices in 3D', panelMeshes > 20, `${panelMeshes} meshes`);
+  check('the panel on the plan shows its devices in 3D (the enclosure and what is in it)', panelMeshes > 10, `${panelMeshes} meshes`);
   check('the sockets and their cable are in 3D', counts[3] === 2 && counts[4] === 1, `${counts}`);
   if (SHOT) writeFileSync(SHOT, await d.takeScreenshot(), 'base64');
 

@@ -702,6 +702,7 @@ main {
 .modal {
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px); /* the visible height on a phone, with the browser bars */
   display: flex;
   flex-direction: column;
   background: var(--panel);
@@ -722,6 +723,9 @@ main {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   padding: 14px 18px 4px;
 }
 .modal-head h2 {
@@ -731,12 +735,17 @@ main {
 .modal-body {
   padding: 8px 18px;
   overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 .modal-actions {
   display: flex;
+  flex: none; /* always in view: the body above scrolls */
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 18px 16px;
+  border-top: 1px solid var(--border);
 }
 .modal.small .modal-actions {
   padding: 8px 0 0;
@@ -769,6 +778,24 @@ fieldset .check {
 @media (max-width: 780px) {
   .cols {
     grid-template-columns: 1fr;
+  }
+  .modal,
+  .modal.export {
+    width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+  .modal-head {
+    padding: 10px 12px 2px;
+  }
+  .modal-body {
+    padding: 6px 12px;
+  }
+  .modal-actions {
+    padding: 10px 12px 12px;
+  }
+  .modal-actions button {
+    flex: 1 1 auto;
   }
 }
 .toast {

@@ -24,6 +24,7 @@ const moduleExample = readFileSync(join(ROOT, 'src/assets/examples/custom-module
 const sectionsExample = readFileSync(join(ROOT, 'src/assets/examples/multi-section-board.ec'), 'utf8');
 const indicatorExample = readFileSync(join(ROOT, 'src/assets/examples/relay-indicator.ec'), 'utf8');
 const floorExample = readFileSync(join(ROOT, 'src/assets/examples/apartment.ec'), 'utf8');
+const houseExample = readFileSync(join(ROOT, 'src/assets/examples/house-floorplan.ec'), 'utf8');
 // a board of module-library units side by side on one rail (19 mm units butt against each other); [defId, width in mm, pole configuration]
 const railBoard = (name, devs, rail = 18) => {
   let slot = 0.5;
@@ -251,6 +252,42 @@ try {
   const png = readdirSync(DL).find((f) => f.startsWith('page') && f.endsWith('.png'));
   writeFileSync(join(OUT, 'pdf-export.png'), readFileSync(join(DL, png)));
   console.log('wrote pdf-export');
+
+  // wall layouts: the walls unfolded round the plan of a room, with the dimension lines of everything on them
+  rmSync(DL, { recursive: true, force: true });
+  mkdirSync(DL, { recursive: true });
+  await open(houseExample, '#export');
+  await driver.findElement(By.xpath("//button[normalize-space()='Wall layouts']")).click();
+  await sleep(400);
+  await driver.findElement(By.xpath("//label[contains(., 'Walls round the plan')]//input")).click();
+  await driver.findElement(By.css('.modal-actions .primary')).click();
+  await driver.wait(async () => readdirSync(DL).some((f) => f.endsWith('.pdf')), 60000);
+  await sleep(500);
+  const wpdf = readdirSync(DL).find((f) => f.endsWith('.pdf'));
+  execFileSync('pdftoppm', ['-r', '110', '-f', '1', '-l', '1', '-png', join(DL, wpdf), join(DL, 'wall')]);
+  writeFileSync(join(OUT, 'wall-layout.png'), readFileSync(join(DL, readdirSync(DL).find((f) => f.startsWith('wall') && f.endsWith('.png')))));
+  console.log('wrote wall-layout');
+
+  // the floor plan with a dimension from a socket to a wall
+  await open(houseExample, '');
+  await driver.findElement(By.xpath("//span[contains(@class,'view-switch')]//button[contains(., 'Floor plan')]")).click();
+  await driver.wait(until.elementLocated(By.css('svg.floor-canvas [data-hit^="p:"]')), 20000);
+  await sleep(1200);
+  const pts = await driver.findElements(By.css('svg.floor-canvas [data-hit^="p:"]'));
+  await driver.executeScript('arguments[0].dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,button:0,clientX:arguments[0].getBoundingClientRect().x+3,clientY:arguments[0].getBoundingClientRect().y+3})); arguments[0].dispatchEvent(new PointerEvent("pointerup",{bubbles:true,button:0}))', pts[3]);
+  await sleep(500);
+  await driver.findElement(By.xpath("//button[contains(., 'Add a dimension to a wall')]")).click();
+  // the wall nearest to the socket
+  await driver.executeScript(`const c = (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+    const p = c(arguments[0]); let best = null, bd = 1e9;
+    for (const w of document.querySelectorAll('svg.floor-canvas [data-hit^="w:"]')) {
+      const r = w.getBoundingClientRect(); const dx = Math.max(r.x - p[0], 0, p[0] - r.right), dy = Math.max(r.y - p[1], 0, p[1] - r.bottom);
+      const d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = w; }
+    }
+    const r = best.getBoundingClientRect();
+    best.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: Math.min(Math.max(p[0], r.x + 1), r.right - 1), clientY: Math.min(Math.max(p[1], r.y + 1), r.bottom - 1) }));`, pts[3]);
+  await sleep(600);
+  await shot('floor-dimension');
 } finally {
   await driver.quit();
 }

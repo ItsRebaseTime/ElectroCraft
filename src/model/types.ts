@@ -631,6 +631,18 @@ export interface FloorWall {
   layer?: string;
 }
 
+/** A dimension from a device (outlet) to the face of a wall: the perpendicular distance is kept when the wall or the device moves. */
+export interface FloorDimension {
+  id: string;
+  /** The outlet it is measured from. */
+  point: string;
+  wall: string;
+  /** Which side of the wall's middle line the device is on (+1 = the side the wall's left normal points to). */
+  side: 1 | -1;
+  /** Distance from the wall face to the device, mm. */
+  mm: number;
+}
+
 export type FloorOpeningKind = 'door' | 'window' | 'opening';
 
 /** A door, window or plain opening in a wall. */
@@ -678,6 +690,8 @@ export interface FloorPlan {
   rooms?: FloorRoomLabel[];
   /** 3D: thickness and height new walls get (mm). */
   wallDefaults?: { thicknessMm: number; heightMm: number };
+  /** Distances from devices to walls that are kept when walls or devices move. */
+  dimensions?: FloorDimension[];
   /** 3D: height of the ceiling above the floor (mm). */
   ceilingHeightMm?: number;
   /** 3D: height of the floor of this plan above the ground (mm), for plans stacked into a building. */

@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { loadFloorImage } from '../../io/floorImage';
+import { removeDimension } from '../../model/dimensions';
 import {
   FLOOR_KINDS, MAX_POINT_COUNT, ampChannels, ampChannelsUsed, circuitPhases, pointPhases, attachHub, attachPanel, circuitHub, MAX_AMP_CHANNELS, circuitCables, circuitFeed, circuitLayer, pointLayer, circuitMetres, circuitOf, circuitPoints, circuitTopology, circuitWatts, floorKind, mediumInfo, movePointInCircuit, planSummary, pointCount, pointWatts, removeFloorCircuit, removeFloorMarker,
   removeFloorPoint, removePointFromCircuit, setCircuitFeed, FLOOR_MEDIA, removeFloorShape, shapeInfo, shapeLayer, normalizeFloorShape,
@@ -189,6 +190,9 @@ function ScaleApply({ plan, px }: { plan: FloorPlan; px: number }) {
 
 // ---------------------------------------------------------------- an outlet
 
+/** The number of a wall in the plan, for naming it in a list. */
+const wallNumber = (plan: FloorPlan, id: string) => (plan.walls ?? []).findIndex((w) => w.id === id) + 1;
+
 function PointProps({ plan, pointId }: { plan: FloorPlan; pointId: string }) {
   const ui = useFloorUI();
   const p = plan.points.find((x) => x.id === pointId);
@@ -204,6 +208,24 @@ function PointProps({ plan, pointId }: { plan: FloorPlan; pointId: string }) {
       </Field>
       <Field label="Height" hint="mm above the floor in 3D; the cable climbs the wall to it">
         <NumberField value={pointHeightMm(plan, p)} min={-5000} max={20000} step={50} onCommit={(v) => edit(plan.id, (pl) => void (pl.points.find((x) => x.id === p.id)!.heightMm = v))} />
+      </Field>
+      <Field label="Distances to walls" hint="A dimension keeps the distance from the wall face when the wall or the device moves; a device slides along the wall.">
+        <span className="col gap-s">
+          {(plan.dimensions ?? [])
+            .filter((d) => d.point === p.id)
+            .map((d) => (
+              <span key={d.id} className="row gap-s">
+                <span className="meta">Wall {wallNumber(plan, d.wall)}</span>
+                <NumberField value={d.mm} min={0} max={100000} step={10} unit="mm" onCommit={(v) => edit(plan.id, (pl) => void (pl.dimensions!.find((x) => x.id === d.id)!.mm = v))} />
+                <button className="icon-btn" aria-label="Remove the dimension" onClick={() => edit(plan.id, (pl) => removeDimension(pl, d.id))}>
+                  <Icon name="trash" size={15} />
+                </button>
+              </span>
+            ))}
+          <button className={`small ${ui.dimFor === p.id ? 'on' : ''}`} aria-pressed={ui.dimFor === p.id} onClick={() => ui.setDimFor(ui.dimFor === p.id ? null : p.id)}>
+            {ui.dimFor === p.id ? 'Click a wall...' : 'Add a dimension to a wall'}
+          </button>
+        </span>
       </Field>
       <Field label="Kind">
         <select

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { DEFAULT_RENDER_OPTIONS, type Panel, type Project, type RenderOptions, type Selection } from '../model/types';
 import { createProject } from '../model/project';
 import { syncCustomModules } from '../model/defs';
+import { applyDimensions } from '../model/dimensions';
 import { syncFloorLinks } from '../model/floorSync';
 import { emptyRuntime, type SimRuntime } from '../model/sim';
 
@@ -98,6 +99,7 @@ export const useStore = create<State>((set, get) => ({
       const draft = cloneProject(s.project);
       fn(draft);
       syncCustomModules(draft.modules ?? []);
+      for (const plan of draft.floorPlans) applyDimensions(plan);
       syncFloorLinks(draft);
       const activeStillExists = draft.panels.some((p) => p.id === s.activePanelId);
       return {

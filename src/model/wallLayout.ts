@@ -57,6 +57,9 @@ export interface FaceElevation {
   outlets: ElevationOutlet[];
   cables: ElevationCable[];
   panels: ElevationPanel[];
+  /** The ends of the stretch on the floor, in plan mm: where the elevation starts (a) and ends (b), as seen from inside the room. */
+  a: { x: number; z: number };
+  b: { x: number; z: number };
 }
 
 const letter = (i: number) => (i < 26 ? String.fromCharCode(65 + i) : `W${i + 1}`);
@@ -108,7 +111,13 @@ export function roomElevations(plan: FloorPlan, project: Pick<Project, 'panels'>
     const Lfull = wallLengthMm(plan, wall);
     const L = to - from;
     const base = wall.baseMm ?? 0;
-    const el: FaceElevation = { wallId, label: letter(i), lengthMm: L, baseMm: base, topMm: base + wall.heightMm, thicknessMm: wall.thicknessMm, openings: [], outlets: [], cables: [], panels: [] };
+    const w1 = toWorld(plan, { x: wall.x1, y: wall.y1 });
+    const w2 = toWorld(plan, { x: wall.x2, y: wall.y2 });
+    const wl = Math.hypot(w2.x - w1.x, w2.z - w1.z) || 1;
+    const ud = { x: (w2.x - w1.x) / wl, z: (w2.z - w1.z) / wl };
+    const pa = { x: w1.x + ud.x * from, z: w1.z + ud.z * from };
+    const pb = { x: w1.x + ud.x * to, z: w1.z + ud.z * to };
+    const el: FaceElevation = { wallId, label: letter(i), lengthMm: L, baseMm: base, topMm: base + wall.heightMm, thicknessMm: wall.thicknessMm, openings: [], outlets: [], cables: [], panels: [], a: side === 1 ? pa : pb, b: side === 1 ? pb : pa };
     for (const o of openingsOf(plan).filter((q) => q.wallId === wallId)) {
       // seen from the side that faces the room, the wall runs the other way when that is the far side
       const c = o.t * Lfull;

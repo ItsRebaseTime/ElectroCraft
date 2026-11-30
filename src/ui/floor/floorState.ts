@@ -71,6 +71,9 @@ interface FloorUI {
   clearObjVis: (planId: string, prefix?: string) => void;
   setActiveLayer: (planId: string, layerId: string | undefined) => void;
   setScaleDraft: (d: FloorUI['scaleDraft']) => void;
+  /** The outlet a dimension to a wall is being added to: the next click on a wall creates it. */
+  dimFor: string | null;
+  setDimFor: (id: string | null) => void;
   setWallDraft: (p: Vec | null) => void;
   setOpeningPreset: (id: string, kind: 'door' | 'window') => void;
 }
@@ -131,6 +134,8 @@ export const useFloorUI = create<FloorUI>((set) => ({
     set((s) => ({ objVis: Object.fromEntries(Object.entries(s.objVis).filter(([k]) => !k.startsWith(`${planId}/${prefix}`))) })),
   setActiveLayer: (planId, layerId) => set((s) => ({ activeLayer: { ...s.activeLayer, [planId]: layerId } })),
   setScaleDraft: (scaleDraft) => set({ scaleDraft }),
+  dimFor: null,
+  setDimFor: (dimFor) => set({ dimFor }),
   setWallDraft: (wallDraft) => set({ wallDraft }),
   setOpeningPreset: (openingPreset, kind) => set({ openingPreset, tool: kind, circuitId: null, scaleDraft: null, wallDraft: null }),
 }));

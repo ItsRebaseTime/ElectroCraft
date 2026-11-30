@@ -5,6 +5,7 @@ import {
 } from '../../model/floor';
 import type { FloorCircuit, FloorOpening, FloorPanelMarker, FloorPlan, FloorPoint, FloorShape, Project, Vec } from '../../model/types';
 import { useStore } from '../../store/store';
+import { addDimension, dimensionLine, snapToWalls } from '../../model/dimensions';
 import { addOpening, addWall, mmToPx, moveOpening, moveWallEnd, moveWalls, OPENING_PRESETS, removeOpenings, removeWalls, snapPoint, nearestWall, wallsOf, openingsOf } from '../../model/walls';
 import { WallsLayer } from './WallsLayer';
 import { Icon, iconPath } from '../Icon';
@@ -442,6 +443,16 @@ export function FloorEditor() {
       dragRef.current = { type: 'wallend', id: wid, end: Number(end) === 2 ? 2 : 1, sx: e.clientX, sy: e.clientY, started: false };
       return;
     }
+    if (!panning && u.tool === 'select' && hit?.kind === 'w' && u.dimFor) {
+      // a dimension from the outlet chosen in its properties to this wall
+      const pid = u.dimFor;
+      const wid = hit.id;
+      edit((pl) => void addDimension(pl, pid, wid));
+      useFloorUI.getState().setDimFor(null);
+      dragRef.current = null;
+      downAt.current = null;
+      return;
+    }
     if (!panning && u.tool === 'select' && hit?.kind === 'w') {
       const wl = wallsOf(plan).find((x) => x.id === hit.id);
       if (wl) {
@@ -642,21 +653,32 @@ export function FloorEditor() {
       }
       const z = vpRef.current.z;
       edit((p) => {
+        // a device dragged close to a wall lands flush on its face (Alt: no snapping)
+        const snapped = (x: number, y: number) => (d.kind === 'point' && !e.altKey ? snapToWalls(p, { x, y }, 12 / z) : null);
         if (d.group) {
-          // the whole selection moves by the same amount
+          // the whole selection moves by the same amount; the one being dragged snaps and the others follow it
+          const lead = d.group.find((g) => g.id === d.id) ?? d.group[0];
+          let mx = dx / z;
+          let my = dy / z;
+          const sn = lead ? snapped(lead.x + mx, lead.y + my) : null;
+          if (sn && lead) {
+            mx = sn.x - lead.x;
+            my = sn.y - lead.y;
+          }
           for (const g of d.group) {
             const q = p.points.find((x) => x.id === g.id);
             if (q) {
-              q.x = Math.round(g.x + dx / z);
-              q.y = Math.round(g.y + dy / z);
+              q.x = Math.round((g.x + mx) * 100) / 100;
+              q.y = Math.round((g.y + my) * 100) / 100;
             }
           }
           return;
         }
         const target = d.kind === 'point' ? p.points.find((q) => q.id === d.id) : p.panels.find((q) => q.id === d.id);
         if (target) {
-          target.x = Math.round(d.ox + dx / z);
-          target.y = Math.round(d.oy + dy / z);
+          const sn = snapped(d.ox + dx / z, d.oy + dy / z);
+          target.x = sn ? Math.round(sn.x * 100) / 100 : Math.round(d.ox + dx / z);
+          target.y = sn ? Math.round(sn.y * 100) / 100 : Math.round(d.oy + dy / z);
         }
       }, false);
     }
@@ -736,7 +758,8 @@ export function FloorEditor() {
       if (hit?.kind === 'p') return u.select({ kind: 'point', id: hit.id });
       let id = '';
       edit((pl) => {
-        id = addFloorPoint(pl, u.kind, at.x, at.y, u.placeCount, u.activeLayer[pl.id]).id;
+        const sn = snapToWalls(pl, at, 12 / vpRef.current.z);
+        id = addFloorPoint(pl, u.kind, sn ? sn.x : at.x, sn ? sn.y : at.y, u.placeCount, u.activeLayer[pl.id]).id;
       });
       u.select({ kind: 'point', id });
     } else if (u.tool === 'panel') {
@@ -922,6 +945,25 @@ export function FloorEditor() {
               ghost={ghostOpening}
             />
           )}
+          {/* dimensions from devices to walls */}
+          {(plan.dimensions ?? []).map((d) => {
+            const l = dimensionLine(plan, d);
+            if (!l) return null;
+            const mid = { x: (l.a.x + l.b.x) / 2, y: (l.a.y + l.b.y) / 2 };
+            const len = Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y) || 1;
+            const nx = -(l.b.y - l.a.y) / len;
+            const ny = (l.b.x - l.a.x) / len;
+            const t = 4 / k; // end ticks
+            return (
+              <g key={d.id} pointerEvents="none" stroke="#7c3aed" strokeWidth={1.2 / k} fill="none">
+                <line x1={l.a.x} y1={l.a.y} x2={l.b.x} y2={l.b.y} strokeDasharray={`${3 / k} ${2 / k}`} />
+                <line x1={l.b.x - nx * t} y1={l.b.y - ny * t} x2={l.b.x + nx * t} y2={l.b.y + ny * t} />
+                <text x={mid.x + nx * 6 / k} y={mid.y + ny * 6 / k} fontSize={10 / k} fill="#7c3aed" stroke="none" textAnchor="middle">
+                  {d.mm} mm
+                </text>
+              </g>
+            );
+          })}
           {ui.tool === 'wall' && ui.wallDraft && cursor && (() => {
             const q = snapPoint(plan, cursor, { tolerance: 10 / vp.z, from: ui.wallDraft });
             return (
