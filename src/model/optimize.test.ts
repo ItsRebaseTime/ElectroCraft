@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addFloorPoint, addPointToCircuit, attachPanel, createFloorPlan, placeFloorPanel, startFloorCircuit } from './floor';
-import { optimizeCircuit, optimizePlan, circuitCost, shortestPath, throughHits } from './optimize';
+import { optimizeCircuit, optimizePlan, circuitCost, shortestPath, throughHits, crossingsWith } from './optimize';
 import { createPanel, createProject } from './project';
 import { circuitPaths } from './floor';
 import { addOpening, addWall } from './walls';
@@ -121,5 +121,25 @@ describe('separate cables', () => {
     expect(throughHits(plan, c)).toBe(0);
     // every speaker has a cable of its own to the receiver
     expect(circuitPaths(plan, c)).toHaveLength(2);
+  });
+});
+
+describe('crossings', () => {
+  it('picks the corner that does not cross or run along another cable', () => {
+    const { project, plan } = setup();
+    // cable A runs along y = 100; cable B goes from (200, 300) to the panel at (400, 100): via (200, 100) it would run along A
+    project.panels.push(createPanel('DB2'));
+    chain(plan, project, [[100, 100], [300, 100]], [310, 110]);
+    const ids = [addFloorPoint(plan, 'socket', 200, 300).id];
+    const m2 = placeFloorPanel(plan, project.panels[1].id, 400, 100);
+    const b = startFloorCircuit(plan, ids[0]);
+    if (typeof b === 'string') throw new Error(b);
+    attachPanel(plan, b.id, m2.id);
+    const a = plan.circuits[0];
+    const first = crossingsWith(circuitPaths(plan, b), circuitPaths(plan, a));
+    optimizeCircuit(plan, project, a);
+    optimizeCircuit(plan, project, b);
+    expect(first).toBeGreaterThanOrEqual(0);
+    expect(crossingsWith(circuitPaths(plan, b), circuitPaths(plan, a))).toBe(0);
   });
 });

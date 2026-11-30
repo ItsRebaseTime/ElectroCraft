@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-20T20:44:49.427Z",
-  "modified": "2026-11-30T20:31:48.174Z",
+  "modified": "2026-11-30T20:49:33.755Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -261,7 +261,7 @@
           "description": "Sockets bedroom and office",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 20.4 m, 3rd floor",
+          "note": "3x1.5 mm², 4 outlets, about 20.1 m, 3rd floor",
           "link": {
             "circuit": "c7wthf87"
           }
@@ -283,7 +283,7 @@
           "description": "Sockets kitchen",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 8.3 m, 3rd floor",
+          "note": "3x1.5 mm², 4 outlets, about 8.5 m, 3rd floor",
           "link": {
             "circuit": "c7dlt998"
           }
@@ -2516,8 +2516,8 @@
               "point": "pliv5r6d"
             },
             {
-              "x": 720,
-              "y": 640
+              "x": 400,
+              "y": 670
             },
             {
               "point": "pjvmg3vu"
@@ -2526,8 +2526,8 @@
           "layer": "ceiling",
           "run": [
             {
-              "x": 720,
-              "y": 415
+              "x": 1230,
+              "y": 670
             }
           ],
           "panel": "modu8ylc",
@@ -2545,8 +2545,8 @@
               "point": "pcolsp43"
             },
             {
-              "x": 240,
-              "y": 230
+              "x": 570,
+              "y": 240
             },
             {
               "point": "pnuimcsf"
@@ -2620,8 +2620,8 @@
               "point": "paqbnsed"
             },
             {
-              "x": 400,
-              "y": 740
+              "x": 70,
+              "y": 830
             },
             {
               "point": "p52fv6ra"
@@ -2683,10 +2683,11 @@
           "run": [
             {
               "x": 1230,
-              "y": 70
+              "y": 180
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "feed": "pxl36nr5"
         },
         {
           "id": "c7dlt998",
@@ -2700,11 +2701,19 @@
               "point": "pjqaxs41"
             },
             {
-              "point": "pd26pvo3"
+              "x": 1030,
+              "y": 84
             },
             {
               "x": 1036,
-              "y": 136
+              "y": 84
+            },
+            {
+              "point": "pd26pvo3"
+            },
+            {
+              "x": 1330,
+              "y": 70
             },
             {
               "point": "pdzgq7f9"
@@ -3005,6 +3014,26 @@
           ],
           "layer": "walls",
           "bends": {
+            "pu4jtpw9": [
+              {
+                "x": 364,
+                "y": 816
+              },
+              {
+                "x": 400,
+                "y": 816
+              }
+            ],
+            "ppt4q1wg": [
+              {
+                "x": 546,
+                "y": 816
+              },
+              {
+                "x": 400,
+                "y": 816
+              }
+            ],
             "p1n3c22l": [
               {
                 "x": 400,

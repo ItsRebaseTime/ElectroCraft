@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-20T19:53:06.769Z",
-  "modified": "2026-11-30T20:31:49.267Z",
+  "modified": "2026-11-30T20:49:35.906Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -356,7 +356,7 @@
           "description": "First floor lighting",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 23.1 m, First floor",
+          "note": "3x1.5 mm², 4 outlets, about 22.1 m, First floor",
           "link": {
             "circuit": "ccvklmfu"
           }
@@ -2129,11 +2129,11 @@
           "color": "#e8710a",
           "nodes": [
             {
-              "point": "p7mf479w"
+              "point": "p1zu7trr"
             },
             {
               "x": 411,
-              "y": 65
+              "y": 334
             },
             {
               "point": "p2icnb9j"
@@ -2143,10 +2143,10 @@
             },
             {
               "x": 426,
-              "y": 334
+              "y": 65
             },
             {
-              "point": "p1zu7trr"
+              "point": "p7mf479w"
             }
           ],
           "layer": "walls",
@@ -2230,8 +2230,8 @@
               "point": "p6eqg7f9"
             },
             {
-              "x": 1009,
-              "y": 65
+              "x": 950,
+              "y": 520
             },
             {
               "point": "p57s7dxn"
@@ -2259,8 +2259,8 @@
               "point": "pvdkk8nz"
             },
             {
-              "x": 334,
-              "y": 500
+              "x": 65,
+              "y": 835
             },
             {
               "point": "pknnmpjq"
@@ -2342,8 +2342,8 @@
             ],
             "ph0j2mnl": [
               {
-                "x": 106,
-                "y": 825
+                "x": 90,
+                "y": 835
               }
             ],
             "pivkumuv": [
@@ -2386,8 +2386,8 @@
           "bends": {
             "p0z9y78d": [
               {
-                "x": 250,
-                "y": 825
+                "x": 90,
+                "y": 421
               }
             ],
             "pwqfh0nh": [
@@ -2447,8 +2447,8 @@
             ],
             "ph67r6ao": [
               {
-                "x": 411,
-                "y": 130
+                "x": 552,
+                "y": 430
               }
             ]
           },
@@ -2877,32 +2877,24 @@
           "color": "#e8710a",
           "nodes": [
             {
+              "point": "pb5c6wji"
+            },
+            {
+              "x": 1170,
+              "y": 240
+            },
+            {
               "point": "p7qxcjgn"
             },
             {
               "point": "peg2xjqy"
             },
             {
-              "x": 300,
-              "y": 640
+              "x": 560,
+              "y": 240
             },
             {
               "point": "paxc1n8p"
-            },
-            {
-              "x": 560,
-              "y": 585
-            },
-            {
-              "x": 1000,
-              "y": 585
-            },
-            {
-              "x": 1170,
-              "y": 585
-            },
-            {
-              "point": "pb5c6wji"
             }
           ],
           "layer": "ceiling",
@@ -2912,8 +2904,7 @@
               "y": 447.5
             }
           ],
-          "panel": "m2cznm57",
-          "feed": "paxc1n8p"
+          "panel": "m2cznm57"
         },
         {
           "id": "ciz25htd",

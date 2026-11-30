@@ -22,10 +22,43 @@ export interface OptimizeResult {
 const same = (a: Vec, b: Vec) => Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01;
 
 /** The cable of a circuit in 3D, as a cost: its length (all ports) plus a penalty for each wall it goes through. */
-export function circuitCost(plan: FloorPlan, project: RouteProject, c: FloorCircuit): number {
+export function circuitCost(plan: FloorPlan, project: RouteProject, c: FloorCircuit, others?: Vec[][]): number {
   const perPort = circuitTopology(c) === 'star' && !mediumInfo(c.medium).chainable;
   const pts = circuitPoints(plan, c);
-  return circuitRoutes3D(plan, project, c).reduce((a, r, i) => a + (r.length + WALL_PENALTY * r.crossings) * (perPort && pts[i] ? pointCount(pts[i]) : 1), 0) + THROUGH_PENALTY * throughHits(plan, c);
+  return circuitRoutes3D(plan, project, c).reduce((a, r, i) => a + (r.length + WALL_PENALTY * r.crossings) * (perPort && pts[i] ? pointCount(pts[i]) : 1), 0) + THROUGH_PENALTY * throughHits(plan, c) + CROSS_PENALTY * crossingsWith(circuitPaths(plan, c), others ?? otherPaths(plan, c));
+}
+
+/** What a crossing (or an overlap) with another cable costs, in mm of cable: the fewer, the clearer the drawing. */
+export const CROSS_PENALTY = 800;
+
+/** The drawn routes of all the other circuits of the plan. */
+export function otherPaths(plan: FloorPlan, c: FloorCircuit): Vec[][] {
+  return plan.circuits.filter((x) => x.id !== c.id).flatMap((x) => circuitPaths(plan, x));
+}
+
+/** How many times routes cross or run on top of each other (right-angled routes as drawn). */
+export function crossingsWith(mine: Vec[][], others: Vec[][]): number {
+  const segs = (paths: Vec[][]) => paths.flatMap((p) => p.slice(1).map((q, i) => [p[i], q] as const));
+  const [A, B] = [segs(mine), segs(others)];
+  let n = 0;
+  for (const [a1, a2] of A) {
+    const ah = Math.abs(a1.y - a2.y) < 0.01;
+    const av = Math.abs(a1.x - a2.x) < 0.01;
+    for (const [b1, b2] of B) {
+      const bh = Math.abs(b1.y - b2.y) < 0.01;
+      const bv = Math.abs(b1.x - b2.x) < 0.01;
+      if (ah && bv) {
+        if (b1.x > Math.min(a1.x, a2.x) + 2 && b1.x < Math.max(a1.x, a2.x) - 2 && a1.y > Math.min(b1.y, b2.y) + 2 && a1.y < Math.max(b1.y, b2.y) - 2) n++;
+      } else if (av && bh) {
+        if (a1.x > Math.min(b1.x, b2.x) + 2 && a1.x < Math.max(b1.x, b2.x) - 2 && b1.y > Math.min(a1.y, a2.y) + 2 && b1.y < Math.max(a1.y, a2.y) - 2) n++;
+      } else if (ah && bh && Math.abs(a1.y - b1.y) < 6) {
+        if (Math.min(Math.max(a1.x, a2.x), Math.max(b1.x, b2.x)) - Math.max(Math.min(a1.x, a2.x), Math.min(b1.x, b2.x)) > 4) n++;
+      } else if (av && bv && Math.abs(a1.x - b1.x) < 6) {
+        if (Math.min(Math.max(a1.y, a2.y), Math.max(b1.y, b2.y)) - Math.max(Math.min(a1.y, a2.y), Math.min(b1.y, b2.y)) > 4) n++;
+      }
+    }
+  }
+  return n;
 }
 
 /**
@@ -127,7 +160,8 @@ export function optimizeCircuit(plan: FloorPlan, project: RouteProject, c: Floor
   const marker = circuitHub(plan, c) ?? plan.panels.find((m) => m.id === c.panel);
   const panel = marker ? { x: marker.x, y: marker.y } : null;
   const chain = circuitTopology(c) === 'chain';
-  const before = circuitCost(plan, project, c);
+  const others = otherPaths(plan, c);
+  const before = circuitCost(plan, project, c, others);
   if (points.length === 0 || (!chain && !panel) || (!chain && !points.length)) return { before, after: before, changed: false };
 
   const ceil = ceilingHeight(plan) / 2;
@@ -177,7 +211,7 @@ export function optimizeCircuit(plan: FloorPlan, project: RouteProject, c: Floor
       return { circuit: build(c, pts, panel, feed, slots, baked.map((x) => x.bends)), jogs: baked.reduce((a, x) => a + x.jogs, 0) };
     };
     let cur = make(options);
-    let cost = circuitCost(plan, project, cur.circuit);
+    let cost = circuitCost(plan, project, cur.circuit, others);
     // each stretch takes the corner that makes the whole circuit cheapest; twice over, as the stretches affect each other
     for (let pass = 0; pass < 2; pass++) {
       let moved = false;
@@ -189,7 +223,7 @@ export function optimizeCircuit(plan: FloorPlan, project: RouteProject, c: Floor
           const trial = [...options];
           trial[i] = alt;
           const t = make(trial);
-          const tc = circuitCost(plan, project, t.circuit);
+          const tc = circuitCost(plan, project, t.circuit, others);
           if (tc < cost - 0.5) {
             options[i] = alt;
             cur = t;
@@ -213,7 +247,7 @@ export function optimizeCircuit(plan: FloorPlan, project: RouteProject, c: Floor
       const slots = panelEnd ? slotsFor(c, pts, panel, 0) : slotsFor(c, pts, null, 0);
       for (const o of slots.every((q) => q.a.x === q.b.x || q.a.y === q.b.y) ? [0] : [1, 2]) {
         const bk = slots.map((q) => bake(q, o === 0 ? 0 : o));
-        cost = Math.min(cost, circuitCost(plan, project, build(c, pts, panelEnd ? panel : null, 0, slots, bk.map((x) => x.bends))));
+        cost = Math.min(cost, circuitCost(plan, project, build(c, pts, panelEnd ? panel : null, 0, slots, bk.map((x) => x.bends)), []));
       }
       return cost;
     };
@@ -306,11 +340,14 @@ export function shortestPath(d: number[][]): number[] {
 export function optimizePlan(plan: FloorPlan, project: RouteProject, ids?: string[]): { circuits: number; savedM: number } {
   let circuits = 0;
   let saved = 0;
-  for (const c of plan.circuits) {
-    if (ids && !ids.includes(c.id)) continue;
-    const r = optimizeCircuit(plan, project, c);
-    if (r.changed) circuits++;
-    saved += Math.max(0, r.before - r.after);
+  // twice round: what a circuit crosses depends on how the others run
+  for (let pass = 0; pass < 2; pass++) {
+    for (const c of plan.circuits) {
+      if (ids && !ids.includes(c.id)) continue;
+      const r = optimizeCircuit(plan, project, c);
+      if (r.changed && pass === 0) circuits++;
+      if (pass === 0) saved += Math.max(0, r.before - r.after);
+    }
   }
   return { circuits, savedM: saved / 1000 };
 }
