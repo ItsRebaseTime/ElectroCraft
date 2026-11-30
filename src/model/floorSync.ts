@@ -53,8 +53,11 @@ const linkKey = (it: Item) => (it.link ? [it.link.circuit, it.link.point, it.lin
 function loadKind(plan: FloorPlan, c: FloorCircuit, point?: string): string {
   const kinds = (point ? circuitPoints(plan, c).filter((p) => p.id === point) : circuitPoints(plan, c)).map((p) => p.kind);
   if (kinds.length && kinds.every((k) => k === 'light' || k === 'switch')) return 'lamp';
-  if (kinds.length && kinds.every((k) => k === 'socket')) return 'socket';
-  if (kinds.length && kinds.every((k) => k === 'appliance')) return 'heater';
+  // a socket for a fixed appliance (hob, oven, boiler) is a heater load, an ordinary one a socket load
+  if (kinds.length && kinds.every((k) => k === 'socket')) {
+    const pts = (point ? circuitPoints(plan, c).filter((p) => p.id === point) : circuitPoints(plan, c));
+    return pts.every((p) => (p.watts ?? 0) >= 1000) ? 'heater' : 'socket';
+  }
   return 'generic';
 }
 

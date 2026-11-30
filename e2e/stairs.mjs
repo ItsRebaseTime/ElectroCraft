@@ -45,8 +45,8 @@ try {
   await click(d, "//button[@aria-label='Optimize cables']");
   await sleep(1500);
   const after = (await state(d)).floorPlans[0];
-  const order = (pl) => pl.circuits.map((c) => c.nodes.filter((n) => n.point).map((n) => n.point).join());
-  check('optimizing the cables keeps every chain in order', order(before).join('|') === order(after).join('|'));
+  const order = (pl) => pl.circuits.map((c) => c.nodes.filter((n) => n.point).map((n) => n.point).sort().join());
+  check('optimizing the cables keeps every outlet in its circuit', order(before).join('|') === order(after).join('|'));
   check('it finishes quickly', Date.now() - t0 < 15000, `${Date.now() - t0} ms`);
   check('it reports what it did', /ptimized|already/.test(await d.findElement(By.css('body')).getText()));
 

@@ -93,8 +93,6 @@ export function optimizeCircuit(plan: FloorPlan, project: RouteProject, c: Floor
   const before = circuitCost(plan, project, c);
   if (points.length === 0 || (!chain && !panel) || (!chain && !points.length)) return { before, after: before, changed: false };
 
-  // the places the panel cable may join a chain: any outlet (it then runs on both ways), else the one it has
-  const feeds = chain && panel ? points.map((_, i) => i) : [chain ? points.length - 1 : 0];
   const ceil = ceilingHeight(plan) / 2;
   const onCeiling = trunkHeight(plan, c) >= ceil;
   const plans = project.floorPlans ?? [plan];
@@ -128,13 +126,18 @@ export function optimizeCircuit(plan: FloorPlan, project: RouteProject, c: Floor
     return { bends: out.filter((p, k) => !same(p, out[k - 1] ?? s.a) && !same(p, s.b)), jogs };
   };
 
-  let best: { cost: number; circuit: FloorCircuit; jogs: number } | null = null;
+  type Found = { cost: number; circuit: FloorCircuit; jogs: number };
+  /** The best corners and panel joint for the outlets in this order. */
+  const search = (pts: FloorPoint[]): Found => {
+  let best: Found | null = null;
+  // the places the panel cable may join a chain: any outlet (it then runs on both ways), else the one it has
+  const feeds = chain && panel ? pts.map((_, i) => i) : [chain ? pts.length - 1 : 0];
   for (const feed of feeds) {
-    const slots = slotsFor(c, points, panel, feed);
+    const slots = slotsFor(c, pts, panel, feed);
     const options: number[] = slots.map((s) => (s.a.x !== s.b.x && s.a.y !== s.b.y ? 1 : 0));
     const make = (opts: number[]) => {
       const baked = slots.map((s, i) => bake(s, opts[i]));
-      return { circuit: build(c, points, panel, feed, slots, baked.map((x) => x.bends)), jogs: baked.reduce((a, x) => a + x.jogs, 0) };
+      return { circuit: build(c, pts, panel, feed, slots, baked.map((x) => x.bends)), jogs: baked.reduce((a, x) => a + x.jogs, 0) };
     };
     let cur = make(options);
     let cost = circuitCost(plan, project, cur.circuit);
@@ -158,6 +161,32 @@ export function optimizeCircuit(plan: FloorPlan, project: RouteProject, c: Floor
     }
     if (!best || cost < best.cost - 0.5) best = { cost, circuit: cur.circuit, jogs: cur.jogs };
   }
+  return best!;
+  };
+
+  // the order of the outlets of a chain may change too: the cheapest way through them all, from the cost of each stretch
+  let orders: FloorPoint[][] = [points];
+  if (chain && points.length >= 3) {
+    const stretch = (pts: FloorPoint[], panelEnd: boolean) => {
+      let cost = Infinity;
+      const slots = panelEnd ? slotsFor(c, pts, panel, 0) : slotsFor(c, pts, null, 0);
+      for (const o of slots.every((q) => q.a.x === q.b.x || q.a.y === q.b.y) ? [0] : [1, 2]) {
+        const bk = slots.map((q) => bake(q, o === 0 ? 0 : o));
+        cost = Math.min(cost, circuitCost(plan, project, build(c, pts, panelEnd ? panel : null, 0, slots, bk.map((x) => x.bends))));
+      }
+      return cost;
+    };
+    const n = points.length;
+    const d: number[][] = points.map(() => points.map(() => 0));
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) d[i][j] = d[j][i] = stretch([points[i], points[j]], false);
+    const ord = shortestPath(d);
+    if (ord.some((v, i) => v !== i)) orders = [points, ord.map((i) => points[i])];
+  }
+  let best: Found | null = null;
+  for (const o of orders) {
+    const f = search(o);
+    if (!best || f.cost < best.cost - 0.5) best = f;
+  }
   const chosen = best!;
 
   // A cable that now goes round a door at right angles is dearer than the diagonal jog that `before` is measured with: allow for that
@@ -167,6 +196,69 @@ export function optimizeCircuit(plan: FloorPlan, project: RouteProject, c: Floor
   c.bends = chosen.circuit.bends;
   c.feed = chosen.circuit.feed;
   return { before, after: chosen.cost, changed: true };
+}
+
+/** The cheapest way through all of them (open path, any ends) from a matrix of what each stretch costs: exact up to 11, then nearest neighbour and 2-opt. */
+export function shortestPath(d: number[][]): number[] {
+  const n = d.length;
+  if (n <= 2) return d.map((_, i) => i);
+  if (n <= 11) {
+    const full = (1 << n) - 1;
+    const dp = Array.from({ length: 1 << n }, () => new Array<number>(n).fill(Infinity));
+    const from = Array.from({ length: 1 << n }, () => new Array<number>(n).fill(-1));
+    for (let i = 0; i < n; i++) dp[1 << i][i] = 0;
+    for (let mask = 1; mask <= full; mask++)
+      for (let last = 0; last < n; last++) {
+        const cur = dp[mask][last];
+        if (!(mask & (1 << last)) || cur === Infinity) continue;
+        for (let nx = 0; nx < n; nx++) {
+          if (mask & (1 << nx)) continue;
+          const m = mask | (1 << nx);
+          const v = cur + d[last][nx];
+          if (v < dp[m][nx]) {
+            dp[m][nx] = v;
+            from[m][nx] = last;
+          }
+        }
+      }
+    let end = 0;
+    for (let i = 1; i < n; i++) if (dp[full][i] < dp[full][end]) end = i;
+    const out: number[] = [];
+    let mask = full;
+    for (let cur = end; cur >= 0; ) {
+      out.push(cur);
+      const prev = from[mask][cur];
+      mask &= ~(1 << cur);
+      cur = prev;
+    }
+    return out.reverse();
+  }
+  const len = (p: number[]) => p.reduce((a, v, i) => (i ? a + d[p[i - 1]][v] : a), 0);
+  let best: number[] = [];
+  for (let s = 0; s < n; s++) {
+    const p = [s];
+    const left = new Set(d.map((_, i) => i).filter((i) => i !== s));
+    while (left.size) {
+      const last = p[p.length - 1];
+      let nx = -1;
+      for (const j of left) if (nx < 0 || d[last][j] < d[last][nx]) nx = j;
+      p.push(nx);
+      left.delete(nx);
+    }
+    for (let improved = true; improved; ) {
+      improved = false;
+      for (let i = 0; i < n - 1; i++)
+        for (let j = i + 1; j < n; j++) {
+          const q = [...p.slice(0, i), ...p.slice(i, j + 1).reverse(), ...p.slice(j + 1)];
+          if (len(q) < len(p) - 1e-6) {
+            p.splice(0, n, ...q);
+            improved = true;
+          }
+        }
+    }
+    if (!best.length || len(p) < len(best)) best = p;
+  }
+  return best;
 }
 
 /** Optimize every circuit of a plan that has outlets (or only the given ones). Returns the saving in metres. */

@@ -302,7 +302,9 @@ describe('several panels on one plan', () => {
     expect(plan.panels).toHaveLength(4 - 1); // main + sub + garage
     const a = circuit(plan, addFloorPoint(plan, 'socket', 0, 0).id);
     const b = circuit(plan, addFloorPoint(plan, 'light', 100, 0).id);
-    const c = circuit(plan, addFloorPoint(plan, 'appliance', 200, 0).id);
+    const heater = addFloorPoint(plan, 'socket', 200, 0);
+    heater.watts = 1000;
+    const c = circuit(plan, heater.id);
     a.panel = marker.id;
     b.panel = mSub.id;
     c.panel = mGar.id;
@@ -390,7 +392,7 @@ describe('layers', () => {
     const names = (id: string) => plan.layers.find((l) => l.id === id)!.name;
     const socket = addFloorPoint(plan, 'socket', 0, 0);
     const light = addFloorPoint(plan, 'light', 10, 0);
-    const oven = addFloorPoint(plan, 'appliance', 20, 0);
+    const oven = addFloorPoint(plan, 'switch', 20, 0, 1, 'floor');
     expect([socket, light, oven].map((p) => names(pointLayer(plan, p)))).toEqual(['Walls', 'Ceiling', 'Floor']);
     const chosen = addFloorPoint(plan, 'socket', 30, 0, 1, 'floor'); // a floor socket: the layer can be chosen
     expect(names(pointLayer(plan, chosen))).toBe('Floor');
@@ -640,10 +642,21 @@ describe('copy and paste of outlets', () => {
   });
 });
 
+describe('files with the old appliance kind', () => {
+  it('load as a socket with the same load and phases', () => {
+    const plan = createFloorPlan('F');
+    const raw = JSON.parse(JSON.stringify(plan));
+    raw.points = [{ id: 'pa', kind: 'appliance', x: 5, y: 5, label: 'HOB', watts: 5000, phases: 2, layer: 'floor' }];
+    const p = sanitizeFloorPlans([raw])[0].points[0];
+    expect(p).toMatchObject({ kind: 'socket', label: 'HOB', watts: 5000, phases: 2, layer: 'walls', note: 'Fixed appliance' });
+  });
+});
+
 describe('phases of appliances', () => {
   it('an appliance can be single-, two- or three-phase, and the circuit follows the outlets unless set', () => {
     const { project, plan, panel, marker } = rig();
-    const hob = addFloorPoint(plan, 'appliance', 0, 0);
+    const hob = addFloorPoint(plan, 'socket', 0, 0);
+    hob.watts = 1000; // a fixed appliance: a socket with its load
     const lamp = addFloorPoint(plan, 'light', 50, 0);
     expect(pointPhases(hob)).toBe(1);
     hob.phases = 2;
@@ -656,8 +669,9 @@ describe('phases of appliances', () => {
     syncFloorLinks(project);
     expect(panel.items[0].params.phases).toBe(3);
     // the most phases of the outlets of a chain wins; a number set on the circuit overrides it
-    const mixed = circuit(plan, addFloorPoint(plan, 'socket', 90, 0).id, lamp.id);
-    plan.points.find((p) => p.kind === 'socket')!.phases = 3;
+    const extra = addFloorPoint(plan, 'socket', 90, 0);
+    const mixed = circuit(plan, extra.id, lamp.id);
+    extra.phases = 3;
     expect(circuitPhases(plan, mixed)).toBe(3);
     mixed.phases = 1;
     expect(circuitPhases(plan, mixed)).toBe(1);
@@ -665,17 +679,17 @@ describe('phases of appliances', () => {
     // lights have no phase setting: it is dropped from files
     const raw = JSON.parse(JSON.stringify(plan));
     raw.points.find((p: { kind: string }) => p.kind === 'light').phases = 3;
-    raw.points.find((p: { kind: string }) => p.kind === 'appliance').phases = 7;
+    raw.points.find((p: { id: string }) => p.id === hob.id).phases = 7;
     const back = sanitizeFloorPlans([raw])[0];
     expect(back.points.find((p) => p.kind === 'light')!.phases).toBeUndefined();
-    expect(back.points.find((p) => p.kind === 'appliance')!.phases).toBeUndefined();
-    expect(back.points.find((p) => p.kind === 'socket')!.phases).toBe(3);
+    expect(back.points.find((p) => p.id === hob.id)!.phases).toBeUndefined();
+    expect(back.points.find((p) => p.id === extra.id)!.phases).toBe(3);
   });
 
   it('a star of power outlets gives every load its own phases; copies keep them', () => {
     const { project, plan, panel, marker } = rig();
-    const a = addFloorPoint(plan, 'appliance', 0, 0);
-    const b = addFloorPoint(plan, 'appliance', 10, 0);
+    const a = addFloorPoint(plan, 'socket', 0, 0);
+    const b = addFloorPoint(plan, 'socket', 10, 0);
     a.phases = 2;
     const c = circuit(plan, a.id, b.id);
     c.topology = 'star';

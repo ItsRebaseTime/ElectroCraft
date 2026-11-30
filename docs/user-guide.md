@@ -87,7 +87,7 @@ example one per floor. In the properties you can replace or remove the picture a
 real distance. From then on every cable shows its length. You can also type the pixels per metre.
 
 **3. Mark the outlets.** Pick a kind of outlet on the left and click the plan to place it; click again to place more.
-The kinds are grouped by what they carry: **power** (socket, double socket, light, light switch, fixed appliance),
+The kinds are grouped by what they carry: **power** (socket, double socket, light, light switch; a fixed appliance such as a hob or an oven is a socket with its load in watts and a description in its note),
 **network** (RJ45 outlet, Wi-Fi access point, camera), **TV / coax**, **audio** (speaker), **fibre**, **telephone** and **other**. The
 **audio receiver / amplifier** is a power outlet too (it has a load, and can be part of a power circuit) that speaker cables end at. Each is drawn with a **pictogram** of what it is (a socket, a ceiling light, a switch, an Ethernet jack, a Wi-Fi
 symbol, a camera, a TV, a fibre ...) on a shape and colour that tell the kind of cable (circle: power, square: network, diamond: coax,
@@ -115,7 +115,7 @@ list is drawn on top) and delete them (their outlets and cables move to the laye
 like the wire visibility of the panel view (the same controls are in the *View* menu while the floor plan is open): hidden layers
 are not drawn and cannot be clicked, faded ones are drawn light. *New outlets go to* chooses the layer for what you place next;
 *Automatic* uses the usual layer of each kind (lights, Wi-Fi access points and cameras on the ceiling, sockets, switches and data
-ports on the walls, fixed appliances on the floor). Change the layer of an outlet or a cable in its properties; a cable starts on the
+ports on the walls). Change the layer of an outlet or a cable in its properties; a cable starts on the
 layer of its first outlet. Layer visibility is a view setting and is not saved with the project; the layers and what is on them are.
 
 **Visibility of the objects.** Besides the layers, every kind of object has its own Show / Fade / Hide: the **picture**, all the **shapes**, each **kind of outlet** (the
@@ -164,7 +164,7 @@ How it is wired decides what appears in the panel:
   chained like AC power, so the app does not offer it; an outlet with a count of 2 brings two cables, and the cable count and
   length of the circuit include all of them.
 
-**Phases.** Sockets and appliances have a **Phases** setting (1, 2 or 3): a hob can be single-phase, two-phase or three-phase, and a
+**Phases.** Sockets (also those for fixed appliances) have a **Phases** setting (1, 2 or 3): a hob can be single-phase, two-phase or three-phase, and a
 three-phase socket is a socket with three. A power circuit takes the **most phases of its outlets** (the *Phases* of the circuit offers
 *Automatic* or 1, 2 or 3 to override it), and that is the number of phases of the load that appears in the panel, so the load has
 the terminals L1, L2, L3 you need to wire it. Outlets in a star circuit each give their own load with their own phases. The plan shows
@@ -230,6 +230,7 @@ Draw the walls over the picture of the plan to get a 3D model and wall layouts.
 * An outlet or device **snaps to a wall** when you drag it (or place it) close to a wall: it lands flush on the face of the wall, on the side it came from. Hold `Alt` to move it freely.
 * A **dimension to a wall**: select an outlet and press *Add a dimension to a wall* under *Distances to walls* in its properties, then click a wall. The distance from the wall face is kept: move the wall and the device moves with it, drag the device and it slides along the wall, or type another distance (mm) in the list. The dimension is drawn on the plan in violet.
 * **Stairs** (the stairs button in the toolbar, or *Stairs* in the list on the left): click the plan to place a **straight** or a **spiral** stair that leads up from this floor to the next one (the plan with the next higher *floor above ground*). Select it to change its kind, size (width and length, or radius), the direction it climbs or where the spiral starts and which way it turns, and the number of steps (by default one step per 175 mm of rise). A straight stair makes a **rectangular opening** in the floor above, a spiral stair a **round opening**; the floor above shows it dashed in amber, the 3D view cuts it out of the floor and the ceiling and draws the steps (and the pole of a spiral). Drag a stair to move it, `Delete` removes it.
+* A **panel snaps to a wall** like a device does when you place or drag it close to one: it hangs on the face of the wall with its front turned into the room (`Alt` moves it freely).
 * A panel on the plan has a **layer**, a **height** (bottom of the enclosure above that layer) and a **turn** for the 3D view.
 
 ### 3D
@@ -247,7 +248,7 @@ The **2D / 3D** switch in the toolbar shows the current workspace in 3D. Drag to
   its outlets), stays on the wall face, goes **over, under or beside doors and windows** with the fewest bends, and ends at the top of
   the panel. Where it goes from one wall to another it goes through the wall. *In 3D: ... m* in the cable's properties is its length
   that way. The cables you draw in 2D are unchanged; the 3D route follows their path. A cable **never goes through a wall inside a door, window or opening** (it runs on along the wall to the nearest place beside it and goes through there), and a cable on the floor or the ceiling **goes round the openings of stairs**, so it does not run under a door or through a stair hole.
-* **Optimize cables** (the magic-wand button in the floor plan toolbar, *Optimize all cables* under *Cables* on the left, or *Optimize this cable* in a cable's properties) re-routes the cables for the least cable in 3D without breaking any chain: the outlets keep their order and the cable keeps its panel. It picks the outlet where the panel cable joins a chain (the chain then runs on both ways from there), the way each stretch turns its corner (all cables run at right angles), and adds the bends that take a cable around doors, windows, openings and stair holes, so the plan shows what the 3D view follows. Bends you added by hand are replaced. A cable is never left dearer than it was, except for the few extra decimetres a right-angled detour round a door costs. *Undo* brings the old routes back.
+* **Optimize cables** (the magic-wand button in the floor plan toolbar, *Optimize all cables* under *Cables* on the left, or *Optimize this cable* in a cable's properties) re-routes the cables for the least cable in 3D without breaking any chain: every outlet stays in its circuit and the cable keeps its panel, but **the order of the outlets in a chain may change** when another order needs less cable (the shortest way through all of them is searched). It picks the outlet where the panel cable joins a chain (the chain then runs on both ways from there), the way each stretch turns its corner (all cables run at right angles), and adds the bends that take a cable around doors, windows, openings and stair holes, so the plan shows what the 3D view follows. Bends you added by hand are replaced. A cable is never left dearer than it was, except for the few extra decimetres a right-angled detour round a door costs. *Undo* brings the old routes back.
 * **Walk** puts you at eye height (1.6 m) in the biggest room: `W A S D` or the arrow keys, `Shift` to run, drag to look, `Esc` to
   leave. Walls stop you; doors and openings let you through, windows do not.
 

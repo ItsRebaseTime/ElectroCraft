@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addFloorPoint, addPointToCircuit, attachPanel, createFloorPlan, placeFloorPanel, startFloorCircuit } from './floor';
-import { optimizeCircuit, optimizePlan, circuitCost } from './optimize';
+import { optimizeCircuit, optimizePlan, circuitCost, shortestPath } from './optimize';
 import { createPanel, createProject } from './project';
 import { circuitPaths } from './floor';
 import { addOpening, addWall } from './walls';
@@ -35,6 +35,32 @@ describe('optimize', () => {
     expect(r.after).toBeLessThan(r.before - 1000);
     expect(c.nodes.filter((n) => 'point' in n).map((n) => ('point' in n ? n.point : ''))).toEqual(order);
     expect(c.feed).toBe(order[0]);
+  });
+
+  it('swaps the order of the outlets when another order is shorter, and keeps every outlet', () => {
+    const { project, plan } = setup();
+    // a, c, b in a row: going a, c, b doubles back
+    const c = chain(plan, project, [[100, 100], [500, 100], [300, 100], [700, 100]], [90, 110]);
+    const ids = c.nodes.map((n) => ('point' in n ? n.point : '')).sort();
+    const before = c.nodes.map((n) => ('point' in n ? n.point : ''));
+    const r = optimizeCircuit(plan, project, c);
+    const after = c.nodes.filter((n) => 'point' in n).map((n) => ('point' in n ? n.point : ''));
+    expect(after.slice().sort()).toEqual(ids);
+    expect(after).not.toEqual(before);
+    const xs = after.map((id) => plan.points.find((p) => p.id === id)!.x);
+    expect(xs).toEqual([...xs].sort((a, b) => a - b).length && (xs[0] < xs[xs.length - 1] ? [...xs].sort((a, b) => a - b) : [...xs].sort((a, b) => b - a)));
+    expect(r.after).toBeLessThan(r.before - 300);
+  });
+
+  it('finds the shortest path through points', () => {
+    const pts = [0, 7, 2, 9, 4];
+    const d = pts.map((a) => pts.map((b) => Math.abs(a - b)));
+    const order = shortestPath(d).map((i) => pts[i]);
+    expect(order[0] === 0 ? order : order.slice().reverse()).toEqual([0, 2, 4, 7, 9]);
+    const many = Array.from({ length: 14 }, (_, i) => (i * 7) % 14);
+    const d2 = many.map((a) => many.map((b) => Math.abs(a - b)));
+    const o2 = shortestPath(d2).map((i) => many[i]);
+    expect(o2[0] === 0 ? o2 : o2.slice().reverse()).toEqual([...many].sort((a, b) => a - b));
   });
 
   it('is never worse, and a second run changes nothing', () => {

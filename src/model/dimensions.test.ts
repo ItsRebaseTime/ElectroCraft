@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDimension, applyDimensions, distanceToFaceMm, dimensionLine, removeDimension, snapToWalls } from './dimensions';
+import { snapPanelToWall, addDimension, applyDimensions, distanceToFaceMm, dimensionLine, removeDimension, snapToWalls } from './dimensions';
 import { addFloorPoint, createFloorPlan, removeFloorPoint, sanitizeFloorPlans } from './floor';
 import { addWall, moveWallEnd, removeWalls } from './walls';
 
@@ -57,5 +57,16 @@ describe('dimensions to walls', () => {
     removeWalls(p, [w.id]);
     expect(p.dimensions).toBeUndefined();
     removeDimension(p, 'x');
+  });
+
+  it('a panel hangs on the wall with its front turned into the room', () => {
+    const { p } = plan();
+    const below = snapPanelToWall(p, { x: 120, y: 112 }, 14)!;
+    expect(below.rot).toBe(0);
+    expect(below.y).toBeGreaterThan(100 + 3.75);
+    const above = snapPanelToWall(p, { x: 120, y: 90 }, 14)!;
+    expect(above.rot).toBe(180);
+    expect(above.y).toBeLessThan(100 - 3.75);
+    expect(snapPanelToWall(p, { x: 120, y: 200 }, 14)).toBeNull();
   });
 });

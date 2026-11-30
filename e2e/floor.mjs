@@ -307,21 +307,21 @@ try {
   check('the receiver shows how many speaker channels are used', /2 of 2 used/.test(await selectedText()), (await selectedText()).slice(0, 80));
   writeFileSync(`${OUT}/floor-audio.png`, await d.takeScreenshot(), 'base64');
 
-  // an appliance can have one, two or three phases, and the load in the panel follows
-  await click(d, "//button[contains(@class,'kind')][contains(., 'Appliance')]");
+  // a fixed appliance (a socket) can have one, two or three phases, and the load in the panel follows
+  await click(d, "//button[contains(@class,'kind')][contains(., 'Socket')][not(contains(., 'Double'))]");
   await clickPlan(d, 1250, 380);
   await d.executeScript(`const sel = Array.from(document.querySelectorAll('.props select')).find((s) => Array.from(s.options).some((o) => /3 phases/.test(o.text)) && !/Automatic/.test(s.options[0].text));
     sel.value = '3'; sel.dispatchEvent(new Event('change', { bubbles: true }));`);
   await sleep(300);
   st = await state(d);
   const hob = st.floorPlans[0].points.find((p) => p.x === 1250 && p.y === 380);
-  check('an appliance can be set to three phases', hob?.phases === 3, JSON.stringify(hob));
+  check('a socket can be set to three phases', hob?.phases === 3, JSON.stringify(hob));
   await click(d, "//button[contains(@title, 'Connect outlets with a cable')]");
   await clickPlan(d, 1250, 380);
   await clickPlan(d, 600, 500);
   st = await state(d);
   const hobCircuit = st.floorPlans[0].circuits.find((c) => c.nodes.some((n) => n.point === hob.id));
-  check('and so does the load that appears in the panel', st.panels[0].items.some((i) => i.link?.circuit === hobCircuit.id && i.params.phases === 3 && i.params.kind === 'heater'));
+  check('and so does the load that appears in the panel', st.panels[0].items.some((i) => i.link?.circuit === hobCircuit.id && i.params.phases === 3 && i.params.kind === 'socket'));
 
   // shapes: draw a rectangle, a line and a text; move, resize, copy and hide them; fade and hide the picture
   const shapesNow = async () => (await state(d)).floorPlans[0].shapes;

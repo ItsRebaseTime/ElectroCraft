@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-20T19:53:06.769Z",
-  "modified": "2026-11-30T19:50:40.679Z",
+  "modified": "2026-11-30T20:19:42.272Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -151,7 +151,7 @@
           "description": "Lighting",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 6 outlets, about 17.9 m, Ground floor",
+          "note": "3x1.5 mm², 6 outlets, about 20.2 m, Ground floor",
           "link": {
             "circuit": "cgyj84cj"
           }
@@ -173,7 +173,7 @@
           "description": "Living room sockets",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 13.7 m, Ground floor",
+          "note": "3x1.5 mm², 4 outlets, about 11.3 m, Ground floor",
           "link": {
             "circuit": "cc6e6wtv"
           }
@@ -195,7 +195,7 @@
           "description": "Bedroom sockets",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 17.4 m, Ground floor",
+          "note": "3x1.5 mm², 4 outlets, about 17.1 m, Ground floor",
           "link": {
             "circuit": "cq6ktibr"
           }
@@ -217,7 +217,7 @@
           "description": "Office sockets",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 2 outlets, about 10.3 m, Ground floor",
+          "note": "3x1.5 mm², 2 outlets, about 9.0 m, Ground floor",
           "link": {
             "circuit": "c8hpyz5b"
           }
@@ -239,7 +239,7 @@
           "description": "Bathroom socket",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 2.7 m, Ground floor",
+          "note": "3x1.5 mm², 1 outlet, about 3.9 m, Ground floor",
           "link": {
             "circuit": "c463nhcx"
           }
@@ -356,7 +356,7 @@
           "description": "First floor lighting",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 29.4 m, First floor",
+          "note": "3x1.5 mm², 4 outlets, about 23.5 m, First floor",
           "link": {
             "circuit": "ccvklmfu"
           }
@@ -378,7 +378,7 @@
           "description": "Bedroom sockets",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 3 outlets, about 14.9 m, First floor",
+          "note": "3x1.5 mm², 3 outlets, about 11.1 m, First floor",
           "link": {
             "circuit": "ciz25htd"
           }
@@ -400,7 +400,7 @@
           "description": "Landing and bedroom 2 sockets",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 3 outlets, about 16.4 m, First floor",
+          "note": "3x1.5 mm², 3 outlets, about 16.7 m, First floor",
           "link": {
             "circuit": "c45og7cm"
           }
@@ -814,7 +814,7 @@
           "description": "Kitchen sockets",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 3 outlets, about 9.8 m, Ground floor",
+          "note": "3x1.5 mm², 3 outlets, about 7.9 m, Ground floor",
           "link": {
             "circuit": "c9w06oe3"
           }
@@ -836,7 +836,7 @@
           "description": "Oven",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 3.5 m, Ground floor",
+          "note": "3x1.5 mm², 1 outlet, about 3.8 m, Ground floor",
           "link": {
             "circuit": "cpj85okn"
           }
@@ -1882,12 +1882,13 @@
         },
         {
           "id": "pztl2fek",
-          "kind": "appliance",
+          "kind": "socket",
           "x": 864,
           "y": 421,
-          "label": "A1",
+          "label": "OVEN",
           "watts": 1000,
-          "layer": "floor"
+          "layer": "walls",
+          "note": "Oven, 3 kW"
         },
         {
           "id": "p57s7dxn",
@@ -2057,20 +2058,23 @@
         {
           "id": "mvwzfo6o",
           "panelId": "pmhjjvxp",
-          "x": 560,
-          "y": 640
+          "x": 439,
+          "y": 640,
+          "rot": 270
         },
         {
           "id": "mu0yar7b",
           "panelId": "p4g9o3lv",
           "x": 640,
-          "y": 385
+          "y": 411,
+          "rot": 180
         },
         {
           "id": "mu3yu8qh",
           "panelId": "pucbimhi",
           "x": 90,
-          "y": 820
+          "y": 825,
+          "rot": 180
         }
       ],
       "circuits": [
@@ -2090,6 +2094,18 @@
             },
             {
               "point": "pyj9pngt"
+            },
+            {
+              "x": 1050.1,
+              "y": 200
+            },
+            {
+              "x": 1050.1,
+              "y": 430
+            },
+            {
+              "x": 1050.1,
+              "y": 640
             },
             {
               "point": "pczureep"
@@ -2113,26 +2129,35 @@
           "color": "#e8710a",
           "nodes": [
             {
-              "point": "p1zu7trr"
+              "point": "p7mf479w"
             },
             {
-              "point": "p7mf479w"
+              "x": 411,
+              "y": 65
+            },
+            {
+              "point": "p2icnb9j"
             },
             {
               "point": "p1tx2xl1"
             },
             {
-              "point": "p2icnb9j"
+              "x": 426,
+              "y": 334
+            },
+            {
+              "point": "p1zu7trr"
             }
           ],
           "layer": "walls",
           "run": [
             {
-              "x": 485,
+              "x": 426,
               "y": 640
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "feed": "p1tx2xl1"
         },
         {
           "id": "c9w06oe3",
@@ -2143,20 +2168,24 @@
           "color": "#e8710a",
           "nodes": [
             {
-              "point": "ppdu7fw6"
-            },
-            {
               "point": "pifehhor"
             },
             {
+              "x": 834,
+              "y": 150
+            },
+            {
               "point": "pazvacnz"
+            },
+            {
+              "point": "ppdu7fw6"
             }
           ],
           "layer": "walls",
           "run": [
             {
-              "x": 815,
-              "y": 300
+              "x": 640,
+              "y": 150
             }
           ],
           "panel": "mu0yar7b"
@@ -2192,9 +2221,6 @@
           "color": "#e8710a",
           "nodes": [
             {
-              "point": "p57s7dxn"
-            },
-            {
               "point": "pskj5x43"
             },
             {
@@ -2202,16 +2228,24 @@
             },
             {
               "point": "p6eqg7f9"
+            },
+            {
+              "x": 1009,
+              "y": 65
+            },
+            {
+              "point": "p57s7dxn"
             }
           ],
           "layer": "walls",
           "run": [
             {
-              "x": 600,
+              "x": 439,
               "y": 520
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "feed": "p6eqg7f9"
         },
         {
           "id": "c8hpyz5b",
@@ -2225,14 +2259,18 @@
               "point": "pvdkk8nz"
             },
             {
+              "x": 334,
+              "y": 500
+            },
+            {
               "point": "pknnmpjq"
             }
           ],
           "layer": "walls",
           "run": [
             {
-              "x": 440,
-              "y": 800
+              "x": 439,
+              "y": 835
             }
           ],
           "panel": "mvwzfo6o"
@@ -2250,7 +2288,13 @@
             }
           ],
           "layer": "walls",
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "run": [
+            {
+              "x": 439,
+              "y": 520
+            }
+          ]
         },
         {
           "id": "crip5of6",
@@ -2277,7 +2321,51 @@
             }
           ],
           "layer": "walls",
-          "panel": "mu3yu8qh"
+          "panel": "mu3yu8qh",
+          "bends": {
+            "pqtyejjv": [
+              {
+                "x": 110,
+                "y": 825
+              }
+            ],
+            "pha9geqi": [
+              {
+                "x": 260,
+                "y": 825
+              }
+            ],
+            "pkenxwv0": [
+              {
+                "x": 411,
+                "y": 825
+              }
+            ],
+            "ph0j2mnl": [
+              {
+                "x": 106,
+                "y": 825
+              }
+            ],
+            "pivkumuv": [
+              {
+                "x": 1335,
+                "y": 825
+              },
+              {
+                "x": 694.7,
+                "y": 825
+              },
+              {
+                "x": 694.7,
+                "y": 854.2
+              },
+              {
+                "x": 90,
+                "y": 854.2
+              }
+            ]
+          }
         },
         {
           "id": "cssoxn5y",
@@ -2295,7 +2383,21 @@
             }
           ],
           "layer": "walls",
-          "panel": "mu3yu8qh"
+          "panel": "mu3yu8qh",
+          "bends": {
+            "p0z9y78d": [
+              {
+                "x": 250,
+                "y": 825
+              }
+            ],
+            "pwqfh0nh": [
+              {
+                "x": 90,
+                "y": 65
+              }
+            ]
+          }
         },
         {
           "id": "c2ks1lgr",
@@ -2310,7 +2412,15 @@
             }
           ],
           "layer": "walls",
-          "panel": "mu3yu8qh"
+          "panel": "mu3yu8qh",
+          "bends": {
+            "p88fbftc": [
+              {
+                "x": 106,
+                "y": 825
+              }
+            ]
+          }
         },
         {
           "id": "cgqjxqvq",
@@ -2328,7 +2438,21 @@
             }
           ],
           "layer": "walls",
-          "hub": "p2icnb9j"
+          "hub": "p2icnb9j",
+          "bends": {
+            "p416shho": [
+              {
+                "x": 411,
+                "y": 130
+              }
+            ],
+            "ph67r6ao": [
+              {
+                "x": 411,
+                "y": 130
+              }
+            ]
+          }
         }
       ],
       "image": {
@@ -2740,7 +2864,7 @@
           "id": "m2cznm57",
           "panelId": "pmhjjvxp",
           "x": 470,
-          "y": 445
+          "y": 447.5
         }
       ],
       "circuits": [
@@ -2753,20 +2877,39 @@
           "color": "#e8710a",
           "nodes": [
             {
-              "point": "peg2xjqy"
+              "point": "pb5c6wji"
+            },
+            {
+              "x": 1170,
+              "y": 240
             },
             {
               "point": "p7qxcjgn"
             },
             {
+              "x": 950,
+              "y": 640
+            },
+            {
               "point": "paxc1n8p"
             },
             {
-              "point": "pb5c6wji"
+              "x": 300,
+              "y": 640
+            },
+            {
+              "point": "peg2xjqy"
             }
           ],
           "layer": "ceiling",
-          "panel": "m2cznm57"
+          "panel": "m2cznm57",
+          "run": [
+            {
+              "x": 560,
+              "y": 447.5
+            }
+          ],
+          "feed": "paxc1n8p"
         },
         {
           "id": "ciz25htd",
@@ -2783,11 +2926,22 @@
               "point": "pp27q5uk"
             },
             {
+              "x": 700,
+              "y": 300
+            },
+            {
               "point": "pvxisrnh"
             }
           ],
           "layer": "walls",
-          "panel": "m2cznm57"
+          "panel": "m2cznm57",
+          "run": [
+            {
+              "x": 470,
+              "y": 300
+            }
+          ],
+          "feed": "pp27q5uk"
         },
         {
           "id": "c45og7cm",
@@ -2801,14 +2955,40 @@
               "point": "pvxcs97f"
             },
             {
+              "x": 1338,
+              "y": 700
+            },
+            {
               "point": "pggqkhgt"
+            },
+            {
+              "x": 1008,
+              "y": 838
+            },
+            {
+              "x": 694.7,
+              "y": 838
+            },
+            {
+              "x": 694.7,
+              "y": 854.2
+            },
+            {
+              "x": 420,
+              "y": 854.2
             },
             {
               "point": "pssbvz9h"
             }
           ],
           "layer": "walls",
-          "panel": "m2cznm57"
+          "panel": "m2cznm57",
+          "run": [
+            {
+              "x": 470,
+              "y": 838
+            }
+          ]
         }
       ],
       "ceilingHeightMm": 2500,

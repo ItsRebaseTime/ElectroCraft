@@ -70,7 +70,7 @@ and 3 phase supplies.
 ### Plan the whole house on a floor plan
 
 Before the panel, draw the building: load a **picture of your floor plan**, set its scale, and mark every socket, light,
-appliance, **network** outlet, **TV / coax** port and **fibre** line. Each outlet is one object with a **count** (a socket of 3 is
+fixed appliance (a socket with its load), **network** outlet, **TV / coax** port and **fibre** line. Each outlet is one object with a **count** (a socket of 3 is
 drawn as three circles). Connect the outlets with cables **in groups**: power can be chained from outlet to outlet, while network,
 coax and fibre ports always get **a cable each**. Bring each group to one of the **electrical or media panels** you placed on the plan
 (there can be several) and see the cable lengths. Every circuit that reaches a panel **appears in that panel's planner** (a load for a power circuit, one
@@ -96,11 +96,11 @@ the walls **fanned out in a row like a box laid flat** (the ceiling and the floo
 
 ![A wall layout page: the four walls in a row with the ceiling above and the floor below, with dimension lines](docs/images/wall-layout.png)
 
-**Optimize cables** re-routes every circuit for the least cable in 3D (chains stay as they are; the panel feed point, the corners and the detours round doors, windows and stairs are chosen).
+**Optimize cables** re-routes every circuit for the least cable in 3D (every outlet stays in its circuit, but the order of a chain may change; the panel feed point, the corners and the detours round doors, windows and stairs are chosen).
 
 **Stairs** (straight or spiral) lead from one floor to the next: the floor above gets a rectangular or round opening, the 3D view draws the steps, and cables keep out of door and window spans and of the stair openings.
 
-Outlets and devices **snap to walls** when you drag them close, and a **dimension to a wall** keeps a device at a set distance from the
+Outlets, devices and panels **snap to walls** when you drag them close, and a **dimension to a wall** keeps a device at a set distance from the
 wall face when the wall or the device moves.
 
 ![A dimension from a socket to a wall](docs/images/floor-dimension.png)
@@ -118,7 +118,7 @@ The example **apartment** ([apartment.ec](src/assets/examples/apartment.ec), on 
 
 ![Selecting several outlets with a Ctrl+drag box, ready to copy and paste](docs/images/floor-selection.png)
 
-![An appliance with two phases: the hob](docs/images/floor-phases.png)
+![A fixed appliance (a socket) with two phases: the hob](docs/images/floor-phases.png)
 
 ![The apartment board in the panel planner: every circuit of the floor plan is a load wired to its breaker](docs/images/floor-panel-planner.png)
 

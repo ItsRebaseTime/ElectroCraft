@@ -5,7 +5,7 @@ import {
 } from '../../model/floor';
 import type { FloorCircuit, FloorOpening, FloorPanelMarker, FloorPlan, FloorPoint, FloorShape, Project, Vec } from '../../model/types';
 import { useStore } from '../../store/store';
-import { addDimension, dimensionLine, snapToWalls } from '../../model/dimensions';
+import { addDimension, dimensionLine, snapPanelToWall, snapToWalls } from '../../model/dimensions';
 import { addOpening, addWall, mmToPx, moveOpening, moveWallEnd, moveWalls, OPENING_PRESETS, removeOpenings, removeWalls, snapPoint, nearestWall, wallsOf, openingsOf } from '../../model/walls';
 import { WallsLayer } from './WallsLayer';
 import { StairsLayer } from './StairsLayer';
@@ -703,6 +703,19 @@ export function FloorEditor() {
           }
           return;
         }
+        if (d.kind === 'marker') {
+          // a panel hangs on the wall it is dragged to (Alt: free)
+          const m = p.panels.find((q) => q.id === d.id);
+          if (m) {
+            const x = d.ox + dx / z;
+            const y = d.oy + dy / z;
+            const sn = e.altKey ? null : snapPanelToWall(p, { x, y }, 14 / z + 12);
+            m.x = sn ? sn.x : Math.round(x);
+            m.y = sn ? sn.y : Math.round(y);
+            if (sn) m.rot = sn.rot || undefined;
+          }
+          return;
+        }
         const target = d.kind === 'point' ? p.points.find((q) => q.id === d.id) : p.panels.find((q) => q.id === d.id);
         if (target) {
           const sn = snapped(d.ox + dx / z, d.oy + dy / z);
@@ -804,7 +817,10 @@ export function FloorEditor() {
       if (!u.panelToPlace) return;
       let id = '';
       edit((pl) => {
-        id = placeFloorPanel(pl, u.panelToPlace!, at.x, at.y).id;
+        const sn = snapPanelToWall(pl, at, 14 / vpRef.current.z + 12);
+        const m = placeFloorPanel(pl, u.panelToPlace!, sn?.x ?? at.x, sn?.y ?? at.y);
+        if (sn) m.rot = sn.rot || undefined;
+        id = m.id;
       });
       u.select({ kind: 'marker', id });
       u.setPanelToPlace(null);

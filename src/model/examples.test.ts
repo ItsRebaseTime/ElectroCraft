@@ -27,7 +27,7 @@ describe('the example projects', () => {
     const { project } = parseProject(readFileSync(dir + 'apartment.ec', 'utf8'));
     const plan = project.floorPlans[0];
     const kinds = new Set(plan.points.map((p) => p.kind));
-    for (const k of ['socket', 'light', 'appliance', 'amp', 'speaker', 'network', 'wifi', 'tv', 'fiber']) expect(kinds.has(k), k).toBe(true);
+    for (const k of ['socket', 'light', 'amp', 'speaker', 'network', 'wifi', 'tv', 'fiber']) expect(kinds.has(k), k).toBe(true);
     expect(plan.points.every((p) => p.x > 60 && p.x < 1340 && p.y > 60 && p.y < 840)).toBe(true); // all inside the walls
     expect(plan.points.every((p) => circuitOf(plan, p.id))).toBe(true);
     expect(plan.points.find((p) => p.label === 'HOB')).toMatchObject({ phases: 2, watts: 5000 });

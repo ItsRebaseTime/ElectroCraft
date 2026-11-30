@@ -46,6 +46,21 @@ export function snapToWalls(plan: FloorPlan, p: Vec, tolerancePx: number): { x: 
   return best ? { x: best.x, y: best.y, wall: best.wall } : null;
 }
 
+/**
+ * A panel dragged close to a wall hangs on its face: half the depth of the enclosure off the face, its front turned into the room
+ * (`rot` as in the 3D view: 0 = front to the south). Null when no wall is near.
+ */
+export function snapPanelToWall(plan: FloorPlan, p: Vec, tolerancePx: number, depthMm = 200): { x: number; y: number; rot: number; wall: string } | null {
+  const s = snapToWalls(plan, p, tolerancePx);
+  const w = s && wallsOf(plan).find((q) => q.id === s.wall);
+  if (!s || !w) return null;
+  const r = relative(w, s);
+  const f = { x: r.f.n.x * (r.off >= 0 ? 1 : -1), y: r.f.n.y * (r.off >= 0 ? 1 : -1) }; // away from the wall
+  const off = mmToPx(plan, depthMm / 2);
+  const rot = ((Math.round((Math.atan2(-f.x, f.y) * 180) / Math.PI) % 360) + 360) % 360;
+  return { x: Math.round((s.x + f.x * off) * 100) / 100, y: Math.round((s.y + f.y * off) * 100) / 100, rot, wall: s.wall };
+}
+
 /** Add a dimension from a device to a wall at the distance it has now. */
 export function addDimension(plan: FloorPlan, pointId: string, wallId: string): FloorDimension | null {
   const p = plan.points.find((q) => q.id === pointId);

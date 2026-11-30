@@ -44,7 +44,7 @@ export interface FloorKind {
   icon: string;
   /** The layer it goes to by default (the id of one of DEFAULT_LAYERS). */
   layer: string;
-  /** The number of phases can be chosen (appliances, and sockets for a three-phase socket). */
+  /** The number of phases can be chosen (sockets for a two- or three-phase socket). */
   phases?: boolean;
   /** Prefix of the automatic labels (S1, S2 ...). */
   prefix: string;
@@ -60,7 +60,6 @@ export const FLOOR_KINDS: FloorKind[] = [
   { id: 'socket', label: 'Socket', medium: 'power', prefix: 'S', unit: 'socket', icon: 'fkSocket', layer: 'walls', phases: true, watts: 150, height: 300 },
   { id: 'light', label: 'Light', medium: 'power', prefix: 'L', unit: 'light', icon: 'fkLight', layer: 'ceiling', watts: 60, height: 'ceiling' },
   { id: 'switch', label: 'Light switch', medium: 'power', prefix: 'SW', unit: 'switch', icon: 'fkSwitch', layer: 'walls', watts: 0, height: 1100 },
-  { id: 'appliance', label: 'Appliance (fixed)', medium: 'power', prefix: 'A', unit: 'appliance', icon: 'fkAppliance', layer: 'floor', phases: true, watts: 1000, height: 0 },
   { id: 'network', label: 'Network outlet (RJ45)', medium: 'network', prefix: 'RJ', unit: 'port', icon: 'fkNetwork', layer: 'walls', height: 300 },
   { id: 'wifi', label: 'Wi-Fi access point', medium: 'network', prefix: 'AP', unit: 'access point', icon: 'fkWifi', layer: 'ceiling', poe: 13, height: 'ceiling' },
   { id: 'camera', label: 'Camera', medium: 'network', prefix: 'CAM', unit: 'camera', icon: 'fkCamera', layer: 'ceiling', poe: 8, height: 'ceiling' },
@@ -786,17 +785,20 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
       const pt = p as Partial<FloorPoint>;
       // files from before outlets had a count have a separate "double socket" kind
       const legacyDouble = pt.kind === 'socket2';
-      const kind = floorKind(legacyDouble ? 'socket' : typeof pt.kind === 'string' ? pt.kind : 'other');
+      // files from before sockets could be of any load have a separate "appliance" kind: it is a socket with its load now
+      const legacyAppliance = pt.kind === 'appliance';
+      const kind = floorKind(legacyDouble || legacyAppliance ? 'socket' : typeof pt.kind === 'string' ? pt.kind : 'other');
       const point: FloorPoint = { id: uniq(pt.id, 'p'), kind: kind.id, x: finite(pt.x, -COORD, COORD, 0), y: finite(pt.y, -COORD, COORD, 0), label: text(pt.label, 16, kind.prefix) };
       const count = Math.round(finite(pt.count, 1, MAX_POINT_COUNT, legacyDouble ? 2 : 1));
       if (count > 1) point.count = count;
-      if (kind.medium === 'power') point.watts = finite(pt.watts, 0, 1_000_000, kind.watts ?? 0) / (legacyDouble && typeof pt.watts === 'number' ? 2 : 1);
+      if (kind.medium === 'power') point.watts = finite(pt.watts, 0, 1_000_000, legacyAppliance ? 1000 : kind.watts ?? 0) / (legacyDouble && typeof pt.watts === 'number' ? 2 : 1);
       if (kind.medium === 'network' && typeof pt.poeWatts === 'number' && pt.poeWatts > 0) point.poeWatts = finite(pt.poeWatts, 0, 100, 0);
       if (kind.phases && (pt.phases === 2 || pt.phases === 3)) point.phases = pt.phases;
       if (kind.id === 'amp') point.channels = Math.round(finite(pt.channels, 1, MAX_AMP_CHANNELS, DEFAULT_AMP_CHANNELS));
-      point.layer = plan.layers.some((l) => l.id === pt.layer) ? pt.layer : defaultLayerFor(plan, kind.id);
+      point.layer = plan.layers.some((l) => l.id === pt.layer) && !legacyAppliance ? pt.layer : defaultLayerFor(plan, kind.id);
       if (typeof pt.heightMm === 'number') point.heightMm = finite(pt.heightMm, -5000, 20_000, 0);
       if (typeof pt.note === 'string' && pt.note) point.note = pt.note.slice(0, 200);
+      else if (legacyAppliance) point.note = 'Fixed appliance';
       plan.points.push(point);
     }
     for (const m of (Array.isArray(o.panels) ? o.panels : []).slice(0, 100)) {
