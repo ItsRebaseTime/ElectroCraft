@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-20T20:44:49.427Z",
-  "modified": "2026-11-30T17:56:15.460Z",
+  "modified": "2026-11-30T19:50:40.675Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -239,7 +239,7 @@
           "description": "Sockets living room",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 5 outlets, about 26.9 m, 3rd floor",
+          "note": "3x1.5 mm², 5 outlets, about 28.6 m, 3rd floor",
           "link": {
             "circuit": "cvx3c65i"
           }
@@ -261,7 +261,7 @@
           "description": "Sockets bedroom and office",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 22.8 m, 3rd floor",
+          "note": "3x1.5 mm², 4 outlets, about 24.4 m, 3rd floor",
           "link": {
             "circuit": "c7wthf87"
           }
@@ -283,7 +283,7 @@
           "description": "Sockets kitchen",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 10.4 m, 3rd floor",
+          "note": "3x1.5 mm², 4 outlets, about 13.0 m, 3rd floor",
           "link": {
             "circuit": "c7dlt998"
           }
@@ -305,7 +305,7 @@
           "description": "Hob (2 phases)",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 6.8 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 7.4 m, 3rd floor",
           "link": {
             "circuit": "cfnz3390"
           }
@@ -327,7 +327,7 @@
           "description": "Oven",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 6.2 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 7.1 m, 3rd floor",
           "link": {
             "circuit": "crgrpp9y"
           }
@@ -349,7 +349,7 @@
           "description": "Dishwasher",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 5.3 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 5.6 m, 3rd floor",
           "link": {
             "circuit": "cdndj005"
           }
@@ -371,7 +371,7 @@
           "description": "Washing machine",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 5.5 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 5.7 m, 3rd floor",
           "link": {
             "circuit": "c3tk630d"
           }
@@ -393,7 +393,7 @@
           "description": "Bathroom socket",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 6.8 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 7.0 m, 3rd floor",
           "link": {
             "circuit": "c02crykq"
           }
@@ -415,7 +415,7 @@
           "description": "Water heater",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 4.8 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 5.4 m, 3rd floor",
           "link": {
             "circuit": "cqmnavq3"
           }
@@ -437,7 +437,7 @@
           "description": "Utility sockets",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 5.6 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 6.1 m, 3rd floor",
           "link": {
             "circuit": "cpnl6p4o"
           }
@@ -2172,8 +2172,8 @@
         {
           "id": "ppiq5tsa",
           "kind": "socket",
-          "x": 95,
-          "y": 590,
+          "x": 70,
+          "y": 546,
           "label": "S1",
           "count": 2,
           "watts": 150,
@@ -2182,7 +2182,7 @@
         {
           "id": "paqbnsed",
           "kind": "socket",
-          "x": 95,
+          "x": 70,
           "y": 740,
           "label": "S2",
           "count": 2,
@@ -2193,7 +2193,7 @@
           "id": "p52fv6ra",
           "kind": "amp",
           "x": 400,
-          "y": 815,
+          "y": 830,
           "label": "AMP1",
           "watts": 150,
           "channels": 5,
@@ -2203,7 +2203,7 @@
           "id": "p4qk05sk",
           "kind": "socket",
           "x": 470,
-          "y": 755,
+          "y": 830,
           "label": "S3",
           "watts": 150,
           "layer": "floor"
@@ -2211,7 +2211,7 @@
         {
           "id": "pkd36iap",
           "kind": "socket",
-          "x": 820,
+          "x": 855,
           "y": 690,
           "label": "S4",
           "count": 2,
@@ -2221,7 +2221,7 @@
         {
           "id": "pbdnveyn",
           "kind": "socket",
-          "x": 95,
+          "x": 70,
           "y": 180,
           "label": "S5",
           "count": 2,
@@ -2231,7 +2231,7 @@
         {
           "id": "pxl36nr5",
           "kind": "socket",
-          "x": 385,
+          "x": 415,
           "y": 180,
           "label": "S6",
           "count": 2,
@@ -2242,7 +2242,7 @@
           "id": "pi7qc5k0",
           "kind": "socket",
           "x": 240,
-          "y": 385,
+          "y": 395,
           "label": "S7",
           "watts": 150,
           "layer": "walls"
@@ -2250,8 +2250,8 @@
         {
           "id": "p6rmp010",
           "kind": "socket",
-          "x": 560,
-          "y": 100,
+          "x": 486,
+          "y": 70,
           "label": "S8",
           "count": 3,
           "watts": 150,
@@ -2261,7 +2261,7 @@
           "id": "pjqaxs41",
           "kind": "socket",
           "x": 1030,
-          "y": 100,
+          "y": 70,
           "label": "S9",
           "count": 2,
           "watts": 150,
@@ -2270,8 +2270,8 @@
         {
           "id": "pd26pvo3",
           "kind": "socket",
-          "x": 1130,
-          "y": 100,
+          "x": 1036,
+          "y": 70,
           "label": "S10",
           "count": 2,
           "watts": 150,
@@ -2280,8 +2280,8 @@
         {
           "id": "pdzgq7f9",
           "kind": "socket",
-          "x": 1310,
-          "y": 165,
+          "x": 1330,
+          "y": 136,
           "label": "FRIDGE",
           "watts": 150,
           "layer": "walls"
@@ -2290,7 +2290,7 @@
           "id": "pn7xr4yb",
           "kind": "socket",
           "x": 1190,
-          "y": 300,
+          "y": 395,
           "label": "S11",
           "count": 2,
           "watts": 150,
@@ -2299,8 +2299,8 @@
         {
           "id": "pkta58q2",
           "kind": "appliance",
-          "x": 1235,
-          "y": 100,
+          "x": 1264,
+          "y": 70,
           "label": "HOB",
           "watts": 5000,
           "phases": 2,
@@ -2309,8 +2309,8 @@
         {
           "id": "p9pwzdiy",
           "kind": "appliance",
-          "x": 1310,
-          "y": 240,
+          "x": 1330,
+          "y": 314,
           "label": "OVEN",
           "watts": 3000,
           "layer": "floor"
@@ -2318,7 +2318,7 @@
         {
           "id": "pm9q4mp5",
           "kind": "appliance",
-          "x": 1000,
+          "x": 965,
           "y": 165,
           "label": "DISHW",
           "watts": 2000,
@@ -2328,7 +2328,7 @@
           "id": "pgneg7qn",
           "kind": "appliance",
           "x": 770,
-          "y": 375,
+          "y": 395,
           "label": "WASHER",
           "watts": 2300,
           "layer": "floor"
@@ -2336,7 +2336,7 @@
         {
           "id": "p9p0lsjo",
           "kind": "socket",
-          "x": 750,
+          "x": 725,
           "y": 260,
           "label": "S12",
           "watts": 150,
@@ -2346,7 +2346,7 @@
           "id": "pql07a3c",
           "kind": "appliance",
           "x": 935,
-          "y": 580,
+          "y": 525,
           "label": "BOILER",
           "watts": 2000,
           "layer": "floor"
@@ -2355,7 +2355,7 @@
           "id": "p9j3h5r0",
           "kind": "socket",
           "x": 1100,
-          "y": 570,
+          "y": 525,
           "label": "S13",
           "count": 2,
           "watts": 150,
@@ -2365,15 +2365,15 @@
           "id": "pwey6nkp",
           "kind": "network",
           "x": 120,
-          "y": 385,
+          "y": 395,
           "label": "RJ1",
           "layer": "walls"
         },
         {
           "id": "pd69fyti",
           "kind": "network",
-          "x": 640,
-          "y": 100,
+          "x": 654,
+          "y": 70,
           "label": "RJ2",
           "count": 2,
           "layer": "walls"
@@ -2382,7 +2382,7 @@
           "id": "ppb9nz31",
           "kind": "network",
           "x": 520,
-          "y": 825,
+          "y": 830,
           "label": "RJ3",
           "count": 2,
           "layer": "walls"
@@ -2399,7 +2399,7 @@
           "id": "p0873og0",
           "kind": "tv",
           "x": 180,
-          "y": 385,
+          "y": 395,
           "label": "TV1",
           "layer": "walls"
         },
@@ -2407,14 +2407,14 @@
           "id": "pi4ffxwy",
           "kind": "tv",
           "x": 470,
-          "y": 825,
+          "y": 830,
           "label": "TV2",
           "layer": "walls"
         },
         {
           "id": "ps801lbz",
           "kind": "fiber",
-          "x": 1315,
+          "x": 1330,
           "y": 720,
           "label": "FO1",
           "layer": "walls"
@@ -2422,16 +2422,16 @@
         {
           "id": "pu4jtpw9",
           "kind": "speaker",
-          "x": 300,
-          "y": 822,
+          "x": 364,
+          "y": 830,
           "label": "SP1",
           "layer": "walls"
         },
         {
           "id": "ppt4q1wg",
           "kind": "speaker",
-          "x": 640,
-          "y": 822,
+          "x": 546,
+          "y": 830,
           "label": "SP2",
           "layer": "walls"
         },
@@ -2439,7 +2439,7 @@
           "id": "p1n3c22l",
           "kind": "speaker",
           "x": 110,
-          "y": 545,
+          "y": 525,
           "label": "SP3",
           "layer": "walls"
         },
@@ -2447,7 +2447,7 @@
           "id": "pfu12m25",
           "kind": "speaker",
           "x": 810,
-          "y": 545,
+          "y": 525,
           "label": "SP4",
           "layer": "walls"
         }
