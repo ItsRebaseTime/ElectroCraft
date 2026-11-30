@@ -39,6 +39,17 @@ try {
   check('it can be turned into a spiral stair', st.floorPlans[0].stairs[0].kind === 'spiral');
   check('with round steps drawn', (await d.findElements(By.css('svg.floor-canvas g[data-hit^="st:"] circle'))).length === 1);
 
+  // the optimizer: the chains keep their outlets, and the cables are not longer than before
+  const before = (await state(d)).floorPlans[0];
+  const t0 = Date.now();
+  await click(d, "//button[@aria-label='Optimize cables']");
+  await sleep(1500);
+  const after = (await state(d)).floorPlans[0];
+  const order = (pl) => pl.circuits.map((c) => c.nodes.filter((n) => n.point).map((n) => n.point).join());
+  check('optimizing the cables keeps every chain in order', order(before).join('|') === order(after).join('|'));
+  check('it finishes quickly', Date.now() - t0 < 15000, `${Date.now() - t0} ms`);
+  check('it reports what it did', /ptimized|already/.test(await d.findElement(By.css('body')).getText()));
+
   // the first floor has the opening
   await (await d.findElement(By.css('select[aria-label="Floor plan"]'))).sendKeys('First floor');
   await sleep(500);

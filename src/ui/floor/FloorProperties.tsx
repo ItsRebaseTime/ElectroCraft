@@ -15,6 +15,7 @@ import { HiddenObjects, VisSeg } from './FloorVisibility';
 import { circuitMetres3D, pointHeightMm } from '../../model/route3d';
 import { OpeningProps, WallPlanSettings, WallProps } from './WallProps';
 import { StairProps } from './StairProps';
+import { optimizeCables } from './optimizeAction';
 
 const edit = (planId: string, fn: (p: FloorPlan, d: Project) => void) =>
   useStore.getState().mutate((d) => {
@@ -370,6 +371,9 @@ function CircuitProps({ plan, circuitId }: { plan: FloorPlan; circuitId: string 
           In 3D: {circuitMetres3D(plan, project, c).toFixed(1)} m of cable
         </p>
       )}
+      <button className="small" title="Re-route this cable for the least cable, keeping its outlets in order" onClick={() => optimizeCables(plan.id, [c.id])}>
+        <Icon name="optimize" size={16} /> Optimize this cable
+      </button>
       {info.chainable ? (
         <Field label="Wired" hint={c.topology === 'chain' ? 'One cable from outlet to outlet, in order' : 'One cable from every outlet to the panel'}>
           <select value={c.topology} onChange={(e) => set({ topology: e.target.value as FloorCircuit['topology'] })}>

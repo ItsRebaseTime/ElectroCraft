@@ -10,6 +10,7 @@ import { OPENING_PRESETS, wallsFromShapes } from '../../model/walls';
 import { activePlan, objVisibility, selectedIds, useFloorUI, type FloorTool } from './floorState';
 import { FloorLayers } from './FloorLayers';
 import { VisCycle } from './FloorVisibility';
+import { optimizeCables } from './optimizeAction';
 
 /** The tools of the floor plan; shared by the toolbar and the phone layout. */
 export function FloorTools({ className = 'tool' }: { className?: string }) {
@@ -30,6 +31,9 @@ export function FloorTools({ className = 'tool' }: { className?: string }) {
       {btn('door', 'door', 'Place a door on a wall')}
       {btn('window', 'window', 'Place a window on a wall')}
       {btn('stair', 'stairs', 'Place a stair that leads up to the next floor')}
+      <button className={className} title="Optimize the cables: the least cable, chains kept, around doors, windows and stairs" aria-label="Optimize cables" onClick={() => { const pid = activePlan(useStore.getState().project, useFloorUI.getState().planId)?.id; if (pid) optimizeCables(pid); }}>
+        <Icon name="optimize" size={className === 'tool' ? undefined : 24} />
+      </button>
       {btn('circuit', 'cable', 'Connect outlets with a cable and bring it to a panel')}
       {btn('panel', 'placePanel', 'Place a panel')}
       {btn('scale', 'ruler', 'Set the scale of the plan')}
@@ -294,6 +298,11 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
                 </div>
               ))}
               {!plan.circuits.length && <p className="meta">Cables you draw with the cable tool are listed here.</p>}
+              {plan.circuits.length > 0 && (
+                <button className="small" title="Re-route the cables for the least cable: the chains stay as they are; where the panel cable joins a chain, the corners and the way round doors, windows and stairs are chosen" onClick={() => optimizeCables(plan.id)}>
+                  <Icon name="optimize" size={16} /> Optimize all cables
+                </button>
+              )}
             </div>
 
             <div className="group">

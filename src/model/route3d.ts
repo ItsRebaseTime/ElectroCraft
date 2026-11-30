@@ -290,7 +290,10 @@ export function blockedSpans(plan: FloorPlan, wall: FloorWall): [number, number]
  * through. It does not go through a wall inside the span of a door, window or opening (it turns to the nearest place beside it
  * and goes through there), and it goes round the holes of stairs in the floor or the ceiling.
  */
-export function detour(plan: FloorPlan, plans: FloorPlan[], a: XZ, b: XZ, ceiling: boolean, depth = 0): { pts: XZ[]; crossings: number } {
+/** A point of a detour; where the cable goes through a wall beside a door, window or opening, the wall. */
+export type DetourPoint = XZ & { wall?: FloorWall };
+
+export function detour(plan: FloorPlan, plans: FloorPlan[], a: XZ, b: XZ, ceiling: boolean, depth = 0): { pts: DetourPoint[]; crossings: number } {
   const len = Math.hypot(b.x - a.x, b.z - a.z);
   if (depth > 6 || len < 1) return { pts: [b], crossings: 0 };
   let crossings = 0;
@@ -324,10 +327,10 @@ export function detour(plan: FloorPlan, plans: FloorPlan[], a: XZ, b: XZ, ceilin
       const l = Math.hypot(p.x - a.x, p.z - a.z) + Math.hypot(b.x - p.x, b.z - p.z);
       if (l < bestLen) [best, bestLen] = [p, l];
     }
-    const p = best!;
+    const p: DetourPoint = { ...best!, wall };
     const d1 = detour(plan, plans, a, p, ceiling, depth + 1);
     const d2 = detour(plan, plans, p, b, ceiling, depth + 1);
-    return { pts: [...d1.pts, ...d2.pts], crossings: d1.crossings + d2.crossings + 1 };
+    return { pts: [...d1.pts.slice(0, -1), p, ...d2.pts], crossings: d1.crossings + d2.crossings + 1 };
   }
   // stair holes
   const holes = slabOpenings(plans, plan)

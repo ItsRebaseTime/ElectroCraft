@@ -96,6 +96,8 @@ the walls **fanned out in a row like a box laid flat** (the ceiling and the floo
 
 ![A wall layout page: the four walls in a row with the ceiling above and the floor below, with dimension lines](docs/images/wall-layout.png)
 
+**Optimize cables** re-routes every circuit for the least cable in 3D (chains stay as they are; the panel feed point, the corners and the detours round doors, windows and stairs are chosen).
+
 **Stairs** (straight or spiral) lead from one floor to the next: the floor above gets a rectangular or round opening, the 3D view draws the steps, and cables keep out of door and window spans and of the stair openings.
 
 Outlets and devices **snap to walls** when you drag them close, and a **dimension to a wall** keeps a device at a set distance from the
