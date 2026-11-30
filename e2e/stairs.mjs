@@ -43,12 +43,16 @@ try {
   const before = (await state(d)).floorPlans[0];
   const t0 = Date.now();
   await click(d, "//button[@aria-label='Optimize cables']");
-  await sleep(1500);
+  let reported = false;
+  for (let i = 0; i < 40 && !reported; i++) {
+    reported = /ptimized|already as short/.test(await d.findElement(By.css('body')).getText());
+    if (!reported) await sleep(250);
+  }
   const after = (await state(d)).floorPlans[0];
   const order = (pl) => pl.circuits.map((c) => c.nodes.filter((n) => n.point).map((n) => n.point).sort().join());
   check('optimizing the cables keeps every outlet in its circuit', order(before).join('|') === order(after).join('|'));
   check('it finishes quickly', Date.now() - t0 < 15000, `${Date.now() - t0} ms`);
-  check('it reports what it did', /ptimized|already/.test(await d.findElement(By.css('body')).getText()));
+  check('it reports what it did', reported);
 
   // the first floor has the opening
   await (await d.findElement(By.css('select[aria-label="Floor plan"]'))).sendKeys('First floor');

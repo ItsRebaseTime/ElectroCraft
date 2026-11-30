@@ -3,10 +3,11 @@
 import * as THREE from 'three';
 import { layerElevation, toWorld, wallPieces, cutPieces } from '../model/floor3d';
 import { enclosureRect } from '../model/geometry';
-import { mediumInfo, floorKind } from '../model/floor';
+import { circuitTopology, mediumInfo, floorKind } from '../model/floor';
 import { buildPanelScene } from './panelScene';
 import { DEFAULT_RENDER_OPTIONS } from '../model/types';
 import { circuitRoutes3D, faceFrame, nearestFace, pointHeightMm } from '../model/route3d';
+import { layoutCables3D } from '../model/cableLayout3d';
 import type { FloorCircuit, FloorPlan, FloorPoint, Project } from '../model/types';
 import { inPolygon, slabOpenings, stairRise, stairSteps } from '../model/stairs';
 import { ceilingHeight, detectRooms, wallsOf } from '../model/walls';
@@ -249,34 +250,45 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
     }
   }
 
-  // cables: tubes along their 3D routes
+  // cables: tubes along their 3D routes, like in 2D: a black outline, cables of different chains side by side, a hop where they cross
   if (o.cables) {
-    for (const c of plan.circuits) {
+    const shown = plan.circuits.filter((c) => o.circuitVis(plan, c) !== 'hide');
+    const items = shown.flatMap((c) => circuitRoutes3D(plan, o.project, c).map((route, i) => ({ c, group: circuitTopology(c) === 'chain' ? c.id : `${c.id}:${i}`, pts: route.pts })));
+    const laid = layoutCables3D(plan, items.map((x) => ({ group: x.group, pts: x.pts })));
+    const black = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide });
+    shown.forEach((c) => {
       const vis = o.circuitVis(plan, c);
-      if (vis === 'hide') continue;
       const selected = o.selected.circuits.includes(c.id);
       const color = new THREE.Color(c.color || mediumInfo(c.medium).color);
       const radius = (c.medium === 'power' ? 6 : 3.5) * (selected ? 1.6 : 1);
-      const m = new THREE.MeshStandardMaterial({ color, roughness: 0.5, transparent: vis === 'fade' && !selected, opacity: vis === 'fade' && !selected ? 0.2 : 1, emissive: selected ? SEL : 0x000000, emissiveIntensity: 0.5 });
+      const fade = vis === 'fade' && !selected;
+      const m = new THREE.MeshStandardMaterial({ color, roughness: 0.5, transparent: fade, opacity: fade ? 0.2 : 1, emissive: selected ? SEL : 0x000000, emissiveIntensity: 0.5 });
+      const outline = fade ? new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide, transparent: true, opacity: 0.2 }) : black;
       const cg = new THREE.Group();
       cg.userData = { circuitId: c.id };
-      for (const route of circuitRoutes3D(plan, o.project, c)) {
-        for (let i = 1; i < route.pts.length; i++) {
-          const a = new THREE.Vector3(route.pts[i - 1].x, route.pts[i - 1].y, route.pts[i - 1].z);
-          const b = new THREE.Vector3(route.pts[i].x, route.pts[i].y, route.pts[i].z);
+      items.forEach((it, n) => {
+        if (it.c.id !== c.id) return;
+        const pts = laid[n];
+        for (let i = 1; i < pts.length; i++) {
+          const a = new THREE.Vector3(pts[i - 1].x, pts[i - 1].y, pts[i - 1].z);
+          const b = new THREE.Vector3(pts[i].x, pts[i].y, pts[i].z);
           const len = a.distanceTo(b);
           if (len < 0.5) continue;
-          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 8, 1), m);
-          cyl.position.copy(a).add(b).multiplyScalar(0.5);
-          cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-          cg.add(cyl);
-          const ball = new THREE.Mesh(new THREE.SphereGeometry(radius, 8, 6), m);
-          ball.position.copy(b);
-          cg.add(ball);
+          const dir = b.clone().sub(a).normalize();
+          const mid = a.clone().add(b).multiplyScalar(0.5);
+          for (const [r, mt] of [[radius, m], [radius * 1.4, outline]] as const) {
+            const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8, 1), mt);
+            cyl.position.copy(mid);
+            cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+            cg.add(cyl);
+            const ball = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), mt);
+            ball.position.copy(b);
+            cg.add(ball);
+          }
         }
-      }
+      });
       g.add(cg);
-    }
+    });
   }
   return g;
 }

@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { hopPaths, layoutCables, simplify } from './cableLayout';
+
+const line = (group: string, ...p: [number, number][]) => ({ group, pts: p.map(([x, y]) => ({ x, y })) });
+
+describe('cable layout', () => {
+  it('removes points in the middle of straight stretches', () => {
+    expect(simplify(line('a', [0, 0], [5, 0], [10, 0], [10, 10]).pts)).toEqual([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }]);
+  });
+
+  it('cables of different chains on the same line take lanes side by side', () => {
+    const out = layoutCables([line('a', [0, 100], [100, 100]), line('b', [20, 100], [80, 100])]);
+    expect(Math.abs(out[0].pts[1].y - out[1].pts[1].y)).toBeGreaterThanOrEqual(7);
+  });
+
+  it('cables of the same chain may share a line', () => {
+    const out = layoutCables([line('a', [0, 100], [100, 100]), line('a', [20, 100], [80, 100])]);
+    expect(out[0].pts).toEqual([{ x: 0, y: 100 }, { x: 100, y: 100 }]);
+    expect(out[1].pts).toEqual([{ x: 20, y: 100 }, { x: 80, y: 100 }]);
+  });
+
+  it('the end of a cable stays at its outlet, with a small jog to its lane', () => {
+    const out = layoutCables([line('a', [0, 100], [100, 100]), line('b', [0, 100], [100, 100])]);
+    for (const o of out) {
+      expect(o.pts[0]).toEqual({ x: 0, y: 100 });
+      expect(o.pts[o.pts.length - 1]).toEqual({ x: 100, y: 100 });
+    }
+    expect(out[0].pts.length).toBe(4);
+    expect(out[0].pts[1].y).not.toBe(out[1].pts[1].y);
+  });
+
+  it('where two cables cross, the horizontal one hops over the other', () => {
+    const out = layoutCables([line('a', [0, 50], [100, 50]), line('b', [50, 0], [50, 100])]);
+    expect(out[0].hops).toHaveLength(1);
+    expect(out[0].hops[0]).toMatchObject({ x: 50, y: 50, dir: 1 });
+    expect(out[1].hops).toHaveLength(0);
+    const p = hopPaths(out[0]);
+    expect(p.arches).toHaveLength(1);
+    expect(p.base).toContain('M55');
+  });
+
+  it('no hop for cables of one chain, for a T and for a cable that only touches', () => {
+    expect(layoutCables([line('a', [0, 50], [100, 50]), line('a', [50, 0], [50, 100])])[0].hops).toHaveLength(0);
+    expect(layoutCables([line('a', [0, 50], [100, 50]), line('b', [50, 50], [50, 100])])[0].hops).toHaveLength(0);
+  });
+
+  it('three cables in a bundle get three different lanes', () => {
+    const out = layoutCables([line('a', [0, 100], [100, 100]), line('b', [0, 100], [100, 100]), line('c', [0, 100], [100, 100])]);
+    const mids = out.map((o) => o.pts[1].y);
+    expect(new Set(mids).size).toBe(3);
+  });
+});

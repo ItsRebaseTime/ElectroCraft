@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-20T20:44:49.427Z",
-  "modified": "2026-11-30T20:19:41.578Z",
+  "modified": "2026-11-30T20:31:48.174Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -261,7 +261,7 @@
           "description": "Sockets bedroom and office",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 21.9 m, 3rd floor",
+          "note": "3x1.5 mm², 4 outlets, about 20.4 m, 3rd floor",
           "link": {
             "circuit": "c7wthf87"
           }
@@ -2496,13 +2496,13 @@
             }
           ],
           "layer": "ceiling",
-          "panel": "modu8ylc",
           "run": [
             {
               "x": 1000,
               "y": 415
             }
-          ]
+          ],
+          "panel": "modu8ylc"
         },
         {
           "id": "cqpsffv0",
@@ -2655,24 +2655,28 @@
           "color": "#e8710a",
           "nodes": [
             {
+              "point": "pbdnveyn"
+            },
+            {
+              "x": 240,
+              "y": 180
+            },
+            {
               "point": "pi7qc5k0"
             },
             {
               "x": 240,
-              "y": 70
-            },
-            {
-              "point": "p6rmp010"
-            },
-            {
-              "x": 486,
               "y": 180
             },
             {
               "point": "pxl36nr5"
             },
             {
-              "point": "pbdnveyn"
+              "x": 486,
+              "y": 180
+            },
+            {
+              "point": "p6rmp010"
             }
           ],
           "layer": "walls",
@@ -2682,8 +2686,7 @@
               "y": 70
             }
           ],
-          "panel": "modu8ylc",
-          "feed": "p6rmp010"
+          "panel": "modu8ylc"
         },
         {
           "id": "c7dlt998",
@@ -2969,7 +2972,6 @@
             }
           ],
           "layer": "walls",
-          "panel": "m3cqdh4k",
           "bends": {
             "ps801lbz": [
               {
@@ -2977,7 +2979,8 @@
                 "y": 640
               }
             ]
-          }
+          },
+          "panel": "m3cqdh4k"
         },
         {
           "id": "coqshuys",
@@ -3001,21 +3004,21 @@
             }
           ],
           "layer": "walls",
-          "hub": "p52fv6ra",
           "bends": {
             "p1n3c22l": [
               {
-                "x": 110,
-                "y": 830
+                "x": 400,
+                "y": 525
               }
             ],
             "pfu12m25": [
               {
-                "x": 810,
-                "y": 830
+                "x": 400,
+                "y": 525
               }
             ]
-          }
+          },
+          "hub": "p52fv6ra"
         }
       ],
       "image": {

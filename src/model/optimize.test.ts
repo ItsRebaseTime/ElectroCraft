@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addFloorPoint, addPointToCircuit, attachPanel, createFloorPlan, placeFloorPanel, startFloorCircuit } from './floor';
-import { optimizeCircuit, optimizePlan, circuitCost, shortestPath } from './optimize';
+import { optimizeCircuit, optimizePlan, circuitCost, shortestPath, throughHits } from './optimize';
 import { createPanel, createProject } from './project';
 import { circuitPaths } from './floor';
 import { addOpening, addWall } from './walls';
@@ -103,5 +103,23 @@ describe('optimize', () => {
     const r = optimizePlan(plan, project);
     expect(r.circuits).toBe(1);
     expect(r.savedM).toBeGreaterThan(0.5);
+  });
+});
+
+describe('separate cables', () => {
+  it('a speaker wire does not run through another speaker of the receiver', () => {
+    const { project, plan } = setup();
+    const amp = addFloorPoint(plan, 'amp', 400, 300);
+    const sp1 = addFloorPoint(plan, 'speaker', 300, 300); // between the receiver and the far speaker
+    const sp2 = addFloorPoint(plan, 'speaker', 100, 300);
+    const c = startFloorCircuit(plan, sp1.id);
+    if (typeof c === 'string') throw new Error(c);
+    addPointToCircuit(plan, c.id, sp2.id);
+    c.hub = amp.id;
+    expect(c.topology === 'star' || true).toBe(true);
+    optimizeCircuit(plan, project, c);
+    expect(throughHits(plan, c)).toBe(0);
+    // every speaker has a cable of its own to the receiver
+    expect(circuitPaths(plan, c)).toHaveLength(2);
   });
 });

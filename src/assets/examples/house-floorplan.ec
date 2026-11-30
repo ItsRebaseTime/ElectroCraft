@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-20T19:53:06.769Z",
-  "modified": "2026-11-30T20:19:42.272Z",
+  "modified": "2026-11-30T20:31:49.267Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -356,7 +356,7 @@
           "description": "First floor lighting",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 23.5 m, First floor",
+          "note": "3x1.5 mm², 4 outlets, about 23.1 m, First floor",
           "link": {
             "circuit": "ccvklmfu"
           }
@@ -2288,13 +2288,13 @@
             }
           ],
           "layer": "walls",
-          "panel": "mvwzfo6o",
           "run": [
             {
               "x": 439,
               "y": 520
             }
-          ]
+          ],
+          "panel": "mvwzfo6o"
         },
         {
           "id": "crip5of6",
@@ -2321,7 +2321,6 @@
             }
           ],
           "layer": "walls",
-          "panel": "mu3yu8qh",
           "bends": {
             "pqtyejjv": [
               {
@@ -2365,7 +2364,8 @@
                 "y": 854.2
               }
             ]
-          }
+          },
+          "panel": "mu3yu8qh"
         },
         {
           "id": "cssoxn5y",
@@ -2383,7 +2383,6 @@
             }
           ],
           "layer": "walls",
-          "panel": "mu3yu8qh",
           "bends": {
             "p0z9y78d": [
               {
@@ -2397,7 +2396,8 @@
                 "y": 65
               }
             ]
-          }
+          },
+          "panel": "mu3yu8qh"
         },
         {
           "id": "c2ks1lgr",
@@ -2412,7 +2412,6 @@
             }
           ],
           "layer": "walls",
-          "panel": "mu3yu8qh",
           "bends": {
             "p88fbftc": [
               {
@@ -2420,7 +2419,8 @@
                 "y": 825
               }
             ]
-          }
+          },
+          "panel": "mu3yu8qh"
         },
         {
           "id": "cgqjxqvq",
@@ -2438,7 +2438,6 @@
             }
           ],
           "layer": "walls",
-          "hub": "p2icnb9j",
           "bends": {
             "p416shho": [
               {
@@ -2452,7 +2451,8 @@
                 "y": 130
               }
             ]
-          }
+          },
+          "hub": "p2icnb9j"
         }
       ],
       "image": {
@@ -2877,38 +2877,42 @@
           "color": "#e8710a",
           "nodes": [
             {
-              "point": "pb5c6wji"
-            },
-            {
-              "x": 1170,
-              "y": 240
-            },
-            {
               "point": "p7qxcjgn"
             },
             {
-              "x": 950,
-              "y": 640
-            },
-            {
-              "point": "paxc1n8p"
+              "point": "peg2xjqy"
             },
             {
               "x": 300,
               "y": 640
             },
             {
-              "point": "peg2xjqy"
+              "point": "paxc1n8p"
+            },
+            {
+              "x": 560,
+              "y": 585
+            },
+            {
+              "x": 1000,
+              "y": 585
+            },
+            {
+              "x": 1170,
+              "y": 585
+            },
+            {
+              "point": "pb5c6wji"
             }
           ],
           "layer": "ceiling",
-          "panel": "m2cznm57",
           "run": [
             {
               "x": 560,
               "y": 447.5
             }
           ],
+          "panel": "m2cznm57",
           "feed": "paxc1n8p"
         },
         {
@@ -2934,13 +2938,13 @@
             }
           ],
           "layer": "walls",
-          "panel": "m2cznm57",
           "run": [
             {
               "x": 470,
               "y": 300
             }
           ],
+          "panel": "m2cznm57",
           "feed": "pp27q5uk"
         },
         {
@@ -2982,13 +2986,13 @@
             }
           ],
           "layer": "walls",
-          "panel": "m2cznm57",
           "run": [
             {
               "x": 470,
               "y": 838
             }
-          ]
+          ],
+          "panel": "m2cznm57"
         }
       ],
       "ceilingHeightMm": 2500,

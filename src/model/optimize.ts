@@ -3,7 +3,7 @@
 // angles, along the walls), and the bends needed to keep out of the span of doors, windows and openings and of stair holes, so
 // the plan shows the route the 3D view follows. The measure is the cable in 3D: along the walls, floor and ceiling, with a penalty
 // for every wall it has to go through.
-import { circuitHub, circuitPoints, circuitTopology, mediumInfo, pointCount } from './floor';
+import { circuitHub, circuitPaths, circuitPoints, circuitTopology, mediumInfo, pointCount } from './floor';
 import { toWorld } from './floor3d';
 import { circuitRoutes3D, detour, trunkHeight, type RouteProject } from './route3d';
 import type { FloorCircuit, FloorNode, FloorPlan, FloorPoint, Vec } from './types';
@@ -25,7 +25,37 @@ const same = (a: Vec, b: Vec) => Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.
 export function circuitCost(plan: FloorPlan, project: RouteProject, c: FloorCircuit): number {
   const perPort = circuitTopology(c) === 'star' && !mediumInfo(c.medium).chainable;
   const pts = circuitPoints(plan, c);
-  return circuitRoutes3D(plan, project, c).reduce((a, r, i) => a + (r.length + WALL_PENALTY * r.crossings) * (perPort && pts[i] ? pointCount(pts[i]) : 1), 0);
+  return circuitRoutes3D(plan, project, c).reduce((a, r, i) => a + (r.length + WALL_PENALTY * r.crossings) * (perPort && pts[i] ? pointCount(pts[i]) : 1), 0) + THROUGH_PENALTY * throughHits(plan, c);
+}
+
+/**
+ * A wire of a circuit where each outlet has its own cable (speakers, network ...) that runs through the place of another outlet of
+ * the same circuit looks like a chain: it costs this much in mm, as a hit.
+ */
+export const THROUGH_PENALTY = 5000;
+
+/** How many wires of a circuit of separate cables pass through another outlet of the circuit (within 6 px). */
+export function throughHits(plan: FloorPlan, c: FloorCircuit): number {
+  if (circuitTopology(c) !== 'star') return 0;
+  const pts = circuitPoints(plan, c);
+  let hits = 0;
+  circuitPaths(plan, c).forEach((path, i) => {
+    pts.forEach((q, j) => {
+      if (i === j) return;
+      for (let k = 1; k < path.length; k++) {
+        const [a, b] = [path[k - 1], path[k]];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const l2 = dx * dx + dy * dy || 1;
+        const t = Math.min(1, Math.max(0, ((q.x - a.x) * dx + (q.y - a.y) * dy) / l2));
+        if (Math.hypot(a.x + t * dx - q.x, a.y + t * dy - q.y) < 6) {
+          hits++;
+          return;
+        }
+      }
+    });
+  });
+  return hits;
 }
 
 /** A stretch of cable between two places, with the corner it turns at (0 = none, 1 = x first, 2 = y first). */
@@ -38,7 +68,14 @@ interface Slot {
   key?: string;
 }
 
+/** How far a straight stretch is led aside to pass an outlet that is on the way. */
+const SIDESTEP = 14;
+
 const corner = (s: Slot, option: number): Vec[] => {
+  if ((option === 3 || option === 4) && (s.a.x === s.b.x || s.a.y === s.b.y)) {
+    const d = option === 3 ? SIDESTEP : -SIDESTEP;
+    return s.a.y === s.b.y ? [{ x: s.a.x, y: s.a.y + d }, { x: s.b.x, y: s.b.y + d }] : [{ x: s.a.x + d, y: s.a.y }, { x: s.b.x + d, y: s.b.y }];
+  }
   if (option === 1 && s.a.x !== s.b.x && s.a.y !== s.b.y) return [{ x: s.a.x, y: s.b.y }];
   if (option === 2 && s.a.x !== s.b.x && s.a.y !== s.b.y) return [{ x: s.b.x, y: s.a.y }];
   return [];
@@ -144,17 +181,21 @@ export function optimizeCircuit(plan: FloorPlan, project: RouteProject, c: Floor
     // each stretch takes the corner that makes the whole circuit cheapest; twice over, as the stretches affect each other
     for (let pass = 0; pass < 2; pass++) {
       let moved = false;
-      slots.forEach((_, i) => {
-        if (options[i] === 0) return;
-        const trial = [...options];
-        trial[i] = options[i] === 1 ? 2 : 1;
-        const t = make(trial);
-        const tc = circuitCost(plan, project, t.circuit);
-        if (tc < cost - 0.5) {
-          options[i] = trial[i];
-          cur = t;
-          cost = tc;
-          moved = true;
+      slots.forEach((s, i) => {
+        // a stretch in a corner takes either corner; a straight one may step aside (either side) to keep clear of an outlet
+        const aligned = s.a.x === s.b.x || s.a.y === s.b.y;
+        for (const alt of aligned ? [0, 3, 4] : [1, 2]) {
+          if (alt === options[i]) continue;
+          const trial = [...options];
+          trial[i] = alt;
+          const t = make(trial);
+          const tc = circuitCost(plan, project, t.circuit);
+          if (tc < cost - 0.5) {
+            options[i] = alt;
+            cur = t;
+            cost = tc;
+            moved = true;
+          }
         }
       });
       if (!moved) break;

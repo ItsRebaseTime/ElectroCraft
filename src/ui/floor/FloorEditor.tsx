@@ -8,6 +8,7 @@ import { useStore } from '../../store/store';
 import { addDimension, dimensionLine, snapPanelToWall, snapToWalls } from '../../model/dimensions';
 import { addOpening, addWall, mmToPx, moveOpening, moveWallEnd, moveWalls, OPENING_PRESETS, removeOpenings, removeWalls, snapPoint, nearestWall, wallsOf, openingsOf } from '../../model/walls';
 import { WallsLayer } from './WallsLayer';
+import { hopPaths, layoutCables } from '../../model/cableLayout';
 import { StairsLayer } from './StairsLayer';
 import { addStair, removeStairs } from '../../model/stairs';
 import { Icon, iconPath } from '../Icon';
@@ -1033,45 +1034,75 @@ export function FloorEditor() {
             );
           })()}
 
-          {/* cables */}
-          {shownCircuits.map((c) => {
-            const info = mediumInfo(c.medium);
-            const selected = sel.kind === 'circuit' && sel.id === c.id;
-            const paths = circuitPaths(plan, c);
-            const m = circuitMetres(plan, c);
-            // the name sits on the middle of the longest straight run of the first cable
-            let mid: Vec | null = null;
-            let best = 0;
-            const first = paths[0] ?? [];
-            for (let i = 1; i < first.length; i++) {
-              const len = Math.abs(first[i].x - first[i - 1].x) + Math.abs(first[i].y - first[i - 1].y);
-              if (len > best) {
-                best = len;
-                mid = { x: (first[i].x + first[i - 1].x) / 2, y: (first[i].y + first[i - 1].y) / 2 };
+          {/* cables: black outline; cables of different chains side by side, and a hop where one crosses another */}
+          {(() => {
+            const items = shownCircuits.flatMap((c) => circuitPaths(plan, c).map((pts, i) => ({ c, i, line: { group: circuitTopology(c) === 'chain' ? c.id : `${c.id}:${i}`, pts } })));
+            const laid = layoutCables(items.map((x) => x.line));
+            const laidOf = (c: FloorCircuit) => items.flatMap((x, n) => (x.c.id === c.id ? [{ i: x.i, laid: laid[n] }] : []));
+            const body = shownCircuits.map((c) => {
+              const info = mediumInfo(c.medium);
+              const selected = sel.kind === 'circuit' && sel.id === c.id;
+              const paths = laidOf(c);
+              const m = circuitMetres(plan, c);
+              // the name sits on the middle of the longest straight run of the first cable
+              let mid: Vec | null = null;
+              let best = 0;
+              const first = paths[0]?.laid.pts ?? [];
+              for (let i = 1; i < first.length; i++) {
+                const len = Math.abs(first[i].x - first[i - 1].x) + Math.abs(first[i].y - first[i - 1].y);
+                if (len > best) {
+                  best = len;
+                  mid = { x: (first[i].x + first[i - 1].x) / 2, y: (first[i].y + first[i - 1].y) / 2 };
+                }
               }
-            }
-            return (
-              <g key={c.id} {...{ 'data-hit': `c:${c.id}` }} opacity={circuitVisibility(ui, plan, c) === 'fade' && !selected ? 0.22 : undefined}>
-                {paths.map((pts, i) => {
-                  const d = pts.map((q) => `${q.x},${q.y}`).join(' ');
-                  return (
+              const dash = c.panel || c.hub ? undefined : `${8 * k} ${5 * k}`;
+              return (
+                <g key={c.id} {...{ 'data-hit': `c:${c.id}` }} opacity={circuitVisibility(ui, plan, c) === 'fade' && !selected ? 0.22 : undefined}>
+                  {paths.map(({ laid: l }, i) => {
+                    const d = hopPaths(l).base;
+                    const whole = l.pts.map((q) => `${q.x},${q.y}`).join(' ');
+                    return (
+                      <g key={i}>
+                        {selected && <polyline points={whole} fill="none" stroke="#1d4ed8" strokeOpacity={0.35} strokeWidth={10 * k} strokeLinejoin="round" strokeLinecap="round" />}
+                        <path d={d} fill="none" stroke="#000000" strokeWidth={5.2 * k} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={dash} />
+                        <path d={d} fill="none" stroke={c.color || info.color} strokeWidth={3 * k} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={dash} />
+                        <polyline points={whole} fill="none" stroke="transparent" strokeWidth={14 * k} pointerEvents="stroke" />
+                      </g>
+                    );
+                  })}
+                  {mid && (vp.z >= 0.9 || selected) && (
+                    <text x={mid.x} y={mid.y - 6 * k} fontSize={11 * k} textAnchor="middle" fill={c.color || info.color} stroke="#ffffff" strokeWidth={3 * k} paintOrder="stroke" fontWeight="bold" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
+                      {c.name}
+                      {m !== null ? ` · ${m.toFixed(1)} m` : ''}
+                    </text>
+                  )}
+                </g>
+              );
+            });
+            // the arches go over everything, so each hops over the cable it crosses
+            const arches = shownCircuits.map((c) => {
+              const info = mediumInfo(c.medium);
+              const selected = sel.kind === 'circuit' && sel.id === c.id;
+              const list = laidOf(c).flatMap(({ laid: l }) => hopPaths(l).arches);
+              if (!list.length) return null;
+              return (
+                <g key={`h${c.id}`} {...{ 'data-hit': `c:${c.id}` }} opacity={circuitVisibility(ui, plan, c) === 'fade' && !selected ? 0.22 : undefined}>
+                  {list.map((d, i) => (
                     <g key={i}>
-                      {selected && <polyline points={d} fill="none" stroke="#1d4ed8" strokeOpacity={0.35} strokeWidth={9 * k} strokeLinejoin="round" strokeLinecap="round" />}
-                      <polyline points={d} fill="none" stroke="#ffffff" strokeWidth={5 * k} strokeLinejoin="round" strokeLinecap="round" />
-                      <polyline points={d} fill="none" stroke={c.color || info.color} strokeWidth={3 * k} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={c.panel || c.hub ? undefined : `${8 * k} ${5 * k}`} />
-                      <polyline points={d} fill="none" stroke="transparent" strokeWidth={14 * k} pointerEvents="stroke" />
+                      <path d={d} fill="none" stroke="#000000" strokeWidth={5.2 * k} strokeLinecap="round" />
+                      <path d={d} fill="none" stroke={c.color || info.color} strokeWidth={3 * k} strokeLinecap="round" />
                     </g>
-                  );
-                })}
-                {mid && (vp.z >= 0.9 || selected) && (
-                  <text x={mid.x} y={mid.y - 6 * k} fontSize={11 * k} textAnchor="middle" fill={c.color || info.color} stroke="#ffffff" strokeWidth={3 * k} paintOrder="stroke" fontWeight="bold" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
-                    {c.name}
-                    {m !== null ? ` · ${m.toFixed(1)} m` : ''}
-                  </text>
-                )}
-              </g>
+                  ))}
+                </g>
+              );
+            });
+            return (
+              <>
+                {body}
+                {arches}
+              </>
             );
-          })}
+          })()}
 
           {/* the circuit being drawn */}
           {drawing && cursor && lastNode(drawing) && circuitTopology(drawing) === 'chain' && <line x1={lastNode(drawing)!.x} y1={lastNode(drawing)!.y} x2={cursor.x} y2={cursor.y} stroke="#1d4ed8" strokeWidth={2 * k} strokeDasharray={`${6 * k} ${4 * k}`} pointerEvents="none" />}
