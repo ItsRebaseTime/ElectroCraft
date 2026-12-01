@@ -526,8 +526,6 @@ export interface FloorPoint {
   poeWatts?: number;
   /** Sockets and appliances: single phase (missing), two or three phases. */
   phases?: 1 | 2 | 3;
-  /** Audio receivers: how many speaker channels it has. */
-  channels?: number;
   /** The layer (floor, walls, ceiling ...) the outlet is on. */
   layer?: string;
   /** 3D: height above the floor in mm; missing = the height of its layer, else the usual one of its kind. */
@@ -566,7 +564,7 @@ export interface FloorCircuit {
   nodes: FloorNode[];
   /** The panel marker the cable ends at; none = not connected to a panel yet. */
   panel?: string;
-  /** Speaker circuits: the audio receiver / amplifier (an outlet of kind amp) the cables end at instead of a panel. */
+  /** Speaker circuits: the speaker device (an outlet of kind speaker) at the other end of the cables, instead of a panel. */
   hub?: string;
   /** The layer the cable runs in; missing = the layer of its first outlet. */
   layer?: string;

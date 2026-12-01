@@ -310,10 +310,7 @@ function outletMesh(plan: FloorPlan, p: FloorPoint, fade: boolean, selected: boo
   const near = nearestFace(plan, w, 250);
   const ceil = ceilingHeight(plan);
   let mesh: THREE.Mesh;
-  if (kind.id === 'amp') {
-    mesh = new THREE.Mesh(new THREE.BoxGeometry(430, 100, 300), m);
-    mesh.position.set(w.x, y + 50, w.z);
-  } else if (y >= ceil - 50) {
+  if (y >= ceil - 50) {
     mesh = new THREE.Mesh(new THREE.CylinderGeometry(90, 90, 30, 20), m);
     mesh.position.set(w.x, y - 15, w.z);
   } else if (near) {

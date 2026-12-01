@@ -65,7 +65,6 @@ export const FLOOR_KINDS: FloorKind[] = [
   { id: 'camera', label: 'Camera', medium: 'network', prefix: 'CAM', unit: 'camera', icon: 'fkCamera', layer: 'ceiling', poe: 8, height: 'ceiling' },
   { id: 'tv', label: 'TV / coax outlet', medium: 'coax', prefix: 'TV', unit: 'port', icon: 'fkTv', layer: 'walls', height: 300 },
   { id: 'speaker', label: 'Speaker', medium: 'audio', prefix: 'SP', unit: 'speaker', icon: 'fkSpeaker', layer: 'walls', height: 2000 },
-  { id: 'amp', label: 'Audio receiver / amplifier', medium: 'power', prefix: 'AMP', unit: 'receiver', icon: 'fkAmp', layer: 'floor', watts: 150, height: 0 },
   { id: 'fiber', label: 'Fibre outlet', medium: 'fiber', prefix: 'FO', unit: 'port', icon: 'fkFiber', layer: 'walls', height: 300 },
   { id: 'phone', label: 'Telephone outlet', medium: 'phone', prefix: 'TEL', unit: 'port', icon: 'fkPhone', layer: 'walls', height: 300 },
   { id: 'other', label: 'Other', medium: 'other', prefix: 'X', unit: 'outlet', icon: 'fkOther', layer: 'walls', height: 1000 },
@@ -171,7 +170,6 @@ export function addFloorPoint(plan: FloorPlan, kindId: string, x: number, y: num
   if (count > 1) point.count = Math.min(MAX_POINT_COUNT, Math.round(count));
   if (kind.medium === 'power') point.watts = kind.watts ?? 0;
   if (kind.medium === 'network' && kind.poe) point.poeWatts = kind.poe;
-  if (kind.id === 'amp') point.channels = DEFAULT_AMP_CHANNELS;
   plan.points.push(point);
   return point;
 }
@@ -275,18 +273,13 @@ export function pasteFloorShapes(plan: FloorPlan, clip: FloorClip, dx: number, d
   return out;
 }
 
-// ---------------------------------------------------------------- audio receivers
+// ---------------------------------------------------------------- speaker cables
 
-export const DEFAULT_AMP_CHANNELS = 2;
-export const MAX_AMP_CHANNELS = 16;
-export const ampChannels = (p: Pick<FloorPoint, 'channels'>): number => Math.min(MAX_AMP_CHANNELS, Math.max(1, Math.round(p.channels ?? DEFAULT_AMP_CHANNELS)));
-/** The receiver a speaker circuit ends at, if it is set and still there. */
-export const circuitHub = (plan: FloorPlan, c: Pick<FloorCircuit, 'hub'>): FloorPoint | undefined => plan.points.find((p) => p.id === c.hub && p.kind === 'amp');
-/** Speakers connected to a receiver (each speaker is a channel). */
-export const ampChannelsUsed = (plan: FloorPlan, ampId: string): number =>
-  plan.circuits.filter((c) => c.hub === ampId && c.medium === 'audio').reduce((a, c) => a + circuitPoints(plan, c).reduce((n, p) => n + pointCount(p), 0), 0);
+/** The speaker device a speaker cable ends at (at its other end), if it is set, still there, and not one of the cable's own speakers. */
+export const circuitHub = (plan: FloorPlan, c: Pick<FloorCircuit, 'hub' | 'nodes'>): FloorPoint | undefined =>
+  plan.points.find((p) => p.id === c.hub && p.kind === 'speaker' && !c.nodes.some((n) => 'point' in n && n.point === p.id));
 
-/** Bring a speaker circuit to a receiver instead of a panel (or take it away). */
+/** End a speaker cable at another speaker device (instead of a panel), or take the end away. Both ends of a speaker cable are speaker devices. */
 export function attachHub(plan: FloorPlan, circuitId: string, pointId: string | undefined): string | null {
   const c = plan.circuits.find((x) => x.id === circuitId);
   if (!c) return 'Circuit not found.';
@@ -294,10 +287,11 @@ export function attachHub(plan: FloorPlan, circuitId: string, pointId: string | 
     c.hub = undefined;
     return null;
   }
-  const amp = plan.points.find((p) => p.id === pointId);
-  if (!amp || amp.kind !== 'amp') return 'Only an audio receiver can be the end of a speaker cable.';
-  if (c.medium !== 'audio') return `"${c.name}" carries ${mediumInfo(c.medium).label.toLowerCase()}; only speaker cables end at a receiver.`;
-  c.hub = amp.id;
+  const end = plan.points.find((p) => p.id === pointId);
+  if (!end || end.kind !== 'speaker') return 'A speaker cable ends at a speaker device.';
+  if (c.medium !== 'audio') return `"${c.name}" carries ${mediumInfo(c.medium).label.toLowerCase()}; only speaker cables end at a speaker device.`;
+  if (c.nodes.some((n) => 'point' in n && n.point === end.id)) return `${end.label} is the other end of this cable already.`;
+  c.hub = end.id;
   c.panel = undefined;
   return null;
 }
@@ -438,7 +432,7 @@ export function attachPanel(plan: FloorPlan, circuitId: string, markerId: string
   if (!c) return;
   c.panel = markerId && plan.panels.some((m) => m.id === markerId) ? markerId : undefined;
   if (!c.panel) return;
-  c.hub = undefined; // a cable ends at a panel or at a receiver, not both
+  c.hub = undefined; // a cable ends at a panel or at a speaker device, not both
   if (feedPoint && circuitTopology(c) === 'chain' && c.nodes.some((n) => 'point' in n && n.point === feedPoint)) setCircuitFeed(plan, c.id, feedPoint);
   finalizeRun(c);
 }
@@ -542,7 +536,7 @@ export function markerPort(plan: Pick<FloorPlan, 'pxPerM'>, m: FloorPanelMarker,
   return { x: Math.round((m.x + t.x * d) * 100) / 100, y: Math.round((m.y + t.y * d) * 100) / 100 };
 }
 
-/** Where the cable of a circuit ends at its panel (the connection point it enters) or at its audio receiver. */
+/** Where the cable of a circuit ends at its panel (the connection point it enters) or at the speaker device at its other end. */
 export function circuitEnd(plan: FloorPlan, c: FloorCircuit): Vec | undefined {
   const hub = circuitHub(plan, c);
   if (hub) return { x: hub.x, y: hub.y };
@@ -552,7 +546,7 @@ export function circuitEnd(plan: FloorPlan, c: FloorCircuit): Vec | undefined {
 
 /** The cables of a circuit as lists of anchors: one for a chain (two when the panel cable arrives in the middle), one per outlet for a star. */
 export function circuitRoutes(plan: FloorPlan, c: FloorCircuit): RouteAnchor[][] {
-  // the cable ends at a panel, or for speakers at an audio receiver
+  // the cable ends at a panel, or for speakers at a speaker device
   const marker = circuitEnd(plan, c);
   if (circuitTopology(c) === 'star') {
     return circuitPoints(plan, c).map((p) => {
@@ -820,15 +814,18 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
       const legacyDouble = pt.kind === 'socket2';
       // files from before sockets could be of any load have a separate "appliance" kind: it is a socket with its load now
       const legacyAppliance = pt.kind === 'appliance';
-      const kind = floorKind(legacyDouble || legacyAppliance ? 'socket' : typeof pt.kind === 'string' ? pt.kind : 'other');
+      // files from before there was a speaker device at both ends of a speaker cable have an audio receiver: it is a speaker device now,
+      // with a port for each speaker connected to it (it takes no power, so it is left out of power circuits below)
+      const legacyAmp = pt.kind === 'amp';
+      const kind = floorKind(legacyDouble || legacyAppliance ? 'socket' : legacyAmp ? 'speaker' : typeof pt.kind === 'string' ? pt.kind : 'other');
       const point: FloorPoint = { id: uniq(pt.id, 'p'), kind: kind.id, x: finite(pt.x, -COORD, COORD, 0), y: finite(pt.y, -COORD, COORD, 0), label: text(pt.label, 16, kind.prefix) };
-      const count = Math.round(finite(pt.count, 1, MAX_POINT_COUNT, legacyDouble ? 2 : 1));
+      const count = Math.round(finite(legacyAmp ? (pt as { channels?: number }).channels : pt.count, 1, MAX_POINT_COUNT, legacyDouble ? 2 : 1));
       if (count > 1) point.count = count;
       if (kind.medium === 'power') point.watts = finite(pt.watts, 0, 1_000_000, legacyAppliance ? 1000 : kind.watts ?? 0) / (legacyDouble && typeof pt.watts === 'number' ? 2 : 1);
       if (kind.medium === 'network' && typeof pt.poeWatts === 'number' && pt.poeWatts > 0) point.poeWatts = finite(pt.poeWatts, 0, 100, 0);
       if (kind.phases && (pt.phases === 2 || pt.phases === 3)) point.phases = pt.phases;
-      if (kind.id === 'amp') point.channels = Math.round(finite(pt.channels, 1, MAX_AMP_CHANNELS, DEFAULT_AMP_CHANNELS));
-      point.layer = plan.layers.some((l) => l.id === pt.layer) && !legacyAppliance ? pt.layer : defaultLayerFor(plan, kind.id);
+          point.layer = plan.layers.some((l) => l.id === pt.layer) && !legacyAppliance && !legacyAmp ? pt.layer : defaultLayerFor(plan, kind.id);
+      if (legacyAmp) point.heightMm = 300;
       if (typeof pt.heightMm === 'number') point.heightMm = finite(pt.heightMm, -5000, 20_000, 0);
       if (typeof pt.note === 'string' && pt.note) point.note = pt.note.slice(0, 200);
       else if (legacyAppliance) point.note = 'Fixed appliance';
@@ -923,7 +920,7 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
         if (ci.entryAuto === true) circuit.entryAuto = true;
       }
       if (typeof ci.feed === 'string' && circuit.topology === 'chain' && circuit.nodes.some((n) => 'point' in n && n.point === ci.feed)) circuit.feed = ci.feed;
-      if (typeof ci.hub === 'string' && circuit.medium === 'audio' && plan.points.some((q) => q.id === ci.hub && q.kind === 'amp')) {
+      if (typeof ci.hub === 'string' && circuit.medium === 'audio' && plan.points.some((q) => q.id === ci.hub && q.kind === 'speaker')) {
         circuit.hub = ci.hub;
         circuit.panel = undefined;
       }

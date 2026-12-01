@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-20T20:44:49.427Z",
-  "modified": "2026-12-01T05:16:26.330Z",
+  "modified": "2026-12-01T05:51:44.899Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -145,9 +145,9 @@
           "y": 768,
           "poleConfig": "1P",
           "params": {
-            "kind": "generic",
+            "kind": "socket",
             "phases": 1,
-            "P": 1200,
+            "P": 1050,
             "cosphi": 1,
             "U": 0
           },
@@ -155,7 +155,7 @@
           "description": "Sockets living room",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 5 outlets, about 19.6 m, 3rd floor",
+          "note": "3x1.5 mm², 4 outlets, about 19.6 m, 3rd floor",
           "link": {
             "circuit": "cvx3c65i"
           }
@@ -3051,16 +3051,6 @@
           "layer": "walls"
         },
         {
-          "id": "p52fv6ra",
-          "kind": "amp",
-          "x": 400,
-          "y": 830,
-          "label": "AMP1",
-          "watts": 150,
-          "channels": 5,
-          "layer": "floor"
-        },
-        {
           "id": "p4qk05sk",
           "kind": "socket",
           "x": 900,
@@ -3387,6 +3377,46 @@
           "watts": 0,
           "layer": "walls",
           "note": "Momentary switch, controls the lighting of the Hall through an impulse relay"
+        },
+        {
+          "id": "pb51loui",
+          "kind": "speaker",
+          "x": 304,
+          "y": 830,
+          "label": "SP5",
+          "layer": "walls",
+          "heightMm": 300,
+          "note": "Speaker cable to SP3"
+        },
+        {
+          "id": "p29g3kyn",
+          "kind": "speaker",
+          "x": 336,
+          "y": 830,
+          "label": "SP6",
+          "layer": "walls",
+          "heightMm": 300,
+          "note": "Speaker cable to SP1"
+        },
+        {
+          "id": "pwclndx6",
+          "kind": "speaker",
+          "x": 400,
+          "y": 830,
+          "label": "SP7",
+          "layer": "walls",
+          "heightMm": 300,
+          "note": "Speaker cable to SP2"
+        },
+        {
+          "id": "p1xqpgj8",
+          "kind": "speaker",
+          "x": 432,
+          "y": 830,
+          "label": "SP8",
+          "layer": "walls",
+          "heightMm": 300,
+          "note": "Speaker cable to SP4"
         }
       ],
       "panels": [
@@ -3420,11 +3450,8 @@
               "point": "paqbnsed"
             },
             {
-              "x": 400,
-              "y": 740
-            },
-            {
-              "point": "p52fv6ra"
+              "x": 70,
+              "y": 830
             },
             {
               "point": "p4qk05sk"
@@ -3805,44 +3832,6 @@
           "entryAuto": true
         },
         {
-          "id": "coqshuys",
-          "name": "Living room speakers",
-          "medium": "audio",
-          "topology": "star",
-          "cable": "2x1.5 mm² speaker cable",
-          "color": "#0d9488",
-          "nodes": [
-            {
-              "point": "pu4jtpw9"
-            },
-            {
-              "point": "ppt4q1wg"
-            },
-            {
-              "point": "p1n3c22l"
-            },
-            {
-              "point": "pfu12m25"
-            }
-          ],
-          "layer": "walls",
-          "bends": {
-            "p1n3c22l": [
-              {
-                "x": 400,
-                "y": 525
-              }
-            ],
-            "pfu12m25": [
-              {
-                "x": 400,
-                "y": 525
-              }
-            ]
-          },
-          "hub": "p52fv6ra"
-        },
-        {
           "id": "ca139wsv",
           "name": "Lighting Bedroom 1",
           "medium": "power",
@@ -4184,6 +4173,82 @@
           "panel": "modu8ylc",
           "entry": "bottom",
           "entryAuto": true
+        },
+        {
+          "id": "cpb2hsb4",
+          "name": "Speaker SP3",
+          "medium": "audio",
+          "topology": "star",
+          "cable": "2x1.5 mm² speaker cable",
+          "color": "#0d9488",
+          "nodes": [
+            {
+              "point": "p1n3c22l"
+            }
+          ],
+          "layer": "walls",
+          "hub": "pb51loui",
+          "bends": {
+            "p1n3c22l": [
+              {
+                "x": 110,
+                "y": 830
+              }
+            ]
+          }
+        },
+        {
+          "id": "cojtfrfi",
+          "name": "Speaker SP1",
+          "medium": "audio",
+          "topology": "star",
+          "cable": "2x1.5 mm² speaker cable",
+          "color": "#0d9488",
+          "nodes": [
+            {
+              "point": "pu4jtpw9"
+            }
+          ],
+          "layer": "walls",
+          "hub": "p29g3kyn"
+        },
+        {
+          "id": "clcki7qb",
+          "name": "Speaker SP2",
+          "medium": "audio",
+          "topology": "star",
+          "cable": "2x1.5 mm² speaker cable",
+          "color": "#0d9488",
+          "nodes": [
+            {
+              "point": "ppt4q1wg"
+            }
+          ],
+          "layer": "walls",
+          "hub": "pwclndx6"
+        },
+        {
+          "id": "coce3ttj",
+          "name": "Speaker SP4",
+          "medium": "audio",
+          "topology": "star",
+          "cable": "2x1.5 mm² speaker cable",
+          "color": "#0d9488",
+          "nodes": [
+            {
+              "point": "pfu12m25"
+            }
+          ],
+          "layer": "walls",
+          "hub": "p1xqpgj8",
+          "bends": {
+            "pfu12m25": [
+              {
+                "x": 810,
+                "y": 830
+              }
+            ]
+          }
         }
       ],
       "image": {

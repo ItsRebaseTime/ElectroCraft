@@ -89,7 +89,7 @@ real distance. From then on every cable shows its length. You can also type the 
 **3. Mark the outlets.** Pick a kind of outlet on the left and click the plan to place it; click again to place more.
 The kinds are grouped by what they carry: **power** (socket, double socket, light, light switch; a fixed appliance such as a hob or an oven is a socket with its load in watts and a description in its note),
 **network** (RJ45 outlet, Wi-Fi access point, camera), **TV / coax**, **audio** (speaker), **fibre**, **telephone** and **other**. The
-**audio receiver / amplifier** is a power outlet too (it has a load, and can be part of a power circuit) that speaker cables end at. Each is drawn with a **pictogram** of what it is (a socket, a ceiling light, a switch, an Ethernet jack, a Wi-Fi
+Each is drawn with a **pictogram** of what it is (a socket, a ceiling light, a switch, an Ethernet jack, a Wi-Fi
 symbol, a camera, a TV, a fibre ...) on a shape and colour that tell the kind of cable (circle: power, square: network, diamond: coax,
 triangle: fibre, rounded: telephone and other), and gets a label (`S1`, `RJ3`, `TV2` ...) that you can change. Drag an outlet to move it, **Delete** removes it.
 
@@ -174,11 +174,12 @@ the terminals L1, L2, L3 you need to wire it. Outlets in a star circuit each giv
 
 ![The hob of the example apartment: two phases, 5 kW](images/floor-phases.png)
 
-**Speakers and the receiver.** A *speaker* has a count like any outlet (a stereo pair at one place is a count of 2) and every speaker has its
-own cable, as for network and fibre. Draw a speaker circuit with the cable tool and finish it by **clicking the audio receiver**: the
-cables then end at the receiver instead of a panel (*Ends at* in the circuit's properties also offers the panels, for a speaker
-distribution panel). The receiver has a number of **speaker channels** (2 to 16) and its properties show how many the connected
-speakers use. A speaker circuit that ends at a receiver puts nothing in the panels.
+**Speaker cables.** A speaker cable has a **speaker device at both ends**: the speaker itself and a speaker device on the wall (where the
+cable from a receiver or amplifier plugs in). Both are the *Speaker* outlet kind. Draw the cable with the cable tool: click the speaker, then
+the speaker device at the other end. Every speaker has its own cable and its own wall device, as for network and fibre (a count of 2 on
+either end is a stereo pair, two cables). *Ends at* in the circuit's properties can also bring the cables to a panel, for a speaker
+distribution panel. A speaker cable between two devices puts nothing in the panels. (Files with an *audio receiver* load it as a speaker
+device with a port for each channel.)
 
 ![The living room speakers end at the audio receiver](images/floor-audio.png)
 
@@ -251,7 +252,7 @@ The **2D / 3D** switch in the toolbar shows the current workspace in 3D. Drag to
   the panel. Where it goes from one wall to another it goes through the wall. *In 3D: ... m* in the cable's properties is its length
   that way. The cables you draw in 2D are unchanged; the 3D route follows their path. A cable **never goes through a wall inside a door, window or opening** (it runs on along the wall to the nearest place beside it and goes through there), and a cable on the floor or the ceiling **goes round the openings of stairs**, so it does not run under a door or through a stair hole.
 * **How cables are drawn** (2D and 3D alike): every cable has a **black outline**; no two cables run on top of each other, those of one chain included (where they would, they take lanes side by side, with a small jog at the outlet), and where one crosses another it **makes a small arch over it**. This is only the drawing: lengths are measured on the real routes.
-* **Speaker cables** cannot be chained: each speaker has its own wire to the audio receiver (click the speakers, then the receiver). The optimizer also keeps a speaker's wire from passing through another speaker, so it never looks like a chain.
+* **Speaker cables** cannot be chained: each speaker has its own wire to the speaker device at the other end (click the speaker, then that device). The optimizer also keeps a speaker's wire from passing through another speaker, so it never looks like a chain.
 * **Optimize cables** (the magic-wand button in the floor plan toolbar, *Optimize all cables* under *Cables* on the left, or *Optimize this cable* in a cable's properties) re-routes the cables for the least cable in 3D without breaking any chain: every outlet stays in its circuit and the cable keeps its panel, but **the order of the outlets in a chain may change** when another order needs less cable (the shortest way through all of them is searched). It picks the outlet where the panel cable joins a chain (the chain then runs on both ways from there), the way each stretch turns its corner (all cables run at right angles), and adds the bends that take a cable around doors, windows, openings and stair holes, so the plan shows what the 3D view follows. Cables of other circuits are taken into account: a corner that would cross or run along another cable costs extra, so the optimizer prefers routes with the fewest crossings (all circuits are gone through twice, as each depends on how the others run). Every bend costs a little, so routes have few zigzags, and a cable through a door, window or opening is never accepted. In 3D a cable only stops at the outlets of its own circuit (passing another outlet no longer makes it dip), and the run of a circuit is at the median height of its outlets. Bends you added by hand are replaced. A cable is never left dearer than it was, except for the few extra decimetres a right-angled detour round a door costs. *Undo* brings the old routes back.
 * **Walk** puts you at eye height (1.6 m) in the biggest room: `W A S D` or the arrow keys, `Shift` to run, drag to look, `Esc` to
   leave. Walls stop you; doors and openings let you through, windows do not.

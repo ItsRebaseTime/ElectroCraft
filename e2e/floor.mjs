@@ -287,24 +287,20 @@ try {
   await d.findElement(By.css('body')).sendKeys(Key.ESCAPE);
   await sleep(200);
 
-  // speakers end at an audio receiver, not at a panel
-  await click(d, "//button[contains(@class,'kind')][contains(., 'Audio receiver')]");
-  await clickPlan(d, 1200, 700);
+  // a speaker cable has a speaker device at both ends, not a panel
   await click(d, "//button[contains(@class,'kind')][normalize-space(.)='Speaker' or contains(., 'Speaker')]");
-  await clickPlan(d, 1100, 600);
-  await clickPlan(d, 1300, 600);
+  await clickPlan(d, 1200, 700); // the device on the wall
+  await clickPlan(d, 1100, 600); // the speaker
   await click(d, "//button[contains(@title, 'Connect outlets with a cable')]");
   await clickPlan(d, 1100, 600);
-  await clickPlan(d, 1300, 600);
-  await clickPlan(d, 1200, 700); // the receiver
+  await clickPlan(d, 1200, 700); // the device at the other end
   st = await state(d);
-  const amp = st.floorPlans[0].points.find((p) => p.kind === 'amp');
   const audio = st.floorPlans[0].circuits.find((c) => c.medium === 'audio');
-  check('a speaker circuit ends at the audio receiver', !!audio && audio.hub === amp.id && !audio.panel && audio.topology === 'star', JSON.stringify({ hub: audio?.hub, amp: amp?.id }));
+  const far = st.floorPlans[0].points.find((p) => p.id === audio?.hub);
+  check('a speaker cable ends at a speaker device', !!audio && far?.kind === 'speaker' && !audio.panel && audio.topology === 'star', JSON.stringify({ hub: audio?.hub, far: far?.id }));
   check('and puts nothing in the panels', !st.panels.some((p) => p.items.some((i) => i.link?.circuit === audio.id)));
   await click(d, "//button[@aria-label='Select / move']");
   await clickPlan(d, 1200, 700);
-  check('the receiver shows how many speaker channels are used', /2 of 2 used/.test(await selectedText()), (await selectedText()).slice(0, 80));
   writeFileSync(`${OUT}/floor-audio.png`, await d.takeScreenshot(), 'base64');
 
   // a fixed appliance (a socket) can have one, two or three phases, and the load in the panel follows

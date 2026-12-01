@@ -189,10 +189,10 @@ try {
   await shot('floor-picture');
   await driver.findElement(By.xpath("//button[@aria-label='Floor plan picture: faded']")).click();
   await driver.findElement(By.xpath("//button[@aria-label='Floor plan picture: hidden']")).click();
-  // speakers end at the audio receiver
+  // a speaker cable ends at a speaker device
   await driver.actions().sendKeys('\uE00C').perform(); // Escape: back to the properties of the plan
   await sleep(300);
-  await driver.findElement(By.xpath("//button[contains(@class,'sum-link')][contains(., 'Living room speakers')]")).click();
+  await driver.findElement(By.xpath("//button[contains(@class,'sum-link')][contains(., 'Speaker SP1')]")).click();
   await sleep(500);
   await shot('floor-audio');
   // visibility of everything on the plan, from the View menu

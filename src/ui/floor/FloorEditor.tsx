@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import {
-  addBendToCircuit, markerPort, addFloorPoint, addPointToCircuit, attachHub, attachPanel, circuitLayer, circuitRoutes, insertRouteBend, moveRouteBend, orthogonal, removeRouteBend, type BendRef, circuitMetres, circuitOf, pointPhases, circuitPaths, circuitTopology, layerIndex, pointLayer, createFloorPlan, floorKind, mediumInfo, placeFloorPanel, planSize, pointCount,
+  addBendToCircuit, circuitPoints, markerPort, addFloorPoint, addPointToCircuit, attachHub, attachPanel, circuitLayer, circuitRoutes, insertRouteBend, moveRouteBend, orthogonal, removeRouteBend, type BendRef, circuitMetres, circuitOf, pointPhases, circuitPaths, circuitTopology, layerIndex, pointLayer, createFloorPlan, floorKind, mediumInfo, placeFloorPanel, planSize, pointCount,
   removeFloorCircuit, removeFloorMarker, removeFloorPoint, startFloorCircuit, addFloorShape, normalizeFloorShape, removeFloorShape, shapeBounds, shapeLayer, DEFAULT_SHAPE_SIZE, shapeInfo,
 } from '../../model/floor';
 import type { FloorCircuit, FloorOpening, FloorPanelMarker, FloorPlan, FloorPoint, FloorShape, Project, Vec } from '../../model/types';
@@ -832,8 +832,8 @@ export function FloorEditor() {
       if (hit?.kind === 'p') {
         const drawingNow = u.circuitId ? p.circuits.find((x) => x.id === u.circuitId) : undefined;
         const target = p.points.find((q) => q.id === hit.id);
-        if (drawingNow?.medium === 'audio' && target?.kind === 'amp') {
-          // speaker cables end at the audio receiver
+        if (drawingNow?.medium === 'audio' && target?.kind === 'speaker' && circuitPoints(p, drawingNow).length > 0 && !circuitPoints(p, drawingNow).some((q) => q.id === target.id)) {
+          // a speaker cable has a speaker device at each end: the second one clicked is the far end
           let msg: string | null = null;
           edit((pl) => {
             msg = attachHub(pl, drawingNow.id, hit.id);
@@ -1202,7 +1202,7 @@ export function FloorEditor() {
         <div className="floor-hint" role="status">
           {drawing
             ? drawing.medium === 'audio'
-              ? `${drawing.name}: click more speakers, then the audio receiver or a panel to finish (Esc).`
+              ? `${drawing.name}: click the speaker device at the other end (or a panel) to finish (Esc).`
               : circuitTopology(drawing) === 'chain'
               ? `${drawing.name}: click the next outlet, click empty space to bend the cable, click a panel to finish (Esc).`
               : `${drawing.name}: click more outlets, then the panel to finish (Esc).`

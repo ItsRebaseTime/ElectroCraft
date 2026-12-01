@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addBendToCircuit, addFloorShape, copyFloorShapes, normalizeFloorShape, pasteFloorShapes, removeFloorShape, shapeBounds, shapeLayer, circuitPhases, pointPhases, ampChannelsUsed, attachHub, attachPanel, circuitHub, copyFloorPoints, pasteFloorPoints, circuitRoutes, insertRouteBend, moveRouteBend, removeRouteBend, addFloorLayer, addFloorPoint, circuitLayer, defaultLayerFor, layerContents, moveFloorLayer, pointLayer, removeFloorLayer, renameFloorLayer, resolveLayer, addPointToCircuit, circuitCables, circuitMetres, circuitPaths, circuitWatts, createFloorPlan, movePointInCircuit, placeFloorPanel, planSummary,
+  addBendToCircuit, addFloorShape, copyFloorShapes, normalizeFloorShape, pasteFloorShapes, removeFloorShape, shapeBounds, shapeLayer, circuitPhases, pointPhases, attachHub, attachPanel, circuitHub, copyFloorPoints, pasteFloorPoints, circuitRoutes, insertRouteBend, moveRouteBend, removeRouteBend, addFloorLayer, addFloorPoint, circuitLayer, defaultLayerFor, layerContents, moveFloorLayer, pointLayer, removeFloorLayer, renameFloorLayer, resolveLayer, addPointToCircuit, circuitCables, circuitMetres, circuitPaths, circuitWatts, createFloorPlan, movePointInCircuit, placeFloorPanel, planSummary,
   removeFloorCircuit, removeFloorMarker, removeFloorPoint, removePointFromCircuit, sanitizeFloorPlans, setCircuitFeed, startFloorCircuit,
 } from './floor';
 import { FLOOR_PORT, floorLinkOf, syncFloorLinks } from './floorSync';
@@ -558,56 +558,66 @@ describe('editing the route of a cable', () => {
   });
 });
 
-describe('speakers and the audio receiver', () => {
-  it('speaker cables are never chained and end at a receiver; the load of a receiver counts as power', () => {
+describe('speaker cables between speaker devices', () => {
+  it('speaker cables are never chained; both ends are speaker devices', () => {
     const { plan } = rig();
-    const amp = addFloorPoint(plan, 'amp', 400, 400);
+    const wall = addFloorPoint(plan, 'speaker', 400, 400); // the device on the wall the speaker cable ends at
     const sp1 = addFloorPoint(plan, 'speaker', 0, 400, 2); // a stereo pair at one place: two cables
     const sp2 = addFloorPoint(plan, 'speaker', 200, 0);
-    expect(amp).toMatchObject({ channels: 2, watts: 150 });
     const audio = circuit(plan, sp1.id, sp2.id);
     expect(audio).toMatchObject({ medium: 'audio', topology: 'star' });
     expect(circuitCables(plan, audio)).toBe(3);
-    expect(attachHub(plan, audio.id, sp1.id)).toMatch(/audio receiver/); // only a receiver
-    expect(attachHub(plan, audio.id, amp.id)).toBeNull();
-    expect(circuitHub(plan, audio)).toBe(amp);
+    expect(attachHub(plan, audio.id, sp1.id)).toMatch(/other end/); // one of its own speakers
+    expect(attachHub(plan, audio.id, addFloorPoint(plan, 'socket', 5, 5).id)).toMatch(/speaker device/);
+    expect(attachHub(plan, audio.id, wall.id)).toBeNull();
+    expect(circuitHub(plan, audio)).toBe(wall);
     expect(circuitPaths(plan, audio)[0]).toEqual([{ x: 0, y: 400 }, { x: 400, y: 400 }]);
     expect(circuitMetres(plan, audio)).toBeCloseTo(2 * 4 + (2 + 4)); // the pair runs twice
-    expect(ampChannelsUsed(plan, amp.id)).toBe(3);
-    // the receiver can be part of a power circuit like any outlet
-    expect(circuitWatts(plan, circuit(plan, amp.id))).toBe(150);
-    // a power circuit cannot end at a receiver
+    // a power circuit cannot end at a speaker device
     const pw = circuit(plan, addFloorPoint(plan, 'socket', 0, 0).id);
-    expect(attachHub(plan, pw.id, amp.id)).toMatch(/only speaker cables/);
+    expect(attachHub(plan, pw.id, wall.id)).toMatch(/only speaker cables/);
   });
 
-  it('a speaker circuit at a receiver makes no panel items; bringing it to a panel does', () => {
+  it('a speaker circuit between two devices makes no panel items; bringing it to a panel does', () => {
     const { project, plan, panel, marker } = rig();
-    const amp = addFloorPoint(plan, 'amp', 400, 400);
+    const wall = addFloorPoint(plan, 'speaker', 400, 400);
     const audio = circuit(plan, addFloorPoint(plan, 'speaker', 0, 0).id);
-    attachHub(plan, audio.id, amp.id);
+    attachHub(plan, audio.id, wall.id);
     syncFloorLinks(project);
     expect(panel.items).toHaveLength(0);
-    attachPanel(plan, audio.id, marker.id); // to a panel instead: the receiver is let go
+    attachPanel(plan, audio.id, marker.id); // to a panel instead: the other device is let go
     expect(audio.hub).toBeUndefined();
     syncFloorLinks(project);
     expect(panel.items.map((i) => [i.defId, i.params.medium])).toEqual([[FLOOR_PORT, 'audio']]);
   });
 
-  it('the receiver is forgotten when removed; channels and hub survive a file; bad data is repaired', () => {
+  it('the far end survives a file and is forgotten when removed; bad data is repaired', () => {
     const { project, plan } = rig();
-    const amp = addFloorPoint(plan, 'amp', 400, 400);
-    amp.channels = 6;
-    const audio = circuit(plan, addFloorPoint(plan, 'speaker', 0, 0).id);
-    attachHub(plan, audio.id, amp.id);
+    const wall = addFloorPoint(plan, 'speaker', 400, 400);
+    const sp = addFloorPoint(plan, 'speaker', 0, 0);
+    const audio = circuit(plan, sp.id);
+    attachHub(plan, audio.id, wall.id);
     const back = parseProject(serializeProject(project)).project.floorPlans[0];
-    expect(back.points.find((p) => p.kind === 'amp')!.channels).toBe(6);
-    expect(back.circuits[0].hub).toBe(amp.id);
+    expect(back.circuits[0].hub).toBe(wall.id);
     const bad = JSON.parse(JSON.stringify(plan));
-    bad.circuits[0].hub = bad.points.find((p: { kind: string }) => p.kind === 'speaker').id; // not a receiver
+    bad.circuits[0].hub = bad.points.find((p: { id: string }) => p.id !== wall.id && p.id !== sp.id)?.id ?? 'nope'; // not there
     expect(sanitizeFloorPlans([bad])[0].circuits[0].hub).toBeUndefined();
-    removeFloorPoint(plan, amp.id);
+    removeFloorPoint(plan, wall.id);
     expect(audio.hub).toBeUndefined();
+  });
+
+  it('files with an audio receiver load it as a speaker device with a port for each channel, out of the power circuits', () => {
+    const { plan } = rig();
+    const old = JSON.parse(JSON.stringify(plan));
+    old.points.push({ id: 'amp1', kind: 'amp', x: 400, y: 400, label: 'AMP1', watts: 150, channels: 4, layer: 'floor' });
+    old.points.push({ id: 'sp1', kind: 'speaker', x: 0, y: 0, label: 'SP1' });
+    old.circuits.push({ id: 'ca', name: 'Speakers', medium: 'audio', topology: 'star', cable: '2x1.5 mm\u00b2 speaker cable', color: '#0d9488', nodes: [{ point: 'sp1' }], hub: 'amp1' });
+    old.circuits.push({ id: 'cp', name: 'Power', medium: 'power', topology: 'chain', cable: '3x1.5 mm\u00b2', color: '#e8710a', nodes: [{ point: 'amp1' }] });
+    const back = sanitizeFloorPlans([old])[0];
+    const amp = back.points.find((p) => p.id === 'amp1')!;
+    expect(amp).toMatchObject({ kind: 'speaker', count: 4, heightMm: 300 });
+    expect(back.circuits.find((c) => c.id === 'ca')!.hub).toBe('amp1');
+    expect(back.circuits.find((c) => c.id === 'cp')).toBeUndefined(); // an audio device has no load
   });
 });
 

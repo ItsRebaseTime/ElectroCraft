@@ -107,10 +107,10 @@ describe('optimize', () => {
 });
 
 describe('separate cables', () => {
-  it('a speaker wire does not run through another speaker of the receiver', () => {
+  it('a speaker wire does not run through another speaker device', () => {
     const { project, plan } = setup();
-    const amp = addFloorPoint(plan, 'amp', 400, 300);
-    const sp1 = addFloorPoint(plan, 'speaker', 300, 300); // between the receiver and the far speaker
+    const amp = addFloorPoint(plan, 'speaker', 400, 300); // the speaker device at the far end
+    const sp1 = addFloorPoint(plan, 'speaker', 300, 300); // between it and the far speaker
     const sp2 = addFloorPoint(plan, 'speaker', 100, 300);
     const c = startFloorCircuit(plan, sp1.id);
     if (typeof c === 'string') throw new Error(c);
@@ -119,7 +119,7 @@ describe('separate cables', () => {
     expect(c.topology === 'star' || true).toBe(true);
     optimizeCircuit(plan, project, c);
     expect(throughHits(plan, c)).toBe(0);
-    // every speaker has a cable of its own to the receiver
+    // every speaker has a cable of its own to the device
     expect(circuitPaths(plan, c)).toHaveLength(2);
   });
 });

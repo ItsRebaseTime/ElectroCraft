@@ -96,7 +96,7 @@ the walls **fanned out in a row like a box laid flat** (the ceiling and the floo
 
 ![A wall layout page: the four walls in a row with the ceiling above and the floor below, with dimension lines](docs/images/wall-layout.png)
 
-Cables are drawn with a **black outline**, no two cables on top of each other (those of one chain too) and with an arch where one crosses another, in 2D and in 3D; speaker cables always run one wire per speaker to the receiver.
+Cables are drawn with a **black outline**, no two cables on top of each other (those of one chain too) and with an arch where one crosses another, in 2D and in 3D; speaker cables always run one wire per speaker, between a speaker device at each end.
 
 **Optimize cables** re-routes every circuit for the least cable in 3D and the fewest crossings with other cables (every outlet stays in its circuit, but the order of a chain may change; the panel feed point, the corners and the detours round doors, windows and stairs are chosen).
 
@@ -107,7 +107,7 @@ wall face when the wall or the device moves.
 
 ![A dimension from a socket to a wall](docs/images/floor-dimension.png)
 
-Draw shapes over the picture (rectangles, ellipses, lines and notes, in layers), and fade or hide the picture itself. Select several outlets (Ctrl+click or a box), copy them with Ctrl+C and paste them with Ctrl+V, here or on another floor plan. Speakers and an audio receiver / amplifier are floor plan objects too: speaker cables end at the receiver, which counts its channels.
+Draw shapes over the picture (rectangles, ellipses, lines and notes, in layers), and fade or hide the picture itself. Select several outlets (Ctrl+click or a box), copy them with Ctrl+C and paste them with Ctrl+V, here or on another floor plan. Speakers are floor plan objects too: a speaker cable has a speaker device at each end, the speaker and one on the wall.
 
 Every cable can be reshaped by dragging its bends and pulling new nodes out of it, and every kind of outlet, cable and panel (or single object) can be shown, faded or hidden. The panel planner has **keystone patch panels** along the top or bottom of a section (rows and columns of jacks, with the bus bar choices) and wires the network ports of the plan into them.
 

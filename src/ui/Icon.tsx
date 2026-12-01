@@ -9,7 +9,7 @@ import {
   mdiMenu, mdiTune, mdiPuzzleOutline, mdiShapePlusOutline, mdiRectangleOutline, mdiCircleOutline, mdiFormatText, mdiCursorMove,
   mdiLayersOutline, mdiMonitor, mdiCellphone, mdiExport, mdiImport,
   mdiPowerSocketEu as mdiSocket, mdiCeilingLight, mdiLightSwitch, mdiEthernet, mdiWifi, mdiCctv, mdiTelevision, mdiPhoneClassic, mdiDotsHorizontal,
-  mdiEyeOffOutline, mdiEyeMinusOutline, mdiEllipseOutline, mdiSlashForward, mdiShapeOutline, mdiImageOutline, mdiSpeaker, mdiAmplifier,
+  mdiEyeOffOutline, mdiEyeMinusOutline, mdiEllipseOutline, mdiSlashForward, mdiShapeOutline, mdiImageOutline, mdiSpeaker,
   mdiFloorPlan, mdiCubeOutline, mdiWall, mdiDoor, mdiWindowClosedVariant, mdiRuler, mdiImagePlus, mdiMapMarkerPlusOutline, mdiViewGridPlusOutline, mdiImageRemoveOutline, mdiVectorLine, mdiStairs, mdiAutoFix,
 } from '@mdi/js';
 
@@ -38,7 +38,7 @@ Object.assign(PATHS, {
 // outlet kinds of the floor plan (FloorKind.icon). The fibre glyph is a cut fibre: core, cladding and coating.
 Object.assign(PATHS, {
   fkSocket: mdiSocket, fkLight: mdiCeilingLight, fkSwitch: mdiLightSwitch, fkNetwork: mdiEthernet, fkWifi: mdiWifi,
-  fkSpeaker: mdiSpeaker, fkAmp: mdiAmplifier, fkCamera: mdiCctv, fkTv: mdiTelevision, fkPhone: mdiPhoneClassic, fkOther: mdiDotsHorizontal,
+  fkSpeaker: mdiSpeaker, fkCamera: mdiCctv, fkTv: mdiTelevision, fkPhone: mdiPhoneClassic, fkOther: mdiDotsHorizontal,
   fkFiber: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM12 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',
 });
 

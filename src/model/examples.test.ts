@@ -27,12 +27,17 @@ describe('the example projects', () => {
     const { project } = parseProject(readFileSync(dir + 'apartment.ec', 'utf8'));
     const plan = project.floorPlans[0];
     const kinds = new Set(plan.points.map((p) => p.kind));
-    for (const k of ['socket', 'light', 'amp', 'speaker', 'network', 'wifi', 'tv', 'fiber']) expect(kinds.has(k), k).toBe(true);
+    for (const k of ['socket', 'light', 'speaker', 'network', 'wifi', 'tv', 'fiber']) expect(kinds.has(k), k).toBe(true);
     expect(plan.points.every((p) => p.x > 60 && p.x < 1340 && p.y > 60 && p.y < 840)).toBe(true); // all inside the walls
-    expect(plan.points.every((p) => circuitOf(plan, p.id))).toBe(true);
+    expect(plan.points.every((p) => circuitOf(plan, p.id) || plan.circuits.some((c) => c.hub === p.id))).toBe(true); // in a circuit, or the far end of a speaker cable
     expect(plan.points.find((p) => p.label === 'HOB')).toMatchObject({ phases: 2, watts: 5000 });
     expect(plan.panels).toHaveLength(2);
     expect(plan.circuits.filter((c) => c.medium === 'audio').every((c) => c.hub && !c.panel)).toBe(true);
+    // a speaker device at both ends of every speaker cable, one device for each cable
+    const audio = plan.circuits.filter((c) => c.medium === 'audio');
+    expect(audio.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(audio.map((c) => c.hub)).size).toBe(audio.length);
+    expect(plan.points.some((p) => (p.kind as string) === 'amp')).toBe(false);
     // the board has a breaker for every power circuit, and the patch panel takes every data cable
     const board = project.panels.find((p) => p.code === 'DB1')!;
     expect(board.items.filter((i) => i.link && i.defId === 'load')).toHaveLength(plan.circuits.filter((c) => c.medium === 'power').length);

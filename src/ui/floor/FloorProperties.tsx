@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { loadFloorImage } from '../../io/floorImage';
 import { removeDimension } from '../../model/dimensions';
 import {
-  FLOOR_KINDS, MAX_POINT_COUNT, circuitEntry, ampChannels, ampChannelsUsed, circuitPhases, pointPhases, attachHub, attachPanel, circuitHub, MAX_AMP_CHANNELS, circuitCables, circuitFeed, circuitLayer, pointLayer, circuitMetres, circuitOf, circuitPoints, circuitTopology, circuitWatts, floorKind, mediumInfo, movePointInCircuit, planSummary, pointCount, pointWatts, removeFloorCircuit, removeFloorMarker,
+  FLOOR_KINDS, MAX_POINT_COUNT, circuitEntry, circuitPhases, pointPhases, attachHub, attachPanel, circuitHub, circuitCables, circuitFeed, circuitLayer, pointLayer, circuitMetres, circuitOf, circuitPoints, circuitTopology, circuitWatts, floorKind, mediumInfo, movePointInCircuit, planSummary, pointCount, pointWatts, removeFloorCircuit, removeFloorMarker,
   removeFloorPoint, removePointFromCircuit, setCircuitFeed, FLOOR_MEDIA, removeFloorShape, shapeInfo, shapeLayer, normalizeFloorShape,
 } from '../../model/floor';
 import { placeFloorItems } from '../../model/floorSync';
@@ -274,11 +274,6 @@ function PointProps({ plan, pointId }: { plan: FloorPlan; pointId: string }) {
           </select>
         </Field>
       )}
-      {p.kind === 'amp' && (
-        <Field label="Speaker channels" hint={`${ampChannelsUsed(plan, p.id)} of ${ampChannels(p)} used by the speakers connected to it`}>
-          <NumberField value={ampChannels(p)} min={1} max={MAX_AMP_CHANNELS} step={1} onCommit={(v) => edit(plan.id, (pl) => void (pl.points.find((x) => x.id === p.id)!.channels = Math.round(v)))} />
-        </Field>
-      )}
       {kind.medium === 'power' && (
         <Field label={`Load per ${kind.unit}`} hint={`${pointWatts(p)} W in total at this place`}>
           <NumberField value={p.watts ?? 0} min={0} max={100000} step={10} unit="W" onCommit={(v) => edit(plan.id, (pl) => void (pl.points.find((x) => x.id === p.id)!.watts = v))} />
@@ -400,7 +395,7 @@ function CircuitProps({ plan, circuitId }: { plan: FloorPlan; circuitId: string 
       <Field label="Colour">
         <input type="color" value={/^#[0-9a-fA-F]{6}$/.test(c.color) ? c.color : info.color} aria-label="Colour on the plan" onChange={(e) => set({ color: e.target.value })} />
       </Field>
-      <Field label={c.medium === 'audio' ? 'Ends at' : 'Panel'} hint={c.medium === 'audio' ? 'An audio receiver, or a panel where each speaker cable appears' : 'The cable ends here and appears in that panel'}>
+      <Field label={c.medium === 'audio' ? 'Ends at' : 'Panel'} hint={c.medium === 'audio' ? 'The speaker device at the other end of the cable, or a panel where each speaker cable appears' : 'The cable ends here and appears in that panel'}>
         <select
           value={circuitHub(plan, c) ? `hub:${c.hub}` : (c.panel ?? '')}
           onChange={(e) =>
@@ -422,10 +417,10 @@ function CircuitProps({ plan, circuitId }: { plan: FloorPlan; circuitId: string 
           ))}
           {c.medium === 'audio' &&
             plan.points
-              .filter((q) => q.kind === 'amp')
+              .filter((q) => q.kind === 'speaker' && !c.nodes.some((n) => 'point' in n && n.point === q.id))
               .map((q) => (
                 <option key={q.id} value={`hub:${q.id}`}>
-                  Receiver {q.label}
+                  Speaker device {q.label}
                 </option>
               ))}
         </select>
