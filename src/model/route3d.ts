@@ -256,6 +256,8 @@ interface Waypoint {
   z: number;
   y: number;
   face?: { face: Face; s: number };
+  /** A bend that follows a wall face with the rest of the run; it drops to the floor or ceiling when the wall is in the way. */
+  bend?: true;
 }
 
 type XZ = { x: number; z: number };
@@ -392,6 +394,23 @@ export function routeCable3D(plan: FloorPlan, project: RouteProject, path: Vec[]
   // a cable never floats: away from a wall face it lies on the floor or on the ceiling, whichever its run is nearer to
   const surfaceY = trunk >= ceil / 2 ? ceil - CLEARANCE : CLEARANCE;
   const wps: Waypoint[] = [];
+  // A bend is led up to the run height on a wall only when it continues the cable along that same wall face from an outlet or the
+  // panel; any other bend (a corner in the room, where the cable leaves a wall) stays on the floor or the ceiling, else the cable
+  // would climb the wall and come down again right there, a spike.
+  const nears = path.map((v) => nearestFace(plan, toWorld(plan, v), tol));
+  const isStop = path.map((v) => {
+    if (plan.points.some((p) => (!opts.outlets || opts.outlets.includes(p.id)) && Math.hypot(p.x - v.x, p.y - v.y) < 1.5)) return true;
+    return plan.panels.some((m) => (!opts.markers || opts.markers.includes(m.id)) && (['top', 'bottom'] as const).some((e) => Math.hypot(markerPort(plan, m, e).x - v.x, markerPort(plan, m, e).y - v.y) < 1.5));
+  });
+  const sameWall = (x: ReturnType<typeof nearestFace>, y: ReturnType<typeof nearestFace>) => !!x && !!y && x.face.wall.id === y.face.wall.id && x.face.side === y.face.side;
+  const lifted = isStop.map((x, i) => x && !!nears[i]);
+  for (let sweep = 0; sweep < 2; sweep++) {
+    const idx = path.map((_, i) => (sweep === 0 ? i : path.length - 1 - i));
+    for (const i of idx) {
+      const n = sweep === 0 ? i - 1 : i + 1;
+      if (!lifted[i] && nears[i] && n >= 0 && n < path.length && lifted[n] && sameWall(nears[i], nears[n])) lifted[i] = true;
+    }
+  }
   path.forEach((v, i) => {
     const w = toWorld(plan, v);
     // only the outlets and the panel this cable belongs to (when known): passing another outlet is not a stop
@@ -413,11 +432,11 @@ export function routeCable3D(plan: FloorPlan, project: RouteProject, path: Vec[]
     else if (first) levels.push(own, trunk), bends.push(false, true);
     else if (last) levels.push(trunk, own), bends.push(true, false);
     else levels.push(trunk, own, trunk), bends.push(true, false, true);
-    const near = nearestFace(plan, w, tol);
+    const near = lifted[i] ? nears[i] : null;
     for (const [k, y] of levels.entries()) {
       if (near) {
         const p = facePoint(near.face, near.s, y);
-        wps.push({ x: p.x, z: p.z, y, face: { face: near.face, s: near.s } });
+        wps.push({ x: p.x, z: p.z, y, face: { face: near.face, s: near.s }, ...(own === null ? { bend: true } : {}) });
       } else wps.push({ x: w.x, z: w.z, y: bends[k] ? surfaceY : y });
     }
   });
@@ -428,7 +447,7 @@ export function routeCable3D(plan: FloorPlan, project: RouteProject, path: Vec[]
   };
   let crossings = 0;
   for (let i = 0; i < wps.length; i++) {
-    const b = wps[i];
+    let b = wps[i];
     const a = wps[i - 1];
     if (!a) {
       add({ x: b.x, y: b.y, z: b.z });
@@ -442,6 +461,8 @@ export function routeCable3D(plan: FloorPlan, project: RouteProject, path: Vec[]
         for (const q of r) add(facePoint(f, q.s, q.y));
         continue;
       }
+      // the wall is in the way (a door): a bend that was to lead the cable along it stays on the floor or the ceiling instead
+      if (b.bend) b = wps[i] = { x: b.x, z: b.z, y: surfaceY };
     }
     // across: from the first along the floor or the ceiling (down or up its wall face first), then up or down at the second
     // (along its wall face when it has one)

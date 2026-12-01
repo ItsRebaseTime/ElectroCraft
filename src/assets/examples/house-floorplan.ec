@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-20T19:53:06.769Z",
-  "modified": "2026-12-01T04:57:19.289Z",
+  "modified": "2026-12-01T05:16:31.753Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -145,8 +145,8 @@
         {
           "id": "i0gsnqxg",
           "defId": "load",
-          "x": 47,
-          "y": 944,
+          "x": 49,
+          "y": -408,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -159,7 +159,7 @@
           "description": "Living room sockets",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 14.1 m, Ground floor",
+          "note": "3x1.5 mm², 4 outlets, about 14.6 m, Ground floor",
           "link": {
             "circuit": "cc6e6wtv"
           }
@@ -167,7 +167,7 @@
         {
           "id": "is2cj2ea",
           "defId": "load",
-          "x": 193,
+          "x": 47,
           "y": 944,
           "poleConfig": "1P",
           "params": {
@@ -189,8 +189,8 @@
         {
           "id": "i19x39yr",
           "defId": "load",
-          "x": 47,
-          "y": 1042,
+          "x": 193,
+          "y": 944,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -211,7 +211,7 @@
         {
           "id": "iijb5a3y",
           "defId": "load",
-          "x": 193,
+          "x": 47,
           "y": 1042,
           "poleConfig": "1P",
           "params": {
@@ -328,8 +328,8 @@
         {
           "id": "i3o5aodz",
           "defId": "load",
-          "x": 47,
-          "y": 1140,
+          "x": 193,
+          "y": 1042,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -350,7 +350,7 @@
         {
           "id": "iwctvhs6",
           "defId": "load",
-          "x": 193,
+          "x": 47,
           "y": 1140,
           "poleConfig": "1P",
           "params": {
@@ -372,7 +372,7 @@
         {
           "id": "i0sy8e11",
           "defId": "load",
-          "x": 51,
+          "x": 191,
           "y": -408,
           "poleConfig": "1P",
           "params": {
@@ -394,8 +394,8 @@
         {
           "id": "iwkckmro",
           "defId": "load",
-          "x": 47,
-          "y": 1238,
+          "x": 193,
+          "y": 1140,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -416,8 +416,8 @@
         {
           "id": "ieg6bm3o",
           "defId": "load",
-          "x": 189,
-          "y": -408,
+          "x": 49,
+          "y": -506,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -438,7 +438,7 @@
         {
           "id": "i4zy8ob8",
           "defId": "load",
-          "x": 193,
+          "x": 47,
           "y": 1238,
           "poleConfig": "1P",
           "params": {
@@ -460,7 +460,7 @@
         {
           "id": "i30xd50w",
           "defId": "load",
-          "x": 51,
+          "x": 191,
           "y": -506,
           "poleConfig": "1P",
           "params": {
@@ -482,8 +482,8 @@
         {
           "id": "ik7uv94m",
           "defId": "load",
-          "x": 47,
-          "y": 1336,
+          "x": 193,
+          "y": 1238,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -504,8 +504,8 @@
         {
           "id": "ijlz83zf",
           "defId": "load",
-          "x": 189,
-          "y": -506,
+          "x": 49,
+          "y": -604,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -526,7 +526,7 @@
         {
           "id": "i2lwf0wg",
           "defId": "load",
-          "x": 51,
+          "x": 191,
           "y": -604,
           "poleConfig": "1P",
           "params": {
@@ -548,8 +548,8 @@
         {
           "id": "io09hch4",
           "defId": "load",
-          "x": 189,
-          "y": -604,
+          "x": 49,
+          "y": -702,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -570,7 +570,7 @@
         {
           "id": "ic823ead",
           "defId": "load",
-          "x": 193,
+          "x": 47,
           "y": 1336,
           "poleConfig": "1P",
           "params": {
@@ -592,7 +592,7 @@
         {
           "id": "iem0q8mj",
           "defId": "load",
-          "x": 51,
+          "x": 191,
           "y": -702,
           "poleConfig": "1P",
           "params": {
@@ -614,8 +614,8 @@
         {
           "id": "icn31nyh",
           "defId": "load",
-          "x": 47,
-          "y": 1434,
+          "x": 193,
+          "y": 1336,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -636,8 +636,8 @@
         {
           "id": "ijh628i0",
           "defId": "load",
-          "x": 189,
-          "y": -702,
+          "x": 49,
+          "y": -800,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -658,7 +658,7 @@
         {
           "id": "i4j7y2lj",
           "defId": "load",
-          "x": 193,
+          "x": 47,
           "y": 1434,
           "poleConfig": "1P",
           "params": {
@@ -818,7 +818,7 @@
         {
           "id": "ierpizru",
           "defId": "load",
-          "x": 51,
+          "x": 191,
           "y": -800,
           "poleConfig": "1P",
           "params": {
@@ -840,8 +840,8 @@
         {
           "id": "iox4iavz",
           "defId": "load",
-          "x": 47,
-          "y": 1532,
+          "x": 193,
+          "y": 1434,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -862,8 +862,8 @@
         {
           "id": "icfmwqg6",
           "defId": "load",
-          "x": 189,
-          "y": -800,
+          "x": 49,
+          "y": -898,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -884,7 +884,7 @@
         {
           "id": "i1zhltvf",
           "defId": "load",
-          "x": 193,
+          "x": 47,
           "y": 1532,
           "poleConfig": "1P",
           "params": {
@@ -906,7 +906,7 @@
         {
           "id": "izmvmrft",
           "defId": "load",
-          "x": 51,
+          "x": 191,
           "y": -898,
           "poleConfig": "1P",
           "params": {
@@ -928,8 +928,8 @@
         {
           "id": "irq3eyx8",
           "defId": "load",
-          "x": 47,
-          "y": 1630,
+          "x": 193,
+          "y": 1532,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -950,8 +950,8 @@
         {
           "id": "irxkth7x",
           "defId": "load",
-          "x": 189,
-          "y": -898,
+          "x": 49,
+          "y": -996,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -972,7 +972,7 @@
         {
           "id": "i6bn87py",
           "defId": "load",
-          "x": 193,
+          "x": 47,
           "y": 1630,
           "poleConfig": "1P",
           "params": {
@@ -3887,20 +3887,28 @@
               "point": "p1tx2xl1"
             },
             {
+              "x": 426,
+              "y": 416
+            },
+            {
+              "x": 620,
+              "y": 416
+            },
+            {
               "point": "p2icnb9j"
             }
           ],
           "layer": "walls",
           "run": [
             {
-              "x": 439,
-              "y": 430
+              "x": 426,
+              "y": 651
             }
           ],
           "panel": "mvwzfo6o",
-          "feed": "p1tx2xl1",
-          "entry": "bottom",
-          "entryAuto": true
+          "entry": "top",
+          "entryAuto": true,
+          "feed": "p1tx2xl1"
         },
         {
           "id": "c9w06oe3",
@@ -3955,9 +3963,9 @@
             }
           ],
           "panel": "mu0yar7b",
-          "watts": 3000,
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "watts": 3000
         },
         {
           "id": "cq6ktibr",
@@ -3992,9 +4000,9 @@
             }
           ],
           "panel": "mvwzfo6o",
-          "feed": "p6eqg7f9",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "feed": "p6eqg7f9"
         },
         {
           "id": "c8hpyz5b",
@@ -4148,8 +4156,8 @@
           "bends": {
             "p416shho": [
               {
-                "x": 65,
-                "y": 430
+                "x": 620,
+                "y": 130
               }
             ],
             "ph67r6ao": [
@@ -4185,10 +4193,6 @@
             },
             {
               "x": 430,
-              "y": 430
-            },
-            {
-              "x": 430,
               "y": 651
             }
           ],
@@ -4211,16 +4215,8 @@
           "layer": "walls",
           "run": [
             {
-              "x": 439,
-              "y": 245
-            },
-            {
               "x": 430,
               "y": 245
-            },
-            {
-              "x": 430,
-              "y": 430
             },
             {
               "x": 430,
@@ -4246,16 +4242,8 @@
           "layer": "ceiling",
           "run": [
             {
-              "x": 439,
-              "y": 200
-            },
-            {
               "x": 430,
               "y": 200
-            },
-            {
-              "x": 430,
-              "y": 430
             },
             {
               "x": 430,
@@ -4281,16 +4269,8 @@
           "layer": "walls",
           "run": [
             {
-              "x": 439,
-              "y": 245
-            },
-            {
               "x": 430,
               "y": 245
-            },
-            {
-              "x": 430,
-              "y": 430
             },
             {
               "x": 430,
@@ -4316,16 +4296,8 @@
           "layer": "ceiling",
           "run": [
             {
-              "x": 439,
-              "y": 200
-            },
-            {
               "x": 430,
               "y": 200
-            },
-            {
-              "x": 430,
-              "y": 430
             },
             {
               "x": 430,
@@ -4351,16 +4323,8 @@
           "layer": "walls",
           "run": [
             {
-              "x": 439,
-              "y": 215
-            },
-            {
               "x": 430,
               "y": 215
-            },
-            {
-              "x": 430,
-              "y": 430
             },
             {
               "x": 430,
@@ -4440,16 +4404,8 @@
               "y": 525.8
             },
             {
-              "x": 585.3,
-              "y": 525.8
-            },
-            {
               "x": 439,
               "y": 525.8
-            },
-            {
-              "x": 439,
-              "y": 640
             }
           ],
           "panel": "mvwzfo6o",
@@ -4502,16 +4458,8 @@
               "y": 525.8
             },
             {
-              "x": 585.3,
-              "y": 525.8
-            },
-            {
               "x": 439,
               "y": 525.8
-            },
-            {
-              "x": 439,
-              "y": 640
             }
           ],
           "panel": "mvwzfo6o",
@@ -5071,9 +5019,9 @@
             }
           ],
           "panel": "m2cznm57",
-          "feed": "pp27q5uk",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "feed": "pp27q5uk"
         },
         {
           "id": "c45og7cm",
@@ -5084,45 +5032,42 @@
           "color": "#e8710a",
           "nodes": [
             {
-              "point": "pvxcs97f"
+              "point": "pssbvz9h"
+            },
+            {
+              "x": 694.7,
+              "y": 838
+            },
+            {
+              "x": 694.7,
+              "y": 854.2
+            },
+            {
+              "x": 1008,
+              "y": 854.2
+            },
+            {
+              "point": "pggqkhgt"
             },
             {
               "x": 1338,
               "y": 700
             },
             {
-              "point": "pggqkhgt"
-            },
-            {
-              "x": 1008,
-              "y": 838
-            },
-            {
-              "x": 694.7,
-              "y": 838
-            },
-            {
-              "x": 694.7,
-              "y": 854.2
-            },
-            {
-              "x": 420,
-              "y": 854.2
-            },
-            {
-              "point": "pssbvz9h"
+              "point": "pvxcs97f"
             }
           ],
           "layer": "walls",
           "run": [
             {
-              "x": 481,
-              "y": 838
+              "x": 420,
+              "y": 447.5
             }
           ],
           "panel": "m2cznm57",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "feed": "pssbvz9h"
         },
         {
           "id": "c0wx8tyr",

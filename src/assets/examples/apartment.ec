@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-20T20:44:49.427Z",
-  "modified": "2026-12-01T04:57:13.013Z",
+  "modified": "2026-12-01T05:16:26.330Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -141,8 +141,8 @@
         {
           "id": "imqna7gz",
           "defId": "load",
-          "x": 56,
-          "y": 764,
+          "x": 54,
+          "y": 768,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -163,8 +163,8 @@
         {
           "id": "iqc2fr26",
           "defId": "load",
-          "x": 202,
-          "y": 764,
+          "x": 204,
+          "y": 768,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -185,8 +185,8 @@
         {
           "id": "iz410zoy",
           "defId": "load",
-          "x": 56,
-          "y": 862,
+          "x": 54,
+          "y": 866,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -207,8 +207,8 @@
         {
           "id": "ijwi2gz3",
           "defId": "load",
-          "x": 202,
-          "y": 862,
+          "x": 204,
+          "y": 866,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -229,8 +229,8 @@
         {
           "id": "iuyfd3gh",
           "defId": "load",
-          "x": 56,
-          "y": 960,
+          "x": 54,
+          "y": 964,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -251,8 +251,8 @@
         {
           "id": "ioyqeofc",
           "defId": "load",
-          "x": 202,
-          "y": 960,
+          "x": 204,
+          "y": 964,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -273,8 +273,8 @@
         {
           "id": "inzaf1zx",
           "defId": "load",
-          "x": 56,
-          "y": 1058,
+          "x": 54,
+          "y": 1062,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -295,8 +295,8 @@
         {
           "id": "iq3zcg85",
           "defId": "load",
-          "x": 202,
-          "y": 1058,
+          "x": 204,
+          "y": 1062,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -317,8 +317,8 @@
         {
           "id": "is5x8iyh",
           "defId": "load",
-          "x": 56,
-          "y": 1156,
+          "x": 54,
+          "y": 1160,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -339,8 +339,8 @@
         {
           "id": "i8fhbdw8",
           "defId": "load",
-          "x": 202,
-          "y": 1156,
+          "x": 204,
+          "y": 1160,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -693,8 +693,8 @@
         {
           "id": "isruzxak",
           "defId": "load",
-          "x": 56,
-          "y": 1254,
+          "x": 54,
+          "y": 1258,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -729,7 +729,7 @@
           "description": "Lighting Bathroom",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 5.9 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 6.9 m, 3rd floor",
           "link": {
             "circuit": "cyg7c3jt"
           }
@@ -737,8 +737,8 @@
         {
           "id": "inm0mc64",
           "defId": "load",
-          "x": 202,
-          "y": 1254,
+          "x": 204,
+          "y": 1258,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -781,8 +781,8 @@
         {
           "id": "icq7d1zt",
           "defId": "load",
-          "x": 56,
-          "y": 1352,
+          "x": 54,
+          "y": 1356,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -825,8 +825,8 @@
         {
           "id": "igu9kcsi",
           "defId": "load",
-          "x": 202,
-          "y": 1352,
+          "x": 204,
+          "y": 1356,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -847,8 +847,8 @@
         {
           "id": "i77ttn1d",
           "defId": "load",
-          "x": 3,
-          "y": -604,
+          "x": 54,
+          "y": 1454,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -861,7 +861,7 @@
           "description": "Lighting Utility room",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 3.8 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 4.1 m, 3rd floor",
           "link": {
             "circuit": "c9agw6tp"
           }
@@ -869,8 +869,8 @@
         {
           "id": "igjgwrlb",
           "defId": "load",
-          "x": 56,
-          "y": 1450,
+          "x": 204,
+          "y": 1454,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -891,7 +891,7 @@
         {
           "id": "ib4zdorl",
           "defId": "load",
-          "x": 129,
+          "x": 3,
           "y": -604,
           "poleConfig": "1P",
           "params": {
@@ -913,8 +913,8 @@
         {
           "id": "ie98fi79",
           "defId": "load",
-          "x": 202,
-          "y": 1450,
+          "x": 54,
+          "y": 1552,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -3639,7 +3639,7 @@
           "layer": "walls",
           "run": [
             {
-              "x": 1219,
+              "x": 1241,
               "y": 260
             }
           ],
@@ -3662,8 +3662,8 @@
           "layer": "floor",
           "run": [
             {
-              "x": 935,
-              "y": 415
+              "x": 1241,
+              "y": 525
             }
           ],
           "panel": "modu8ylc",
@@ -3685,8 +3685,8 @@
           "layer": "walls",
           "run": [
             {
-              "x": 1100,
-              "y": 415
+              "x": 1241,
+              "y": 525
             }
           ],
           "panel": "modu8ylc",
@@ -3949,8 +3949,12 @@
           "layer": "ceiling",
           "run": [
             {
-              "x": 1219,
+              "x": 790,
               "y": 200
+            },
+            {
+              "x": 790,
+              "y": 415
             }
           ],
           "panel": "modu8ylc",
@@ -4048,14 +4052,14 @@
           "layer": "ceiling",
           "run": [
             {
-              "x": 1219,
-              "y": 670
+              "x": 720,
+              "y": 415
             }
           ],
           "panel": "modu8ylc",
-          "feed": "pliv5r6d",
           "entry": "top",
-          "entryAuto": true
+          "entryAuto": true,
+          "feed": "pliv5r6d"
         },
         {
           "id": "c5iqtdwp",
@@ -4095,12 +4099,12 @@
           "layer": "ceiling",
           "run": [
             {
-              "x": 1219,
+              "x": 1241,
               "y": 680
             }
           ],
           "panel": "modu8ylc",
-          "entry": "top",
+          "entry": "bottom",
           "entryAuto": true
         },
         {
@@ -4118,7 +4122,7 @@
           "layer": "walls",
           "run": [
             {
-              "x": 1219,
+              "x": 1241,
               "y": 525
             }
           ],

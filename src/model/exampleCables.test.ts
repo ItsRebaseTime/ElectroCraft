@@ -55,6 +55,21 @@ describe.each(examples)('cables of %s', (f) => {
         });
       expect(bad).toEqual([]);
     });
+    it(`${plan.name}: a bend does not make a cable climb a wall and come down again`, () => {
+      // a peak or a dip of more than 300 mm in the middle of a route is the stop at an outlet (it is at an outlet's own height) or the way over a door (the neighbour then is above the lintel)
+      const bad: string[] = [];
+      for (const c of plan.circuits) {
+        const stops = new Set(circuitPoints(plan, c).map((p) => Math.round(Math.max(CLEARANCE, p.heightMm ?? 0))));
+        circuitRoutes3D(plan, project, c).forEach((r, ri) => {
+          for (let i = 1; i < r.pts.length - 1; i++) {
+            const up = r.pts[i].y - r.pts[i - 1].y;
+            const down = r.pts[i].y - r.pts[i + 1].y;
+            if ((up > 300 && down > 300) || (up < -300 && down < -300)) if (!stops.has(Math.round(r.pts[i].y)) && r.pts[i].y < ceil - 400 && Math.max(r.pts[i - 1].y, r.pts[i + 1].y) < 2000) bad.push(`${c.name}[${ri}] at ${i}: ${Math.round(r.pts[i - 1].y)}/${Math.round(r.pts[i].y)}/${Math.round(r.pts[i + 1].y)}`);
+          }
+        });
+      }
+      expect(bad).toEqual([]);
+    });
     it(`${plan.name}: no zigzags`, () => {
       const bad: string[] = [];
       for (const c of plan.circuits)

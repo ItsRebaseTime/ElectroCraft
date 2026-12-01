@@ -215,7 +215,12 @@ export function optimizeCircuit(plan: FloorPlan, project: RouteProject, c: Floor
       out.push(...link(path[k - 1], path[k]));
       if (k < path.length - 1) out.push({ x: path[k].x, y: path[k].y });
     }
-    return { bends: out.filter((p, k) => !same(p, out[k - 1] ?? s.a) && !same(p, s.b)), jogs };
+    // no repeated points, and no bend in the middle of a straight stretch
+    const seq = [s.a, ...out.filter((p, k) => !same(p, out[k - 1] ?? s.a) && !same(p, s.b)), s.b];
+    const straight = (p: Vec, q: Vec, r: Vec) => Math.abs((q.x - p.x) * (r.y - q.y) - (q.y - p.y) * (r.x - q.x)) < 1e-6 && (q.x - p.x) * (r.x - q.x) + (q.y - p.y) * (r.y - q.y) > 0;
+    const kept: Vec[] = [s.a];
+    for (let k = 1; k < seq.length - 1; k++) if (!straight(kept[kept.length - 1], seq[k], seq[k + 1])) kept.push(seq[k]);
+    return { bends: kept.slice(1), jogs };
   };
 
   type Found = { cost: number; circuit: FloorCircuit; jogs: number };
@@ -362,21 +367,28 @@ export function shortestPath(d: number[][]): number[] {
  * tried with its best route, the cheaper one wins (the usual one for its kind when they are about the same). Returns true when the
  * entry changed.
  */
-export function chooseEntry(plan: FloorPlan, project: RouteProject, c: FloorCircuit): boolean {
-  if (!c.panel || circuitHub(plan, c) || (c.entry && !c.entryAuto)) return false;
+export function chooseEntry(plan: FloorPlan, project: RouteProject, c: FloorCircuit): { changed: boolean; result: OptimizeResult } | null {
+  if (!c.panel || circuitHub(plan, c) || (c.entry && !c.entryAuto)) return null;
   const usual = circuitEntry(plan, { ...c, entry: undefined });
-  const cost = (entry: 'top' | 'bottom') => {
+  const other = usual === 'top' ? 'bottom' : 'top';
+  const trial = (entry: 'top' | 'bottom') => {
     const t: FloorCircuit = structuredClone(c);
     t.entry = entry;
-    const r = optimizeCircuit(plan, project, t);
-    return r.changed ? r.after : r.before;
+    const result = optimizeCircuit(plan, project, t);
+    return { t, result, cost: result.changed ? result.after : result.before };
   };
-  const other = usual === 'top' ? 'bottom' : 'top';
-  const best = cost(other) < cost(usual) * 0.97 ? other : usual; // the usual one unless the other is clearly shorter
-  const changed = best !== c.entry;
-  c.entry = best;
+  const u = trial(usual);
+  const o = trial(other);
+  const win = o.cost < u.cost * 0.97 ? o : u; // the usual one unless the other is clearly shorter
+  const changed = win.t.entry !== c.entry;
+  // take over the entry and the route found with it
+  c.entry = win.t.entry;
   c.entryAuto = true;
-  return changed;
+  c.nodes = win.t.nodes;
+  c.run = win.t.run;
+  c.bends = win.t.bends;
+  c.feed = win.t.feed;
+  return { changed, result: win.result };
 }
 
 /** Optimize every circuit of a plan that has outlets (or only the given ones). Returns the saving in metres. */
@@ -388,8 +400,9 @@ export function optimizePlan(plan: FloorPlan, project: RouteProject, ids?: strin
   for (let pass = 0; pass < 2; pass++) {
     for (const c of plan.circuits) {
       if (ids && !ids.includes(c.id)) continue;
-      if (pass === 0 && chooseEntry(plan, project, c)) entries++;
-      const r = optimizeCircuit(plan, project, c);
+      const ch = pass === 0 ? chooseEntry(plan, project, c) : null;
+      if (ch?.changed) entries++;
+      const r = ch ? ch.result : optimizeCircuit(plan, project, c);
       if (r.changed && pass === 0) circuits++;
       if (pass === 0) saved += Math.max(0, r.before - r.after);
     }

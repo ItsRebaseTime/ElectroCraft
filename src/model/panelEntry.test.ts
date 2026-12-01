@@ -70,7 +70,7 @@ describe('panel connection points', () => {
     const { project, plan, cl, cs } = setup();
     // a switch at hand height next to the panel: the bottom point is nearer than the usual top one for a low circuit
     cs.entry = 'top';
-    expect(chooseEntry(plan, project, cs)).toBe(false); // set by hand
+    expect(chooseEntry(plan, project, cs)).toBeNull(); // set by hand
     expect(cs.entry).toBe('top');
     cs.entry = undefined;
     chooseEntry(plan, project, cs);

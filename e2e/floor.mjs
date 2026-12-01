@@ -201,7 +201,7 @@ try {
   check('the panel cable connects at the outlet that was clicked, not at the end of the chain', chain?.feed === pA.id && chain.panel === st.floorPlans[0].panels[0].id, JSON.stringify({ feed: chain?.feed, a: pA.id }));
   const first = await d.executeScript(`return document.querySelector('svg.floor-canvas g[data-hit="c:${chain.id}"] polyline').getAttribute('points')`);
   const panelAt = st.floorPlans[0].panels[0];
-  check('the drawn cable starts at the panel and arrives at that outlet', first.startsWith(`${panelAt.x},${panelAt.y} `) && first.includes('1100,200'), first);
+  check('the drawn cable starts at a connection point of the panel and arrives at that outlet', Math.hypot(Number(first.split(' ')[0].split(',')[0]) - panelAt.x, Number(first.split(' ')[0].split(',')[1]) - panelAt.y) < 25 && first.includes('1100,200'), first);
 
   // dragging bends: the selected cable has a + on every run and handles on its bends
   await click(d, "//button[@aria-label='Select / move']");
