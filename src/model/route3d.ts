@@ -99,6 +99,35 @@ export function nearestFace(plan: FloorPlan, p: { x: number; z: number }, tol: n
   return best;
 }
 
+/** The face of the first wall the straight line from `p` towards `towards` meets (the wall the cable of an outlet in the middle of a room leaves along), else the nearest face. */
+export function faceAhead(plan: FloorPlan, p: { x: number; z: number }, towards: { x: number; z: number } | undefined): { face: Face; s: number; dist: number } | null {
+  const dx = towards ? towards.x - p.x : 0;
+  const dz = towards ? towards.z - p.z : 0;
+  const len = Math.hypot(dx, dz);
+  if (len > 1) {
+    const d = { x: dx / len, z: dz / len };
+    let bestT = Infinity;
+    for (const w of wallsOf(plan)) {
+      const f = faceFrame(plan, w, 1);
+      if (f.len < 1) continue;
+      const den = d.x * f.u.z - d.z * f.u.x;
+      if (Math.abs(den) < 1e-9) continue;
+      const t = ((f.a.x - p.x) * f.u.z - (f.a.z - p.z) * f.u.x) / den;
+      const u = ((f.a.x - p.x) * d.z - (f.a.z - p.z) * d.x) / den;
+      if (t > 1 && u >= -1 && u <= -1 + f.len + 2 && t < bestT) bestT = t;
+    }
+    if (bestT < Infinity) {
+      for (const w of wallsOf(plan)) {
+        // the face on this side of the wall: the point just before the wall
+        const q = { x: p.x + d.x * Math.max(0, bestT - w.thicknessMm / 2 - 20), z: p.z + d.z * Math.max(0, bestT - w.thicknessMm / 2 - 20) };
+        const n = nearestFace(plan, q, 60);
+        if (n && n.face.wall.id === w.id) return n;
+      }
+    }
+  }
+  return nearestFace(plan, p, 20000);
+}
+
 // ---------------------------------------------------------------- routing on one face
 
 export interface Rect {
@@ -258,6 +287,8 @@ interface Waypoint {
   face?: { face: Face; s: number };
   /** A bend that follows a wall face with the rest of the run; it drops to the floor or ceiling when the wall is in the way. */
   bend?: true;
+  /** Leave this waypoint at the same height (not down to the floor or up to the ceiling first). */
+  hold?: true;
 }
 
 type XZ = { x: number; z: number };
@@ -433,6 +464,21 @@ export function routeCable3D(plan: FloorPlan, project: RouteProject, path: Vec[]
     else if (last) levels.push(trunk, own), bends.push(true, false);
     else levels.push(trunk, own, trunk), bends.push(true, false, true);
     const near = lifted[i] ? nears[i] : null;
+    // an outlet away from the walls (an access point in the middle of a ceiling): the cable leaves it along the ceiling or the floor
+    // to the nearest wall and runs down or up along that, instead of hanging in the middle of the room
+    const side = !near && outlet && own !== null && Math.abs(own - surfaceY) > 300 ? faceAhead(plan, w, path[i + 1] ? toWorld(plan, path[i + 1]) : path[i - 1] ? toWorld(plan, path[i - 1]) : undefined) : null;
+    if (side) {
+      const ownC = Math.min(own!, ceil - CLEARANCE); // an access point on the ceiling: the cable lies on the ceiling
+      const at = (y: number, hold?: true): Waypoint => {
+        const q = facePoint(side.face, side.s, y);
+        return { x: q.x, z: q.z, y, face: { face: side.face, s: side.s }, ...(hold ? { hold } : {}) };
+      };
+      const here: Waypoint = { x: w.x, z: w.z, y: ownC, hold: true };
+      if (first) wps.push(here, at(ownC), at(trunk));
+      else if (last) wps.push(at(trunk), at(ownC, true), here);
+      else wps.push(at(trunk), at(ownC, true), here, at(ownC), at(trunk));
+      return;
+    }
     for (const [k, y] of levels.entries()) {
       if (near) {
         const p = facePoint(near.face, near.s, y);
@@ -467,13 +513,13 @@ export function routeCable3D(plan: FloorPlan, project: RouteProject, path: Vec[]
     // across: from the first along the floor or the ceiling (down or up its wall face first), then up or down at the second
     // (along its wall face when it has one)
     let ay = a.y;
-    if (a.face && Math.abs(a.y - surfaceY) > 0.5 && Math.hypot(b.x - a.x, b.z - a.z) > 0.5) {
+    if (a.face && !a.hold && Math.abs(a.y - surfaceY) > 0.5 && Math.hypot(b.x - a.x, b.z - a.z) > 0.5) {
       const f = a.face.face;
       const r = routeInFace(f.len, f.wall.baseMm ?? 0, (f.wall.baseMm ?? 0) + f.wall.heightMm, faceObstacles(plan, f.wall), { s: a.face.s, y: a.y }, { s: a.face.s, y: surfaceY });
       if (r) for (const q of r) add(facePoint(f, q.s, q.y));
       else add({ x: a.x, y: surfaceY, z: a.z });
       ay = surfaceY;
-    } else if (!a.face && Math.abs(a.y - surfaceY) > 0.5 && Math.hypot(b.x - a.x, b.z - a.z) > 0.5) {
+    } else if (!a.face && !a.hold && Math.abs(a.y - surfaceY) > 0.5 && Math.hypot(b.x - a.x, b.z - a.z) > 0.5) {
       add({ x: a.x, y: surfaceY, z: a.z });
       ay = surfaceY;
     }

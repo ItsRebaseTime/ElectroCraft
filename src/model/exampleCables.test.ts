@@ -55,6 +55,24 @@ describe.each(examples)('cables of %s', (f) => {
         });
       expect(bad).toEqual([]);
     });
+    it(`${plan.name}: no cable hangs in the middle of a room (a long rise or drop is on a wall)`, () => {
+      const bad: string[] = [];
+      for (const c of plan.circuits)
+        circuitRoutes3D(plan, project, c).forEach((r, ri) => {
+          for (let i = 1; i < r.pts.length; i++) {
+            const [a, b] = [r.pts[i - 1], r.pts[i]];
+            if (Math.abs(a.x - b.x) > 1 || Math.abs(a.z - b.z) > 1 || Math.abs(a.y - b.y) < 300) continue;
+            const onWall = wallsOf(plan).some((w) => {
+              const f = faceFrame(plan, w, 1);
+              const sAlong = Math.min(f.len, Math.max(0, (a.x - f.a.x) * f.u.x + (a.z - f.a.z) * f.u.z));
+              const d = Math.hypot(a.x - (f.a.x + f.u.x * sAlong), a.z - (f.a.z + f.u.z * sAlong));
+              return Math.abs(d - w.thicknessMm / 2 - CLEARANCE) < 3;
+            });
+            if (!onWall) bad.push(`${c.name}[${ri}] segment ${i}: ${JSON.stringify([a, b].map((p) => [p.x, p.y, p.z].map(Math.round)))}`);
+          }
+        });
+      expect(bad).toEqual([]);
+    });
     it(`${plan.name}: a bend does not make a cable climb a wall and come down again`, () => {
       // a peak or a dip of more than 300 mm in the middle of a route is the stop at an outlet (it is at an outlet's own height) or the way over a door (the neighbour then is above the lintel)
       const bad: string[] = [];
