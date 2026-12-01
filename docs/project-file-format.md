@@ -127,7 +127,7 @@ URL scaled down to at most about 2000 px) and three lists, all in drawing pixels
     "run": [ { "x": 300, "y": 400 } ],                                            // chains: bends between the outlet the panel cable arrives at and the panel
     "bends": { "p4": [ { "x": 300, "y": 400 } ] },                                // stars: bends of each outlet's own cable to the panel (instead of "run")
     "hub": "p9",                                                                  // audio circuits: the receiver (an outlet of kind amp) the speaker cables end at, instead of "panel"
-    "panel": "m1", "entry": "top", "feed": "p2",                                                  // the marker the cable ends at, the connection point of the panel it enters ("top" | "bottom"; default: top for lighting, else bottom), and (chains) the outlet it connects at; default: the last outlet
+    "panel": "m1", "entry": "top", "feed": "p2",                                                  // the marker the cable ends at, the connection point of the panel it enters ("top" | "bottom"; default: top for lighting, else bottom; "entryAuto": true marks one the optimizer chose), and (chains) the outlet it connects at; default: the last outlet
     "watts": 2300, "phases": 1                                                    // power only; both optional (default: the sum of the outlets, and the most phases of the outlets)
   } ]
 }

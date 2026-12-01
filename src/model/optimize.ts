@@ -3,7 +3,7 @@
 // angles, along the walls), and the bends needed to keep out of the span of doors, windows and openings and of stair holes, so
 // the plan shows the route the 3D view follows. The measure is the cable in 3D: along the walls, floor and ceiling, with a penalty
 // for every wall it has to go through.
-import { circuitEnd, circuitPaths, circuitPoints, circuitTopology, mediumInfo, pointCount } from './floor';
+import { circuitEnd, circuitEntry, circuitHub, circuitPaths, circuitPoints, circuitTopology, mediumInfo, pointCount } from './floor';
 import { toWorld } from './floor3d';
 import { circuitRoutes3D, detour, trunkHeight, type RouteProject } from './route3d';
 import type { FloorCircuit, FloorNode, FloorPlan, FloorPoint, Vec } from './types';
@@ -357,18 +357,42 @@ export function shortestPath(d: number[][]): number[] {
   return best;
 }
 
+/**
+ * The connection point of the panel (top or bottom) a cable is shortest to, for circuits whose entry is not set by hand: each is
+ * tried with its best route, the cheaper one wins (the usual one for its kind when they are about the same). Returns true when the
+ * entry changed.
+ */
+export function chooseEntry(plan: FloorPlan, project: RouteProject, c: FloorCircuit): boolean {
+  if (!c.panel || circuitHub(plan, c) || (c.entry && !c.entryAuto)) return false;
+  const usual = circuitEntry(plan, { ...c, entry: undefined });
+  const cost = (entry: 'top' | 'bottom') => {
+    const t: FloorCircuit = structuredClone(c);
+    t.entry = entry;
+    const r = optimizeCircuit(plan, project, t);
+    return r.changed ? r.after : r.before;
+  };
+  const other = usual === 'top' ? 'bottom' : 'top';
+  const best = cost(other) < cost(usual) * 0.97 ? other : usual; // the usual one unless the other is clearly shorter
+  const changed = best !== c.entry;
+  c.entry = best;
+  c.entryAuto = true;
+  return changed;
+}
+
 /** Optimize every circuit of a plan that has outlets (or only the given ones). Returns the saving in metres. */
-export function optimizePlan(plan: FloorPlan, project: RouteProject, ids?: string[]): { circuits: number; savedM: number } {
+export function optimizePlan(plan: FloorPlan, project: RouteProject, ids?: string[]): { circuits: number; savedM: number; entries: number } {
   let circuits = 0;
   let saved = 0;
+  let entries = 0;
   // twice round: what a circuit crosses depends on how the others run
   for (let pass = 0; pass < 2; pass++) {
     for (const c of plan.circuits) {
       if (ids && !ids.includes(c.id)) continue;
+      if (pass === 0 && chooseEntry(plan, project, c)) entries++;
       const r = optimizeCircuit(plan, project, c);
       if (r.changed && pass === 0) circuits++;
       if (pass === 0) saved += Math.max(0, r.before - r.after);
     }
   }
-  return { circuits, savedM: saved / 1000 };
+  return { circuits, savedM: saved / 1000, entries };
 }

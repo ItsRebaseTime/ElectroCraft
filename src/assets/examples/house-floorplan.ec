@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-20T19:53:06.769Z",
-  "modified": "2026-12-01T04:44:32.588Z",
+  "modified": "2026-12-01T04:57:19.289Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -145,8 +145,8 @@
         {
           "id": "i0gsnqxg",
           "defId": "load",
-          "x": 57,
-          "y": 924,
+          "x": 47,
+          "y": 944,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -167,8 +167,8 @@
         {
           "id": "is2cj2ea",
           "defId": "load",
-          "x": 183,
-          "y": 924,
+          "x": 193,
+          "y": 944,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -189,8 +189,8 @@
         {
           "id": "i19x39yr",
           "defId": "load",
-          "x": 57,
-          "y": 1022,
+          "x": 47,
+          "y": 1042,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -211,8 +211,8 @@
         {
           "id": "iijb5a3y",
           "defId": "load",
-          "x": 183,
-          "y": 1022,
+          "x": 193,
+          "y": 1042,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -328,8 +328,8 @@
         {
           "id": "i3o5aodz",
           "defId": "load",
-          "x": 57,
-          "y": 1120,
+          "x": 47,
+          "y": 1140,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -350,8 +350,8 @@
         {
           "id": "iwctvhs6",
           "defId": "load",
-          "x": 183,
-          "y": 1120,
+          "x": 193,
+          "y": 1140,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -372,7 +372,7 @@
         {
           "id": "i0sy8e11",
           "defId": "load",
-          "x": 41,
+          "x": 51,
           "y": -408,
           "poleConfig": "1P",
           "params": {
@@ -394,8 +394,8 @@
         {
           "id": "iwkckmro",
           "defId": "load",
-          "x": 199,
-          "y": -408,
+          "x": 47,
+          "y": 1238,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -408,7 +408,7 @@
           "description": "Switch Living room",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 5.4 m, Ground floor",
+          "note": "3x1.5 mm², 1 outlet, about 5.2 m, Ground floor",
           "link": {
             "circuit": "cdg89vq6"
           }
@@ -416,8 +416,8 @@
         {
           "id": "ieg6bm3o",
           "defId": "load",
-          "x": 41,
-          "y": -506,
+          "x": 189,
+          "y": -408,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -438,8 +438,8 @@
         {
           "id": "i4zy8ob8",
           "defId": "load",
-          "x": 199,
-          "y": -506,
+          "x": 193,
+          "y": 1238,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -452,7 +452,7 @@
           "description": "Switch Kitchen",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 8.8 m, Ground floor",
+          "note": "3x1.5 mm², 1 outlet, about 8.5 m, Ground floor",
           "link": {
             "circuit": "cyxc2fjz"
           }
@@ -460,8 +460,8 @@
         {
           "id": "i30xd50w",
           "defId": "load",
-          "x": 41,
-          "y": -604,
+          "x": 51,
+          "y": -506,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -482,8 +482,8 @@
         {
           "id": "ik7uv94m",
           "defId": "load",
-          "x": 199,
-          "y": -604,
+          "x": 47,
+          "y": 1336,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -496,7 +496,7 @@
           "description": "Switch Bedroom 1",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 9.2 m, Ground floor",
+          "note": "3x1.5 mm², 1 outlet, about 9.0 m, Ground floor",
           "link": {
             "circuit": "ci90u4s9"
           }
@@ -504,8 +504,8 @@
         {
           "id": "ijlz83zf",
           "defId": "load",
-          "x": 41,
-          "y": -702,
+          "x": 189,
+          "y": -506,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -526,8 +526,8 @@
         {
           "id": "i2lwf0wg",
           "defId": "load",
-          "x": 199,
-          "y": -702,
+          "x": 51,
+          "y": -604,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -548,8 +548,8 @@
         {
           "id": "io09hch4",
           "defId": "load",
-          "x": 41,
-          "y": -800,
+          "x": 189,
+          "y": -604,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -570,8 +570,8 @@
         {
           "id": "ic823ead",
           "defId": "load",
-          "x": 199,
-          "y": -800,
+          "x": 193,
+          "y": 1336,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -584,7 +584,7 @@
           "description": "Switch Bathroom",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 5.4 m, Ground floor",
+          "note": "3x1.5 mm², 1 outlet, about 5.2 m, Ground floor",
           "link": {
             "circuit": "cqy6wqcu"
           }
@@ -592,8 +592,8 @@
         {
           "id": "iem0q8mj",
           "defId": "load",
-          "x": 41,
-          "y": -898,
+          "x": 51,
+          "y": -702,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -614,8 +614,8 @@
         {
           "id": "icn31nyh",
           "defId": "load",
-          "x": 199,
-          "y": -898,
+          "x": 47,
+          "y": 1434,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -628,7 +628,7 @@
           "description": "Switch Bedroom 2",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 8.2 m, Ground floor",
+          "note": "3x1.5 mm², 1 outlet, about 8.0 m, Ground floor",
           "link": {
             "circuit": "cxlc5rgs"
           }
@@ -636,8 +636,8 @@
         {
           "id": "ijh628i0",
           "defId": "load",
-          "x": 41,
-          "y": -996,
+          "x": 189,
+          "y": -702,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -658,8 +658,8 @@
         {
           "id": "i4j7y2lj",
           "defId": "load",
-          "x": 199,
-          "y": -996,
+          "x": 193,
+          "y": 1434,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -672,7 +672,7 @@
           "description": "Switch Hall",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 3.2 m, Ground floor",
+          "note": "3x1.5 mm², 1 outlet, about 3.0 m, Ground floor",
           "link": {
             "circuit": "czz1y7si"
           }
@@ -818,8 +818,8 @@
         {
           "id": "ierpizru",
           "defId": "load",
-          "x": 41,
-          "y": -1094,
+          "x": 51,
+          "y": -800,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -840,8 +840,8 @@
         {
           "id": "iox4iavz",
           "defId": "load",
-          "x": 199,
-          "y": -1094,
+          "x": 47,
+          "y": 1532,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -854,7 +854,7 @@
           "description": "Switch Room 1",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 4.4 m, First floor",
+          "note": "3x1.5 mm², 1 outlet, about 4.2 m, First floor",
           "link": {
             "circuit": "cpu6lqp7"
           }
@@ -862,8 +862,8 @@
         {
           "id": "icfmwqg6",
           "defId": "load",
-          "x": 41,
-          "y": -1192,
+          "x": 189,
+          "y": -800,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -884,8 +884,8 @@
         {
           "id": "i1zhltvf",
           "defId": "load",
-          "x": 199,
-          "y": -1192,
+          "x": 193,
+          "y": 1532,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -898,7 +898,7 @@
           "description": "Switch Room 2",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 3.1 m, First floor",
+          "note": "3x1.5 mm², 1 outlet, about 2.8 m, First floor",
           "link": {
             "circuit": "cc5bsz6f"
           }
@@ -906,8 +906,8 @@
         {
           "id": "izmvmrft",
           "defId": "load",
-          "x": 41,
-          "y": -1290,
+          "x": 51,
+          "y": -898,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -928,8 +928,8 @@
         {
           "id": "irq3eyx8",
           "defId": "load",
-          "x": 199,
-          "y": -1290,
+          "x": 47,
+          "y": 1630,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -942,7 +942,7 @@
           "description": "Switch Room 3",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 1.3 m, First floor",
+          "note": "3x1.5 mm², 1 outlet, about 1.5 m, First floor",
           "link": {
             "circuit": "c3adj79g"
           }
@@ -950,8 +950,8 @@
         {
           "id": "irxkth7x",
           "defId": "load",
-          "x": 41,
-          "y": -1388,
+          "x": 189,
+          "y": -898,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -972,8 +972,8 @@
         {
           "id": "i6bn87py",
           "defId": "load",
-          "x": 199,
-          "y": -1388,
+          "x": 193,
+          "y": 1630,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -986,7 +986,7 @@
           "description": "Switch Room 4",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 6.8 m, First floor",
+          "note": "3x1.5 mm², 1 outlet, about 6.6 m, First floor",
           "link": {
             "circuit": "czb1a0mb"
           }
@@ -3898,7 +3898,9 @@
             }
           ],
           "panel": "mvwzfo6o",
-          "feed": "p1tx2xl1"
+          "feed": "p1tx2xl1",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "c9w06oe3",
@@ -3929,7 +3931,9 @@
               "y": 150
             }
           ],
-          "panel": "mu0yar7b"
+          "panel": "mu0yar7b",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cpj85okn",
@@ -3951,7 +3955,9 @@
             }
           ],
           "panel": "mu0yar7b",
-          "watts": 3000
+          "watts": 3000,
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cq6ktibr",
@@ -3986,7 +3992,9 @@
             }
           ],
           "panel": "mvwzfo6o",
-          "feed": "p6eqg7f9"
+          "feed": "p6eqg7f9",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "c8hpyz5b",
@@ -4014,7 +4022,9 @@
               "y": 835
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "c463nhcx",
@@ -4035,7 +4045,9 @@
               "y": 520
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "crip5of6",
@@ -4062,7 +4074,9 @@
             }
           ],
           "layer": "walls",
-          "panel": "mu3yu8qh"
+          "panel": "mu3yu8qh",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cssoxn5y",
@@ -4094,7 +4108,9 @@
               }
             ]
           },
-          "panel": "mu3yu8qh"
+          "panel": "mu3yu8qh",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "c2ks1lgr",
@@ -4109,7 +4125,9 @@
             }
           ],
           "layer": "walls",
-          "panel": "mu3yu8qh"
+          "panel": "mu3yu8qh",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cgqjxqvq",
@@ -4174,7 +4192,9 @@
               "y": 651
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "cdg89vq6",
@@ -4204,10 +4224,12 @@
             },
             {
               "x": 430,
-              "y": 651
+              "y": 629
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cd1er9l5",
@@ -4240,7 +4262,9 @@
               "y": 651
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "cyxc2fjz",
@@ -4270,10 +4294,12 @@
             },
             {
               "x": 430,
-              "y": 651
+              "y": 629
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "c834o062",
@@ -4306,7 +4332,9 @@
               "y": 651
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "ci90u4s9",
@@ -4336,10 +4364,12 @@
             },
             {
               "x": 430,
-              "y": 651
+              "y": 629
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "conxirvq",
@@ -4360,7 +4390,9 @@
               "y": 651
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "caf0odqq",
@@ -4381,7 +4413,9 @@
               "y": 651
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "cesph5n9",
@@ -4418,7 +4452,9 @@
               "y": 640
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "cqy6wqcu",
@@ -4439,7 +4475,9 @@
               "y": 439
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cyiu52gq",
@@ -4476,7 +4514,9 @@
               "y": 640
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "cxlc5rgs",
@@ -4497,7 +4537,9 @@
               "y": 439
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cma2dd6i",
@@ -4518,7 +4560,9 @@
               "y": 651
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "czz1y7si",
@@ -4539,7 +4583,9 @@
               "y": 439
             }
           ],
-          "panel": "mvwzfo6o"
+          "panel": "mvwzfo6o",
+          "entry": "bottom",
+          "entryAuto": true
         }
       ],
       "image": {
@@ -5025,7 +5071,9 @@
             }
           ],
           "panel": "m2cznm57",
-          "feed": "pp27q5uk"
+          "feed": "pp27q5uk",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "c45og7cm",
@@ -5072,7 +5120,9 @@
               "y": 838
             }
           ],
-          "panel": "m2cznm57"
+          "panel": "m2cznm57",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "c0wx8tyr",
@@ -5093,7 +5143,9 @@
               "y": 447.5
             }
           ],
-          "panel": "m2cznm57"
+          "panel": "m2cznm57",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "cpu6lqp7",
@@ -5114,7 +5166,9 @@
               "y": 447.5
             }
           ],
-          "panel": "m2cznm57"
+          "panel": "m2cznm57",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cxqtz2at",
@@ -5135,7 +5189,9 @@
               "y": 447.5
             }
           ],
-          "panel": "m2cznm57"
+          "panel": "m2cznm57",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "cc5bsz6f",
@@ -5156,7 +5212,9 @@
               "y": 447.5
             }
           ],
-          "panel": "m2cznm57"
+          "panel": "m2cznm57",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cln8d8xw",
@@ -5177,7 +5235,9 @@
               "y": 447.5
             }
           ],
-          "panel": "m2cznm57"
+          "panel": "m2cznm57",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "c3adj79g",
@@ -5198,7 +5258,9 @@
               "y": 447.5
             }
           ],
-          "panel": "m2cznm57"
+          "panel": "m2cznm57",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cl5am4q9",
@@ -5219,7 +5281,9 @@
               "y": 447.5
             }
           ],
-          "panel": "m2cznm57"
+          "panel": "m2cznm57",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "czb1a0mb",
@@ -5240,7 +5304,9 @@
               "y": 447.5
             }
           ],
-          "panel": "m2cznm57"
+          "panel": "m2cznm57",
+          "entry": "bottom",
+          "entryAuto": true
         }
       ],
       "ceilingHeightMm": 2500,

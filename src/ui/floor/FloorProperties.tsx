@@ -433,20 +433,21 @@ function CircuitProps({ plan, circuitId }: { plan: FloorPlan; circuitId: string 
       {c.panel && !circuitHub(plan, c) && (
         <Field label="Enters the panel at" hint="The panel has a top and a bottom connection point; where cables enter spreads them, and puts the device on that side in the panel view">
           <select
-            value={c.entry ?? ''}
+            value={c.entryAuto ? '' : (c.entry ?? '')}
             aria-label="Panel entry"
             onChange={(e) =>
               edit(plan.id, (pl, d) => {
                 const cc = pl.circuits.find((x) => x.id === c.id);
                 if (!cc) return;
                 cc.entry = e.target.value === 'top' || e.target.value === 'bottom' ? e.target.value : undefined;
+                cc.entryAuto = undefined;
                 const mk = pl.panels.find((m) => m.id === cc.panel);
                 const panel = mk && d.panels.find((q) => q.id === mk.panelId);
                 if (panel) placeFloorItems(d, panel);
               })
             }
           >
-            <option value="">Automatic ({circuitEntry(plan, c) === 'top' ? 'top' : 'bottom'}, by kind and layer)</option>
+            <option value="">Automatic (the nearest, now {circuitEntry(plan, c) === 'top' ? 'top' : 'bottom'}; the optimizer chooses)</option>
             <option value="top">Top connection point</option>
             <option value="bottom">Bottom connection point</option>
           </select>

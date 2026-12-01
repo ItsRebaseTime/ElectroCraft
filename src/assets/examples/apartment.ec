@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-20T20:44:49.427Z",
-  "modified": "2026-12-01T04:44:32.583Z",
+  "modified": "2026-12-01T04:57:13.013Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -141,8 +141,8 @@
         {
           "id": "imqna7gz",
           "defId": "load",
-          "x": 62,
-          "y": 752,
+          "x": 56,
+          "y": 764,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -163,8 +163,8 @@
         {
           "id": "iqc2fr26",
           "defId": "load",
-          "x": 196,
-          "y": 752,
+          "x": 202,
+          "y": 764,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -185,8 +185,8 @@
         {
           "id": "iz410zoy",
           "defId": "load",
-          "x": 62,
-          "y": 850,
+          "x": 56,
+          "y": 862,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -207,8 +207,8 @@
         {
           "id": "ijwi2gz3",
           "defId": "load",
-          "x": 196,
-          "y": 850,
+          "x": 202,
+          "y": 862,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -229,8 +229,8 @@
         {
           "id": "iuyfd3gh",
           "defId": "load",
-          "x": 62,
-          "y": 948,
+          "x": 56,
+          "y": 960,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -251,8 +251,8 @@
         {
           "id": "ioyqeofc",
           "defId": "load",
-          "x": 196,
-          "y": 948,
+          "x": 202,
+          "y": 960,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -273,8 +273,8 @@
         {
           "id": "inzaf1zx",
           "defId": "load",
-          "x": 62,
-          "y": 1046,
+          "x": 56,
+          "y": 1058,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -295,8 +295,8 @@
         {
           "id": "iq3zcg85",
           "defId": "load",
-          "x": 196,
-          "y": 1046,
+          "x": 202,
+          "y": 1058,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -317,8 +317,8 @@
         {
           "id": "is5x8iyh",
           "defId": "load",
-          "x": 62,
-          "y": 1144,
+          "x": 56,
+          "y": 1156,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -339,8 +339,8 @@
         {
           "id": "i8fhbdw8",
           "defId": "load",
-          "x": 196,
-          "y": 1144,
+          "x": 202,
+          "y": 1156,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -627,7 +627,7 @@
         {
           "id": "iybkm2tg",
           "defId": "load",
-          "x": 58,
+          "x": 3,
           "y": -408,
           "poleConfig": "1P",
           "params": {
@@ -649,7 +649,7 @@
         {
           "id": "irs4tem5",
           "defId": "load",
-          "x": 200,
+          "x": 129,
           "y": -408,
           "poleConfig": "1P",
           "params": {
@@ -671,8 +671,8 @@
         {
           "id": "iomgsi95",
           "defId": "load",
-          "x": 58,
-          "y": -506,
+          "x": 255,
+          "y": -408,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -693,8 +693,8 @@
         {
           "id": "isruzxak",
           "defId": "load",
-          "x": 200,
-          "y": -506,
+          "x": 56,
+          "y": 1254,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -707,7 +707,7 @@
           "description": "Switch Office",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 6.5 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 6.8 m, 3rd floor",
           "link": {
             "circuit": "crib913g"
           }
@@ -715,8 +715,8 @@
         {
           "id": "i8i8ae7v",
           "defId": "load",
-          "x": 58,
-          "y": -604,
+          "x": 3,
+          "y": -506,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -737,8 +737,8 @@
         {
           "id": "inm0mc64",
           "defId": "load",
-          "x": 200,
-          "y": -604,
+          "x": 202,
+          "y": 1254,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -751,7 +751,7 @@
           "description": "Switch Bathroom",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 3.4 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 3.7 m, 3rd floor",
           "link": {
             "circuit": "c0ia344x"
           }
@@ -759,8 +759,8 @@
         {
           "id": "ik87kptw",
           "defId": "load",
-          "x": 58,
-          "y": -702,
+          "x": 129,
+          "y": -506,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -781,8 +781,8 @@
         {
           "id": "icq7d1zt",
           "defId": "load",
-          "x": 200,
-          "y": -702,
+          "x": 56,
+          "y": 1352,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -795,7 +795,7 @@
           "description": "Switch Kitchen",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 1.9 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 2.2 m, 3rd floor",
           "link": {
             "circuit": "cugroldw"
           }
@@ -803,8 +803,8 @@
         {
           "id": "i4fd6tdk",
           "defId": "load",
-          "x": 58,
-          "y": -800,
+          "x": 255,
+          "y": -506,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -825,8 +825,8 @@
         {
           "id": "igu9kcsi",
           "defId": "load",
-          "x": 200,
-          "y": -800,
+          "x": 202,
+          "y": 1352,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -839,7 +839,7 @@
           "description": "Switch Living room",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 7.5 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 7.8 m, 3rd floor",
           "link": {
             "circuit": "c5iqtdwp"
           }
@@ -847,8 +847,8 @@
         {
           "id": "i77ttn1d",
           "defId": "load",
-          "x": 58,
-          "y": -898,
+          "x": 3,
+          "y": -604,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -869,8 +869,8 @@
         {
           "id": "igjgwrlb",
           "defId": "load",
-          "x": 200,
-          "y": -898,
+          "x": 56,
+          "y": 1450,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -883,7 +883,7 @@
           "description": "Switch Utility room",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 2.7 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 3.0 m, 3rd floor",
           "link": {
             "circuit": "c8io8q6z"
           }
@@ -891,8 +891,8 @@
         {
           "id": "ib4zdorl",
           "defId": "load",
-          "x": 58,
-          "y": -996,
+          "x": 129,
+          "y": -604,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -913,8 +913,8 @@
         {
           "id": "ie98fi79",
           "defId": "load",
-          "x": 200,
-          "y": -996,
+          "x": 202,
+          "y": 1450,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -927,7 +927,7 @@
           "description": "Switch Hall",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 2.1 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 2.4 m, 3rd floor",
           "link": {
             "circuit": "clwqnc2a"
           }
@@ -3444,7 +3444,9 @@
               "y": 690
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "c7wthf87",
@@ -3486,7 +3488,9 @@
               "y": 70
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "c7dlt998",
@@ -3524,7 +3528,9 @@
               "y": 415
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cfnz3390",
@@ -3545,7 +3551,9 @@
               "y": 415
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "crgrpp9y",
@@ -3566,7 +3574,9 @@
               "y": 415
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cdndj005",
@@ -3587,7 +3597,9 @@
               "y": 165
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "c3tk630d",
@@ -3608,7 +3620,9 @@
               "y": 415
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "c02crykq",
@@ -3625,11 +3639,13 @@
           "layer": "walls",
           "run": [
             {
-              "x": 1241,
+              "x": 1219,
               "y": 260
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cqmnavq3",
@@ -3650,7 +3666,9 @@
               "y": 415
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cpnl6p4o",
@@ -3671,7 +3689,9 @@
               "y": 415
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "ckfoxkxj",
@@ -3721,7 +3741,9 @@
               }
             ]
           },
-          "panel": "m3cqdh4k"
+          "panel": "m3cqdh4k",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "c8ca4kj0",
@@ -3753,7 +3775,9 @@
               }
             ]
           },
-          "panel": "m3cqdh4k"
+          "panel": "m3cqdh4k",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cmdeo5fm",
@@ -3776,7 +3800,9 @@
               }
             ]
           },
-          "panel": "m3cqdh4k"
+          "panel": "m3cqdh4k",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "coqshuys",
@@ -3835,7 +3861,9 @@
               "y": 415
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "cs6hkxn6",
@@ -3856,7 +3884,9 @@
               "y": 415
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "c47urfwq",
@@ -3877,7 +3907,9 @@
               "y": 415
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "crib913g",
@@ -3898,7 +3930,9 @@
               "y": 415
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cyg7c3jt",
@@ -3919,7 +3953,9 @@
               "y": 200
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "c0ia344x",
@@ -3940,7 +3976,9 @@
               "y": 415
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "cmz9611i",
@@ -3961,7 +3999,9 @@
               "y": 240
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "cugroldw",
@@ -3982,7 +4022,9 @@
               "y": 415
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "c44q07mj",
@@ -4011,7 +4053,9 @@
             }
           ],
           "panel": "modu8ylc",
-          "feed": "pliv5r6d"
+          "feed": "pliv5r6d",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "c5iqtdwp",
@@ -4032,7 +4076,9 @@
               "y": 415
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "c9agw6tp",
@@ -4053,7 +4099,9 @@
               "y": 680
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "c8io8q6z",
@@ -4074,7 +4122,9 @@
               "y": 525
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "bottom",
+          "entryAuto": true
         },
         {
           "id": "c3zsdthx",
@@ -4104,7 +4154,9 @@
               "y": 415
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "top",
+          "entryAuto": true
         },
         {
           "id": "clwqnc2a",
@@ -4125,7 +4177,9 @@
               "y": 415
             }
           ],
-          "panel": "modu8ylc"
+          "panel": "modu8ylc",
+          "entry": "bottom",
+          "entryAuto": true
         }
       ],
       "image": {

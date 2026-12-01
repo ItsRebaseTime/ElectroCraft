@@ -578,6 +578,8 @@ export interface FloorCircuit {
   bends?: Record<string, Vec[]>;
   /** Where the cable enters the panel: its top or bottom connection point (missing = automatic: the top for ceiling circuits, else the bottom). */
   entry?: 'top' | 'bottom';
+  /** The optimizer chose the entry (the nearest connection point for the cable); it picks again when it runs next. */
+  entryAuto?: true;
   /** Power circuits: connected load in watts; missing = the sum of the outlets. */
   watts?: number;
   /** Power circuits: the number of phases; missing = the most of its outlets. */

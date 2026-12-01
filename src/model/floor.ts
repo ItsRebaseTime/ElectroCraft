@@ -918,7 +918,10 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
         if (Object.keys(bends).length) circuit.bends = bends;
       }
       if (typeof ci.panel === 'string' && plan.panels.some((m) => m.id === ci.panel)) circuit.panel = ci.panel;
-      if (ci.entry === 'top' || ci.entry === 'bottom') circuit.entry = ci.entry;
+      if (ci.entry === 'top' || ci.entry === 'bottom') {
+        circuit.entry = ci.entry;
+        if (ci.entryAuto === true) circuit.entryAuto = true;
+      }
       if (typeof ci.feed === 'string' && circuit.topology === 'chain' && circuit.nodes.some((n) => 'point' in n && n.point === ci.feed)) circuit.feed = ci.feed;
       if (typeof ci.hub === 'string' && circuit.medium === 'audio' && plan.points.some((q) => q.id === ci.hub && q.kind === 'amp')) {
         circuit.hub = ci.hub;

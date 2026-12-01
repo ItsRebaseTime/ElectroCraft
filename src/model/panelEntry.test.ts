@@ -3,6 +3,7 @@ import { circuitEnd, circuitEntry, circuitPaths, createFloorPlan, markerPort, pl
 import { placeFloorItems, syncFloorLinks } from './floorSync';
 import { createProject } from './project';
 import { layoutPanel } from './geometry';
+import { chooseEntry } from './optimize';
 
 function setup() {
   const project = createProject('T');
@@ -63,5 +64,19 @@ describe('panel connection points', () => {
     cs.entry = 'top';
     const back = sanitizeFloorPlans(JSON.parse(JSON.stringify([plan])))[0];
     expect(back.circuits.find((c) => c.id === cs.id)?.entry).toBe('top');
+  });
+
+  it('the optimizer picks the nearer connection point, but leaves a choice made by hand', () => {
+    const { project, plan, cl, cs } = setup();
+    // a switch at hand height next to the panel: the bottom point is nearer than the usual top one for a low circuit
+    cs.entry = 'top';
+    expect(chooseEntry(plan, project, cs)).toBe(false); // set by hand
+    expect(cs.entry).toBe('top');
+    cs.entry = undefined;
+    chooseEntry(plan, project, cs);
+    expect(cs.entryAuto).toBe(true);
+    expect(cs.entry).toBe('bottom'); // a socket low on the wall
+    chooseEntry(plan, project, cl);
+    expect(cl.entry).toBe('top'); // a light on the ceiling
   });
 });
