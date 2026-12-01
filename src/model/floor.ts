@@ -517,10 +517,43 @@ export interface RouteAnchor {
 }
 export type BendRef = Pick<RouteAnchor, 'list' | 'key' | 'index'>;
 
+/** The side of a panel its cable enters at: the top or the bottom connection point. */
+export type PanelEntry = 'top' | 'bottom';
+/** Distance of a connection point from the middle of the panel marker along the wall, mm. */
+export const PORT_MM = 110;
+
+/** The entry of a circuit: as set, else the top for lighting (lights and their switches, the circuits of the ceiling layer) and the bottom for all others. */
+export const circuitEntry = (plan: FloorPlan, c: FloorCircuit): PanelEntry => {
+  if (c.entry) return c.entry;
+  const pts = circuitPoints(plan, c);
+  return circuitLayer(plan, c) === 'ceiling' || (pts.length > 0 && pts.every((p) => p.kind === 'light' || p.kind === 'switch')) ? 'top' : 'bottom';
+};
+
+/** The unit vector along the wall of a panel marker (the way its width runs on the plan). */
+export const markerAlong = (m: Pick<FloorPanelMarker, 'rot'>): Vec => {
+  const a = ((m.rot ?? 0) * Math.PI) / 180;
+  return { x: Math.round(Math.cos(a) * 1e6) / 1e6, y: Math.round(Math.sin(a) * 1e6) / 1e6 };
+};
+
+/** Where on the plan the cable of a panel's top or bottom connection point ends (the top one lies to one side of the marker, the bottom one to the other). */
+export function markerPort(plan: Pick<FloorPlan, 'pxPerM'>, m: FloorPanelMarker, entry: PanelEntry): Vec {
+  const t = markerAlong(m);
+  const d = (entry === 'top' ? -1 : 1) * (PORT_MM / 1000) * (plan.pxPerM > 0 ? plan.pxPerM : 50);
+  return { x: Math.round((m.x + t.x * d) * 100) / 100, y: Math.round((m.y + t.y * d) * 100) / 100 };
+}
+
+/** Where the cable of a circuit ends at its panel (the connection point it enters) or at its audio receiver. */
+export function circuitEnd(plan: FloorPlan, c: FloorCircuit): Vec | undefined {
+  const hub = circuitHub(plan, c);
+  if (hub) return { x: hub.x, y: hub.y };
+  const m = plan.panels.find((q) => q.id === c.panel);
+  return m ? markerPort(plan, m, circuitEntry(plan, c)) : undefined;
+}
+
 /** The cables of a circuit as lists of anchors: one for a chain (two when the panel cable arrives in the middle), one per outlet for a star. */
 export function circuitRoutes(plan: FloorPlan, c: FloorCircuit): RouteAnchor[][] {
   // the cable ends at a panel, or for speakers at an audio receiver
-  const marker = circuitHub(plan, c) ?? plan.panels.find((m) => m.id === c.panel);
+  const marker = circuitEnd(plan, c);
   if (circuitTopology(c) === 'star') {
     return circuitPoints(plan, c).map((p) => {
       const bends = c.bends?.[p.id] ?? [];
@@ -885,6 +918,7 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
         if (Object.keys(bends).length) circuit.bends = bends;
       }
       if (typeof ci.panel === 'string' && plan.panels.some((m) => m.id === ci.panel)) circuit.panel = ci.panel;
+      if (ci.entry === 'top' || ci.entry === 'bottom') circuit.entry = ci.entry;
       if (typeof ci.feed === 'string' && circuit.topology === 'chain' && circuit.nodes.some((n) => 'point' in n && n.point === ci.feed)) circuit.feed = ci.feed;
       if (typeof ci.hub === 'string' && circuit.medium === 'audio' && plan.points.some((q) => q.id === ci.hub && q.kind === 'amp')) {
         circuit.hub = ci.hub;

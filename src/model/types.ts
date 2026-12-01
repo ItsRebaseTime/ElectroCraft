@@ -576,6 +576,8 @@ export interface FloorCircuit {
   run?: Vec[];
   /** Stars: bends of each outlet's own cable to the panel (outlet id -> bends in order from the outlet). */
   bends?: Record<string, Vec[]>;
+  /** Where the cable enters the panel: its top or bottom connection point (missing = automatic: the top for ceiling circuits, else the bottom). */
+  entry?: 'top' | 'bottom';
   /** Power circuits: connected load in watts; missing = the sum of the outlets. */
   watts?: number;
   /** Power circuits: the number of phases; missing = the most of its outlets. */

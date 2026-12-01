@@ -5,7 +5,7 @@
   "author": "ElectroCraft examples",
   "revision": "A",
   "created": "2026-11-20T20:44:49.427Z",
-  "modified": "2026-11-30T21:01:32.594Z",
+  "modified": "2026-12-01T04:44:32.583Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -38,6 +38,10 @@
         {
           "id": "a3",
           "modules": 16
+        },
+        {
+          "id": "r8q97eut",
+          "modules": 15
         }
       ],
       "items": [
@@ -50,7 +54,7 @@
           "params": {
             "role": "N",
             "In": 100,
-            "count": 16
+            "count": 25
           },
           "on": true,
           "description": "Neutral bar",
@@ -70,7 +74,7 @@
           "params": {
             "role": "PE",
             "In": 100,
-            "count": 16
+            "count": 19
           },
           "on": true,
           "description": "Earth bar",
@@ -135,98 +139,10 @@
           "slot": 0
         },
         {
-          "id": "ir07rtgz",
-          "defId": "load",
-          "x": 58,
-          "y": 580,
-          "poleConfig": "1P",
-          "params": {
-            "kind": "lamp",
-            "phases": 1,
-            "P": 480,
-            "cosphi": 1,
-            "U": 0
-          },
-          "on": true,
-          "description": "Lighting hall",
-          "manufacturer": "",
-          "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 10.8 m, 3rd floor",
-          "link": {
-            "circuit": "ca4taw4q"
-          }
-        },
-        {
-          "id": "i701e4lc",
-          "defId": "load",
-          "x": 200,
-          "y": 580,
-          "poleConfig": "1P",
-          "params": {
-            "kind": "lamp",
-            "phases": 1,
-            "P": 300,
-            "cosphi": 1,
-            "U": 0
-          },
-          "on": true,
-          "description": "Lighting living room",
-          "manufacturer": "",
-          "model": "",
-          "note": "3x1.5 mm², 2 outlets, about 11.2 m, 3rd floor",
-          "link": {
-            "circuit": "cqpsffv0"
-          }
-        },
-        {
-          "id": "in23a78d",
-          "defId": "load",
-          "x": 58,
-          "y": 678,
-          "poleConfig": "1P",
-          "params": {
-            "kind": "lamp",
-            "phases": 1,
-            "P": 240,
-            "cosphi": 1,
-            "U": 0
-          },
-          "on": true,
-          "description": "Lighting bedrooms and bath",
-          "manufacturer": "",
-          "model": "",
-          "note": "3x1.5 mm², 3 outlets, about 12.4 m, 3rd floor",
-          "link": {
-            "circuit": "ctsecgth"
-          }
-        },
-        {
-          "id": "iy1rjmvy",
-          "defId": "load",
-          "x": 200,
-          "y": 678,
-          "poleConfig": "1P",
-          "params": {
-            "kind": "lamp",
-            "phases": 1,
-            "P": 360,
-            "cosphi": 1,
-            "U": 0
-          },
-          "on": true,
-          "description": "Lighting kitchen and utility",
-          "manufacturer": "",
-          "model": "",
-          "note": "3x1.5 mm², 2 outlets, about 8.4 m, 3rd floor",
-          "link": {
-            "circuit": "culik9ep"
-          }
-        },
-        {
           "id": "imqna7gz",
           "defId": "load",
-          "x": 58,
-          "y": 776,
+          "x": 62,
+          "y": 752,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -239,7 +155,7 @@
           "description": "Sockets living room",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 5 outlets, about 19.5 m, 3rd floor",
+          "note": "3x1.5 mm², 5 outlets, about 19.6 m, 3rd floor",
           "link": {
             "circuit": "cvx3c65i"
           }
@@ -247,8 +163,8 @@
         {
           "id": "iqc2fr26",
           "defId": "load",
-          "x": 200,
-          "y": 776,
+          "x": 196,
+          "y": 752,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -261,7 +177,7 @@
           "description": "Sockets bedroom and office",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 20.4 m, 3rd floor",
+          "note": "3x1.5 mm², 4 outlets, about 20.6 m, 3rd floor",
           "link": {
             "circuit": "c7wthf87"
           }
@@ -269,8 +185,8 @@
         {
           "id": "iz410zoy",
           "defId": "load",
-          "x": 58,
-          "y": 874,
+          "x": 62,
+          "y": 850,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -283,7 +199,7 @@
           "description": "Sockets kitchen",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 8.6 m, 3rd floor",
+          "note": "3x1.5 mm², 4 outlets, about 8.7 m, 3rd floor",
           "link": {
             "circuit": "c7dlt998"
           }
@@ -291,8 +207,8 @@
         {
           "id": "ijwi2gz3",
           "defId": "load",
-          "x": 200,
-          "y": 874,
+          "x": 196,
+          "y": 850,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -305,7 +221,7 @@
           "description": "Hob (2 phases)",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 3.8 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 3.7 m, 3rd floor",
           "link": {
             "circuit": "cfnz3390"
           }
@@ -313,8 +229,8 @@
         {
           "id": "iuyfd3gh",
           "defId": "load",
-          "x": 58,
-          "y": 972,
+          "x": 62,
+          "y": 948,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -327,7 +243,7 @@
           "description": "Oven",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 2.0 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 1.9 m, 3rd floor",
           "link": {
             "circuit": "crgrpp9y"
           }
@@ -335,8 +251,8 @@
         {
           "id": "ioyqeofc",
           "defId": "load",
-          "x": 200,
-          "y": 972,
+          "x": 196,
+          "y": 948,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -349,7 +265,7 @@
           "description": "Dishwasher",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 5.2 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 5.3 m, 3rd floor",
           "link": {
             "circuit": "cdndj005"
           }
@@ -357,8 +273,8 @@
         {
           "id": "inzaf1zx",
           "defId": "load",
-          "x": 58,
-          "y": 1070,
+          "x": 62,
+          "y": 1046,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -371,7 +287,7 @@
           "description": "Washing machine",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 4.8 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 4.9 m, 3rd floor",
           "link": {
             "circuit": "c3tk630d"
           }
@@ -379,8 +295,8 @@
         {
           "id": "iq3zcg85",
           "defId": "load",
-          "x": 200,
-          "y": 1070,
+          "x": 196,
+          "y": 1046,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -393,7 +309,7 @@
           "description": "Bathroom socket",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 6.6 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 6.7 m, 3rd floor",
           "link": {
             "circuit": "c02crykq"
           }
@@ -401,8 +317,8 @@
         {
           "id": "is5x8iyh",
           "defId": "load",
-          "x": 58,
-          "y": 1168,
+          "x": 62,
+          "y": 1144,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -415,7 +331,7 @@
           "description": "Water heater",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 4.0 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 4.2 m, 3rd floor",
           "link": {
             "circuit": "cqmnavq3"
           }
@@ -423,8 +339,8 @@
         {
           "id": "i8fhbdw8",
           "defId": "load",
-          "x": 200,
-          "y": 1168,
+          "x": 196,
+          "y": 1144,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -437,7 +353,7 @@
           "description": "Utility sockets",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 2.4 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 2.5 m, 3rd floor",
           "link": {
             "circuit": "cpnl6p4o"
           }
@@ -707,6 +623,433 @@
           "model": "",
           "railId": "a3",
           "slot": 14
+        },
+        {
+          "id": "iybkm2tg",
+          "defId": "load",
+          "x": 58,
+          "y": -408,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "lamp",
+            "phases": 1,
+            "P": 60,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Lighting Bedroom 1",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 1 outlet, about 11.5 m, 3rd floor",
+          "link": {
+            "circuit": "ca139wsv"
+          }
+        },
+        {
+          "id": "irs4tem5",
+          "defId": "load",
+          "x": 200,
+          "y": -408,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "switch",
+            "phases": 1,
+            "P": 0,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Switch Bedroom 1",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 1 outlet, about 9.5 m, 3rd floor",
+          "link": {
+            "circuit": "cs6hkxn6"
+          }
+        },
+        {
+          "id": "iomgsi95",
+          "defId": "load",
+          "x": 58,
+          "y": -506,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "lamp",
+            "phases": 1,
+            "P": 60,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Lighting Office",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 1 outlet, about 8.3 m, 3rd floor",
+          "link": {
+            "circuit": "c47urfwq"
+          }
+        },
+        {
+          "id": "isruzxak",
+          "defId": "load",
+          "x": 200,
+          "y": -506,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "switch",
+            "phases": 1,
+            "P": 0,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Switch Office",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 1 outlet, about 6.5 m, 3rd floor",
+          "link": {
+            "circuit": "crib913g"
+          }
+        },
+        {
+          "id": "i8i8ae7v",
+          "defId": "load",
+          "x": 58,
+          "y": -604,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "lamp",
+            "phases": 1,
+            "P": 120,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Lighting Bathroom",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 1 outlet, about 5.9 m, 3rd floor",
+          "link": {
+            "circuit": "cyg7c3jt"
+          }
+        },
+        {
+          "id": "inm0mc64",
+          "defId": "load",
+          "x": 200,
+          "y": -604,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "switch",
+            "phases": 1,
+            "P": 0,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Switch Bathroom",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 1 outlet, about 3.4 m, 3rd floor",
+          "link": {
+            "circuit": "c0ia344x"
+          }
+        },
+        {
+          "id": "ik87kptw",
+          "defId": "load",
+          "x": 58,
+          "y": -702,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "lamp",
+            "phases": 1,
+            "P": 240,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Lighting Kitchen",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 1 outlet, about 2.9 m, 3rd floor",
+          "link": {
+            "circuit": "cmz9611i"
+          }
+        },
+        {
+          "id": "icq7d1zt",
+          "defId": "load",
+          "x": 200,
+          "y": -702,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "switch",
+            "phases": 1,
+            "P": 0,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Switch Kitchen",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 1 outlet, about 1.9 m, 3rd floor",
+          "link": {
+            "circuit": "cugroldw"
+          }
+        },
+        {
+          "id": "i4fd6tdk",
+          "defId": "load",
+          "x": 58,
+          "y": -800,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "lamp",
+            "phases": 1,
+            "P": 300,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Lighting Living room",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 2 outlets, about 11.0 m, 3rd floor",
+          "link": {
+            "circuit": "c44q07mj"
+          }
+        },
+        {
+          "id": "igu9kcsi",
+          "defId": "load",
+          "x": 200,
+          "y": -800,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "switch",
+            "phases": 1,
+            "P": 0,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Switch Living room",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 1 outlet, about 7.5 m, 3rd floor",
+          "link": {
+            "circuit": "c5iqtdwp"
+          }
+        },
+        {
+          "id": "i77ttn1d",
+          "defId": "load",
+          "x": 58,
+          "y": -898,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "lamp",
+            "phases": 1,
+            "P": 120,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Lighting Utility room",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 1 outlet, about 3.8 m, 3rd floor",
+          "link": {
+            "circuit": "c9agw6tp"
+          }
+        },
+        {
+          "id": "igjgwrlb",
+          "defId": "load",
+          "x": 200,
+          "y": -898,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "switch",
+            "phases": 1,
+            "P": 0,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Switch Utility room",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 1 outlet, about 2.7 m, 3rd floor",
+          "link": {
+            "circuit": "c8io8q6z"
+          }
+        },
+        {
+          "id": "ib4zdorl",
+          "defId": "load",
+          "x": 58,
+          "y": -996,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "lamp",
+            "phases": 1,
+            "P": 480,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Lighting Hall",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 4 outlets, about 10.6 m, 3rd floor",
+          "link": {
+            "circuit": "c3zsdthx"
+          }
+        },
+        {
+          "id": "ie98fi79",
+          "defId": "load",
+          "x": 200,
+          "y": -996,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "switch",
+            "phases": 1,
+            "P": 0,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Switch Hall",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 1 outlet, about 2.1 m, 3rd floor",
+          "link": {
+            "circuit": "clwqnc2a"
+          }
+        },
+        {
+          "id": "iea35jfr",
+          "defId": "lib-impulse-relay",
+          "x": 0,
+          "y": 0,
+          "poleConfig": "1P",
+          "params": {
+            "In": 10,
+            "Un": 230
+          },
+          "on": true,
+          "description": "Impulse relay Bedroom 1",
+          "manufacturer": "",
+          "model": "",
+          "railId": "r8q97eut",
+          "slot": 0
+        },
+        {
+          "id": "i2wn85zq",
+          "defId": "lib-impulse-relay",
+          "x": 0,
+          "y": 0,
+          "poleConfig": "1P",
+          "params": {
+            "In": 10,
+            "Un": 230
+          },
+          "on": true,
+          "description": "Impulse relay Office",
+          "manufacturer": "",
+          "model": "",
+          "railId": "r8q97eut",
+          "slot": 2
+        },
+        {
+          "id": "izlakat8",
+          "defId": "lib-impulse-relay",
+          "x": 0,
+          "y": 0,
+          "poleConfig": "1P",
+          "params": {
+            "In": 10,
+            "Un": 230
+          },
+          "on": true,
+          "description": "Impulse relay Bathroom",
+          "manufacturer": "",
+          "model": "",
+          "railId": "r8q97eut",
+          "slot": 4
+        },
+        {
+          "id": "iz0e9562",
+          "defId": "lib-impulse-relay",
+          "x": 0,
+          "y": 0,
+          "poleConfig": "1P",
+          "params": {
+            "In": 10,
+            "Un": 230
+          },
+          "on": true,
+          "description": "Impulse relay Kitchen",
+          "manufacturer": "",
+          "model": "",
+          "railId": "r8q97eut",
+          "slot": 6
+        },
+        {
+          "id": "ip7ulfol",
+          "defId": "lib-impulse-relay",
+          "x": 0,
+          "y": 0,
+          "poleConfig": "1P",
+          "params": {
+            "In": 10,
+            "Un": 230
+          },
+          "on": true,
+          "description": "Impulse relay Living room",
+          "manufacturer": "",
+          "model": "",
+          "railId": "r8q97eut",
+          "slot": 8
+        },
+        {
+          "id": "iy8hy06c",
+          "defId": "lib-impulse-relay",
+          "x": 0,
+          "y": 0,
+          "poleConfig": "1P",
+          "params": {
+            "In": 10,
+            "Un": 230
+          },
+          "on": true,
+          "description": "Impulse relay Utility room",
+          "manufacturer": "",
+          "model": "",
+          "railId": "r8q97eut",
+          "slot": 10
+        },
+        {
+          "id": "i5gfrrkb",
+          "defId": "lib-impulse-relay",
+          "x": 0,
+          "y": 0,
+          "poleConfig": "1P",
+          "params": {
+            "In": 10,
+            "Un": 230
+          },
+          "on": true,
+          "description": "Impulse relay Hall",
+          "manufacturer": "",
+          "model": "",
+          "railId": "r8q97eut",
+          "slot": 12
         }
       ],
       "wires": [
@@ -865,48 +1208,6 @@
           "section": 2.5
         },
         {
-          "id": "wylc80e2",
-          "from": {
-            "item": "ijhl8w3d",
-            "terminal": "B0"
-          },
-          "to": {
-            "item": "ir07rtgz",
-            "terminal": "L1"
-          },
-          "color": "auto",
-          "nodes": null,
-          "section": 2.5
-        },
-        {
-          "id": "wi08glsi",
-          "from": {
-            "item": "iyt6i52f",
-            "terminal": "B1"
-          },
-          "to": {
-            "item": "ir07rtgz",
-            "terminal": "N"
-          },
-          "color": "auto",
-          "nodes": null,
-          "section": 2.5
-        },
-        {
-          "id": "wqf7aym1",
-          "from": {
-            "item": "ip7968kw",
-            "terminal": "B1"
-          },
-          "to": {
-            "item": "ir07rtgz",
-            "terminal": "PE"
-          },
-          "color": "auto",
-          "nodes": null,
-          "section": 2.5
-        },
-        {
           "id": "wl3dwxyj",
           "from": {
             "item": "iz8hwlim",
@@ -915,48 +1216,6 @@
           "to": {
             "item": "izep0lvl",
             "terminal": "T0"
-          },
-          "color": "auto",
-          "nodes": null,
-          "section": 2.5
-        },
-        {
-          "id": "w7mzkmo5",
-          "from": {
-            "item": "izep0lvl",
-            "terminal": "B0"
-          },
-          "to": {
-            "item": "i701e4lc",
-            "terminal": "L1"
-          },
-          "color": "auto",
-          "nodes": null,
-          "section": 2.5
-        },
-        {
-          "id": "wxgidtt7",
-          "from": {
-            "item": "iyt6i52f",
-            "terminal": "B2"
-          },
-          "to": {
-            "item": "i701e4lc",
-            "terminal": "N"
-          },
-          "color": "auto",
-          "nodes": null,
-          "section": 2.5
-        },
-        {
-          "id": "weewzg73",
-          "from": {
-            "item": "ip7968kw",
-            "terminal": "B2"
-          },
-          "to": {
-            "item": "i701e4lc",
-            "terminal": "PE"
           },
           "color": "auto",
           "nodes": null,
@@ -977,48 +1236,6 @@
           "section": 2.5
         },
         {
-          "id": "w3pnd4yb",
-          "from": {
-            "item": "imfuavgt",
-            "terminal": "B0"
-          },
-          "to": {
-            "item": "in23a78d",
-            "terminal": "L1"
-          },
-          "color": "auto",
-          "nodes": null,
-          "section": 2.5
-        },
-        {
-          "id": "wx58wudt",
-          "from": {
-            "item": "iyt6i52f",
-            "terminal": "B3"
-          },
-          "to": {
-            "item": "in23a78d",
-            "terminal": "N"
-          },
-          "color": "auto",
-          "nodes": null,
-          "section": 2.5
-        },
-        {
-          "id": "wg3qyieq",
-          "from": {
-            "item": "ip7968kw",
-            "terminal": "B3"
-          },
-          "to": {
-            "item": "in23a78d",
-            "terminal": "PE"
-          },
-          "color": "auto",
-          "nodes": null,
-          "section": 2.5
-        },
-        {
           "id": "wwjw2mmh",
           "from": {
             "item": "iz8hwlim",
@@ -1027,48 +1244,6 @@
           "to": {
             "item": "igv5ubkc",
             "terminal": "T0"
-          },
-          "color": "auto",
-          "nodes": null,
-          "section": 2.5
-        },
-        {
-          "id": "w98eojzo",
-          "from": {
-            "item": "igv5ubkc",
-            "terminal": "B0"
-          },
-          "to": {
-            "item": "iy1rjmvy",
-            "terminal": "L1"
-          },
-          "color": "auto",
-          "nodes": null,
-          "section": 2.5
-        },
-        {
-          "id": "w35ypbxf",
-          "from": {
-            "item": "iyt6i52f",
-            "terminal": "B4"
-          },
-          "to": {
-            "item": "iy1rjmvy",
-            "terminal": "N"
-          },
-          "color": "auto",
-          "nodes": null,
-          "section": 2.5
-        },
-        {
-          "id": "wpy6fqk2",
-          "from": {
-            "item": "ip7968kw",
-            "terminal": "B4"
-          },
-          "to": {
-            "item": "iy1rjmvy",
-            "terminal": "PE"
           },
           "color": "auto",
           "nodes": null,
@@ -1643,6 +1818,692 @@
           "to": {
             "item": "i8fhbdw8",
             "terminal": "PE"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wayj92zb",
+          "from": {
+            "item": "imfuavgt",
+            "terminal": "B0"
+          },
+          "to": {
+            "item": "iea35jfr",
+            "terminal": "T0_1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "w50qempa",
+          "from": {
+            "item": "iea35jfr",
+            "terminal": "B0_1"
+          },
+          "to": {
+            "item": "iybkm2tg",
+            "terminal": "L1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wddqrb35",
+          "from": {
+            "item": "iyt6i52f",
+            "terminal": "B1"
+          },
+          "to": {
+            "item": "iybkm2tg",
+            "terminal": "N"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "w6rzugp5",
+          "from": {
+            "item": "ip7968kw",
+            "terminal": "B1"
+          },
+          "to": {
+            "item": "iybkm2tg",
+            "terminal": "PE"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wo9qrawv",
+          "from": {
+            "item": "imfuavgt",
+            "terminal": "B0"
+          },
+          "to": {
+            "item": "irs4tem5",
+            "terminal": "L1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "w6s2ux1y",
+          "from": {
+            "item": "irs4tem5",
+            "terminal": "N"
+          },
+          "to": {
+            "item": "iea35jfr",
+            "terminal": "T0_0"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wa77lwqj",
+          "from": {
+            "item": "iyt6i52f",
+            "terminal": "B2"
+          },
+          "to": {
+            "item": "iea35jfr",
+            "terminal": "B0_0"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wiq4n8in",
+          "from": {
+            "item": "imfuavgt",
+            "terminal": "B0"
+          },
+          "to": {
+            "item": "i2wn85zq",
+            "terminal": "T0_1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "w8sy44h1",
+          "from": {
+            "item": "i2wn85zq",
+            "terminal": "B0_1"
+          },
+          "to": {
+            "item": "iomgsi95",
+            "terminal": "L1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wvdepyex",
+          "from": {
+            "item": "iyt6i52f",
+            "terminal": "B3"
+          },
+          "to": {
+            "item": "iomgsi95",
+            "terminal": "N"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "w094gb9x",
+          "from": {
+            "item": "ip7968kw",
+            "terminal": "B2"
+          },
+          "to": {
+            "item": "iomgsi95",
+            "terminal": "PE"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "weedn2qr",
+          "from": {
+            "item": "imfuavgt",
+            "terminal": "B0"
+          },
+          "to": {
+            "item": "isruzxak",
+            "terminal": "L1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wqu4dvhl",
+          "from": {
+            "item": "isruzxak",
+            "terminal": "N"
+          },
+          "to": {
+            "item": "i2wn85zq",
+            "terminal": "T0_0"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "ws6a1eux",
+          "from": {
+            "item": "iyt6i52f",
+            "terminal": "B4"
+          },
+          "to": {
+            "item": "i2wn85zq",
+            "terminal": "B0_0"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wlb56vtm",
+          "from": {
+            "item": "imfuavgt",
+            "terminal": "B0"
+          },
+          "to": {
+            "item": "izlakat8",
+            "terminal": "T0_1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wdm5zg3v",
+          "from": {
+            "item": "izlakat8",
+            "terminal": "B0_1"
+          },
+          "to": {
+            "item": "i8i8ae7v",
+            "terminal": "L1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wveshu87",
+          "from": {
+            "item": "iyt6i52f",
+            "terminal": "B8"
+          },
+          "to": {
+            "item": "i8i8ae7v",
+            "terminal": "N"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "w0uyojy5",
+          "from": {
+            "item": "ip7968kw",
+            "terminal": "B3"
+          },
+          "to": {
+            "item": "i8i8ae7v",
+            "terminal": "PE"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wcxiwtbo",
+          "from": {
+            "item": "imfuavgt",
+            "terminal": "B0"
+          },
+          "to": {
+            "item": "inm0mc64",
+            "terminal": "L1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wl7ktzs2",
+          "from": {
+            "item": "inm0mc64",
+            "terminal": "N"
+          },
+          "to": {
+            "item": "izlakat8",
+            "terminal": "T0_0"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wi4jczo5",
+          "from": {
+            "item": "iyt6i52f",
+            "terminal": "B15"
+          },
+          "to": {
+            "item": "izlakat8",
+            "terminal": "B0_0"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wyjzui1u",
+          "from": {
+            "item": "igv5ubkc",
+            "terminal": "B0"
+          },
+          "to": {
+            "item": "iz0e9562",
+            "terminal": "T0_1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wl26wr5k",
+          "from": {
+            "item": "iz0e9562",
+            "terminal": "B0_1"
+          },
+          "to": {
+            "item": "ik87kptw",
+            "terminal": "L1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wbj2dnib",
+          "from": {
+            "item": "iyt6i52f",
+            "terminal": "B16"
+          },
+          "to": {
+            "item": "ik87kptw",
+            "terminal": "N"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wcboyrkx",
+          "from": {
+            "item": "ip7968kw",
+            "terminal": "B4"
+          },
+          "to": {
+            "item": "ik87kptw",
+            "terminal": "PE"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wi3xlugb",
+          "from": {
+            "item": "igv5ubkc",
+            "terminal": "B0"
+          },
+          "to": {
+            "item": "icq7d1zt",
+            "terminal": "L1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wpcmn3v3",
+          "from": {
+            "item": "icq7d1zt",
+            "terminal": "N"
+          },
+          "to": {
+            "item": "iz0e9562",
+            "terminal": "T0_0"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wdcd62w8",
+          "from": {
+            "item": "iyt6i52f",
+            "terminal": "B17"
+          },
+          "to": {
+            "item": "iz0e9562",
+            "terminal": "B0_0"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wvtj257b",
+          "from": {
+            "item": "izep0lvl",
+            "terminal": "B0"
+          },
+          "to": {
+            "item": "ip7ulfol",
+            "terminal": "T0_1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "w0ebrryj",
+          "from": {
+            "item": "ip7ulfol",
+            "terminal": "B0_1"
+          },
+          "to": {
+            "item": "i4fd6tdk",
+            "terminal": "L1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wmp7gfoq",
+          "from": {
+            "item": "iyt6i52f",
+            "terminal": "B18"
+          },
+          "to": {
+            "item": "i4fd6tdk",
+            "terminal": "N"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wpks449a",
+          "from": {
+            "item": "ip7968kw",
+            "terminal": "B15"
+          },
+          "to": {
+            "item": "i4fd6tdk",
+            "terminal": "PE"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wdzevp80",
+          "from": {
+            "item": "izep0lvl",
+            "terminal": "B0"
+          },
+          "to": {
+            "item": "igu9kcsi",
+            "terminal": "L1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wck8gz99",
+          "from": {
+            "item": "igu9kcsi",
+            "terminal": "N"
+          },
+          "to": {
+            "item": "ip7ulfol",
+            "terminal": "T0_0"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "w6wl7med",
+          "from": {
+            "item": "iyt6i52f",
+            "terminal": "B19"
+          },
+          "to": {
+            "item": "ip7ulfol",
+            "terminal": "B0_0"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "w2qbx2gt",
+          "from": {
+            "item": "igv5ubkc",
+            "terminal": "B0"
+          },
+          "to": {
+            "item": "iy8hy06c",
+            "terminal": "T0_1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wyyq3hb7",
+          "from": {
+            "item": "iy8hy06c",
+            "terminal": "B0_1"
+          },
+          "to": {
+            "item": "i77ttn1d",
+            "terminal": "L1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "w49cj3qr",
+          "from": {
+            "item": "iyt6i52f",
+            "terminal": "B20"
+          },
+          "to": {
+            "item": "i77ttn1d",
+            "terminal": "N"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wjbs6beo",
+          "from": {
+            "item": "ip7968kw",
+            "terminal": "B16"
+          },
+          "to": {
+            "item": "i77ttn1d",
+            "terminal": "PE"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "w2dmkud9",
+          "from": {
+            "item": "igv5ubkc",
+            "terminal": "B0"
+          },
+          "to": {
+            "item": "igjgwrlb",
+            "terminal": "L1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wbbis5hm",
+          "from": {
+            "item": "igjgwrlb",
+            "terminal": "N"
+          },
+          "to": {
+            "item": "iy8hy06c",
+            "terminal": "T0_0"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wbzy3kky",
+          "from": {
+            "item": "iyt6i52f",
+            "terminal": "B21"
+          },
+          "to": {
+            "item": "iy8hy06c",
+            "terminal": "B0_0"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wmmpj8ug",
+          "from": {
+            "item": "ijhl8w3d",
+            "terminal": "B0"
+          },
+          "to": {
+            "item": "i5gfrrkb",
+            "terminal": "T0_1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "we16nno3",
+          "from": {
+            "item": "i5gfrrkb",
+            "terminal": "B0_1"
+          },
+          "to": {
+            "item": "ib4zdorl",
+            "terminal": "L1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wj47udl2",
+          "from": {
+            "item": "iyt6i52f",
+            "terminal": "B22"
+          },
+          "to": {
+            "item": "ib4zdorl",
+            "terminal": "N"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wnquw9l8",
+          "from": {
+            "item": "ip7968kw",
+            "terminal": "B17"
+          },
+          "to": {
+            "item": "ib4zdorl",
+            "terminal": "PE"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "w1j7lvoy",
+          "from": {
+            "item": "ijhl8w3d",
+            "terminal": "B0"
+          },
+          "to": {
+            "item": "ie98fi79",
+            "terminal": "L1"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "waqqvp4b",
+          "from": {
+            "item": "ie98fi79",
+            "terminal": "N"
+          },
+          "to": {
+            "item": "i5gfrrkb",
+            "terminal": "T0_0"
+          },
+          "color": "auto",
+          "nodes": null,
+          "section": 2.5
+        },
+        {
+          "id": "wfrbwirm",
+          "from": {
+            "item": "iyt6i52f",
+            "terminal": "B23"
+          },
+          "to": {
+            "item": "i5gfrrkb",
+            "terminal": "B0_0"
           },
           "color": "auto",
           "nodes": null,
@@ -2456,6 +3317,76 @@
           "y": 525,
           "label": "SP4",
           "layer": "walls"
+        },
+        {
+          "id": "p4wl8tr1",
+          "kind": "switch",
+          "x": 285,
+          "y": 395,
+          "label": "SW1",
+          "watts": 0,
+          "layer": "walls",
+          "note": "Momentary switch, controls the lighting of the Bedroom 1 through an impulse relay"
+        },
+        {
+          "id": "pjgcc0mo",
+          "kind": "switch",
+          "x": 585,
+          "y": 395,
+          "label": "SW2",
+          "watts": 0,
+          "layer": "walls",
+          "note": "Momentary switch, controls the lighting of the Office through an impulse relay"
+        },
+        {
+          "id": "pxkdxgqz",
+          "kind": "switch",
+          "x": 895,
+          "y": 395,
+          "label": "SW3",
+          "watts": 0,
+          "layer": "walls",
+          "note": "Momentary switch, controls the lighting of the Bathroom through an impulse relay"
+        },
+        {
+          "id": "pors2tbs",
+          "kind": "switch",
+          "x": 1045,
+          "y": 395,
+          "label": "SW4",
+          "watts": 0,
+          "layer": "walls",
+          "note": "Momentary switch, controls the lighting of the Kitchen through an impulse relay"
+        },
+        {
+          "id": "pbuizczb",
+          "kind": "switch",
+          "x": 575,
+          "y": 525,
+          "label": "SW5",
+          "watts": 0,
+          "layer": "walls",
+          "note": "Momentary switch, controls the lighting of the Living room through an impulse relay"
+        },
+        {
+          "id": "p7upe3or",
+          "kind": "switch",
+          "x": 1055,
+          "y": 525,
+          "label": "SW6",
+          "watts": 0,
+          "layer": "walls",
+          "note": "Momentary switch, controls the lighting of the Utility room through an impulse relay"
+        },
+        {
+          "id": "pfijmcmj",
+          "kind": "switch",
+          "x": 1015,
+          "y": 405,
+          "label": "SW7",
+          "watts": 0,
+          "layer": "walls",
+          "note": "Momentary switch, controls the lighting of the Hall through an impulse relay"
         }
       ],
       "panels": [
@@ -2474,137 +3405,6 @@
         }
       ],
       "circuits": [
-        {
-          "id": "ca4taw4q",
-          "name": "Lighting hall",
-          "medium": "power",
-          "topology": "chain",
-          "cable": "3x1.5 mm²",
-          "color": "#e8710a",
-          "nodes": [
-            {
-              "point": "pqrni8uj"
-            },
-            {
-              "point": "phlt1hhr"
-            },
-            {
-              "point": "phj6wh9u"
-            },
-            {
-              "point": "p6pjs8qd"
-            }
-          ],
-          "layer": "ceiling",
-          "run": [
-            {
-              "x": 1000,
-              "y": 415
-            }
-          ],
-          "panel": "modu8ylc"
-        },
-        {
-          "id": "cqpsffv0",
-          "name": "Lighting living room",
-          "medium": "power",
-          "topology": "chain",
-          "cable": "3x1.5 mm²",
-          "color": "#e8710a",
-          "nodes": [
-            {
-              "point": "pliv5r6d"
-            },
-            {
-              "x": 720,
-              "y": 640
-            },
-            {
-              "point": "pjvmg3vu"
-            }
-          ],
-          "layer": "ceiling",
-          "run": [
-            {
-              "x": 1230,
-              "y": 670
-            }
-          ],
-          "panel": "modu8ylc",
-          "feed": "pliv5r6d"
-        },
-        {
-          "id": "ctsecgth",
-          "name": "Lighting bedrooms and bath",
-          "medium": "power",
-          "topology": "chain",
-          "cable": "3x1.5 mm²",
-          "color": "#e8710a",
-          "nodes": [
-            {
-              "point": "pcolsp43"
-            },
-            {
-              "x": 240,
-              "y": 230
-            },
-            {
-              "point": "pnuimcsf"
-            },
-            {
-              "x": 570,
-              "y": 200
-            },
-            {
-              "point": "po7tfze1"
-            }
-          ],
-          "layer": "ceiling",
-          "run": [
-            {
-              "x": 1230,
-              "y": 200
-            }
-          ],
-          "panel": "modu8ylc"
-        },
-        {
-          "id": "culik9ep",
-          "name": "Lighting kitchen and utility",
-          "medium": "power",
-          "topology": "chain",
-          "cable": "3x1.5 mm²",
-          "color": "#e8710a",
-          "nodes": [
-            {
-              "point": "phcilj6k"
-            },
-            {
-              "x": 1050,
-              "y": 240
-            },
-            {
-              "x": 1050,
-              "y": 400
-            },
-            {
-              "x": 1050,
-              "y": 680
-            },
-            {
-              "point": "plo8r3bg"
-            }
-          ],
-          "layer": "ceiling",
-          "run": [
-            {
-              "x": 1230,
-              "y": 240
-            }
-          ],
-          "panel": "modu8ylc",
-          "feed": "phcilj6k"
-        },
         {
           "id": "cvx3c65i",
           "name": "Sockets living room",
@@ -2640,7 +3440,7 @@
           "layer": "walls",
           "run": [
             {
-              "x": 1230,
+              "x": 1241,
               "y": 690
             }
           ],
@@ -2682,7 +3482,7 @@
           "layer": "walls",
           "run": [
             {
-              "x": 1230,
+              "x": 1241,
               "y": 70
             }
           ],
@@ -2783,7 +3583,7 @@
           "layer": "floor",
           "run": [
             {
-              "x": 1230,
+              "x": 1241,
               "y": 165
             }
           ],
@@ -2825,7 +3625,7 @@
           "layer": "walls",
           "run": [
             {
-              "x": 1230,
+              "x": 1241,
               "y": 260
             }
           ],
@@ -2846,8 +3646,8 @@
           "layer": "floor",
           "run": [
             {
-              "x": 1230,
-              "y": 525
+              "x": 935,
+              "y": 415
             }
           ],
           "panel": "modu8ylc"
@@ -2867,8 +3667,8 @@
           "layer": "walls",
           "run": [
             {
-              "x": 1230,
-              "y": 525
+              "x": 1100,
+              "y": 415
             }
           ],
           "panel": "modu8ylc"
@@ -2899,7 +3699,7 @@
             "pwey6nkp": [
               {
                 "x": 120,
-                "y": 640
+                "y": 651
               }
             ],
             "pd69fyti": [
@@ -2917,7 +3717,7 @@
             "pckuocme": [
               {
                 "x": 700,
-                "y": 640
+                "y": 651
               }
             ]
           },
@@ -2943,7 +3743,7 @@
             "p0873og0": [
               {
                 "x": 180,
-                "y": 640
+                "y": 651
               }
             ],
             "pi4ffxwy": [
@@ -2972,7 +3772,7 @@
             "ps801lbz": [
               {
                 "x": 1330,
-                "y": 640
+                "y": 651
               }
             ]
           },
@@ -3015,6 +3815,317 @@
             ]
           },
           "hub": "p52fv6ra"
+        },
+        {
+          "id": "ca139wsv",
+          "name": "Lighting Bedroom 1",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "pcolsp43"
+            }
+          ],
+          "layer": "ceiling",
+          "run": [
+            {
+              "x": 240,
+              "y": 415
+            }
+          ],
+          "panel": "modu8ylc"
+        },
+        {
+          "id": "cs6hkxn6",
+          "name": "Switch Bedroom 1",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "p4wl8tr1"
+            }
+          ],
+          "layer": "walls",
+          "run": [
+            {
+              "x": 285,
+              "y": 415
+            }
+          ],
+          "panel": "modu8ylc"
+        },
+        {
+          "id": "c47urfwq",
+          "name": "Lighting Office",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "pnuimcsf"
+            }
+          ],
+          "layer": "ceiling",
+          "run": [
+            {
+              "x": 570,
+              "y": 415
+            }
+          ],
+          "panel": "modu8ylc"
+        },
+        {
+          "id": "crib913g",
+          "name": "Switch Office",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "pjgcc0mo"
+            }
+          ],
+          "layer": "walls",
+          "run": [
+            {
+              "x": 585,
+              "y": 415
+            }
+          ],
+          "panel": "modu8ylc"
+        },
+        {
+          "id": "cyg7c3jt",
+          "name": "Lighting Bathroom",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "po7tfze1"
+            }
+          ],
+          "layer": "ceiling",
+          "run": [
+            {
+              "x": 1219,
+              "y": 200
+            }
+          ],
+          "panel": "modu8ylc"
+        },
+        {
+          "id": "c0ia344x",
+          "name": "Switch Bathroom",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "pxkdxgqz"
+            }
+          ],
+          "layer": "walls",
+          "run": [
+            {
+              "x": 895,
+              "y": 415
+            }
+          ],
+          "panel": "modu8ylc"
+        },
+        {
+          "id": "cmz9611i",
+          "name": "Lighting Kitchen",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "phcilj6k"
+            }
+          ],
+          "layer": "ceiling",
+          "run": [
+            {
+              "x": 1219,
+              "y": 240
+            }
+          ],
+          "panel": "modu8ylc"
+        },
+        {
+          "id": "cugroldw",
+          "name": "Switch Kitchen",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "pors2tbs"
+            }
+          ],
+          "layer": "walls",
+          "run": [
+            {
+              "x": 1045,
+              "y": 415
+            }
+          ],
+          "panel": "modu8ylc"
+        },
+        {
+          "id": "c44q07mj",
+          "name": "Lighting Living room",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "pliv5r6d"
+            },
+            {
+              "x": 400,
+              "y": 670
+            },
+            {
+              "point": "pjvmg3vu"
+            }
+          ],
+          "layer": "ceiling",
+          "run": [
+            {
+              "x": 1219,
+              "y": 670
+            }
+          ],
+          "panel": "modu8ylc",
+          "feed": "pliv5r6d"
+        },
+        {
+          "id": "c5iqtdwp",
+          "name": "Switch Living room",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "pbuizczb"
+            }
+          ],
+          "layer": "walls",
+          "run": [
+            {
+              "x": 575,
+              "y": 415
+            }
+          ],
+          "panel": "modu8ylc"
+        },
+        {
+          "id": "c9agw6tp",
+          "name": "Lighting Utility room",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "plo8r3bg"
+            }
+          ],
+          "layer": "ceiling",
+          "run": [
+            {
+              "x": 1219,
+              "y": 680
+            }
+          ],
+          "panel": "modu8ylc"
+        },
+        {
+          "id": "c8io8q6z",
+          "name": "Switch Utility room",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "p7upe3or"
+            }
+          ],
+          "layer": "walls",
+          "run": [
+            {
+              "x": 1219,
+              "y": 525
+            }
+          ],
+          "panel": "modu8ylc"
+        },
+        {
+          "id": "c3zsdthx",
+          "name": "Lighting Hall",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "pqrni8uj"
+            },
+            {
+              "point": "phlt1hhr"
+            },
+            {
+              "point": "phj6wh9u"
+            },
+            {
+              "point": "p6pjs8qd"
+            }
+          ],
+          "layer": "ceiling",
+          "run": [
+            {
+              "x": 1000,
+              "y": 415
+            }
+          ],
+          "panel": "modu8ylc"
+        },
+        {
+          "id": "clwqnc2a",
+          "name": "Switch Hall",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "pfijmcmj"
+            }
+          ],
+          "layer": "walls",
+          "run": [
+            {
+              "x": 1015,
+              "y": 415
+            }
+          ],
+          "panel": "modu8ylc"
         }
       ],
       "image": {
@@ -3234,7 +4345,7 @@
           "widthMm": 800,
           "heightMm": 2100,
           "sillMm": 0,
-          "swing": "right"
+          "swing": "left"
         },
         {
           "id": "ow53",
@@ -3263,7 +4374,7 @@
           "widthMm": 800,
           "heightMm": 2100,
           "sillMm": 0,
-          "swing": "right"
+          "swing": "left"
         }
       ],
       "rooms": [

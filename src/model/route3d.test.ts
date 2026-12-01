@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addFloorPoint, addPointToCircuit, attachPanel, createFloorPlan, placeFloorPanel, startFloorCircuit } from './floor';
+import { addFloorPoint, addPointToCircuit, attachPanel, createFloorPlan, markerPort, placeFloorPanel, startFloorCircuit } from './floor';
 import { createPanel, createProject } from './project';
 import { CLEARANCE, circuitMetres3D, circuitRoutes3D, faceFrame, faceObstacles, nearestFace, pointHeightMm, routeCable3D, routeInFace, trunkHeight, type Vec3 } from './route3d';
 import type { FloorPlan, Project } from './types';
@@ -133,10 +133,9 @@ describe('a cable in 3D', () => {
     project.panels.push(panel);
     const m = placeFloorPanel(p, panel.id, 450, 100);
     addFloorPoint(p, 'socket', 100, 100);
-    const r = routeCable3D(p, project, [{ x: 100, y: 100 }, { x: 450, y: 100 }], { trunkY: 300 });
+    const r = routeCable3D(p, project, [{ x: 100, y: 100 }, markerPort(p, m, 'top')], { trunkY: 300 });
     expect(r.crossings).toBe(1);
-    expect(m.id).toBeTruthy();
-    // the cable ends at the top of the enclosure of the panel
+    // the cable ends at the top of the enclosure of the panel (its top connection point)
     expect(r.pts.at(-1)!.y).toBeGreaterThan(1000);
   });
 

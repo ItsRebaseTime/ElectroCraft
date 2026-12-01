@@ -2,7 +2,7 @@
 // from an outlet along the wall to its run (at the height of its layer, or the height of its outlets), snaps onto the wall
 // face where it passes one, and goes around doors and windows (over the lintel, under the sill, or beside them) with the fewest
 // bends it can. Where it goes from one wall to another it crosses straight (through the wall) and the crossings are counted.
-import { circuitLayer, circuitPaths, circuitPoints, circuitTopology, floorKind, mediumInfo, pointCount } from './floor';
+import { circuitLayer, circuitPaths, markerPort, circuitPoints, circuitTopology, floorKind, mediumInfo, pointCount } from './floor';
 import { layerElevation, toWorld } from './floor3d';
 import { enclosureRect } from './geometry';
 import type { FloorCircuit, FloorPlan, FloorWall, Project, Vec } from './types';
@@ -38,6 +38,13 @@ export function pointHeightMm(plan: FloorPlan, p: { kind: string; layer?: string
   if (le > 0) return le;
   const k = floorKind(p.kind).height;
   return k === 'ceiling' ? ceilingHeight(plan) : k;
+}
+
+/** Bottom of the enclosure of a panel marker above the floor (mm). */
+export function markerBottomMm(plan: FloorPlan, markerId: string): number {
+  const mk = plan.panels.find((m) => m.id === markerId);
+  const layer = plan.layers.find((l) => l.id === mk?.layer) ?? plan.layers.find((l) => l.id === 'walls') ?? plan.layers[0];
+  return layerElevation(plan, layer) + (mk?.heightMm ?? 1000);
 }
 
 /** Top of the enclosure of a panel marker above the floor (mm). */
@@ -389,12 +396,19 @@ export function routeCable3D(plan: FloorPlan, project: RouteProject, path: Vec[]
     const w = toWorld(plan, v);
     // only the outlets and the panel this cable belongs to (when known): passing another outlet is not a stop
     const outlet = plan.points.find((p) => (!opts.outlets || opts.outlets.includes(p.id)) && Math.hypot(p.x - v.x, p.y - v.y) < 1.5);
-    const marker = outlet ? undefined : plan.panels.find((m) => (!opts.markers || opts.markers.includes(m.id)) && Math.hypot(m.x - v.x, m.y - v.y) < 1.5);
+    // a panel is entered at its top or bottom connection point
+    let marker: { id: string; entry: 'top' | 'bottom' } | undefined;
+    if (!outlet) {
+      for (const m of plan.panels) {
+        if (opts.markers && !opts.markers.includes(m.id)) continue;
+        for (const entry of ['top', 'bottom'] as const) if (!marker && Math.hypot(markerPort(plan, m, entry).x - v.x, markerPort(plan, m, entry).y - v.y) < 1.5) marker = { id: m.id, entry };
+      }
+    }
     const first = i === 0;
     const last = i === path.length - 1;
     const levels: number[] = [];
     const bends: boolean[] = [];
-    const own = outlet ? Math.max(CLEARANCE, pointHeightMm(plan, outlet)) : marker ? markerTopMm(plan, project, marker.id) : null;
+    const own = outlet ? Math.max(CLEARANCE, pointHeightMm(plan, outlet)) : marker ? (marker.entry === 'top' ? markerTopMm(plan, project, marker.id) : markerBottomMm(plan, marker.id)) : null;
     if (own === null) levels.push(trunk), bends.push(true);
     else if (first) levels.push(own, trunk), bends.push(false, true);
     else if (last) levels.push(trunk, own), bends.push(true, false);

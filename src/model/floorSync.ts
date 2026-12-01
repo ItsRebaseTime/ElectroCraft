@@ -1,7 +1,7 @@
 // Keeps the panels in step with the floor plans: every circuit that ends at a panel becomes an item in that panel
 // (a load for a power circuit, a cable for a network / coax / fibre circuit) that the user wires to the panel's modules.
 import { getAsset, getDef } from './defs';
-import { circuitPhases, circuitPoints, circuitTopology, circuitWatts, circuitMetres, mediumInfo, pointCount, pointPhases, pointWatts } from './floor';
+import { circuitEntry, circuitPhases, circuitPoints, circuitTopology, circuitWatts, circuitMetres, mediumInfo, pointCount, pointPhases, pointWatts } from './floor';
 import { enclosureRect } from './geometry';
 import { createItem } from './project';
 import { placeLinked } from './wiring';
@@ -52,6 +52,7 @@ const linkKey = (it: Item) => (it.link ? [it.link.circuit, it.link.point, it.lin
 /** What the dominant kind of outlets in a power circuit says about the load. */
 function loadKind(plan: FloorPlan, c: FloorCircuit, point?: string): string {
   const kinds = (point ? circuitPoints(plan, c).filter((p) => p.id === point) : circuitPoints(plan, c)).map((p) => p.kind);
+  if (kinds.length && kinds.every((k) => k === 'switch')) return 'switch'; // the cable to a momentary switch
   if (kinds.length && kinds.every((k) => k === 'light' || k === 'switch')) return 'lamp';
   // a socket for a fixed appliance (hob, oven, boiler) is a heater load, an ordinary one a socket load
   if (kinds.length && kinds.every((k) => k === 'socket')) {
@@ -199,7 +200,7 @@ export function syncFloorLinks(project: Project): boolean {
     // not when other free devices (supplies, loads) stand around the enclosure: they would be in the way
     const e = enclosureRect(panel);
     const foreign = panel.items.some((i) => !i.link && getDef(i.defId)?.mount === 'free' && i.y >= e.y + e.h - 1);
-    if (!foreign) placeLinked(panel);
+    if (!foreign) placeFloorItems(project, panel);
   }
   return changed;
 }
@@ -212,4 +213,15 @@ export function floorLinkOf(project: Project, item: Pick<Item, 'link'>) {
     if (circuit) return { plan, circuit, point: item.link.point ? plan.points.find((p) => p.id === item.link!.point) : undefined, port: item.link.port };
   }
   return null;
+}
+
+/**
+ * Lay the devices that come from the floor plans out above and below the enclosure: each on the side of the connection point its
+ * cable enters the panel at (top or bottom, see `circuitEntry`), or all on one side when `edge` is given.
+ */
+export function placeFloorItems(project: Project, panel: Panel, edge?: 'top' | 'bottom'): number {
+  return placeLinked(panel, edge, (it) => {
+    const l = floorLinkOf(project, it);
+    return l ? circuitEntry(l.plan, l.circuit) : 'bottom';
+  });
 }

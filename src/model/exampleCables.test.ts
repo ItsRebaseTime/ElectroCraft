@@ -59,7 +59,9 @@ describe.each(examples)('cables of %s', (f) => {
       const bad: string[] = [];
       for (const c of plan.circuits)
         circuitPaths(plan, c).forEach((path, pi) => {
-          if (path.length - 2 > 2 * circuitPoints(plan, c).length + 2) bad.push(`${c.name}[${pi}] has ${path.length - 2} bends`);
+          // bends are changes of direction (a point in the middle of a straight stretch is none)
+          const turns = path.filter((q, i) => i > 0 && i < path.length - 1 && (q.x - path[i - 1].x) * (path[i + 1].y - q.y) - (q.y - path[i - 1].y) * (path[i + 1].x - q.x) !== 0).length;
+          if (turns > 2 * circuitPoints(plan, c).length + 2) bad.push(`${c.name}[${pi}] has ${turns} bends`);
           for (let i = 2; i < path.length; i++) {
             // a jog: two short stretches in a row
             const l1 = Math.hypot(path[i - 1].x - path[i - 2].x, path[i - 1].y - path[i - 2].y);

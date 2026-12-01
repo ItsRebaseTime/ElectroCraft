@@ -116,7 +116,7 @@ hidden like the wires in the panel view.
 
 ![The ceiling layer in focus](docs/images/floor-layers.png)
 
-The example **apartment** ([apartment.ec](src/assets/examples/apartment.ec), on the picture [apartment-floorplan.png](docs/examples/apartment-floorplan.png); it is the project the app opens on a first start) has every kind of outlet in a logical place: lights per room, sockets, a two-phase hob, an oven, a dishwasher and a washing machine, network, TV and fibre ports, a Wi-Fi access point, a living room receiver with four speakers, and the circuits wired to a three-phase main board and a media cabinet with a patch panel.
+The example **apartment** ([apartment.ec](src/assets/examples/apartment.ec), on the picture [apartment-floorplan.png](docs/examples/apartment-floorplan.png); it is the project the app opens on a first start) has every kind of outlet in a logical place: the lights of each room on a chain of their own, switched through an impulse relay in the board by a momentary switch inside the room at the door (on the side away from the hinges), sockets, a two-phase hob, an oven, a dishwasher and a washing machine, network, TV and fibre ports, a Wi-Fi access point, a living room receiver with four speakers, and the circuits wired to a three-phase main board and a media cabinet with a patch panel.
 
 ![Selecting several outlets with a Ctrl+drag box, ready to copy and paste](docs/images/floor-selection.png)
 

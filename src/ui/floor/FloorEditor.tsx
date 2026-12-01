@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import {
-  addBendToCircuit, addFloorPoint, addPointToCircuit, attachHub, attachPanel, circuitLayer, circuitRoutes, insertRouteBend, moveRouteBend, orthogonal, removeRouteBend, type BendRef, circuitMetres, circuitOf, pointPhases, circuitPaths, circuitTopology, layerIndex, pointLayer, createFloorPlan, floorKind, mediumInfo, placeFloorPanel, planSize, pointCount,
+  addBendToCircuit, markerPort, addFloorPoint, addPointToCircuit, attachHub, attachPanel, circuitLayer, circuitRoutes, insertRouteBend, moveRouteBend, orthogonal, removeRouteBend, type BendRef, circuitMetres, circuitOf, pointPhases, circuitPaths, circuitTopology, layerIndex, pointLayer, createFloorPlan, floorKind, mediumInfo, placeFloorPanel, planSize, pointCount,
   removeFloorCircuit, removeFloorMarker, removeFloorPoint, startFloorCircuit, addFloorShape, normalizeFloorShape, removeFloorShape, shapeBounds, shapeLayer, DEFAULT_SHAPE_SIZE, shapeInfo,
 } from '../../model/floor';
 import type { FloorCircuit, FloorOpening, FloorPanelMarker, FloorPlan, FloorPoint, FloorShape, Project, Vec } from '../../model/types';
@@ -120,11 +120,14 @@ function Symbol({ point, r, selected, drawing }: { point: FloorPoint; r: number;
   );
 }
 
-function PanelMarker({ marker, name, r, selected }: { marker: FloorPanelMarker; name: string; r: number; selected: boolean }) {
+function PanelMarker({ marker, name, r, selected, port }: { marker: FloorPanelMarker; name: string; r: number; selected: boolean; port: Vec }) {
+  const g = r * 0.28; // a connection point: a small triangle, pointing up for the top one and down for the bottom one
   return (
     <g>
       <rect x={-r * 1.3} y={-r} width={r * 2.6} height={r * 2} rx={r * 0.3} fill="#1f2937" stroke={selected ? '#1d4ed8' : '#ffffff'} strokeWidth={(selected ? 2.4 : 1.6) * (r / 13)} />
       <path d={`M${r * 0.15} ${-r * 0.7} L${-r * 0.5} ${r * 0.1} H${-r * 0.05} L${-r * 0.2} ${r * 0.7} L${r * 0.5} ${-r * 0.15} H${r * 0.05} Z`} fill="#fde047" />
+      <path d={`M${-port.x} ${-port.y - g} l${g} ${g * 1.7} h${-2 * g} Z`} fill="#ffffff" stroke="#111827" strokeWidth={r * 0.05} pointerEvents="none" />
+      <path d={`M${port.x} ${port.y + g} l${g} ${-g * 1.7} h${-2 * g} Z`} fill="#fde047" stroke="#111827" strokeWidth={r * 0.05} pointerEvents="none" />
       <text y={r * 2.2} fontSize={r * 0.85} textAnchor="middle" fontWeight="bold" fill="#111827" stroke="#ffffff" strokeWidth={r * 0.3} paintOrder="stroke" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
         {name}
       </text>
@@ -1189,7 +1192,7 @@ export function FloorEditor() {
           {plan.panels.filter((m) => markerVisibility(ui, plan, m) !== 'hide').map((m) => (
             <g key={m.id} transform={`translate(${m.x} ${m.y})`} opacity={markerVisibility(ui, plan, m) === 'fade' && !(sel.kind === 'marker' && sel.id === m.id) ? 0.3 : undefined} {...{ 'data-hit': `m:${m.id}` }} style={{ cursor: ui.tool === 'select' ? 'move' : undefined }}>
               <rect x={-r * 1.6} y={-r * 1.2} width={r * 3.2} height={r * 4} fill="transparent" />
-              <PanelMarker marker={m} name={panelName(project, m.panelId)} r={r * 1.1} selected={sel.kind === 'marker' && sel.id === m.id} />
+              <PanelMarker marker={m} name={panelName(project, m.panelId)} r={r * 1.1} selected={sel.kind === 'marker' && sel.id === m.id} port={{ x: markerPort(plan, m, 'bottom').x - m.x, y: markerPort(plan, m, 'bottom').y - m.y }} />
             </g>
           ))}
         </g>

@@ -10,7 +10,8 @@ import type { InputMode, Item, Panel, ParamDef, ParamValue, TerminalRef, Wire } 
 import { RAIL_X0, seatOnRail } from '../model/geometry';
 import { addRail, addSection, removeComb, removeRowLink, updateComb, updateRowLink, autoWirePatch, duplicateItems, findSectionBar, findSectionPatch, hasSectionBusBar, setSectionPatch, removeSection, renameSection, setSectionWidth, setRailSection, setSectionBar, moveRail, LINKED_ITEM_MESSAGE, removeItems, removeRail, removeWires, rotateItem, setBridges, setInputMode, setRailLength, setUsPhases, setUsRows, toggleBridge, toggleSwitch, updateItem } from '../store/actions';
 import { bunchOf } from '../model/lanes';
-import { placeLinked, routeKind, unrouteAll } from '../model/wiring';
+import { placeFloorItems } from '../model/floorSync';
+import { routeKind, unrouteAll } from '../model/wiring';
 import { selectActivePanel, useStore } from '../store/store';
 import { useDiagram } from './DiagramContext';
 import { Field, NumberField, TextField } from './fields';
@@ -697,18 +698,19 @@ function WiringTools({ panel }: { panel: Panel }) {
       </div>
       <Field label="Floor plan devices" hint={linked ? `${linked} device${linked === 1 ? '' : 's'} come from the floor plan; their wires enter the panel as one cable` : 'No devices come from the floor plan'}>
         <span className="row gap-s">
-          {(['top', 'bottom'] as const).map((edge) => (
+          {([undefined, 'top', 'bottom'] as const).map((edge) => (
             <button
-              key={edge}
+              key={edge ?? 'entry'}
               className="small"
               disabled={!linked}
+              title={edge ? undefined : 'Each device on the side of the connection point its cable enters (set per circuit on the floor plan)'}
               onClick={() => {
                 let n = 0;
-                mutate((d) => void (n = placeLinked(panelIn(d, panel.id), edge)));
-                notify(`Placed ${n} device${n === 1 ? '' : 's'} ${edge === 'top' ? 'above' : 'below'} the panel.`);
+                mutate((d) => void (n = placeFloorItems(d, panelIn(d, panel.id), edge)));
+                notify(`Placed ${n} device${n === 1 ? '' : 's'} ${edge === 'top' ? 'above' : edge === 'bottom' ? 'below' : 'by cable entry'} the panel.`.replace('by cable entry the panel', 'by the cable entry of their circuits'));
               }}
             >
-              Place {edge === 'top' ? 'above' : 'below'}
+              {edge ? `Place ${edge === 'top' ? 'above' : 'below'}` : 'By cable entry'}
             </button>
           ))}
         </span>

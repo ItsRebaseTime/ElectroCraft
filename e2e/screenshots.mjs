@@ -160,9 +160,7 @@ try {
   await sleep(300);
   await driver.executeScript(`
     const svg = document.querySelector('svg.floor-canvas'); const r = svg.getBoundingClientRect();
-    const m = /translate\\(([-\\d.e]+) ([-\\d.e]+)\\) scale\\(([-\\d.e]+)\\)/.exec(svg.querySelector(':scope > g').getAttribute('transform'));
-    const at = (x, y) => [r.left + Number(m[1]) + x * Number(m[3]), r.top + Number(m[2]) + y * Number(m[3])];
-    const [x1, y1] = at(60, 150); const [x2, y2] = at(425, 405);
+    const [x1, y1] = [r.left + 30, r.top + 190]; const [x2, y2] = [r.left + 410, r.top + 330];
     const fire = (type, x, y, el) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, ctrlKey: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, pointerId: 91, pointerType: 'mouse', clientX: x, clientY: y }));
     fire('pointerdown', x1, y1, document.elementFromPoint(x1, y1) || svg); fire('pointermove', (x1 + x2) / 2, (y1 + y2) / 2, svg); fire('pointermove', x2, y2, svg); fire('pointerup', x2, y2, svg);`);
   await sleep(500);
@@ -210,7 +208,10 @@ try {
   await sleep(500);
   await shot('floor-layers');
   await open(floorExample, '');
-  await sleep(300);
+  await driver.executeScript("window.dispatchEvent(new Event('ec-fit'))");
+  await sleep(500);
+  for (let i = 0; i < 5; i++) { await driver.actions({ async: true }).scroll(785, 330, 0, -120).perform(); await sleep(150); }
+  await sleep(400);
   await shot('floor-panel-planner');
   // the floor plan devices in a grid below the panel, each with one cable to its edge, and the N and PE wires bunched on the sides
   await open(floorExample, '');
@@ -218,6 +219,9 @@ try {
   await sleep(600);
   await driver.executeScript("window.dispatchEvent(new Event('ec-fit'))");
   await sleep(700);
+  await driver.actions({ async: true }).move({ x: 800, y: 560 }).perform();
+  for (let i = 0; i < 4; i++) { await driver.actions({ async: true }).scroll(800, 560, 0, -120).perform(); await sleep(150); }
+  await sleep(500);
   await shot('panel-cables');
   // the panel in 3D: the enclosure and what is mounted in it
   await open(catalogue, '');
@@ -280,11 +284,11 @@ try {
   await driver.executeScript(`const c = (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
     const p = c(arguments[0]); let best = null, bd = 1e9;
     for (const w of document.querySelectorAll('svg.floor-canvas [data-hit^="w:"]')) {
-      const r = w.getBoundingClientRect(); const dx = Math.max(r.x - p[0], 0, p[0] - r.right), dy = Math.max(r.y - p[1], 0, p[1] - r.bottom);
-      const d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = w; }
+      const r = w.getBoundingClientRect(); if (r.height < 4 * r.width || r.height < 120) continue; // a long vertical wall, the farthest to the left
+      const d = r.x; if (d < bd) { bd = d; best = w; }
     }
     const r = best.getBoundingClientRect();
-    best.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: Math.min(Math.max(p[0], r.x + 1), r.right - 1), clientY: Math.min(Math.max(p[1], r.y + 1), r.bottom - 1) }));`, pts[3]);
+    best.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: r.x + r.width / 2, clientY: Math.min(Math.max(p[1], r.y + 1), r.bottom - 1) }));`, pts[3]);
   await sleep(600);
   await shot('floor-dimension');
 } finally {

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { layerElevation, toWorld, wallPieces, cutPieces } from '../model/floor3d';
 import { enclosureRect } from '../model/geometry';
-import { mediumInfo, floorKind } from '../model/floor';
+import { mediumInfo, floorKind, PORT_MM } from '../model/floor';
 import { buildPanelScene } from './panelScene';
 import { DEFAULT_RENDER_OPTIONS } from '../model/types';
 import { circuitRoutes3D, faceFrame, nearestFace, pointHeightMm } from '../model/route3d';
@@ -234,6 +234,13 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
         const door = new THREE.Mesh(new THREE.BoxGeometry(enc.w - 20, enc.h - 20, 6), mat(0xdbe4ee, {}, fade));
         door.position.z = depth / 2 + 3; // the front faces +z (towards the bottom of the plan)
         pg.add(body, door);
+      }
+      // the connection points of the cables, at the top and the bottom of the enclosure
+      for (const entry of ['top', 'bottom'] as const) {
+        const gland = new THREE.Mesh(new THREE.CylinderGeometry(16, 16, 40, 12), mat(0x111827, {}, fade));
+        gland.position.set(entry === 'top' ? -PORT_MM : PORT_MM, entry === 'top' ? enc.h / 2 + 20 : -enc.h / 2 - 20, 0);
+        gland.raycast = () => {};
+        pg.add(gland);
       }
       const tag = label(panel.code || panel.name, panel.code ? panel.name : null, Math.max(900, enc.w * 1.4));
       tag.position.set(0, enc.h / 2 + 180, 0);

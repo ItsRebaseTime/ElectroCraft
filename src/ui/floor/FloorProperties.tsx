@@ -2,9 +2,10 @@ import { useRef } from 'react';
 import { loadFloorImage } from '../../io/floorImage';
 import { removeDimension } from '../../model/dimensions';
 import {
-  FLOOR_KINDS, MAX_POINT_COUNT, ampChannels, ampChannelsUsed, circuitPhases, pointPhases, attachHub, attachPanel, circuitHub, MAX_AMP_CHANNELS, circuitCables, circuitFeed, circuitLayer, pointLayer, circuitMetres, circuitOf, circuitPoints, circuitTopology, circuitWatts, floorKind, mediumInfo, movePointInCircuit, planSummary, pointCount, pointWatts, removeFloorCircuit, removeFloorMarker,
+  FLOOR_KINDS, MAX_POINT_COUNT, circuitEntry, ampChannels, ampChannelsUsed, circuitPhases, pointPhases, attachHub, attachPanel, circuitHub, MAX_AMP_CHANNELS, circuitCables, circuitFeed, circuitLayer, pointLayer, circuitMetres, circuitOf, circuitPoints, circuitTopology, circuitWatts, floorKind, mediumInfo, movePointInCircuit, planSummary, pointCount, pointWatts, removeFloorCircuit, removeFloorMarker,
   removeFloorPoint, removePointFromCircuit, setCircuitFeed, FLOOR_MEDIA, removeFloorShape, shapeInfo, shapeLayer, normalizeFloorShape,
 } from '../../model/floor';
+import { placeFloorItems } from '../../model/floorSync';
 import type { FloorCircuit, FloorPlan, Project } from '../../model/types';
 import { useStore } from '../../store/store';
 import { Field, NumberField, TextField } from '../fields';
@@ -429,6 +430,28 @@ function CircuitProps({ plan, circuitId }: { plan: FloorPlan; circuitId: string 
               ))}
         </select>
       </Field>
+      {c.panel && !circuitHub(plan, c) && (
+        <Field label="Enters the panel at" hint="The panel has a top and a bottom connection point; where cables enter spreads them, and puts the device on that side in the panel view">
+          <select
+            value={c.entry ?? ''}
+            aria-label="Panel entry"
+            onChange={(e) =>
+              edit(plan.id, (pl, d) => {
+                const cc = pl.circuits.find((x) => x.id === c.id);
+                if (!cc) return;
+                cc.entry = e.target.value === 'top' || e.target.value === 'bottom' ? e.target.value : undefined;
+                const mk = pl.panels.find((m) => m.id === cc.panel);
+                const panel = mk && d.panels.find((q) => q.id === mk.panelId);
+                if (panel) placeFloorItems(d, panel);
+              })
+            }
+          >
+            <option value="">Automatic ({circuitEntry(plan, c) === 'top' ? 'top' : 'bottom'}, by kind and layer)</option>
+            <option value="top">Top connection point</option>
+            <option value="bottom">Bottom connection point</option>
+          </select>
+        </Field>
+      )}
       {!plan.panels.length && <p className="meta">Place a panel on the plan first (panel tool).</p>}
       {c.panel && circuitTopology(c) === 'chain' && points.length > 1 && (
         <Field label="Connected at" hint="The outlet the cable from the panel arrives at; the chain continues from there">

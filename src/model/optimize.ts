@@ -3,7 +3,7 @@
 // angles, along the walls), and the bends needed to keep out of the span of doors, windows and openings and of stair holes, so
 // the plan shows the route the 3D view follows. The measure is the cable in 3D: along the walls, floor and ceiling, with a penalty
 // for every wall it has to go through.
-import { circuitHub, circuitPaths, circuitPoints, circuitTopology, mediumInfo, pointCount } from './floor';
+import { circuitEnd, circuitPaths, circuitPoints, circuitTopology, mediumInfo, pointCount } from './floor';
 import { toWorld } from './floor3d';
 import { circuitRoutes3D, detour, trunkHeight, type RouteProject } from './route3d';
 import type { FloorCircuit, FloorNode, FloorPlan, FloorPoint, Vec } from './types';
@@ -179,8 +179,7 @@ function slotsFor(c: FloorCircuit, points: FloorPoint[], panel: Vec | null, feed
  */
 export function optimizeCircuit(plan: FloorPlan, project: RouteProject, c: FloorCircuit): OptimizeResult {
   const points = circuitPoints(plan, c);
-  const marker = circuitHub(plan, c) ?? plan.panels.find((m) => m.id === c.panel);
-  const panel = marker ? { x: marker.x, y: marker.y } : null;
+  const panel = circuitEnd(plan, c) ?? null;
   const chain = circuitTopology(c) === 'chain';
   const others = otherPaths(plan, c);
   const before = circuitCost(plan, project, c, others);

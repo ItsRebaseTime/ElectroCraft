@@ -149,6 +149,8 @@ the plan; the plus button next to *Panels* adds a new panel to the project and l
 moved like an outlet, and a panel can be on several plans (one per floor it serves). Each circuit ends at one panel, chosen by
 clicking its marker or in the circuit's properties, and appears only in that panel.
 
+**Top and bottom connection points.** A panel marker has two connection points, a top one (white triangle) and a bottom one (yellow triangle), one on each side of the marker along its wall; in 3D they are the top and the bottom of the enclosure, where the cable rises or drops to. Each circuit enters at one of them (*Enters the panel at* in its properties): automatic is the top for lighting (lights and their switches, circuits of the ceiling layer) and the bottom for everything else. This spreads the cables over both sides, and in the panel view the devices of the circuits stand above or below the enclosure accordingly.
+
 **5. Connect the outlets in groups.** With the cable tool, click an outlet to start a **circuit**, click the next outlets to
 add them, click empty space to put a bend in the cable, and finish by clicking a panel. An outlet that already has a circuit
 continues that circuit when you click it. A circuit carries one kind of cable only (the app tells you when you mix them) and
@@ -294,7 +296,7 @@ Select a device to change it in the properties panel:
 * **Ratings** where they make sense: rated current, trip curve (B/C/D/K/Z), breaking capacity, RCD sensitivity and type,
   voltage, load power, power factor.
 * **Supply:** choose 1, 2 or 3 phases and the main fuse; the matching terminals appear.
-* **Loads:** lighting, heater, motor, socket circuit or generic, 1 or 3 phase, with power and power factor.
+* **Loads:** lighting, heater, motor, socket circuit, switch loop (the cable to a momentary switch, drawn with a switch symbol) or generic, 1 or 3 phase, with power and power factor.
 * **State:** breakers, switches, fuse holders and the supply can be on or off. Off devices show their lever or carrier
   in the open position.
 * **Product info:** manufacturer, model / article number and notes. These can appear on the label strips and in the
@@ -601,6 +603,7 @@ The properties of a panel (nothing selected) have a **Wiring** section:
 * **Unroute all** removes every wire of the panel (undo brings them back).
 * **Bunch the wires** (N and PE, EU panels): the automatic router runs the wires of a type side by side, each in a lane of its own, along the **left** or **right** side of the panel instead of spreading them over it (by default N on the left and PE on the right; *Off* routes them freely). The type comes from what the wire carries, or from its ends (an N or PE terminal or bar) when it is not connected to a source yet.
 * **Auto-route N** and **Auto-route PE** do this for the wires that are there now and fix their lanes (so they stay where they are when the panel changes). Wires that span more of the panel get the lanes nearer the edge so the lanes do not cross. The N or PE wire end of every floor plan device that has no wire yet is connected to a free spot on a bar of that kind first (the bars along the top or bottom edge of the panel, the one on the side the cable comes from if it has room; each end takes the nearest free spot). Wires you drew with bends of your own are replaced.
+* **By cable entry** puts each device on the side of the connection point its cable enters at (see *Top and bottom connection points* in the floor plan chapter): lighting above the enclosure, everything else below, unless a circuit says otherwise.
 * **Place above / below** puts the devices that come from the floor plan (the circuits) in a grid above or below the enclosure, as wide as the enclosure (a row that does not fit wraps into the next one, the gaps between the columns carry the cables). New floor plan devices are arranged in this grid automatically.
 
 A wire leaves its terminal straight out of the device, to just beyond its edge, and bends only there, so terminals at different heights (the two rows of a Shelly Pro, for example) connect cleanly. A **floor plan device** (and the grid supply) has one **cable** that runs from it to the edge of the panel (a lone cable on a side enters at the far left, the middle or the far right, whichever is nearest to its device) (the wires inside it are not drawn). The cable ends inside the panel in its **wire ends**, one for each terminal of the device (L1, N, PE ...), coloured by conductor; you connect wires to those ends like to any terminal.

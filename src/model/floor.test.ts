@@ -16,7 +16,7 @@ function rig() {
   plan.pxPerM = 100;
   project.floorPlans.push(plan);
   const panel = project.panels[0];
-  const marker = placeFloorPanel(plan, panel.id, 500, 500);
+  const marker = placeFloorPanel(plan, panel.id, 489, 500); // its bottom connection point, where the cables of these tests end, is at (500, 500)
   return { project, plan, panel, marker };
 }
 const circuit = (plan: FloorPlan, ...ids: string[]): FloorCircuit => {

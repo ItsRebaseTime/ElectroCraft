@@ -6,7 +6,7 @@ import { getDef } from './defs';
 import { layoutPanel, stubOf, termKey } from './geometry';
 import { connect } from './project';
 import { simulate } from './sim';
-import type { Panel } from './types';
+import type { Item, Panel } from './types';
 
 /** Remove every wire of the panel; returns how many there were. */
 export function unrouteAll(panel: Panel): number {
@@ -89,41 +89,48 @@ export function routeKind(panel: Panel, kind: 'N' | 'PE', side: 'left' | 'right'
  * lanes of the cables of the farther rows, the space between the first row and the enclosure holds the levels of all the cables.
  * With no edge given the devices stay on the side they are on (below if none is yet).
  */
-export function placeLinked(panel: Panel, edge?: 'top' | 'bottom'): number {
+export function placeLinked(panel: Panel, edge?: 'top' | 'bottom', sideOf?: (item: Item) => 'top' | 'bottom'): number {
   const layout = layoutPanel(panel);
   const items = panel.items.filter((i) => i.link && layout.placed.get(i.id)?.def.mount === 'free' && !i.railId && !i.bar);
   if (!items.length) return 0;
   const e = layout.encl;
   const above = items.filter((i) => layout.placed.get(i.id)!.y + layout.placed.get(i.id)!.h <= e.y + 1).length;
-  const side = edge ?? (above > items.length / 2 ? 'top' : 'bottom');
+  const stay = above > items.length / 2 ? 'top' : 'bottom';
   const cellW = Math.max(...items.map((i) => layout.placed.get(i.id)!.w));
   const cellH = Math.max(...items.map((i) => layout.placed.get(i.id)!.h));
   const width = Math.max(e.w, cellW);
-  // as many columns as fit: the gap between them holds one lane for each row beyond the first
-  let cols = 1;
-  let rows = items.length;
-  for (let c = items.length; c >= 1; c--) {
-    const r = Math.ceil(items.length / c);
-    const gap = 8 + (r - 1) * CABLE_W;
-    if (c * cellW + (c - 1) * gap <= width + 1e-6) {
-      cols = c;
-      rows = r;
-      break;
+  for (const side of ['top', 'bottom'] as const) {
+    const group = items.filter((i) => (edge ?? sideOf?.(i) ?? stay) === side);
+    if (!group.length) continue;
+    // as many columns as fit: the gap between them holds one lane for each row beyond the first
+    let cols = 1;
+    let rows = group.length;
+    for (let c = group.length; c >= 1; c--) {
+      const r = Math.ceil(group.length / c);
+      const gap = 8 + (r - 1) * CABLE_W;
+      if (c * cellW + (c - 1) * gap <= width + 1e-6) {
+        cols = c;
+        rows = r;
+        break;
+      }
     }
+    const gapX = 8 + (rows - 1) * CABLE_W;
+    const gapY = 14;
+    const levels = Math.ceil(group.length / 2) + 2;
+    const first = 14 + CABLE_W * levels; // between the enclosure and the first row: the levels of the cables
+    const gridW = cols * cellW + (cols - 1) * gapX;
+    const x0 = e.x + (e.w - gridW) / 2;
+    // above the enclosure the rows start beyond other free devices (a supply) that already stand there
+    const standing = panel.items.filter((i) => !i.link && !i.railId && !i.bar && layout.placed.get(i.id)?.def.mount === 'free' && layout.placed.get(i.id)!.y + layout.placed.get(i.id)!.h <= e.y + 1);
+    const edge0 = Math.min(e.y - first, ...standing.map((i) => layout.placed.get(i.id)!.y - 24));
+    group.forEach((it, i) => {
+      const row = Math.floor(i / cols);
+      const col = i % cols;
+      const p = layout.placed.get(it.id)!;
+      const top = side === 'bottom' ? e.y + e.h + first + row * (cellH + gapY) : edge0 - row * (cellH + gapY) - cellH;
+      it.x = Math.round(x0 + col * (cellW + gapX) + (cellW - p.w) / 2);
+      it.y = Math.round(side === 'bottom' ? top : top + cellH - p.h);
+    });
   }
-  const gapX = 8 + (rows - 1) * CABLE_W;
-  const gapY = 14;
-  const levels = Math.ceil(items.length / 2) + 2;
-  const first = 14 + CABLE_W * levels; // between the enclosure and the first row: the levels of the cables
-  const gridW = cols * cellW + (cols - 1) * gapX;
-  const x0 = e.x + (e.w - gridW) / 2;
-  items.forEach((it, i) => {
-    const row = Math.floor(i / cols);
-    const col = i % cols;
-    const p = layout.placed.get(it.id)!;
-    const top = side === 'bottom' ? e.y + e.h + first + row * (cellH + gapY) : e.y - first - row * (cellH + gapY) - cellH;
-    it.x = Math.round(x0 + col * (cellW + gapX) + (cellW - p.w) / 2);
-    it.y = Math.round(side === 'bottom' ? top : top + cellH - p.h);
-  });
   return items.length;
 }
