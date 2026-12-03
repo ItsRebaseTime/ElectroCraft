@@ -66,7 +66,10 @@ export default function Floor3D() {
     const ny = Math.round(px(z - (pl.offsetMm?.z ?? 0)));
     st.mutate((d) => {
       const p = d.floorPlans.find((f) => f.id === h.plan);
-      if (p) moveRouteBend(p, String(h.circuit), { list: h.list as 'nodes' | 'run' | 'bends', key: h.key as string | undefined, index: Number(h.index) }, nx, ny);
+      if (p && h.pipe) {
+        const pipe = p.plumbing?.pipes.find((q) => q.id === h.pipe);
+        if (pipe?.bends?.[Number(h.index)]) pipe.bends[Number(h.index)] = { x: nx, y: ny };
+      } else if (p) moveRouteBend(p, String(h.circuit), { list: h.list as 'nodes' | 'run' | 'bends', key: h.key as string | undefined, index: Number(h.index) }, nx, ny);
     }, false);
   }, []);
   const onPick = useCallback((data: Record<string, unknown> | null) => {

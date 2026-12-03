@@ -783,6 +783,8 @@ export interface PlumbPipe {
   b: PlumbEnd;
   /** Bends between its ends, in order from `a`. */
   bends?: Vec[];
+  /** false = only linked: a straight dashed line between its ends until the router has run (missing = routed). */
+  routed?: false;
   /** 3D: height of the run above the floor, mm; missing = the usual one of its service. */
   heightMm?: number;
   /** Waste: fall in percent (1 to 5), for the notes and the 3D view. */

@@ -1,4 +1,5 @@
 import { addPlumbPanel } from './plumbActions';
+import { routePlanPipes } from '../../model/plumbRouter';
 import { paletteDevices, DEVICE_GROUPS } from '../../model/plumbDevices';
 import { PLUMB_FIXTURES, PLUMB_SERVICES, materialsFor, pipeMaterial } from '../../model/plumbing';
 import type { PlumbService } from '../../model/types';
@@ -66,6 +67,15 @@ export function PlumbPalette({ onPicked }: { onPicked?: () => void }) {
   const floorUI = useFloorUI();
   const plan = activePlan(project, floorUI.planId);
   const panels = project.plumbingPanels ?? [];
+  const linked = plan?.plumbing?.pipes.filter((p) => p.routed === false).length ?? 0;
+  const route = (planId: string) => {
+    let n = 0;
+    useStore.getState().mutate((d) => {
+      const pl = d.floorPlans.find((f) => f.id === planId);
+      if (pl) n = routePlanPipes(pl);
+    });
+    useStore.getState().notify(`Routed ${n} pipe${n === 1 ? '' : 's'}. Undo brings the links back.`);
+  };
   const pick = <T,>(fn: (v: T) => void) => (v: T) => {
     fn(v);
     onPicked?.();
@@ -133,10 +143,11 @@ export function PlumbPalette({ onPicked }: { onPicked?: () => void }) {
                       </span>
                     </button>
                   ))}
-                  <label className="field inline" title="Pipes run horizontally and vertically; hold Alt for any angle">
-                    <span className="field-label">Right angles</span>
-                    <input type="checkbox" checked={ui.ortho} onChange={(e) => ui.setOrtho(e.target.checked)} />
-                  </label>
+                  {linked > 0 && (
+                    <button className="small primary" title="Design the route of the linked (dashed) pipes: right angles, few bends, round walls, along the pipes already there" onClick={() => route(plan.id)}>
+                      <Icon name="optimize" size={16} /> Route {linked} linked pipe{linked === 1 ? '' : 's'}
+                    </button>
+                  )}
                 </div>
                 <div className="group">
                   <div className="group-head static">

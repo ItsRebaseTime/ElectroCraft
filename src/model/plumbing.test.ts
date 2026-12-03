@@ -173,3 +173,25 @@ describe('files', () => {
     expect(p.floorPlans[0].plumbing?.pipes.length).toBe(0);
   });
 });
+
+describe('linked pipes and the router', () => {
+  it('are straight links until routed, then run at right angles and cross a wall only once', async () => {
+    const { routePlanPipes } = await import('./plumbRouter');
+    const { addWall } = await import('./walls');
+    const { project, shower, marker } = house();
+    const plan = project.floorPlans[0];
+    addWall(plan, 250, 20, 250, 400);
+    const p = addPipe(plan, 'cold', { fixture: shower, service: 'cold' }, { marker }, [], undefined, true) as PlumbPipe;
+    expect(p.routed).toBe(false);
+    expect(pipePath(plan, p)!.length).toBe(2);
+    expect(routePlanPipes(plan)).toBe(1);
+    expect(p.routed).toBeUndefined();
+    const path = pipePath(plan, p)!;
+    expect(path.length).toBeGreaterThan(2);
+    for (let i = 1; i < path.length; i++) expect(path[i].x === path[i - 1].x || path[i].y === path[i - 1].y).toBe(true);
+    // the file keeps a link
+    const q = addPipe(plan, 'hot', { fixture: shower, service: 'hot' }, { marker }, [], undefined, true) as PlumbPipe;
+    const back = parseProject(serializeProject(project));
+    expect(back.project.floorPlans[0].plumbing!.pipes.find((x) => x.id === q.id)?.routed).toBe(false);
+  });
+});

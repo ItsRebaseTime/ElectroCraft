@@ -232,7 +232,7 @@ export function pipePath(plan: FloorPlan, p: PlumbPipe): Vec[] | null {
   const a = endPosition(plan, p.a, p.service);
   const b = endPosition(plan, p.b, p.service);
   if (!a || !b) return null;
-  return [a, ...(p.bends ?? []), b];
+  return p.routed === false ? [a, b] : [a, ...(p.bends ?? []), b];
 }
 
 export const polyLength = (pts: Vec[]) => pts.reduce((a, p, i) => (i ? a + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 0), 0);
@@ -250,7 +250,7 @@ export const pipesAt = (pl: PlanPlumbing, at: { fixture?: string; node?: string;
 /** Is the connection (fixture + service) free, i.e. has no pipe? */
 export const connectionFree = (pl: PlanPlumbing, fixture: string, service: PlumbService) => !pl.pipes.some((p) => [p.a, p.b].some((e) => 'fixture' in e && e.fixture === fixture && e.service === service));
 
-export function addPipe(plan: FloorPlan, service: PlumbService, a: PlumbEnd, b: PlumbEnd, bends: Vec[] = [], spec?: { material?: string; dn?: number }): PlumbPipe | string {
+export function addPipe(plan: FloorPlan, service: PlumbService, a: PlumbEnd, b: PlumbEnd, bends: Vec[] = [], spec?: { material?: string; dn?: number }, linked = false): PlumbPipe | string {
   const pl = plumbingOf(plan);
   if (sameEnd(a, b)) return 'A pipe needs two different ends.';
   for (const e of [a, b]) {
@@ -266,7 +266,7 @@ export function addPipe(plan: FloorPlan, service: PlumbService, a: PlumbEnd, b: 
     }
   }
   const sp = pipeSpec(service, spec?.material, spec?.dn);
-  const pipe: PlumbPipe = { id: plumbUid('pp'), service, ...sp, a, b, ...(bends.length ? { bends: bends.map((v) => ({ x: Math.round(v.x * 100) / 100, y: Math.round(v.y * 100) / 100 })) } : {}) };
+  const pipe: PlumbPipe = { id: plumbUid('pp'), service, ...sp, a, b, ...(linked ? { routed: false as const } : {}), ...(bends.length && !linked ? { bends: bends.map((v) => ({ x: Math.round(v.x * 100) / 100, y: Math.round(v.y * 100) / 100 })) } : {}) };
   pl.pipes.push(pipe);
   return pipe;
 }

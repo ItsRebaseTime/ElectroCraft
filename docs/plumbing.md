@@ -9,10 +9,13 @@ toolbar; the left list switches between **Plan pipes** and **Plumbing panel**.
 * **Fixtures:** wash basin, kitchen sink, shower, bath, WC, bidet, urinal, washing machine, dishwasher, utility sink, outdoor tap and
   floor drain. Each has its connections, drawn as small coloured dots: cold (blue, left), hot (red, right) and waste (brown, bottom).
   Every fixture has a peak flow in L/min (editable).
-* **Pipes:** choose the service (cold, hot, waste), the material and the diameter, pick the **Pipe** tool, click a free connection,
-  click to add bends and finish on another connection, a junction, a plumbing panel or **on another pipe**. A pipe that is started or
-  ended on a pipe splits it with a **junction**, so a pipe can branch as many times as needed: that is how one trunk feeds a whole
-  bathroom. Pipes run at right angles (hold Alt for any angle). Select a pipe to drag its bends; drag a middle dot to add one.
+* **Pipes: link first, route afterwards.** Choose the service (cold, hot, waste), the material and the diameter, pick the **Pipe**
+  tool, click a free connection and then the connection, junction, plumbing panel or **pipe** it goes to. This only *links*: a thin
+  dashed straight line, in 2D and in 3D. A pipe that is started or ended on a pipe splits it with a **junction**, so a pipe can branch as
+  many times as needed: that is how one trunk feeds a whole bathroom. The button **Route N linked pipes** then designs the paths: right
+  angles, few bends, walls crossed as rarely as possible, and branches running along the pipes of the same service that are already
+  there (the pipes at a panel are routed first). Select a pipe to drag its bends (a middle dot adds one); in 3D, select it and drag
+  the white balls on its bends.
 * **Junction, valve, meter, check valve, clean-out:** click a pipe with one of these tools to put it in the line. A valve opens
   and closes with a double-click. Meters exist for cold water, hot water and for waste (a flow meter in a drain).
 * **Plumbing panels:** add one with the plus next to *Plumbing panels*, then click the plan. The supply and the waste can be in

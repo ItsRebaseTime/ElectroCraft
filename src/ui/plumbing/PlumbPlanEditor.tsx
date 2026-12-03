@@ -1,7 +1,7 @@
 // The plumbing of a floor plan: fixtures, pipes (drawn from connection to connection, split by junctions), inline valves and meters,
 // and the places of the plumbing panels.
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
-import { planSize, orthogonal } from '../../model/floor';
+import { planSize } from '../../model/floor';
 import { addFixture, addPipe, addPlumbMarker, connectionOffset, endPosition, fixtureConnections, fixtureKind, markerOffset, pipePath, plumbingOf, removeFixture, removeNode, removePipe, removePlumbMarker, serviceInfo, splitPipe, SYMBOL_R, pipeMaterial, connectionFree } from '../../model/plumbing';
 import { mainPlumbMarker } from '../../model/plumbRiser';
 import type { FloorPlan, PlumbEnd, PlumbNode, PlumbService, Project, Vec } from '../../model/types';
@@ -92,12 +92,6 @@ export function PlumbPlanEditor() {
     uiRef.current.select(NO_SEL);
   }
 
-  /** Make a point orthogonal to the last point of the draft (Alt keeps it free). */
-  const snapTo = (pt: Vec, last: Vec | undefined, free: boolean): Vec => {
-    if (!last || free || !uiRef.current.ortho) return { x: Math.round(pt.x), y: Math.round(pt.y) };
-    return Math.abs(pt.x - last.x) >= Math.abs(pt.y - last.y) ? { x: Math.round(pt.x), y: Math.round(last.y) } : { x: Math.round(last.x), y: Math.round(pt.y) };
-  };
-
   const startOf = (end: PlumbEnd, service: PlumbService): Vec | undefined => endPosition(plan, end, service) ?? undefined;
 
   /** The end of a pipe that is under the pointer: a free connection, a junction or a panel. Starting or ending on a pipe splits it. */
@@ -128,7 +122,7 @@ export function PlumbPlanEditor() {
     return null;
   };
 
-  const finishPipe = (to: { end: PlumbEnd; service: PlumbService }, at: Vec) => {
+  const finishPipe = (to: { end: PlumbEnd; service: PlumbService }, _at: Vec) => {
     const d = uiRef.current.pipeDraft;
     if (!d) return;
     if (to.service !== d.service && !('marker' in to.end)) {
@@ -139,11 +133,8 @@ export function PlumbPlanEditor() {
     let msg: string | null = null;
     let made = '';
     edit((p) => {
-      const startPos = endPosition(p, d.from, d.service);
-      const endPos = endPosition(p, to.end, d.service) ?? at;
-      let bends = d.bends;
-      if (startPos && uiRef.current.ortho) bends = orthogonal([startPos, ...d.bends, endPos]).slice(1, -1);
-      const res = addPipe(p, d.service, d.from, to.end, bends, spec);
+      // only linked: the router designs the route
+      const res = addPipe(p, d.service, d.from, to.end, [], spec, true);
       if (typeof res === 'string') msg = res;
       else made = res.id;
     });
@@ -234,8 +225,7 @@ export function PlumbPlanEditor() {
       const res = endAt(hit, at0, draft.service);
       if (typeof res === 'string') return notify(res, 'error');
       if (res) return finishPipe(res, at0);
-      const last = draft.bends[draft.bends.length - 1] ?? startOf(draft.from, draft.service);
-      u.setPipeDraft({ ...draft, bends: [...draft.bends, snapTo(at0, last, e.altKey)] });
+      notify('Click a connection, junction, panel or pipe to finish: the pipe is only linked, and the Route button designs its path.', 'info');
     } else if (u.tool === 'junction' || u.tool === 'valve' || u.tool === 'meter' || u.tool === 'check' || u.tool === 'cleanout') {
       if (hit?.kind !== 'p') return notify('Click on a pipe to put it there.', 'info');
       const p = pl?.pipes.find((x) => x.id === hit.id);
@@ -318,8 +308,8 @@ export function PlumbPlanEditor() {
   const draft = ui.pipeDraft;
   const draftStart = draft ? startOf(draft.from, draft.service) : undefined;
   const draftPts = draft && draftStart ? [draftStart, ...draft.bends] : [];
-  const ghost = cursor && draftPts.length ? snapTo(cursor, draftPts[draftPts.length - 1], false) : null;
-  const selPipe = sel.kind === 'pipe' ? pl?.pipes.find((p) => p.id === sel.id) : undefined;
+  const ghost = cursor && draftPts.length ? cursor : null;
+  const selPipe = sel.kind === 'pipe' ? pl?.pipes.find((p) => p.id === sel.id && p.routed !== false) : undefined;
 
   return (
     <div className={`floor-wrap ${ui.tool === 'pan' ? 'pan' : ui.tool === 'select' ? '' : 'cross'}`} ref={wrapRef}>
@@ -347,11 +337,11 @@ export function PlumbPlanEditor() {
             const pts = path.map((q) => `${q.x},${q.y}`).join(' ');
             const mid = path[Math.floor((path.length - 1) / 2)];
             const next = path[Math.floor((path.length - 1) / 2) + 1];
-            const w = Math.max(2.4, Math.min(8, p.dn / 9)) * Math.max(0.6, Math.min(2, k * 1.4));
+            const w = (p.routed === false ? 0.6 : 1) * Math.max(2.4, Math.min(8, p.dn / 9)) * Math.max(0.6, Math.min(2, k * 1.4));
             return (
               <g key={p.id} data-hit={`p:${p.id}`}>
                 <polyline points={pts} fill="none" stroke="transparent" strokeWidth={Math.max(w + 8 * k, 12 * k)} strokeLinejoin="round" pointerEvents="stroke" />
-                <polyline points={pts} fill="none" stroke={selected ? '#1d4ed8' : info.color} strokeWidth={w + (selected ? 2 * k : 0)} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={p.service === 'waste' ? `${10 * k} ${4 * k}` : undefined} opacity={0.92} pointerEvents="none" />
+                <polyline points={pts} fill="none" stroke={selected ? '#1d4ed8' : info.color} strokeWidth={w + (selected ? 2 * k : 0)} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={p.routed === false ? `${5 * k} ${5 * k}` : p.service === 'waste' ? `${10 * k} ${4 * k}` : undefined} opacity={0.92} pointerEvents="none" />
                 {(selected || vp.z > 1.3) && next && (
                   <text x={(mid.x + next.x) / 2} y={(mid.y + next.y) / 2 - 5 * k} fontSize={11 * k} textAnchor="middle" fill={info.color} stroke="#ffffff" strokeWidth={3 * k} paintOrder="stroke" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
                     {pipeMaterial(p.material).short} Ø{p.dn}
@@ -459,7 +449,7 @@ export function PlumbPlanEditor() {
         </g>
       </svg>
       <div className="floor-hint">
-        {ui.tool === 'pipe' ? (draft ? 'Click to add bends, click a connection, junction, panel or pipe to finish. Alt = any angle, Esc = cancel.' : 'Click a coloured connection of a fixture, a panel or a pipe to start.') : ui.tool === 'fixture' ? 'Click the plan to place a fixture.' : ui.tool === 'marker' ? 'Click the plan to place the plumbing panel.' : ui.tool === 'select' ? 'Drag fixtures, junctions and panels; select a pipe to move its bends. Start a pipe from a coloured dot.' : 'Click a pipe to put it there.'}
+        {ui.tool === 'pipe' ? (draft ? 'Click the connection, junction, panel or pipe it goes to. It is a dashed link until you press Route. Esc = cancel.' : 'Click a coloured connection of a fixture, a panel or a pipe to start.') : ui.tool === 'fixture' ? 'Click the plan to place a fixture.' : ui.tool === 'marker' ? 'Click the plan to place the plumbing panel.' : ui.tool === 'select' ? 'Drag fixtures, junctions and panels; select a pipe to move its bends. Start a pipe from a coloured dot.' : 'Click a pipe to put it there.'}
       </div>
     </div>
   );

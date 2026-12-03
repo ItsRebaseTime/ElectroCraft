@@ -8,7 +8,7 @@ import { buildPanelScene } from './panelScene';
 import { DEFAULT_RENDER_OPTIONS } from '../model/types';
 import { circuitRoutes3D, faceFrame, nearestFace, pointHeightMm } from '../model/route3d';
 import { layoutCables3D } from '../model/cableLayout3d';
-import { fixtureKind, pipeMaterial } from '../model/plumbing';
+import { fixtureKind } from '../model/plumbing';
 import { endHeight, pipeColor, pipeRoute3D } from '../model/plumbRoute3d';
 import type { FloorCircuit, FloorPlan, FloorPoint, Project } from '../model/types';
 import { inPolygon, slabOpenings, stairRise, stairSteps } from '../model/stairs';
@@ -340,6 +340,7 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
 
 /** Fixtures as boxes, pipes as tubes (the width of their diameter), junctions as balls, plumbing panels as boxes. */
 function addPlumbing(g: THREE.Group, plan: FloorPlan, o: FloorSceneOptions) {
+  const RUN = -1;
   const pl = plan.plumbing;
   if (!pl) return;
   for (const f of pl.fixtures) {
@@ -384,19 +385,44 @@ function addPlumbing(g: THREE.Group, plan: FloorPlan, o: FloorSceneOptions) {
     const radius = Math.max(5, p.dn / 2) * (selected ? 1.3 : 1);
     const pg = new THREE.Group();
     pg.userData = { pipeId: p.id };
-    void pipeMaterial;
     for (let i = 1; i < pts.length; i++) {
       const a = new THREE.Vector3(pts[i - 1].x, pts[i - 1].y, pts[i - 1].z);
       const b = new THREE.Vector3(pts[i].x, pts[i].y, pts[i].z);
       const len = a.distanceTo(b);
       if (len < 0.5) continue;
+      const dir = b.clone().sub(a).normalize();
+      if (p.routed === false) {
+        // only linked: a dashed line until the router has run
+        const dm = new THREE.MeshBasicMaterial({ color: new THREE.Color(pipeColor(p.service)) });
+        for (let s0 = 0; s0 < len; s0 += 140) {
+          const l = Math.min(70, len - s0);
+          const seg = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, l, 6, 1), dm);
+          seg.position.copy(a.clone().addScaledVector(dir, s0 + l / 2));
+          seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+          pg.add(seg);
+        }
+        continue;
+      }
       const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 10, 1), m);
       cyl.position.copy(a.clone().add(b).multiplyScalar(0.5));
-      cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+      cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
       pg.add(cyl);
       const ball = new THREE.Mesh(new THREE.SphereGeometry(radius, 10, 8), m);
       ball.position.copy(b);
       pg.add(ball);
+    }
+    // the bends of the selected pipe can be dragged
+    if (selected && p.routed !== false) {
+      (p.bends ?? []).forEach((v, index) => {
+        const w = toWorld(plan, v);
+        let y = RUN;
+        for (const q of pts) if (Math.hypot(q.x - w.x, q.z - w.z) < 3) y = Math.max(y === RUN ? 0 : y, q.y);
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(Math.max(30, radius * 1.6), 14, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }));
+        ball.renderOrder = 10;
+        ball.position.set(w.x, y, w.z);
+        ball.userData = { handle: { pipe: p.id, plan: plan.id, index } };
+        g.add(ball);
+      });
     }
     g.add(pg);
   }
