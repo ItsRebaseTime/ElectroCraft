@@ -9,23 +9,26 @@ import type { Project } from './types';
 
 const DIR = 'src/assets/examples/';
 
+// Positions follow the furniture of the plan pictures: the bath and the counter with its sink are drawn on the north walls, the basin and
+// the WC in the bathroom, the boiler next to the door of the utility room (the water panel stands beside it).
 const apartment = (p: Project) =>
   addExamplePlumbing(p, {
     panel: { name: 'Water panel', code: 'WP1', room: 'Utility room', litres: 80 },
     plans: [
       {
         planId: p.floorPlans[0].id,
-        marker: { x: 1290, y: 470 },
-        trunks: { cold: 470, hot: 425, waste: 500 },
+        marker: { x: 1030, y: 585 },
+        trunks: { cold: 470, hot: 430, waste: 500 },
         fixtures: [
-          ['shower', 750, 355, 'SH1'], ['basin', 850, 365, 'WB1'], ['wc', 925, 350, 'WC1'],
-          ['kitchen-sink', 1050, 370, 'KS1'], ['dishwasher', 1150, 370, 'DW1'],
-          ['washer', 900, 570, 'WM1'], ['utility-sink', 1000, 570, 'US1'],
+          ['bath', 850, 110, 'BT1'], ['basin', 763, 322, 'WB1'], ['wc', 926, 322, 'WC1'],
+          ['kitchen-sink', 1110, 97, 'KS1'], ['dishwasher', 1050, 97, 'DW1'],
+          ['washer', 1200, 575, 'WM1'], ['utility-sink', 1290, 575, 'US1'],
         ],
       },
     ],
   });
 
+// The house has its wet wall at the wall between the kitchen and the bathroom, with the water panel in the bathroom beside it.
 const house = (p: Project) => {
   const ground = p.floorPlans.find((f) => f.name === 'Ground floor')!;
   const first = p.floorPlans.find((f) => f.name === 'First floor')!;
@@ -34,19 +37,19 @@ const house = (p: Project) => {
     plans: [
       {
         planId: ground.id,
-        marker: { x: 960, y: 790 },
-        trunks: { cold: 745, hot: 725, waste: 830 },
+        marker: { x: 950, y: 640 },
+        trunks: { cold: 560, hot: 540, waste: 505 },
         fixtures: [
-          ['shower', 745, 485, 'SH1'], ['basin', 840, 480, 'WB1'], ['wc', 925, 485, 'WC1'],
-          ['kitchen-sink', 690, 90, 'KS1'], ['dishwasher', 780, 90, 'DW1'],
-          ['washer', 780, 790, 'WM1'], ['tap', 600, 828, 'OT1'],
+          ['shower', 735, 475, 'SH1'], ['basin', 820, 475, 'WB1'], ['wc', 895, 475, 'WC1'],
+          ['kitchen-sink', 620, 395, 'KS1'], ['dishwasher', 680, 395, 'DW1'],
+          ['washer', 780, 740, 'WM1'], ['tap', 900, 825, 'OT1'],
         ],
       },
       {
         planId: first.id,
-        marker: { x: 960, y: 790 },
-        trunks: { cold: 745, hot: 725, waste: 830 },
-        fixtures: [['shower', 745, 485, 'SH2'], ['basin', 840, 480, 'WB2'], ['wc', 925, 485, 'WC2']],
+        marker: { x: 950, y: 640 },
+        trunks: { cold: 560, hot: 540, waste: 505 },
+        fixtures: [['shower', 735, 475, 'SH2'], ['basin', 820, 475, 'WB2'], ['wc', 895, 475, 'WC2']],
       },
     ],
   });

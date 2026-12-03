@@ -42,23 +42,45 @@ export function buildPlanPlumbing(project: Project, panelId: string, spec: PlanP
     const port = { x: marker.x + markerOffset(service, R * 1.2).x, y: marker.y + markerOffset(service, R * 1.2).y };
     const conn = (f: (typeof users)[number]) => ({ x: f.x + connectionOffset(service, R).x, y: f.y + connectionOffset(service, R).y });
     const ty = spec.trunks[service];
-    const far = users.reduce((a, b) => (Math.abs(conn(b).x - port.x) > Math.abs(conn(a).x - port.x) ? b : a));
-    const fc = conn(far);
-    const bends = [{ x: port.x, y: ty }, { x: fc.x, y: ty }];
-    const trunk = addPipe(plan, service, { marker: marker.id }, { fixture: far.id, service }, bends, SPEC[service].trunk);
-    if (typeof trunk === 'string') throw new Error(trunk);
-    const pieces = new Set([trunk.id]);
-    for (const f of users) {
-      if (f === far) continue;
-      const c = conn(f);
-      const host = pipeAt(plan, pieces, { x: c.x, y: ty });
-      if (!host) throw new Error(`no trunk at ${c.x},${ty}`);
-      const node = splitPipe(plan, host.id, { x: c.x, y: ty }, 'junction')!;
-      // the split made a new piece
-      for (const p of plumbingOf(plan).pipes) if (('node' in p.a && p.a.node === node.id) || ('node' in p.b && p.b.node === node.id)) pieces.add(p.id);
-      const dn = service === 'waste' ? (f.kind === 'wc' ? 110 : f.kind === 'bath' || f.kind === 'shower' || f.kind === 'kitchen-sink' || f.kind === 'washer' || f.kind === 'utility-sink' ? 50 : 40) : SPEC[service].branch.dn;
-      const branch = addPipe(plan, service, { fixture: f.id, service }, { node: node.id }, [], { material: SPEC[service].branch.material, dn });
-      if (typeof branch === 'string') throw new Error(branch);
+    // fixtures on both sides of the panel: one trunk runs to the far end of each side, from a junction at the corner of the first
+    const east = users.filter((f) => conn(f).x >= port.x);
+    const west = users.filter((f) => conn(f).x < port.x);
+    const sides = [east, west].filter((g) => g.length).sort((x, y) => y.length - x.length);
+    const pieces = new Set<string>();
+    let corner: Vec | null = null;
+    let first = true;
+    for (const group of sides) {
+      const far = group.reduce((a, b) => (Math.abs(conn(b).x - port.x) > Math.abs(conn(a).x - port.x) ? b : a));
+      const fc = conn(far);
+      let trunk: PlumbPipe | string;
+      if (first) {
+        // a drain trunk above the panel leaves the panel's bottom connection sideways, not through the board itself
+        const bends = service === 'waste' && ty < port.y + 14
+          ? [{ x: port.x, y: port.y + 14 }, { x: port.x - 40, y: port.y + 14 }, { x: port.x - 40, y: ty }, { x: fc.x, y: ty }]
+          : [{ x: port.x, y: ty }, { x: fc.x, y: ty }];
+        corner = bends[bends.length - 2];
+        trunk = addPipe(plan, service, { marker: marker.id }, { fixture: far.id, service }, bends, SPEC[service].trunk);
+        first = false;
+      } else {
+        const host = pipeAt(plan, pieces, corner!);
+        if (!host) throw new Error(`no trunk at the corner ${corner!.x},${corner!.y}`);
+        const node = splitPipe(plan, host.id, corner!, 'junction')!;
+        for (const q of plumbingOf(plan).pipes) if (('node' in q.a && q.a.node === node.id) || ('node' in q.b && q.b.node === node.id)) pieces.add(q.id);
+        trunk = addPipe(plan, service, { node: node.id }, { fixture: far.id, service }, [{ x: fc.x, y: ty }], SPEC[service].trunk);
+      }
+      if (typeof trunk === 'string') throw new Error(trunk);
+      pieces.add(trunk.id);
+      for (const f of group) {
+        if (f === far) continue;
+        const c = conn(f);
+        const host = pipeAt(plan, pieces, { x: c.x, y: ty });
+        if (!host) throw new Error(`no trunk at ${c.x},${ty}`);
+        const node = splitPipe(plan, host.id, { x: c.x, y: ty }, 'junction')!;
+        for (const q of plumbingOf(plan).pipes) if (('node' in q.a && q.a.node === node.id) || ('node' in q.b && q.b.node === node.id)) pieces.add(q.id);
+        const dn = service === 'waste' ? (f.kind === 'wc' ? 110 : ['bath', 'shower', 'kitchen-sink', 'washer', 'utility-sink'].includes(f.kind) ? 50 : 40) : SPEC[service].branch.dn;
+        const branch = addPipe(plan, service, { fixture: f.id, service }, { node: node.id }, [], { material: SPEC[service].branch.material, dn });
+        if (typeof branch === 'string') throw new Error(branch);
+      }
     }
   }
 }
