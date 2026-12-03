@@ -341,7 +341,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
                     </span>
                     <span className="entry-text">
                       <span className="entry-name">{p.name}</span>
-                      <span className="entry-sub">{placed ? 'On this plan (click to move)' : 'Click, then click the plan'}</span>
+                      <span className="entry-sub">{placed ? 'On this plan (click to move)' : project.floorPlans.some((pl) => pl.panels.some((m) => m.panelId === p.id)) ? 'On another floor: click the plan to add a riser to it' : 'Click, then click the plan'}</span>
                     </span>
                     <Icon name={placed ? 'check' : 'plus'} size={16} />
                   </button>

@@ -342,7 +342,7 @@
           "description": "Bedroom sockets",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 3 outlets, about 10.9 m, First floor",
+          "note": "3x1.5 mm², 3 outlets, about 20.2 m, First floor",
           "link": {
             "circuit": "ciz25htd"
           }
@@ -364,7 +364,7 @@
           "description": "Landing and bedroom 2 sockets",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 3 outlets, about 16.8 m, First floor",
+          "note": "3x1.5 mm², 3 outlets, about 21.4 m, First floor",
           "link": {
             "circuit": "c45og7cm"
           }
@@ -832,7 +832,7 @@
           "description": "Lighting Room 1",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 3.7 m, First floor",
+          "note": "3x1.5 mm², 1 outlet, about 8.5 m, First floor",
           "link": {
             "circuit": "c0wx8tyr"
           }
@@ -854,7 +854,7 @@
           "description": "Switch Room 1",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 4.2 m, First floor",
+          "note": "3x1.5 mm², 1 outlet, about 8.8 m, First floor",
           "link": {
             "circuit": "cpu6lqp7"
           }
@@ -876,7 +876,7 @@
           "description": "Lighting Room 2",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 7.0 m, First floor",
+          "note": "3x1.5 mm², 1 outlet, about 11.8 m, First floor",
           "link": {
             "circuit": "cxqtz2at"
           }
@@ -898,7 +898,7 @@
           "description": "Switch Room 2",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 2.8 m, First floor",
+          "note": "3x1.5 mm², 1 outlet, about 7.4 m, First floor",
           "link": {
             "circuit": "cc5bsz6f"
           }
@@ -920,7 +920,7 @@
           "description": "Lighting Room 3",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 2.9 m, First floor",
+          "note": "3x1.5 mm², 1 outlet, about 7.7 m, First floor",
           "link": {
             "circuit": "cln8d8xw"
           }
@@ -942,7 +942,7 @@
           "description": "Switch Room 3",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 1.5 m, First floor",
+          "note": "3x1.5 mm², 1 outlet, about 6.1 m, First floor",
           "link": {
             "circuit": "c3adj79g"
           }
@@ -964,7 +964,7 @@
           "description": "Lighting Room 4",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 9.0 m, First floor",
+          "note": "3x1.5 mm², 1 outlet, about 13.8 m, First floor",
           "link": {
             "circuit": "cl5am4q9"
           }
@@ -986,7 +986,7 @@
           "description": "Switch Room 4",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 6.6 m, First floor",
+          "note": "3x1.5 mm², 1 outlet, about 11.2 m, First floor",
           "link": {
             "circuit": "czb1a0mb"
           }

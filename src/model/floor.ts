@@ -317,6 +317,22 @@ export function removeFloorMarker(plan: FloorPlan, markerId: string) {
   for (const c of plan.circuits) if (c.panel === markerId) c.panel = undefined;
 }
 
+/**
+ * A panel that stands on several plans is one panel (one cabinet in the building): its marker on the plan with the lowest floor is
+ * the panel itself, the markers on the other plans are risers, where the cables of that floor go to and from where they run on to
+ * the panel. Returns the marker (and its plan) that is the panel itself, or null when this marker is it.
+ */
+export function mainMarkerOf(plans: FloorPlan[], plan: FloorPlan, marker: FloorPanelMarker): { plan: FloorPlan; marker: FloorPanelMarker } | null {
+  let best: { plan: FloorPlan; marker: FloorPanelMarker } = { plan, marker };
+  for (const q of plans) {
+    for (const m of q.panels) {
+      if (m.panelId !== marker.panelId || m === marker) continue;
+      if ((q.elevationMm ?? 0) < (best.plan.elevationMm ?? 0)) best = { plan: q, marker: m };
+    }
+  }
+  return best.marker === marker ? null : best;
+}
+
 /** Put a panel on the plan (moves its marker when it is already there). */
 export function placeFloorPanel(plan: FloorPlan, panelId: string, x: number, y: number): FloorPanelMarker {
   const have = plan.panels.find((m) => m.panelId === panelId);

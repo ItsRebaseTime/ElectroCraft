@@ -4,6 +4,7 @@ import { removeDimension } from '../../model/dimensions';
 import {
   FLOOR_KINDS, MAX_POINT_COUNT, circuitEntry, circuitPhases, pointPhases, attachHub, attachPanel, circuitHub, circuitCables, circuitFeed, circuitLayer, pointLayer, circuitMetres, circuitOf, circuitPoints, circuitTopology, circuitWatts, floorKind, mediumInfo, movePointInCircuit, planSummary, pointCount, pointWatts, removeFloorCircuit, removeFloorMarker,
   removeFloorPoint, removePointFromCircuit, setCircuitFeed, FLOOR_MEDIA, removeFloorShape, shapeInfo, shapeLayer, normalizeFloorShape,
+  mainMarkerOf,
 } from '../../model/floor';
 import { placeFloorItems } from '../../model/floorSync';
 import type { FloorCircuit, FloorPlan, Project } from '../../model/types';
@@ -13,7 +14,7 @@ import { Icon } from '../Icon';
 import { activePlan, NONE, objVisibility, selectedIds, useFloorUI } from './floorState';
 import { copySelectedOutlets, pasteOutlets } from './floorClipboard';
 import { HiddenObjects, VisSeg } from './FloorVisibility';
-import { circuitMetres3D, pointHeightMm } from '../../model/route3d';
+import { circuitMetres3D, pointHeightMm, riserMetres } from '../../model/route3d';
 import { OpeningProps, WallPlanSettings, WallProps } from './WallProps';
 import { StairProps } from './StairProps';
 import { optimizeCables } from './optimizeAction';
@@ -341,6 +342,7 @@ function CircuitProps({ plan, circuitId }: { plan: FloorPlan; circuitId: string 
   if (!c) return null;
   const info = mediumInfo(c.medium);
   const set = (patch: Partial<FloorCircuit>) => edit(plan.id, (pl) => void Object.assign(pl.circuits.find((x) => x.id === c.id)!, patch));
+  const riser = riserMetres(plan, project, c);
   const metres = circuitMetres(plan, c);
   const points = circuitPoints(plan, c);
   const marker = plan.panels.find((m) => m.id === c.panel);
@@ -365,6 +367,11 @@ function CircuitProps({ plan, circuitId }: { plan: FloorPlan; circuitId: string 
       {(plan.walls?.length ?? 0) > 0 && (
         <p className="meta" title="Along the walls, up to the height of each outlet and around doors and windows (see the 3D view)">
           In 3D: {circuitMetres3D(plan, project, c).toFixed(1)} m of cable
+        </p>
+      )}
+      {riser > 0 && (
+        <p className="meta" title="The panel is on another floor: the cable runs on from this plan's marker of the panel, up or down to it">
+          Plus {riser.toFixed(1)} m from this floor to the panel on another floor
         </p>
       )}
       <button className="small" title="Re-route this cable for the least cable, keeping its outlets in order" onClick={() => optimizeCables(plan.id, [c.id])}>
@@ -554,6 +561,7 @@ function MarkerProps({ plan, markerId }: { plan: FloorPlan; markerId: string }) 
   const m = plan.panels.find((x) => x.id === markerId);
   if (!m) return null;
   const circuits = plan.circuits.filter((c) => c.panel === m.id);
+  const main = mainMarkerOf(project.floorPlans, plan, m);
   return (
     <div className="props">
       <h3>
@@ -580,6 +588,11 @@ function MarkerProps({ plan, markerId }: { plan: FloorPlan; markerId: string }) 
       <Field label="Turn" hint="degrees: 0 = the front faces the bottom of the plan, 90 = to the left (3D)">
         <NumberField value={m.rot ?? 0} min={0} max={359} step={90} onCommit={(v) => edit(plan.id, (pl) => void (v ? (pl.panels.find((x) => x.id === m.id)!.rot = v) : delete pl.panels.find((x) => x.id === m.id)!.rot))} />
       </Field>
+      {main && (
+        <p className="meta">
+          This is a riser: the panel itself is on {main.plan.name}. The cables of this floor end here and run on, down or up, to it.
+        </p>
+      )}
       <p className="meta">
         {circuits.length} circuit{circuits.length === 1 ? '' : 's'} end here; each appears in the panel planner as an item to wire to the panel's modules.
       </p>

@@ -4,6 +4,7 @@ import { getAsset, getDef } from './defs';
 import { circuitEntry, circuitPhases, circuitPoints, circuitTopology, circuitWatts, circuitMetres, mediumInfo, pointCount, pointPhases, pointWatts } from './floor';
 import { enclosureRect } from './geometry';
 import { createItem } from './project';
+import { riserMetres } from './route3d';
 import { placeLinked } from './wiring';
 import type { FloorCircuit, FloorPlan, Item, Panel, Project } from './types';
 
@@ -169,7 +170,8 @@ export function syncFloorLinks(project: Project): boolean {
       const pointObj = w.point ? w.plan.points.find((p) => p.id === w.point) : undefined;
       const label = pointObj ? `${pointObj.label}${w.port !== undefined && pointCount(pointObj) > 1 ? `.${w.port + 1}` : ''}` : undefined;
       const name = w.point ? `${w.circuit.name}: ${label ?? ''}` : w.circuit.name;
-      const metres = circuitMetres(w.plan, w.circuit);
+      const direct = circuitMetres(w.plan, w.circuit);
+      const metres = direct === null ? null : direct + riserMetres(w.plan, project, w.circuit);
       const note = w.point ? `${w.circuit.cable}${w.port !== undefined && pointObj && pointCount(pointObj) > 1 ? `, port ${w.port + 1} of ${pointCount(pointObj)}` : ''}, ${w.plan.name}` : `${w.circuit.cable}, ${circuitPoints(w.plan, w.circuit).length} outlet${circuitPoints(w.plan, w.circuit).length === 1 ? '' : 's'}${metres !== null ? `, about ${metres.toFixed(1)} m` : ''}, ${w.plan.name}`;
       let item = have.get(key);
       const params: Item['params'] =

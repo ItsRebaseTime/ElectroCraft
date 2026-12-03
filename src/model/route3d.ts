@@ -2,7 +2,7 @@
 // from an outlet along the wall to its run (at the height of its layer, or the height of its outlets), snaps onto the wall
 // face where it passes one, and goes around doors and windows (over the lintel, under the sill, or beside them) with the fewest
 // bends it can. Where it goes from one wall to another it crosses straight (through the wall) and the crossings are counted.
-import { circuitLayer, circuitPaths, markerPort, circuitPoints, circuitTopology, floorKind, mediumInfo, pointCount } from './floor';
+import { circuitEntry, circuitLayer, circuitPaths, mainMarkerOf, markerPort, circuitPoints, circuitTopology, floorKind, mediumInfo, pointCount } from './floor';
 import { layerElevation, toWorld } from './floor3d';
 import { enclosureRect } from './geometry';
 import type { FloorCircuit, FloorPlan, FloorWall, Project, Vec } from './types';
@@ -556,18 +556,64 @@ export function trunkHeight(plan: FloorPlan, c: FloorCircuit): number {
   return Math.max(100, Math.min(ceilingHeight(plan) - 100, med));
 }
 
-/** Every cable of a circuit in 3D. */
-export function circuitRoutes3D(plan: FloorPlan, project: RouteProject, c: FloorCircuit): CableRoute3D[] {
+/**
+ * Where the cable of a circuit goes on from the panel marker it ends at, when that is only a riser (the panel itself is on
+ * another floor): down or up to the connection point of the panel, in the frame of this plan. Null when the marker is the panel.
+ */
+export function riserTarget(plan: FloorPlan, project: RouteProject, c: FloorCircuit): Vec3 | null {
+  const marker = plan.panels.find((m) => m.id === c.panel);
+  const main = marker && project.floorPlans ? mainMarkerOf(project.floorPlans, plan, marker) : null;
+  if (!marker || !main) return null;
+  const entry = circuitEntry(plan, c);
+  const port = toWorld(main.plan, markerPort(main.plan, main.marker, entry));
+  const y = (main.plan.elevationMm ?? 0) - (plan.elevationMm ?? 0) + (entry === 'top' ? markerTopMm(main.plan, project, main.marker.id) : markerBottomMm(main.plan, main.marker.id));
+  return { x: port.x + (main.plan.offsetMm?.x ?? 0) - (plan.offsetMm?.x ?? 0), y, z: port.z + (main.plan.offsetMm?.z ?? 0) - (plan.offsetMm?.z ?? 0) };
+}
+
+/** The cable of a circuit that runs on from a riser to the panel on another floor, in metres, for all its cables (0 when its marker is the panel itself). */
+export function riserMetres(plan: FloorPlan, project: RouteProject, c: FloorCircuit): number {
+  const target = riserTarget(plan, project, c);
+  if (!target) return 0;
+  const marker = plan.panels.find((m) => m.id === c.panel)!;
+  const own = toWorld(plan, markerPort(plan, marker, circuitEntry(plan, c)));
+  const own3 = { x: own.x, y: (circuitEntry(plan, c) === 'top' ? markerTopMm(plan, project, marker.id) : markerBottomMm(plan, marker.id)), z: own.z };
+  return ((Math.abs(target.y - own3.y) + Math.hypot(target.x - own3.x, target.z - own3.z)) * circuitPaths(plan, c).length) / 1000;
+}
+
+/** Every cable of a circuit in 3D, on this plan; with `riser` the ones to a riser to the panel on another floor: straight down or up, then across. */
+export function circuitRoutes3D(plan: FloorPlan, project: RouteProject, c: FloorCircuit, riser = false): CableRoute3D[] {
   const trunkY = trunkHeight(plan, c);
   const outlets = [...circuitPoints(plan, c).map((p) => p.id), ...(c.hub ? [c.hub] : [])];
   const markers = c.panel ? [c.panel] : [];
-  return circuitPaths(plan, c).map((path) => routeCable3D(plan, project, path, { trunkY, outlets, markers }));
+  const target = riser ? riserTarget(plan, project, c) : null;
+  return circuitPaths(plan, c).map((path) => {
+    const route = routeCable3D(plan, project, path, { trunkY, outlets, markers });
+    if (!target || !route.pts.length) return route;
+    // the panel end of the path: the end nearest to the riser's connection point (a chain fed in the middle starts there)
+    const port = toWorld(plan, markerPort(plan, plan.panels.find((m) => m.id === c.panel)!, circuitEntry(plan, c)));
+    const first = route.pts[0];
+    const last = route.pts[route.pts.length - 1];
+    const atStart = Math.hypot(first.x - port.x, first.z - port.z) < Math.hypot(last.x - port.x, last.z - port.z);
+    const pts = atStart ? [...route.pts].reverse() : [...route.pts];
+    const end = pts[pts.length - 1];
+    const extra = [{ x: end.x, y: target.y, z: end.z }, target];
+    let length = route.length;
+    for (const q of extra) {
+      const l = pts[pts.length - 1];
+      if (dist3(l, q) > 0.5) {
+        length += dist3(l, q);
+        pts.push(q);
+      }
+    }
+    if (atStart) pts.reverse();
+    return { ...route, pts, length };
+  });
 }
 
 /** Total length of the cable of a circuit in metres, following the walls in 3D (a data outlet with several ports has a cable for each). */
 export function circuitMetres3D(plan: FloorPlan, project: RouteProject, c: FloorCircuit): number {
   const perPort = circuitTopology(c) === 'star' && !mediumInfo(c.medium).chainable;
   const pts = circuitPoints(plan, c);
-  return circuitRoutes3D(plan, project, c).reduce((a, r, i) => a + r.length * (perPort && pts[i] ? pointCount(pts[i]) : 1), 0) / 1000;
+  return circuitRoutes3D(plan, project, c, true).reduce((a, r, i) => a + r.length * (perPort && pts[i] ? pointCount(pts[i]) : 1), 0) / 1000;
 }
 

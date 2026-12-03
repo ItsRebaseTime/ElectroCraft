@@ -146,8 +146,11 @@ you drew stay where they are.
 **4. Place the panels.** Every panel of the project (electrical or media cabinet) can be placed on a plan, and **a plan can
 have as many panels as you like**: a main board, sub-boards, a media cabinet. Click a panel in the list on the left, then click
 the plan; the plus button next to *Panels* adds a new panel to the project and lets you place it right away. Its marker can be
-moved like an outlet, and a panel can be on several plans (one per floor it serves). Each circuit ends at one panel, chosen by
-clicking its marker or in the circuit's properties, and appears only in that panel.
+moved like an outlet. **One panel for the whole building:** place the same panel on every floor it serves. The marker on the lowest
+floor is the panel itself; the markers on the other floors are **risers** (dashed, labelled *riser*). The cables of an upper floor end
+at its riser and run on, straight down or up and then across, to the panel's connection point on the lower floor; that run is drawn in
+3D and counted in the cable length. Each circuit ends at one panel marker, chosen by clicking it or in the circuit's properties, and
+appears only in that panel.
 
 **Top and bottom connection points.** A panel marker has two connection points, a top one (white triangle) and a bottom one (yellow triangle), one on each side of the marker along its wall; in 3D they are the top and the bottom of the enclosure, where the cable rises or drops to. Each circuit enters at one of them (*Enters the panel at* in its properties): automatic means the nearest one: the *Optimize cables* button tries both points for every circuit and keeps the shorter cable (the top for lighting and ceiling circuits, the bottom for everything else, unless the other is clearly shorter). A choice you make by hand is kept. This spreads the cables over both sides, and in the panel view the devices of the circuits stand above or below the enclosure accordingly.
 
