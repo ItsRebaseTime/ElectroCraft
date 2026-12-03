@@ -33,7 +33,7 @@ export default function App() {
   const dirty = useStore((s) => s.dirty);
   const layoutKind = useResolvedLayout();
   const view = useFloorUI((s) => s.view);
-  const is3D = useView3D((s) => s.on) && view !== 'plumbing';
+  const is3D = useView3D((s) => s.on);
   const plumbMode = usePlumbUI((s) => s.mode);
 
   useEffect(() => {
@@ -84,7 +84,7 @@ export default function App() {
             </aside>
             <main>
               {is3D ? (
-                <Suspense fallback={<div className="view3d-fail">Loading 3D view…</div>}>{view === 'floor' ? <Floor3D /> : <Panel3D />}</Suspense>
+                <Suspense fallback={<div className="view3d-fail">Loading 3D view…</div>}>{view === 'panel' ? <Panel3D /> : <Floor3D />}</Suspense>
               ) : view === 'plumbing' ? (
                 plumbMode === 'plan' ? <PlumbPlanEditor /> : <PlumbPanelEditor />
               ) : view === 'floor' ? (

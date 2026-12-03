@@ -5,6 +5,7 @@ import { buildFloorScene } from '../../render3d/floorScene';
 import { ceilingHeight } from '../../model/walls';
 import { useStore } from '../../store/store';
 import { activePlan, circuitVisibility, layerVisibility, NONE, objVisibility, pointVisibility, useFloorUI } from '../floor/floorState';
+import { usePlumbUI } from '../plumbing/plumbState';
 import { circuitMetres3D } from '../../model/route3d';
 import { Viewport3D, type ViewPreset, type WalkMode } from './Viewport3D';
 import { EYE, startPosition, walk as walkStep } from '../../model/walk';
@@ -20,6 +21,7 @@ export default function Floor3D() {
   const [preset, setPreset] = useState<ViewPreset>('iso');
   const [walking, setWalking] = useState(false);
   const sel = ui.selection;
+  const plumbSel = usePlumbUI((st) => st.selection);
   const total = useMemo(() => (plan ? plan.circuits.reduce((a, c) => a + circuitMetres3D(plan, project, c), 0) : 0), [plan, project]);
   const ids = sel.ids?.length ? sel.ids : sel.id ? [sel.id] : [];
   const plans = v.building ? [...project.floorPlans] : plan ? [plan] : [];
@@ -38,6 +40,8 @@ export default function Floor3D() {
         cutAt: v.cutAt,
         outlets: v.outlets,
         cables: v.cables,
+        pipes: v.pipes,
+        selectedPipe: usePlumbUI.getState().selection.kind === 'pipe' ? usePlumbUI.getState().selection.id : null,
         panelDetail: v.panelDetail,
         pointVis: (p, q) => pointVisibility(ui, p, q),
         circuitVis: (p, q) => circuitVisibility(ui, p, q),
@@ -47,11 +51,15 @@ export default function Floor3D() {
         onChange: redraw,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [project, plan?.id, v.building, v.ceilings, v.floors, v.image, v.imageOpacity, v.roomLabels, v.spread, v.cutAt, v.outlets, v.cables, v.panelDetail, ui.layerVis, ui.objVis, sel.kind, sel.id, sel.ids],
+    [project, plan?.id, v.building, v.ceilings, v.floors, v.image, v.imageOpacity, v.roomLabels, v.spread, v.cutAt, v.outlets, v.cables, v.pipes, v.panelDetail, plumbSel.id, ui.layerVis, ui.objVis, sel.kind, sel.id, sel.ids],
   );
   const onPick = useCallback((data: Record<string, unknown> | null) => {
     const fl = useFloorUI.getState();
-    if (data?.openingId) fl.select({ kind: 'opening', id: String(data.openingId), ids: [String(data.openingId)] });
+    if (data?.pipeId) usePlumbUI.getState().select({ kind: 'pipe', id: String(data.pipeId) });
+    else if (data?.plumbNodeId) usePlumbUI.getState().select({ kind: 'node', id: String(data.plumbNodeId) });
+    else if (data?.fixtureId) usePlumbUI.getState().select({ kind: 'fixture', id: String(data.fixtureId) });
+    else if (data?.plumbMarkerId) usePlumbUI.getState().select({ kind: 'marker', id: String(data.plumbMarkerId) });
+    else if (data?.openingId) fl.select({ kind: 'opening', id: String(data.openingId), ids: [String(data.openingId)] });
     else if (data?.wallId) fl.select({ kind: 'wall', id: String(data.wallId), ids: [String(data.wallId)] });
     else if (data?.markerId) fl.select({ kind: 'marker', id: String(data.markerId) });
     else if (data?.pointId) fl.select({ kind: 'point', id: String(data.pointId), ids: [String(data.pointId)] });
@@ -99,6 +107,11 @@ export default function Floor3D() {
         <label className="check" title={cableTitle}>
           <input type="checkbox" checked={v.cables} onChange={(e) => set({ cables: e.target.checked })} /> Cables
         </label>
+        {(plan.plumbing?.pipes.length ?? 0) > 0 && (
+          <label className="check" title="Show the plumbing: fixtures, pipes and plumbing panels">
+            <input type="checkbox" checked={v.pipes} onChange={(e) => set({ pipes: e.target.checked })} /> Pipes
+          </label>
+        )}
         {plan.panels.length > 0 && (
           <label className="check" title="Show the devices inside the panels">
             <input type="checkbox" checked={v.panelDetail} onChange={(e) => set({ panelDetail: e.target.checked })} /> Panel detail

@@ -46,6 +46,12 @@ src/
     wallLayout.ts the walls of a room unfolded into elevations (what is on each wall)
     walk.ts       where a person may walk: walls stop them, doors and openings let them through
     carve.ts      devices carved from the outlines of their sides (voxels, greedy quads, per-face texture coordinates)
+    plumbing.ts   pipe materials (metric), fixtures, the pipe network of a plan: junctions, splitting, demand
+    plumbDevices.ts  devices of a plumbing panel: ports, passages, powered devices, connecting
+    plumbSim.ts   water in a plumbing panel: wet ports, flow per pipe and device, problems
+    plumbSync.ts  pipe ends of the plans in the panels, loads of powered devices in the electrical panels
+    plumbBom.ts   the parts list: pipe, bends, tees, reducers, adapters
+    plumbRoute3d.ts / plumbRiser.ts  pipes in 3D, one panel for a whole building
     project.ts    create / validate / migrate project files
     sample.ts     the built-in sample project
   render/       SVG drawing, shared by the editor and the exports
@@ -57,6 +63,7 @@ src/
   render3d/     three.js scenes (panel, floor plan) and device solids; loaded lazily, the flat editor never needs three.js
   store/        zustand store + pure editing operations (actions.ts)
   io/           file open/save (browser or Tauri), PDF builder, project open/save commands, the example projects, floor plan picture import
+  ui/plumbing/  the Plumbing workspace: plan editor, panel editor, palette, properties
   ui/           React components: editor canvas, toolbar, palette, properties, dialogs
     layout.ts       user-agent based choice between desktop and phone layout
     MobileApp.tsx   phone layout: bottom navigation, sheets, selection bar

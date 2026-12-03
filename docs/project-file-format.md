@@ -5,7 +5,7 @@ A project is one plain JSON document, so it diffs well in version control. Open 
 
 ```jsonc
 {
-  "format": "electrocraft",
+  "format": "homecraft",                       // "electrocraft" files (before plumbing) open too
   "version": 1,
   "name": "Sample house",
   "author": "",
@@ -19,7 +19,8 @@ A project is one plain JSON document, so it diffs well in version control. Open 
   },
   "panels": [ /* Panel */ ],
   "modules": [ /* CustomModule, see below */ ],
-  "connectors": [ /* ConnectorDef, see below */ ]   // optional: the user's own connector parts
+  "connectors": [ /* ConnectorDef, see below */ ],  // optional: the user's own connector parts
+  "plumbingPanels": [ /* PlumbPanel, see Plumbing */ ] // optional
 }
 ```
 
@@ -166,6 +167,26 @@ Heights and thicknesses are clamped when a file is read, and an opening whose wa
 A circuit that ends at a panel is mirrored in that panel by an item with a `link` (`{ "circuit": "c1" }`, plus `"point": "p1"` for
 the per-outlet cables of a star circuit, and `"port": 0` ... for each port of a data outlet with a count): a `load` for power, a `floor_port` for the other media. The app creates, updates and
 removes these items when the plan changes; the wires you draw to them are kept.
+
+### Plumbing
+
+A floor plan may have a `plumbing` object:
+
+```jsonc
+"plumbing": {
+  "fixtures": [ { "id": "x1", "kind": "shower", "x": 745, "y": 485, "label": "SH1", "flowLpm": 9 } ],
+  "nodes":    [ { "id": "n1", "kind": "junction", "service": "cold", "x": 840, "y": 745 } ],   // junction | valve | meter | check | cleanout
+  "pipes":    [ { "id": "pp1", "service": "cold", "material": "pex-al", "dn": 26,                // dn = outer diameter in mm
+                  "a": { "marker": "pm1" }, "b": { "fixture": "x1", "service": "cold" },        // ends: fixture + service, node, or marker
+                  "bends": [ { "x": 938, "y": 745 } ] } ],
+  "markers":  [ { "id": "pm1", "panelId": "wp1", "x": 960, "y": 790 } ]                        // a plumbing panel on this plan
+}
+```
+
+`plumbingPanels` holds the boards: `devices` (`kind`, `x`, `y`, optional `rot`, `params`, `on`, `label`; a `link: { "pipe": "pp1" }`
+marks the end of a plan pipe, kept by the app) and `pipes` (`service`, `material`, `dn`, `from` / `to` as `{ "device", "port" }`). A powered
+device is mirrored in an electrical panel by a `load` item whose `link.circuit` is `plumb:<device id>`. Unknown kinds, materials that do
+not carry the service, and pipes to missing ends are dropped on load. See [Plumbing](plumbing.md).
 
 ### Section bars and patch panels
 

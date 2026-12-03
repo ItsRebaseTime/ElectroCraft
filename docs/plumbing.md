@@ -1,0 +1,80 @@
+# Plumbing
+
+HomeCraft plans the water of a house the way it plans the electrics: fixtures and pipes on the floor plans, and a **plumbing
+panel** (a manifold board) where everything arrives. Pipes are metric (outer diameter in mm). Open the **Plumbing** workspace in the
+toolbar; the left list switches between **Plan pipes** and **Plumbing panel**.
+
+## On the plan
+
+* **Fixtures:** wash basin, kitchen sink, shower, bath, WC, bidet, urinal, washing machine, dishwasher, utility sink, outdoor tap and
+  floor drain. Each has its connections, drawn as small coloured dots: cold (blue, left), hot (red, right) and waste (brown, bottom).
+  Every fixture has a peak flow in L/min (editable).
+* **Pipes:** choose the service (cold, hot, waste), the material and the diameter, pick the **Pipe** tool, click a free connection,
+  click to add bends and finish on another connection, a junction, a plumbing panel or **on another pipe**. A pipe that is started or
+  ended on a pipe splits it with a **junction**, so a pipe can branch as many times as needed: that is how one trunk feeds a whole
+  bathroom. Pipes run at right angles (hold Alt for any angle). Select a pipe to drag its bends; drag a middle dot to add one.
+* **Junction, valve, meter, check valve, clean-out:** click a pipe with one of these tools to put it in the line. A valve opens
+  and closes with a double-click. Meters exist for cold water, hot water and for waste (a flow meter in a drain).
+* **Plumbing panels:** add one with the plus next to *Plumbing panels*, then click the plan. The supply and the waste can be in
+  different places of the house: use several panels. A panel can stand on several floors; the one on the lowest floor is the panel, the
+  markers on the others are **risers** (dashed): the pipes of that floor run on, down or up, to it, and the parts list counts that
+  run.
+
+Pipes must match their connection (a waste pipe cannot go to a cold connection), and a connection takes one pipe: branch with a
+junction instead.
+
+## Materials and joints
+
+| Supply (cold / hot) | Waste |
+| --- | --- |
+| PEX-a, PEX-Al-PEX multilayer, PE-RT, PP-R, copper (EN 1057), stainless steel 316L, PVC-C; cold only: PVC-U pressure, PE 100 | PVC-U waste (EN 1329), PP push-fit (HT), HDPE, cast iron SML, PVC-U sewer SN4 |
+
+Each material lists its outer diameters and its joints: press, compression, crimp, solder, socket fusion, electrofusion, solvent
+weld, push-fit, threaded (BSP), flanged, rubber-ring socket and no-hub clamp.
+
+## Parts list
+
+The properties panel lists everything the drawing needs, with a CSV download: pipe by material and diameter (lengths from the plan
+scale), **bends** of every angle found in the routes (15, 22.5, 30, 45, 60 and 90°), **tees** (a **wye 45°** on a drain), crosses,
+**reducers** where a branch is smaller, **transition adapters** where a branch is another material, connections to fixtures and to
+the panel, valves and meters, and the devices of the plumbing panels.
+
+## The plumbing panel
+
+Every pipe of the plans that ends at a panel appears in it as a **pipe from the plan** device; connect its port to the devices of
+the panel. Click a port, then another port, to join them with a pipe (its service follows the ports; its material and diameter are
+the ones chosen on the left). Double-click a valve to open or close it, **R** turns a device.
+
+| Group | Devices |
+| --- | --- |
+| Supply and drain | water supply (mains, well, rain tank, booster), waste outlet (sewer, septic tank, pump pit, soakaway) |
+| Valves | ball valve, check valve, backflow preventer, pressure reducing valve, **electric valve** (motorised or solenoid), thermostatic mixing valve, 3-way diverter |
+| Collectors | manifold (2 to 12 outlets), waste header |
+| Bends and fittings | bend (90, 60, 45, 30, 22.5, 15°), tee, wye, cross, reducer, adapter (pipe to pipe or to a BSP thread), union / coupling, end cap |
+| Filters and treatment | sediment, carbon and self-cleaning filters, Y-strainer, UV steriliser, water softener, **electromagnetic descaler**, dosing unit |
+| Meters and sensors | cold, hot and waste meters, electronic flow sensor, pressure gauge |
+| Heating and pumps | water heater, booster pump, circulation pump, expansion vessel, storage tank |
+| Waste | trap, clean-out, backwater valve, grease separator, sewage lift pump |
+
+**Show the water** lights the pipes that have water from a supply and animates them. The demand of each arriving pipe (what the
+fixtures beyond it use, reduced as it gets unlikely that all run at once) is traced through the open valves to a supply, or for
+waste to an outlet, and added to every pipe and device on the way: meters show what passes them. The panel warns about a pipe
+nobody supplies or drains (a closed valve, a switched-off heater), a port with no pipe, and a supply pipe that is too thin (over
+2 m/s). Pressure drop is not calculated.
+
+### Powered devices and the electrical panel
+
+Electric valves, pumps, the heater, the descaler, the softener, the UV unit and the waste meter need power. Each one is a **load
+in an electrical panel** (the one named in its properties, else the first), kept in step like the loads made from the floor plan:
+move or delete the plumbing device and the load follows; wire it in the electrical panel. A 24 V valve needs a power supply, which you
+add there. An electric valve is open while it has power (or, set to *normally open*, while it has not).
+
+## In 3D
+
+The 3D view shows fixtures as blocks, pipes as tubes the width of their diameter (cold at 35 cm, hot at 50 cm, waste near the floor)
+with drops to the connections, junctions as balls, and the plumbing panels. Risers run between the floors.
+
+## Files
+
+Plumbing is saved in the project: `floorPlans[].plumbing` (`fixtures`, `nodes`, `pipes`, `markers`) and `plumbingPanels`. See the
+[project file format](project-file-format.md).

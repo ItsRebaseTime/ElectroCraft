@@ -15,6 +15,8 @@ interface View3D {
   floors: boolean;
   outlets: boolean;
   cables: boolean;
+  /** Plumbing: show the fixtures and pipes. */
+  pipes: boolean;
   panelDetail: boolean;
   image: boolean;
   imageOpacity: number;
@@ -46,6 +48,7 @@ export const useView3D = create<View3D>((set) => ({
   floors: true,
   outlets: true,
   cables: true,
+  pipes: true,
   panelDetail: true,
   image: true,
   imageOpacity: 0.6,

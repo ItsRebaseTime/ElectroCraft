@@ -8,6 +8,8 @@ import { buildPanelScene } from './panelScene';
 import { DEFAULT_RENDER_OPTIONS } from '../model/types';
 import { circuitRoutes3D, faceFrame, nearestFace, pointHeightMm } from '../model/route3d';
 import { layoutCables3D } from '../model/cableLayout3d';
+import { fixtureKind, pipeMaterial } from '../model/plumbing';
+import { endHeight, pipeColor, pipeRoute3D } from '../model/plumbRoute3d';
 import type { FloorCircuit, FloorPlan, FloorPoint, Project } from '../model/types';
 import { inPolygon, slabOpenings, stairRise, stairSteps } from '../model/stairs';
 import { ceilingHeight, detectRooms, wallsOf } from '../model/walls';
@@ -29,6 +31,9 @@ export interface FloorSceneOptions {
   cutAt: number | null;
   outlets: boolean;
   cables: boolean;
+  /** Plumbing: fixtures, pipes and the plumbing panels. */
+  pipes?: boolean;
+  selectedPipe?: string | null;
   /** Draw the real panel (devices, rails) at each marker instead of a box. */
   panelDetail: boolean;
   pointVis: (plan: FloorPlan, p: FloorPoint) => Vis;
@@ -297,7 +302,72 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
       g.add(cg);
     });
   }
+  if (o.pipes) addPlumbing(g, plan, o);
   return g;
+}
+
+/** Fixtures as boxes, pipes as tubes (the width of their diameter), junctions as balls, plumbing panels as boxes. */
+function addPlumbing(g: THREE.Group, plan: FloorPlan, o: FloorSceneOptions) {
+  const pl = plan.plumbing;
+  if (!pl) return;
+  for (const f of pl.fixtures) {
+    const k = fixtureKind(f.kind);
+    const w = toWorld(plan, f);
+    const big = f.kind === 'bath' ? [1700, 450, 750] : f.kind === 'shower' ? [900, 40, 900] : f.kind === 'wc' ? [380, 400, 650] : f.kind === 'washer' || f.kind === 'dishwasher' ? [600, 850, 600] : f.kind === 'floor-drain' || f.kind === 'tap' ? [140, 60, 140] : [550, 200, 450];
+    const m = new THREE.Mesh(new THREE.BoxGeometry(big[0], big[1], big[2]), new THREE.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.4 }));
+    const standing = f.kind === 'wc' || f.kind === 'washer' || f.kind === 'dishwasher' || f.kind === 'bath' || f.kind === 'shower' || f.kind === 'floor-drain';
+    m.position.set(w.x, standing ? big[1] / 2 : Math.max(big[1] / 2, k.height + 150), w.z);
+    m.userData = { fixtureId: f.id };
+    g.add(m);
+    const tag = label(f.label, null, 700);
+    tag.position.set(w.x, m.position.y + big[1] / 2 + 160, w.z);
+    g.add(tag);
+  }
+  for (const m of pl.markers) {
+    const w = toWorld(plan, m);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(700, 900, 220), new THREE.MeshStandardMaterial({ color: 0x0f4c81, roughness: 0.5 }));
+    box.position.set(w.x, (m.heightMm ?? 1000) + 450, w.z);
+    box.userData = { plumbMarkerId: m.id };
+    g.add(box);
+    const name = o.project.plumbingPanels?.find((p) => p.id === m.panelId)?.name ?? 'Plumbing panel';
+    const tag = label(name, null, 1000);
+    tag.position.set(w.x, (m.heightMm ?? 1000) + 1100, w.z);
+    g.add(tag);
+  }
+  for (const n of pl.nodes) {
+    const w = toWorld(plan, n);
+    const col = new THREE.Color(pipeColor(n.service));
+    const pipe = pl.pipes.find((p) => ('node' in p.a && p.a.node === n.id) || ('node' in p.b && p.b.node === n.id));
+    const r = Math.max(10, (pipe?.dn ?? 20) * (n.kind === 'junction' ? 0.8 : 1.2));
+    const mesh = new THREE.Mesh(n.kind === 'junction' ? new THREE.SphereGeometry(r, 12, 8) : new THREE.BoxGeometry(r * 2.4, r * 2.4, r * 2.4), new THREE.MeshStandardMaterial({ color: n.kind === 'junction' ? col : 0xffffff, roughness: 0.5, emissive: col, emissiveIntensity: n.kind === 'junction' ? 0 : 0.35 }));
+    mesh.position.set(w.x, n.heightMm ?? endHeight(plan, { node: n.id }, n.service), w.z);
+    mesh.userData = { plumbNodeId: n.id };
+    g.add(mesh);
+  }
+  for (const p of pl.pipes) {
+    const pts = pipeRoute3D(plan, o.project, p);
+    if (!pts) continue;
+    const selected = o.selectedPipe === p.id;
+    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(pipeColor(p.service)), roughness: 0.45, emissive: selected ? SEL : 0x000000, emissiveIntensity: 0.6 });
+    const radius = Math.max(5, p.dn / 2) * (selected ? 1.3 : 1);
+    const pg = new THREE.Group();
+    pg.userData = { pipeId: p.id };
+    void pipeMaterial;
+    for (let i = 1; i < pts.length; i++) {
+      const a = new THREE.Vector3(pts[i - 1].x, pts[i - 1].y, pts[i - 1].z);
+      const b = new THREE.Vector3(pts[i].x, pts[i].y, pts[i].z);
+      const len = a.distanceTo(b);
+      if (len < 0.5) continue;
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 10, 1), m);
+      cyl.position.copy(a.clone().add(b).multiplyScalar(0.5));
+      cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+      pg.add(cyl);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(radius, 10, 8), m);
+      ball.position.copy(b);
+      pg.add(ball);
+    }
+    g.add(pg);
+  }
 }
 
 /** The symbol of an outlet in 3D, placed at its height on the face of the nearest wall. */

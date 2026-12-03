@@ -280,6 +280,10 @@ and each kind of cable and outlet (power, network ... ) separately.
   the walls are cut at 1.5 m so you can see in, and a room's page shows only that room).
 * On a phone the export dialog scrolls and its **Cancel** and **Export** buttons stay in view.
 
+## Plumbing
+
+Pipes, fixtures and plumbing panels have their own workspace (**Plumbing** in the toolbar). It is described in [Plumbing](plumbing.md).
+
 ## Placing equipment
 
 * **Ctrl+C** copies the selected devices (with their settings, without their wires) and **Ctrl+V** pastes them: a device goes to the

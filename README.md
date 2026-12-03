@@ -1,6 +1,6 @@
 # HomeCraft
 
-**Plan your electrical panel, wire it, see it work, and print the documentation.**
+**Plan your electrical panel and your plumbing, wire it, see it work, and print the documentation.**
 
 HomeCraft is a free planner for European electrical distribution boards. Drag circuit breakers, RCDs, terminal
 blocks and other DIN-rail equipment onto rails, connect them with colour-coded wires, switch on a live simulation to
@@ -79,6 +79,16 @@ cable per outlet for data), ready to be wired to the MCBs, terminal blocks and o
 ![A floor plan with outlets, circuits and two panels](docs/images/floor-plan.png)
 
 ![The panel planner with the circuits of the floor plan wired to the modules](docs/images/floor-panel-planner.png)
+
+### Plumbing
+
+Add **cold, hot and waste pipes** to the floor plans: place fixtures (basins, showers, WCs, washing machines ...), draw pipes from
+connection to connection and **split them with junctions** to branch, with metric pipes in PEX, PEX-Al-PEX, PP-R, copper, stainless
+steel, PVC, PE, cast iron and more, each with its joints. Put **valves and meters** (cold, hot and waste) in the line. Bring every pipe
+to a **plumbing panel**, a board with the supply and the waste, valves, manifolds, bends of any angle, adapters, filters, softeners,
+electromagnetic descalers, flow meters, pumps, a water heater and **electric valves that become loads in the electrical panel**.
+**Show the water** to see what flows where, and get a **parts list** with the fittings the drawing needs. The panel of a multi-storey
+house is one: the other floors have risers. See [Plumbing](docs/plumbing.md); the apartment and house examples have it.
 
 ### See it in 3D
 
@@ -237,6 +247,7 @@ The app opens the example **apartment** on a first start; the download button in
 | [Examples](src/assets/examples) | the example projects that ship with the app (the apartment is the default), and how to add one |
 | [Equipment assets](docs/equipment-assets.md) | add or restyle devices: device modules: outlines, faces and shapes |
 | [Module library](docs/module-library.md) | ship custom modules with the app as `.ecm` files |
+| [Plumbing](docs/plumbing.md) | pipes, materials, plumbing panels, parts list |
 | [Simulation model](docs/simulation.md) | what is computed and what is not |
 | [Project file format](docs/project-file-format.md) | the `.ec` format |
 | [Architecture](docs/architecture.md), [Development](docs/development.md) | for contributors |

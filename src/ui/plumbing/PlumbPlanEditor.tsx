@@ -352,7 +352,7 @@ export function PlumbPlanEditor() {
               <g key={p.id} data-hit={`p:${p.id}`}>
                 <polyline points={pts} fill="none" stroke="transparent" strokeWidth={Math.max(w + 8 * k, 12 * k)} strokeLinejoin="round" pointerEvents="stroke" />
                 <polyline points={pts} fill="none" stroke={selected ? '#1d4ed8' : info.color} strokeWidth={w + (selected ? 2 * k : 0)} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={p.service === 'waste' ? `${10 * k} ${4 * k}` : undefined} opacity={0.92} pointerEvents="none" />
-                {vp.z > 0.5 && next && (
+                {(selected || vp.z > 1.3) && next && (
                   <text x={(mid.x + next.x) / 2} y={(mid.y + next.y) / 2 - 5 * k} fontSize={11 * k} textAnchor="middle" fill={info.color} stroke="#ffffff" strokeWidth={3 * k} paintOrder="stroke" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
                     {pipeMaterial(p.material).short} Ø{p.dn}
                   </text>
