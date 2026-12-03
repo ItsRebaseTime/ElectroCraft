@@ -322,7 +322,7 @@ export function parseModules(text: string): ModuleFile {
     throw new Error('This file is not valid JSON.');
   }
   const o = raw as { format?: string; version?: number; modules?: unknown } | null;
-  if (!o || typeof o !== 'object' || (o.format !== MODULE_FORMAT && o.format !== 'electrocraft')) throw new Error('This is not an ElectroCraft module or project file.');
+  if (!o || typeof o !== 'object' || (o.format !== MODULE_FORMAT && o.format !== 'electrocraft' && o.format !== 'homecraft')) throw new Error('This is not a HomeCraft module or project file.');
   if (o.format === MODULE_FORMAT && typeof o.version === 'number' && o.version > MODULE_VERSION) throw new Error(`This file was saved by a newer version (format ${o.version}).`);
   if (o.format === MODULE_FORMAT && typeof o.version === 'number' && o.version < MODULE_VERSION) throw new Error(`This module file is from an older version (format ${o.version}) that is no longer supported.`);
   const list = Array.isArray(o.modules) ? o.modules : [];

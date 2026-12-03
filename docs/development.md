@@ -6,7 +6,7 @@ Requires Node.js 20.19 or newer (22 recommended).
 
 ```bash
 git clone https://github.com/ItsRebaseTime/ElectroCraft.git
-cd ElectroCraft
+cd HomeCraft
 npm install
 npm run dev            # http://localhost:5173
 ```

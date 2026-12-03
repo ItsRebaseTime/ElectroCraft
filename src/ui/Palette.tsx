@@ -110,7 +110,7 @@ export function Palette({ onAdded }: { onAdded?: () => void } = {}) {
                   draggable
                   title={d.description}
                   onDragStart={(e) => {
-                    e.dataTransfer.setData('application/x-electrocraft', d.id);
+                    e.dataTransfer.setData('application/x-homecraft', d.id);
                     e.dataTransfer.effectAllowed = 'copy';
                   }}
                   onClick={() => add(d.id)}
@@ -198,7 +198,7 @@ export function Palette({ onAdded }: { onAdded?: () => void } = {}) {
                   title={c.description}
                   draggable
                   onDragStart={(e) => {
-                    e.dataTransfer.setData('application/x-electrocraft-connector', c.id);
+                    e.dataTransfer.setData('application/x-homecraft-connector', c.id);
                     e.dataTransfer.effectAllowed = 'copy';
                     useConnectorUI.getState().drag(c.id);
                   }}

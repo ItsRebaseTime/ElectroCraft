@@ -1,6 +1,6 @@
 # Architecture
 
-ElectroCraft is a client-side TypeScript application. There is no server: the website is static files, and the desktop
+HomeCraft is a client-side TypeScript application. There is no server: the website is static files, and the desktop
 app is the same files in a Tauri window.
 
 | Concern | Choice |

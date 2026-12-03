@@ -12,13 +12,13 @@ type PickerWindow = Window & {
 };
 
 export interface FileKind {
-  name: string; // "ElectroCraft project"
+  name: string; // "HomeCraft project"
   extension: string; // "ec"
   mime: string;
 }
 
-export const EC_FILE: FileKind = { name: 'ElectroCraft project', extension: 'ec', mime: 'application/json' };
-export const ECM_FILE: FileKind = { name: 'ElectroCraft module', extension: 'ecm', mime: 'application/json' };
+export const EC_FILE: FileKind = { name: 'HomeCraft project', extension: 'ec', mime: 'application/json' };
+export const ECM_FILE: FileKind = { name: 'HomeCraft module', extension: 'ecm', mime: 'application/json' };
 export const PDF_FILE: FileKind = { name: 'PDF document', extension: 'pdf', mime: 'application/pdf' };
 export const PNG_FILE: FileKind = { name: 'PNG image', extension: 'png', mime: 'image/png' };
 export const SVG_FILE: FileKind = { name: 'SVG image', extension: 'svg', mime: 'image/svg+xml' };

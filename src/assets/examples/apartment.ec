@@ -2,7 +2,7 @@
   "format": "electrocraft",
   "version": 1,
   "name": "Apartment",
-  "author": "ElectroCraft examples",
+  "author": "HomeCraft examples",
   "revision": "A",
   "created": "2026-11-20T20:44:49.427Z",
   "modified": "2026-12-01T05:51:44.899Z",

@@ -157,7 +157,7 @@ describe('project files', () => {
   });
   it('rejects things that are not projects', () => {
     expect(() => parseProject('nope')).toThrow(/JSON/);
-    expect(() => parseProject('{"a":1}')).toThrow(/not an ElectroCraft/);
+    expect(() => parseProject('{"a":1}')).toThrow(/not a HomeCraft/);
   });
   it('skips unknown devices with a warning', () => {
     const project = sampleProject();

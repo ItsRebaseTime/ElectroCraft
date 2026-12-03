@@ -1,6 +1,6 @@
 # User guide
 
-This guide covers everything ElectroCraft can do. If you just want to try it, the
+This guide covers everything HomeCraft can do. If you just want to try it, the
 [README](../README.md) has a two-minute tour.
 
 ## The screen

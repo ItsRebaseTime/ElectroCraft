@@ -692,7 +692,7 @@ export function Editor() {
   };
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
-    const partId = e.dataTransfer.getData('application/x-electrocraft-connector');
+    const partId = e.dataTransfer.getData('application/x-homecraft-connector');
     if (partId) {
       const target = connectorTarget(layout, toDiagram(e.clientX, e.clientY));
       setDropTarget(null);
@@ -701,7 +701,7 @@ export function Editor() {
       else notify('Drop the connector on a breaker, RCD or isolator on a rail.', 'error');
       return;
     }
-    const defId = e.dataTransfer.getData('application/x-electrocraft');
+    const defId = e.dataTransfer.getData('application/x-homecraft');
     if (!defId) return;
     const pt = toDiagram(e.clientX, e.clientY);
     let result: string | null = null;

@@ -88,7 +88,7 @@ export function Toolbar() {
           <path d="M36 8 16 36h13l-4 20 23-30H34z" fill="#fde047" />
         </svg>
         <div className="brand-text">
-          <strong>ElectroCraft</strong>
+          <strong>HomeCraft</strong>
           <span title={fileName ?? 'Not saved yet'}>
             {project.name}
             {dirty ? ' *' : ''}

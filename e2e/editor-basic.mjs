@@ -1,6 +1,6 @@
 // Run `npm run build && npx vite preview --port 4173` first, then `node e2e/<this file>`.
 // Needs: npm i --no-save selenium-webdriver, and Firefox.
-// Browser-level checks of the ElectroCraft editor (Firefox headless via Selenium).
+// Browser-level checks of the HomeCraft editor (Firefox headless via Selenium).
 import { Builder, By, Key, until } from 'selenium-webdriver';
 import firefox from 'selenium-webdriver/firefox.js';
 import { tmpdir } from 'node:os';

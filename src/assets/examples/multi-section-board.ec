@@ -2,7 +2,7 @@
   "format": "electrocraft",
   "version": 1,
   "name": "Two-section board",
-  "author": "ElectroCraft examples",
+  "author": "HomeCraft examples",
   "revision": "A",
   "created": "2026-11-19T19:59:58.713Z",
   "modified": "2026-11-30T17:56:15.500Z",

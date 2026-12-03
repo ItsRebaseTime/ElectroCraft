@@ -421,7 +421,7 @@ export async function buildPdf(project: Project, opts: PdfOptions): Promise<Uint
       doc.setFontSize(7);
       doc.setTextColor(120);
       doc.text(`${i} / ${n}`, pw - M, ph - 4, { align: 'right' });
-      doc.text('Made with ElectroCraft', M, ph - 4);
+      doc.text('Made with HomeCraft', M, ph - 4);
     }
   }
   return new Uint8Array(doc.output('arraybuffer'));
@@ -586,7 +586,7 @@ export async function buildWallLayoutPdf(project: Project, opts: WallPdfOptions)
       doc.setFontSize(7);
       doc.setTextColor(120);
       doc.text(`${i} / ${n}`, pw - M, ph - 4, { align: 'right' });
-      doc.text('Made with ElectroCraft', M, ph - 4);
+      doc.text('Made with HomeCraft', M, ph - 4);
     }
   }
   return new Uint8Array(doc.output('arraybuffer'));

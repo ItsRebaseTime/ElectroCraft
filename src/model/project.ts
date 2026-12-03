@@ -65,7 +65,7 @@ export function createPanel(name = 'Panel', init: Partial<Panel> = {}): Panel {
 export function createProject(name = 'New project'): Project {
   const now = new Date().toISOString();
   return {
-    format: 'electrocraft',
+    format: 'homecraft',
     version: 1,
     name,
     author: '',
@@ -118,7 +118,7 @@ export function parseProject(text: string): ParseResult {
     throw new Error('This file is not valid JSON.');
   }
   const o = raw as Partial<Project> | null;
-  if (!o || typeof o !== 'object' || o.format !== 'electrocraft') throw new Error('This is not an ElectroCraft project file.');
+  if (!o || typeof o !== 'object' || (o.format !== 'homecraft' && o.format !== 'electrocraft')) throw new Error('This is not a HomeCraft project file.');
   if (typeof o.version === 'number' && o.version > 1) throw new Error(`This project was saved by a newer version (file format ${o.version}).`);
   if (!Array.isArray(o.panels)) throw new Error('The project file has no panels.');
 

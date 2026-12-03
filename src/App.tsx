@@ -31,7 +31,7 @@ export default function App() {
   const is3D = useView3D((s) => s.on);
 
   useEffect(() => {
-    document.title = `${name}${dirty ? ' *' : ''} - ElectroCraft`;
+    document.title = `${name}${dirty ? ' *' : ''} - HomeCraft`;
   }, [name, dirty]);
 
   useEffect(() => {

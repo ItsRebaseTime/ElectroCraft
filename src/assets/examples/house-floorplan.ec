@@ -2,7 +2,7 @@
   "format": "electrocraft",
   "version": 1,
   "name": "House with floor plan",
-  "author": "ElectroCraft examples",
+  "author": "HomeCraft examples",
   "revision": "A",
   "created": "2026-11-20T19:53:06.769Z",
   "modified": "2026-12-01T05:51:48.138Z",

@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    electrocraft_lib::run()
+    homecraft_lib::run()
 }

@@ -1,14 +1,14 @@
-# ElectroCraft
+# HomeCraft
 
 **Plan your electrical panel, wire it, see it work, and print the documentation.**
 
-ElectroCraft is a free planner for European electrical distribution boards. Drag circuit breakers, RCDs, terminal
+HomeCraft is a free planner for European electrical distribution boards. Drag circuit breakers, RCDs, terminal
 blocks and other DIN-rail equipment onto rails, connect them with colour-coded wires, switch on a live simulation to
 watch current flow, and export a clean PDF with markings and ratings. It runs in your browser or as a desktop app.
 
 **[Try it in your browser](https://itsrebasetime.github.io/ElectroCraft/)** (no install, everything stays on your computer)
 
-![ElectroCraft editor](docs/images/overview.png)
+![HomeCraft editor](docs/images/overview.png)
 
 ## What you can do
 
@@ -196,7 +196,7 @@ You need [Node.js](https://nodejs.org/) 20.19 or newer (22 recommended).
 
 ```bash
 git clone https://github.com/ItsRebaseTime/ElectroCraft.git
-cd ElectroCraft
+cd HomeCraft
 npm install
 npm run dev
 ```
@@ -243,11 +243,11 @@ The app opens the example **apartment** on a first start; the download button in
 
 ## License
 
-ElectroCraft is free software under the **GNU Affero General Public License v3.0 or later** (`AGPL-3.0-or-later`),
+HomeCraft is free software under the **GNU Affero General Public License v3.0 or later** (`AGPL-3.0-or-later`),
 see [LICENSE](LICENSE). If you run a modified version as a network service, the AGPL asks you to offer your users the
 source of your version. Your own projects and exported PDFs belong to you.
 
-Copyright (C) 2026 the ElectroCraft authors.
+Copyright (C) 2026 the HomeCraft authors.
 
 Third-party material: icons from [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache-2.0), the
 Liberation Sans font (SIL OFL 1.1, [licence](public/fonts/LICENSE-Liberation.txt)), and permissively licensed npm
