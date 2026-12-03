@@ -140,3 +140,22 @@ describe('crossings', () => {
     expect(crossingsWith(circuitPaths(plan, b), circuitPaths(plan, a))).toBeLessThanOrEqual(1);
   });
 });
+
+describe('linked cables', () => {
+  it('are straight dashed links until the router runs, then get a route', async () => {
+    const { createFloorPlan, startFloorCircuit, addFloorPoint, addPointToCircuit, circuitPaths } = await import('./floor');
+    const plan = createFloorPlan('t');
+    plan.pxPerM = 100;
+    const a = addFloorPoint(plan, 'socket', 100, 100);
+    const b = addFloorPoint(plan, 'socket', 400, 300);
+    const c = startFloorCircuit(plan, a.id, true);
+    if (typeof c === 'string') throw new Error(c);
+    expect(addPointToCircuit(plan, c.id, b.id)).toBeNull();
+    expect(c.routed).toBe(false);
+    expect(circuitPaths(plan, c)[0]).toEqual([{ x: 100, y: 100 }, { x: 400, y: 300 }]); // straight, diagonal
+    const r = optimizePlan(plan, { panels: [], floorPlans: [plan] });
+    expect(r.routed).toBe(1);
+    expect(c.routed).toBeUndefined();
+    expect(circuitPaths(plan, c)[0].length).toBeGreaterThan(2); // orthogonal now
+  });
+});

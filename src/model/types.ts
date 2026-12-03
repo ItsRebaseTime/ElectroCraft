@@ -581,6 +581,11 @@ export interface FloorCircuit {
   entry?: 'top' | 'bottom';
   /** The optimizer chose the entry (the nearest connection point for the cable); it picks again when it runs next. */
   entryAuto?: true;
+  /**
+   * false = only linked: the user connected the outlets and the panel (drawn as a straight dashed line) and the router has not run yet.
+   * Missing = routed (files from before links have routes). Running the router sets it back to missing.
+   */
+  routed?: false;
   /** Power circuits: connected load in watts; missing = the sum of the outlets. */
   watts?: number;
   /** Power circuits: the number of phases; missing = the most of its outlets. */

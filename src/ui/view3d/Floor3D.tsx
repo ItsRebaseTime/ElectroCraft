@@ -2,7 +2,8 @@ import { useCallback, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { planBounds } from '../../model/floor3d';
 import { buildFloorScene } from '../../render3d/floorScene';
-import { ceilingHeight } from '../../model/walls';
+import { ceilingHeight, mmToPx } from '../../model/walls';
+import { moveRouteBend } from '../../model/floor';
 import { useStore } from '../../store/store';
 import { activePlan, circuitVisibility, layerVisibility, NONE, objVisibility, pointVisibility, useFloorUI } from '../floor/floorState';
 import { usePlumbUI } from '../plumbing/plumbState';
@@ -53,6 +54,21 @@ export default function Floor3D() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [project, plan?.id, v.building, v.ceilings, v.floors, v.image, v.imageOpacity, v.roomLabels, v.spread, v.cutAt, v.outlets, v.cables, v.pipes, v.panelDetail, plumbSel.id, ui.layerVis, ui.objVis, sel.kind, sel.id, sel.ids],
   );
+  const onHandleDrag = useCallback((h: Record<string, unknown>, x: number, z: number, phase: 'start' | 'move' | 'end') => {
+    if (phase === 'start') return void useStore.getState().checkpoint();
+    if (phase === 'end') return;
+    const st = useStore.getState();
+    const pl = st.project.floorPlans.find((f) => f.id === h.plan);
+    if (!pl) return;
+    // scene millimetres to plan pixels (the plan sits at its offset in the building)
+    const px = (mm: number) => mmToPx(pl, mm);
+    const nx = Math.round(px(x - (pl.offsetMm?.x ?? 0)));
+    const ny = Math.round(px(z - (pl.offsetMm?.z ?? 0)));
+    st.mutate((d) => {
+      const p = d.floorPlans.find((f) => f.id === h.plan);
+      if (p) moveRouteBend(p, String(h.circuit), { list: h.list as 'nodes' | 'run' | 'bends', key: h.key as string | undefined, index: Number(h.index) }, nx, ny);
+    }, false);
+  }, []);
   const onPick = useCallback((data: Record<string, unknown> | null) => {
     const fl = useFloorUI.getState();
     if (data?.pipeId) usePlumbUI.getState().select({ kind: 'pipe', id: String(data.pipeId) });
@@ -89,7 +105,7 @@ export default function Floor3D() {
   const cableTitle = `Cables follow the walls and go around doors and windows: ${total.toFixed(1)} m in all`;
   return (
     <div className="view3d-wrap">
-      <Viewport3D build={build} preset={preset} onPick={onPick} walk={walkMode} clip={clip} measure={v.measure} onMeasured={(mm) => useView3D.getState().set({ measured: mm })} shotName={`${plan.name} 3D`} pickKeys={['wallId', 'openingId', 'markerId', 'pointId', 'circuitId']} />
+      <Viewport3D build={build} preset={preset} onPick={onPick} onHandleDrag={onHandleDrag} walk={walkMode} clip={clip} measure={v.measure} onMeasured={(mm) => useView3D.getState().set({ measured: mm })} shotName={`${plan.name} 3D`} pickKeys={['wallId', 'openingId', 'markerId', 'pointId', 'circuitId']} />
       {walking && <div className="floor-hint">Walk with W A S D or the arrow keys (Shift runs), look by dragging. Esc to leave.</div>}
       <View3DBar preset={preset} onPreset={setPreset}>
         <button className={`small ${walking ? 'on' : ''}`} aria-pressed={walking} title="Walk through the rooms at eye height" onClick={() => setWalking(!walking)}>

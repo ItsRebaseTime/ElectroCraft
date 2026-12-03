@@ -360,7 +360,7 @@ export const circuitPoints = (plan: FloorPlan, c: FloorCircuit): FloorPoint[] =>
 export const circuitOf = (plan: FloorPlan, pointId: string): FloorCircuit | undefined => plan.circuits.find((c) => c.nodes.some((n) => 'point' in n && n.point === pointId));
 
 /** Start a circuit at an outlet. The outlet must not belong to another circuit. */
-export function startFloorCircuit(plan: FloorPlan, pointId: string): FloorCircuit | string {
+export function startFloorCircuit(plan: FloorPlan, pointId: string, linked = false): FloorCircuit | string {
   const p = plan.points.find((x) => x.id === pointId);
   if (!p) return 'Outlet not found.';
   const used = circuitOf(plan, pointId);
@@ -368,7 +368,7 @@ export function startFloorCircuit(plan: FloorPlan, pointId: string): FloorCircui
   const medium = floorKind(p.kind).medium;
   const info = mediumInfo(medium);
   const n = plan.circuits.filter((c) => c.medium === medium).length + 1;
-  const c: FloorCircuit = { id: floorUid('c'), name: `${info.label} ${n}`, medium, topology: info.chainable ? info.topology : 'star', cable: info.cables[0], color: info.color, nodes: [{ point: pointId }], layer: pointLayer(plan, p) };
+  const c: FloorCircuit = { id: floorUid('c'), ...(linked ? { routed: false as const } : {}), name: `${info.label} ${n}`, medium, topology: info.chainable ? info.topology : 'star', cable: info.cables[0], color: info.color, nodes: [{ point: pointId }], layer: pointLayer(plan, p) };
   plan.circuits.push(c);
   return c;
 }
@@ -562,6 +562,8 @@ export function circuitEnd(plan: FloorPlan, c: FloorCircuit): Vec | undefined {
 
 /** The cables of a circuit as lists of anchors: one for a chain (two when the panel cable arrives in the middle), one per outlet for a star. */
 export function circuitRoutes(plan: FloorPlan, c: FloorCircuit): RouteAnchor[][] {
+  // only linked, not routed yet: straight from outlet to outlet to the panel, without any bend
+  if (c.routed === false) c = { ...c, nodes: c.nodes.filter((n) => 'point' in n), run: undefined, bends: undefined };
   // the cable ends at a panel, or for speakers at a speaker device
   const marker = circuitEnd(plan, c);
   if (circuitTopology(c) === 'star') {
@@ -592,6 +594,7 @@ export function circuitRoutes(plan: FloorPlan, c: FloorCircuit): RouteAnchor[][]
 
 /** The lines of a circuit as drawn: one polyline for a chain, one per outlet for a star (towards the panel). */
 export function circuitPaths(plan: FloorPlan, c: FloorCircuit): Vec[][] {
+  if (c.routed === false) return circuitRoutes(plan, c).map((path) => path.map((a) => ({ x: a.x, y: a.y })));
   return circuitRoutes(plan, c).map((path) => orthogonal(path.map((a) => ({ x: a.x, y: a.y }))));
 }
 
@@ -935,6 +938,7 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
         circuit.entry = ci.entry;
         if (ci.entryAuto === true) circuit.entryAuto = true;
       }
+      if (ci.routed === false) circuit.routed = false;
       if (typeof ci.feed === 'string' && circuit.topology === 'chain' && circuit.nodes.some((n) => 'point' in n && n.point === ci.feed)) circuit.feed = ci.feed;
       if (typeof ci.hub === 'string' && circuit.medium === 'audio' && plan.points.some((q) => q.id === ci.hub && q.kind === 'speaker')) {
         circuit.hub = ci.hub;

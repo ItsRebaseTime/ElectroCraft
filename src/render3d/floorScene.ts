@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { layerElevation, toWorld, wallPieces, cutPieces } from '../model/floor3d';
 import { enclosureRect } from '../model/geometry';
-import { mediumInfo, floorKind, PORT_MM } from '../model/floor';
+import { mediumInfo, floorKind, PORT_MM, circuitRoutes } from '../model/floor';
 import { buildPanelScene } from './panelScene';
 import { DEFAULT_RENDER_OPTIONS } from '../model/types';
 import { circuitRoutes3D, faceFrame, nearestFace, pointHeightMm } from '../model/route3d';
@@ -287,6 +287,18 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
           const len = a.distanceTo(b);
           if (len < 0.5) continue;
           const dir = b.clone().sub(a).normalize();
+          if (c.routed === false) {
+            // only linked: a dashed line, until the router has run
+            const dm = new THREE.MeshBasicMaterial({ color, transparent: fade, opacity: fade ? 0.2 : 1 });
+            for (let s0 = 0; s0 < len; s0 += 140) {
+              const l = Math.min(70, len - s0);
+              const seg = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, l, 6, 1), dm);
+              seg.position.copy(a.clone().addScaledVector(dir, s0 + l / 2));
+              seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+              cg.add(seg);
+            }
+            continue;
+          }
           const mid = a.clone().add(b).multiplyScalar(0.5);
           for (const [r, mt] of [[radius, m], [radius * 1.4, outline]] as const) {
             const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8, 1), mt);
@@ -300,6 +312,26 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
         }
       });
       g.add(cg);
+      // the bends of the selected cable can be dragged: a ball on each, at the height the cable passes it
+      if (selected && c.routed !== false) {
+        const all = items.flatMap((it) => (it.c.id === c.id ? [it.pts] : []));
+        circuitRoutes(plan, c).forEach((route, pi) =>
+          route.forEach((a, ai) => {
+            if (a.kind !== 'bend') return;
+            const w = toWorld(plan, a);
+            let y = 0;
+            for (const pts of all) for (const q of pts) if (Math.hypot(q.x - w.x, q.z - w.z) < 3) y = Math.max(y, q.y);
+            const ball = new THREE.Mesh(new THREE.SphereGeometry(30, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }));
+            ball.renderOrder = 10;
+            ball.position.set(w.x, y, w.z);
+            ball.userData = { handle: { circuit: c.id, list: a.list, key: a.key, index: a.index, plan: plan.id, pi, ai } };
+            const ring = new THREE.Mesh(new THREE.SphereGeometry(38, 14, 10), new THREE.MeshBasicMaterial({ color: SEL, depthTest: false, side: THREE.BackSide }));
+            ring.renderOrder = 9;
+            ball.add(ring);
+            g.add(ball);
+          }),
+        );
+      }
     });
   }
   if (o.pipes) addPlumbing(g, plan, o);

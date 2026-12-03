@@ -862,7 +862,7 @@ export function FloorEditor() {
         let id = '';
         let msg: string | null = null;
         edit((pl) => {
-          const r = startFloorCircuit(pl, hit.id);
+          const r = startFloorCircuit(pl, hit.id, true);
           if (typeof r === 'string') msg = r;
           else id = r.id;
         });
@@ -882,7 +882,7 @@ export function FloorEditor() {
         u.select({ kind: 'circuit', id: hit.id });
       } else if (u.circuitId) {
         const c = p.circuits.find((x) => x.id === u.circuitId);
-        if (c && circuitTopology(c) === 'chain' && !c.feed) edit((pl) => addBendToCircuit(pl, u.circuitId!, at.x, at.y));
+        if (c && c.routed !== false && circuitTopology(c) === 'chain' && !c.feed) edit((pl) => addBendToCircuit(pl, u.circuitId!, at.x, at.y));
         else notify('Click the outlets to add them, then the panel. Network, coax, fibre and telephone outlets each get their own cable to the panel.');
       } else u.select(NONE);
     } else if (u.tool === 'scale') {
@@ -1058,7 +1058,7 @@ export function FloorEditor() {
                   mid = { x: (first[i].x + first[i - 1].x) / 2, y: (first[i].y + first[i - 1].y) / 2 };
                 }
               }
-              const dash = c.panel || c.hub ? undefined : `${8 * k} ${5 * k}`;
+              const dash = c.routed === false ? `${4 * k} ${5 * k}` : c.panel || c.hub ? undefined : `${8 * k} ${5 * k}`; // linked only: dashed, until the router runs
               return (
                 <g key={c.id} {...{ 'data-hit': `c:${c.id}` }} opacity={circuitVisibility(ui, plan, c) === 'fade' && !selected ? 0.22 : undefined}>
                   {paths.map(({ laid: l }, i) => {
@@ -1170,7 +1170,7 @@ export function FloorEditor() {
                           {a.kind === 'bend' && (
                             <circle cx={a.x} cy={a.y} r={6.5 * k} fill="#ffffff" stroke="#1d4ed8" strokeWidth={2 * k} style={{ cursor: 'move' }} {...{ 'data-hit': `n:${c.id}:${pi}:${ai}` }} />
                           )}
-                          {grab && (
+                          {grab && c.routed !== false && (
                             <g transform={`translate(${grab.x} ${grab.y})`} style={{ cursor: 'copy' }} {...{ 'data-hit': `s:${c.id}:${pi}:${ai}` }}>
                               <circle r={7 * k} fill="#ffffff" fillOpacity={0.85} stroke="#1d4ed8" strokeWidth={1.4 * k} strokeDasharray={`${2.5 * k} ${2 * k}`} />
                               <path d={`M${-3.4 * k} 0H${3.4 * k}M0 ${-3.4 * k}V${3.4 * k}`} stroke="#1d4ed8" strokeWidth={1.6 * k} strokeLinecap="round" />

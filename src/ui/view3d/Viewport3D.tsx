@@ -8,6 +8,8 @@ export type ViewPreset = 'front' | 'top' | 'iso';
 /** Camera and renderer around a scene that the caller builds; rebuilt whenever `build` changes. */
 /** The nearest object of the scene content at a pointer position, as its `userData` (itemId, wireId ...) walking up the parents. */
 export type PickHandler = (data: Record<string, unknown> | null) => void;
+/** Dragging a handle of the scene (an object with `userData.handle`) along the horizontal plane through it: x and z in scene millimetres. */
+export type HandleDrag = (handle: Record<string, unknown>, x: number, z: number, phase: 'start' | 'move' | 'end') => void;
 
 /** First-person mode: stand at `start` with eyes `eye` mm above `base`, move with WASD / arrows, look by dragging; `move` decides where one may go. */
 export interface WalkMode {
@@ -18,7 +20,7 @@ export interface WalkMode {
   onExit: () => void;
 }
 
-export function Viewport3D({ build, preset, onPick, pickKeys = ['itemId', 'wireId'], walk = null, clip = null, measure = false, onMeasured, shotName = '3d view' }: { build: (redraw: () => void) => THREE.Object3D; preset: ViewPreset; onPick?: PickHandler; pickKeys?: string[]; walk?: WalkMode | null; /** Planes that cut the scene away (keeps what is on the positive side of each). */ clip?: THREE.Plane[] | null; /** Clicks measure the distance between two points of the scene. */ measure?: boolean; onMeasured?: (mm: number | null) => void; shotName?: string }) {
+export function Viewport3D({ build, preset, onPick, onHandleDrag, pickKeys = ['itemId', 'wireId'], walk = null, clip = null, measure = false, onMeasured, shotName = '3d view' }: { build: (redraw: () => void) => THREE.Object3D; preset: ViewPreset; onPick?: PickHandler; onHandleDrag?: HandleDrag; pickKeys?: string[]; walk?: WalkMode | null; /** Planes that cut the scene away (keeps what is on the positive side of each). */ clip?: THREE.Plane[] | null; /** Clicks measure the distance between two points of the scene. */ measure?: boolean; onMeasured?: (mm: number | null) => void; shotName?: string }) {
   const measuring = useRef({ on: measure, cb: onMeasured });
   measuring.current = { on: measure, cb: onMeasured };
   const points = useRef<THREE.Vector3[]>([]);
@@ -28,6 +30,8 @@ export function Viewport3D({ build, preset, onPick, pickKeys = ['itemId', 'wireI
   keys.current = pickKeys;
   const pick = useRef(onPick);
   pick.current = onPick;
+  const dragCb = useRef(onHandleDrag);
+  dragCb.current = onHandleDrag;
   const host = useRef<HTMLDivElement>(null);
   const ctx = useRef<{ renderer: THREE.WebGLRenderer; overlay: THREE.Group; scene: THREE.Scene; camera: THREE.PerspectiveCamera; controls: OrbitControls; content: THREE.Object3D | null; render: () => void } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -81,6 +85,50 @@ export function Viewport3D({ build, preset, onPick, pickKeys = ['itemId', 'wireI
     // a click (not a drag) picks what is under the pointer
     let down: { x: number; y: number } | null = null;
     const canvas = renderer.domElement;
+    // a handle (a bend of the selected cable) is dragged over the horizontal plane through it, the orbit controls stay out of it
+    let grabbed: { data: Record<string, unknown>; y: number } | null = null;
+    const rayAt = (e: PointerEvent) => {
+      const r = canvas.getBoundingClientRect();
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+      return ray;
+    };
+    canvas.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (!dragCb.current || walkRef.current || measuring.current.on || e.button !== 0) return;
+        const content = ctx.current?.content;
+        // the handles are drawn on top of everything, so they are found even behind a wall
+        let o: THREE.Object3D | null = null;
+        let hit: THREE.Intersection | undefined;
+        for (const h of content ? rayAt(e).intersectObject(content, true) : []) {
+          let q: THREE.Object3D | null = h.object;
+          while (q && !q.userData.handle) q = q.parent;
+          if (q) {
+            o = q;
+            hit = h;
+            break;
+          }
+        }
+        if (!o || !hit) return;
+        grabbed = { data: o.userData.handle as Record<string, unknown>, y: hit!.point.y };
+        controls.enabled = false;
+        dragCb.current(grabbed.data, hit!.point.x, hit!.point.z, 'start');
+        e.stopPropagation();
+      },
+      true,
+    );
+    window.addEventListener('pointermove', (e) => {
+      if (!grabbed) return;
+      const p = new THREE.Vector3();
+      if (rayAt(e).ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -grabbed.y), p)) dragCb.current?.(grabbed.data, p.x, p.z, 'move');
+    });
+    window.addEventListener('pointerup', () => {
+      if (!grabbed) return;
+      dragCb.current?.(grabbed.data, 0, 0, 'end');
+      grabbed = null;
+      controls.enabled = true;
+    });
     canvas.addEventListener('pointerdown', (e) => (down = { x: e.clientX, y: e.clientY }));
     canvas.addEventListener('pointerup', (e) => {
       if (walkRef.current || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4 || !pick.current) return;

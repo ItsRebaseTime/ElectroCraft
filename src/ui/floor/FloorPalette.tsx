@@ -299,8 +299,8 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
               ))}
               {!plan.circuits.length && <p className="meta">Cables you draw with the cable tool are listed here.</p>}
               {plan.circuits.length > 0 && (
-                <button className="small" title="Re-route the cables for the least cable: the chains stay as they are; where the panel cable joins a chain, the corners and the way round doors, windows and stairs are chosen" onClick={() => optimizeCables(plan.id)}>
-                  <Icon name="optimize" size={16} /> Optimize all cables
+                <button className="small" title="Linked outlets (dashed lines) get their route: the best path in 3D. Re-routes all cables for the least cable: the chains stay as they are; where the panel cable joins a chain, the corners and the way round doors, windows and stairs are chosen" onClick={() => optimizeCables(plan.id)}>
+                  <Icon name="optimize" size={16} /> {plan.circuits.some((c) => c.routed === false) ? `Route ${plan.circuits.filter((c) => c.routed === false).length} linked cable${plan.circuits.filter((c) => c.routed === false).length === 1 ? '' : 's'} (and optimize)` : 'Optimize all cables'}
                 </button>
               )}
             </div>
