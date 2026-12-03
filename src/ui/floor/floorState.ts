@@ -20,7 +20,7 @@ export interface FloorViewport {
 
 interface FloorUI {
   /** Which workspace is shown: the panel planner or the floor plans. */
-  view: 'panel' | 'floor';
+  view: 'panel' | 'floor' | 'plumbing';
   planId: string | null;
   tool: FloorTool;
   /** Outlet kind placed by the point tool. */
@@ -55,7 +55,7 @@ interface FloorUI {
   stairKind: 'straight' | 'spiral';
   /** Two clicks of the scale tool, waiting for the real distance. */
   scaleDraft: { a: Vec; b?: Vec } | null;
-  setView: (v: 'panel' | 'floor') => void;
+  setView: (v: 'panel' | 'floor' | 'plumbing') => void;
   setPlan: (id: string | null) => void;
   setTool: (t: FloorTool) => void;
   setKind: (k: string) => void;

@@ -1,0 +1,486 @@
+import { useState } from 'react';
+import { saveFile } from '../../io/files';
+import { dropDeadPipes, deviceTitle, plumbDef, removeDevice } from '../../model/plumbDevices';
+import { plumbingBom, type BomLine } from '../../model/plumbBom';
+import { simulatePlumbing } from '../../model/plumbSim';
+import { fixtureKind, fixtureFlow, materialsFor, pipeMaterial, JOINTS, nearestSize, pipeMetres, serviceInfo, setPipeMaterial, removeFixture, removeNode, removePipe, removePlumbMarker, pipePath } from '../../model/plumbing';
+import type { FloorPlan, ParamDef, PlumbDevice, PlumbPanel, Project } from '../../model/types';
+import { useStore } from '../../store/store';
+import { Field, NumberField, TextField } from '../fields';
+import { ask } from '../dialogs';
+import { activePlan, useFloorUI } from '../floor/floorState';
+import { Icon } from '../Icon';
+import { NO_SEL, usePlumbUI } from './plumbState';
+
+function useEditPlan() {
+  const floorUI = useFloorUI();
+  return (fn: (p: FloorPlan, d: Project) => void, record = true) => {
+    const id = activePlan(useStore.getState().project, floorUI.planId)?.id;
+    useStore.getState().mutate((d) => {
+      const p = d.floorPlans.find((x) => x.id === id);
+      if (p) fn(p, d);
+    }, record);
+  };
+}
+const editPanel = (id: string, fn: (p: PlumbPanel, d: Project) => void) =>
+  useStore.getState().mutate((d) => {
+    const p = d.plumbingPanels?.find((x) => x.id === id);
+    if (p) fn(p, d);
+  });
+
+export function PlumbProperties() {
+  const project = useStore((s) => s.project);
+  const ui = usePlumbUI();
+  const floorUI = useFloorUI();
+  const plan = activePlan(project, floorUI.planId);
+  const sel = ui.selection;
+  const panel = project.plumbingPanels?.find((p) => p.id === ui.panelId) ?? project.plumbingPanels?.[0];
+  if (ui.mode === 'plan') {
+    if (plan && sel.kind === 'fixture') return <FixtureProps plan={plan} id={sel.id!} />;
+    if (plan && sel.kind === 'pipe') return <PipeProps plan={plan} id={sel.id!} />;
+    if (plan && sel.kind === 'node') return <NodeProps plan={plan} id={sel.id!} />;
+    if (plan && sel.kind === 'marker') return <MarkerProps plan={plan} id={sel.id!} />;
+    return <Overview plan={plan} />;
+  }
+  if (panel && sel.kind === 'device') return <DeviceProps panel={panel} id={sel.id!} />;
+  if (panel && sel.kind === 'ppipe') return <PanelPipeProps panel={panel} id={sel.id!} />;
+  return panel ? <PanelProps panel={panel} /> : <div className="props"><p className="meta">Add a plumbing panel from the list on the left.</p></div>;
+}
+
+// ---------------------------------------------------------------- overview and parts list
+
+function Overview({ plan }: { plan?: FloorPlan }) {
+  const project = useStore((s) => s.project);
+  const bom = plumbingBom(project);
+  const pl = plan?.plumbing;
+  const metres = { cold: 0, hot: 0, waste: 0 };
+  for (const p of pl?.pipes ?? []) metres[p.service] += (plan && pipeMetres(plan, p)) || 0;
+  return (
+    <div className="props">
+      <h3>
+        <Icon name="cable" /> Plumbing {plan ? `of ${plan.name}` : ''}
+      </h3>
+      {plan && (
+        <>
+          <p className="meta">
+            {pl?.fixtures.length ?? 0} fixtures, {pl?.pipes.length ?? 0} pipes, {pl?.nodes.length ?? 0} junctions and inline devices.
+            {plan.pxPerM > 0 ? '' : ' Set the scale of the plan (floor plan view) to see lengths.'}
+          </p>
+          {plan.pxPerM > 0 && (
+            <ul className="sum-list">
+              {(['cold', 'hot', 'waste'] as const).map((s) => (
+                <li key={s}>
+                  <span className="swatch" style={{ background: serviceInfo(s).color }} aria-hidden /> {serviceInfo(s).label}: about {metres[s].toFixed(1)} m
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+      <PartsList lines={bom} />
+    </div>
+  );
+}
+
+function PartsList({ lines }: { lines: BomLine[] }) {
+  const [open, setOpen] = useState(true);
+  const csv = () => {
+    const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const text = ['Group,Part,Quantity,Unit', ...lines.map((l) => [q(l.group), q(l.text), l.qty, l.unit].join(','))].join('\n');
+    void saveFile('plumbing-parts.csv', text, { name: 'CSV table', extension: 'csv', mime: 'text/csv' });
+  };
+  return (
+    <div className="parts">
+      <h4>
+        <button className="link" onClick={() => setOpen(!open)} aria-expanded={open}>
+          Parts list ({lines.length})
+        </button>
+      </h4>
+      {open && (
+        <>
+          {!lines.length && <p className="meta">Draw pipes and place devices to build the list.</p>}
+          {lines.length > 0 && (
+            <table className="parts-table">
+              <tbody>
+                {lines.map((l, i) => (
+                  <tr key={i} className={i === 0 || lines[i - 1].group !== l.group ? 'first' : ''}>
+                    <td className="grp">{i === 0 || lines[i - 1].group !== l.group ? l.group : ''}</td>
+                    <td>{l.text}</td>
+                    <td className="num">
+                      {l.unit === 'm' ? l.qty.toFixed(1) : l.qty} {l.unit}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {lines.length > 0 && (
+            <button onClick={csv}>
+              <Icon name="download" size={16} /> Download as CSV
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- the plan
+
+function FixtureProps({ plan, id }: { plan: FloorPlan; id: string }) {
+  const edit = useEditPlan();
+  const ui = usePlumbUI();
+  const f = plan.plumbing?.fixtures.find((x) => x.id === id);
+  if (!f) return null;
+  const kind = fixtureKind(f.kind);
+  const set = (patch: Partial<typeof f>) => edit((p) => void Object.assign(p.plumbing!.fixtures.find((x) => x.id === id)!, patch));
+  return (
+    <div className="props">
+      <h3>
+        {f.label} <span className="badge">{kind.label}</span>
+      </h3>
+      <Field label="Label">
+        <TextField value={f.label} onCommit={(v) => set({ label: v.slice(0, 20) || f.label })} />
+      </Field>
+      <Field label="Peak flow" hint="Litres per minute it draws when used">
+        <NumberField value={fixtureFlow(f)} min={0} max={1000} step={0.5} unit="L/min" onCommit={(v) => set({ flowLpm: v })} />
+      </Field>
+      <Field label="Connection height" hint="mm above the floor (3D)">
+        <NumberField value={f.heightMm ?? kind.height} min={-5000} max={20000} step={50} unit="mm" onCommit={(v) => set({ heightMm: v })} />
+      </Field>
+      <Field label="Note">
+        <TextField value={f.note ?? ''} onCommit={(v) => set({ note: v.slice(0, 200) || undefined })} />
+      </Field>
+      <p className="meta">Connections: {kind.connections.map((c) => c.label.toLowerCase()).join(', ')}. Start a pipe from a coloured dot.</p>
+      <button
+        className="danger"
+        onClick={() => {
+          edit((p) => removeFixture(p, id));
+          ui.select(NO_SEL);
+        }}
+      >
+        <Icon name="trash" size={16} /> Remove fixture
+      </button>
+    </div>
+  );
+}
+
+function PipeSpecFields({ service, material, dn, onChange }: { service: 'cold' | 'hot' | 'waste'; material: string; dn: number; onChange: (m: string, d: number) => void }) {
+  const m = pipeMaterial(material);
+  return (
+    <>
+      <Field label="Material">
+        <select value={material} onChange={(e) => onChange(e.target.value, nearestSize(e.target.value, dn))}>
+          {materialsFor(service).map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Outer diameter">
+        <select value={dn} onChange={(e) => onChange(material, Number(e.target.value))}>
+          {m.sizes.map((s) => (
+            <option key={s} value={s}>
+              Ø {s} mm
+            </option>
+          ))}
+        </select>
+      </Field>
+      <p className="meta">
+        Joints: {m.joints.map((j) => JOINTS[j]).join(', ')}.{m.maxC ? ` Up to ${m.maxC} °C.` : ''} {m.note}
+      </p>
+    </>
+  );
+}
+
+function PipeProps({ plan, id }: { plan: FloorPlan; id: string }) {
+  const edit = useEditPlan();
+  const ui = usePlumbUI();
+  const p = plan.plumbing?.pipes.find((x) => x.id === id);
+  if (!p) return null;
+  const metres = pipeMetres(plan, p);
+  const info = serviceInfo(p.service);
+  return (
+    <div className="props">
+      <h3 style={{ color: info.color }}>{info.label} pipe</h3>
+      <PipeSpecFields service={p.service} material={p.material} dn={p.dn} onChange={(m, d) =>
+          edit((pl) => {
+            const q = pl.plumbing!.pipes.find((x) => x.id === id)!;
+            setPipeMaterial(q, m);
+            q.dn = nearestSize(m, d);
+          })
+        } />
+      {p.service === 'waste' && (
+        <Field label="Fall" hint="percent: 1 to 5 % keeps the waste moving without leaving the solids behind">
+          <NumberField value={p.slopePct ?? 2} min={0} max={20} step={0.5} unit="%" onCommit={(v) => edit((pl) => void (pl.plumbing!.pipes.find((x) => x.id === id)!.slopePct = v))} />
+        </Field>
+      )}
+      <Field label="Label">
+        <TextField value={p.label ?? ''} onCommit={(v) => edit((pl) => void (pl.plumbing!.pipes.find((x) => x.id === id)!.label = v.slice(0, 40) || undefined))} />
+      </Field>
+      <p className="meta">
+        {metres !== null ? `About ${metres.toFixed(2)} m on the plan.` : 'Set the plan scale to see the length.'} {pipePath(plan, p)?.length ? `${(p.bends ?? []).length} bends.` : ''} Drag the dots to move bends, drag a middle dot to add one, double-click a bend to remove it. Click a pipe with the Junction tool to branch it.
+      </p>
+      <button
+        className="danger"
+        onClick={() => {
+          edit((pl) => removePipe(pl, id));
+          ui.select(NO_SEL);
+        }}
+      >
+        <Icon name="trash" size={16} /> Remove pipe
+      </button>
+    </div>
+  );
+}
+
+function NodeProps({ plan, id }: { plan: FloorPlan; id: string }) {
+  const edit = useEditPlan();
+  const ui = usePlumbUI();
+  const n = plan.plumbing?.nodes.find((x) => x.id === id);
+  if (!n) return null;
+  const set = (patch: Partial<typeof n>) => edit((p) => void Object.assign(p.plumbing!.nodes.find((x) => x.id === id)!, patch));
+  const touching = plan.plumbing!.pipes.filter((p) => ('node' in p.a && p.a.node === id) || ('node' in p.b && p.b.node === id));
+  return (
+    <div className="props">
+      <h3 style={{ color: serviceInfo(n.service).color }}>{{ junction: 'Junction', valve: 'Valve', meter: n.service === 'waste' ? 'Waste flow meter' : 'Water meter', check: 'Check valve', cleanout: 'Clean-out' }[n.kind]}</h3>
+      <Field label="Label">
+        <TextField value={n.label ?? ''} onCommit={(v) => set({ label: v.slice(0, 40) || undefined })} />
+      </Field>
+      {n.kind === 'valve' && (
+        <Field label="Open">
+          <input type="checkbox" checked={n.open !== false} onChange={(e) => set({ open: e.target.checked ? undefined : false })} />
+        </Field>
+      )}
+      <Field label="Height" hint="mm above the floor (3D)">
+        <NumberField value={n.heightMm ?? 300} min={-5000} max={20000} step={50} unit="mm" onCommit={(v) => set({ heightMm: v })} />
+      </Field>
+      <p className="meta">
+        {touching.length} pipe{touching.length === 1 ? '' : 's'} meet here{n.kind === 'junction' ? `: ${touching.length === 3 ? (n.service === 'waste' ? 'a wye (45° branch)' : 'a tee') : touching.length === 4 ? 'a cross' : touching.length === 2 ? 'a coupling or bend' : ''}` : ''}. Start a pipe from here to branch.
+      </p>
+      <button
+        className="danger"
+        onClick={() => {
+          edit((p) => removeNode(p, id));
+          ui.select(NO_SEL);
+        }}
+      >
+        <Icon name="trash" size={16} /> Remove
+      </button>
+    </div>
+  );
+}
+
+function MarkerProps({ plan, id }: { plan: FloorPlan; id: string }) {
+  const project = useStore((s) => s.project);
+  const edit = useEditPlan();
+  const ui = usePlumbUI();
+  const m = plan.plumbing?.markers.find((x) => x.id === id);
+  if (!m) return null;
+  const panel = project.plumbingPanels?.find((p) => p.id === m.panelId);
+  return (
+    <div className="props">
+      <h3>
+        <Icon name="grid" /> {panel?.name ?? 'Plumbing panel'}
+      </h3>
+      <Field label="Height" hint="mm from the floor to the bottom of the board (3D)">
+        <NumberField value={m.heightMm ?? 1000} min={-5000} max={20000} step={50} unit="mm" onCommit={(v) => edit((p) => void (p.plumbing!.markers.find((x) => x.id === id)!.heightMm = v))} />
+      </Field>
+      <p className="meta">Pipes end at the coloured dots: cold on the left, hot on the right, waste at the bottom. The same panel can stand on several floors: the one on the lowest floor is the panel, the others are risers.</p>
+      <div className="row gap">
+        <button onClick={() => (ui.setMode('panel'), ui.setPanel(m.panelId))}>
+          <Icon name="grid" size={16} /> Open the panel
+        </button>
+        <button
+          className="danger"
+          onClick={() => {
+            edit((p) => removePlumbMarker(p, id));
+            ui.select(NO_SEL);
+          }}
+        >
+          <Icon name="trash" size={16} /> Remove from plan
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- the panel
+
+function PanelProps({ panel }: { panel: PlumbPanel }) {
+  const project = useStore((s) => s.project);
+  const ui = usePlumbUI();
+  const flow = simulatePlumbing(project, panel);
+  const set = (patch: Partial<PlumbPanel>) => editPanel(panel.id, (p) => void Object.assign(p, patch));
+  return (
+    <div className="props">
+      <h3>
+        <Icon name="grid" /> {panel.name}
+      </h3>
+      <Field label="Name">
+        <TextField value={panel.name} onCommit={(v) => set({ name: v.slice(0, 80) || panel.name })} />
+      </Field>
+      <Field label="Code">
+        <TextField value={panel.code} onCommit={(v) => set({ code: v.slice(0, 12) })} />
+      </Field>
+      <Field label="Room">
+        <TextField value={panel.room} onCommit={(v) => set({ room: v.slice(0, 60) })} />
+      </Field>
+      <label className="field inline">
+        <span className="field-label">Show the water</span>
+        <input type="checkbox" checked={ui.sim} onChange={(e) => ui.setSim(e.target.checked)} />
+      </label>
+      {ui.sim && flow.issues.length > 0 && (
+        <ul className="issue-list">
+          {flow.issues.map((i, n) => (
+            <li key={n}>
+              <Icon name="warn" size={14} /> {i.text}
+            </li>
+          ))}
+        </ul>
+      )}
+      {ui.sim && !flow.issues.length && panel.devices.some((d) => d.link) && <p className="meta">Every pipe that arrives here is supplied or drained.</p>}
+      <Field label="Notes">
+        <TextField multiline value={panel.notes} onCommit={(v) => set({ notes: v.slice(0, 5000) })} />
+      </Field>
+      <button
+        className="danger"
+        onClick={async () => {
+          if (!(await ask(`Delete "${panel.name}" with its devices? Its markers and the pipes ending at them leave the floor plans.`, 'Delete'))) return;
+          useStore.getState().mutate((d) => {
+            d.plumbingPanels = (d.plumbingPanels ?? []).filter((p) => p.id !== panel.id);
+          });
+          ui.setPanel(null);
+        }}
+      >
+        <Icon name="trash" size={16} /> Delete this panel
+      </button>
+      <PartsList lines={plumbingBom(project)} />
+    </div>
+  );
+}
+
+function ParamInput({ def, value, onChange }: { def: ParamDef; value: unknown; onChange: (v: string | number | boolean) => void }) {
+  if (def.type === 'select')
+    return (
+      <select value={String(value)} onChange={(e) => onChange(typeof def.options?.[0] === 'number' || typeof (def.options?.[0] as { value?: unknown })?.value === 'number' ? Number(e.target.value) : e.target.value)}>
+        {(def.options ?? []).map((o) => {
+          const v = typeof o === 'object' ? o.value : o;
+          return (
+            <option key={String(v)} value={String(v)}>
+              {typeof o === 'object' ? (o.label ?? String(o.value)) : String(o)}
+              {def.unit ? ` ${def.unit}` : ''}
+            </option>
+          );
+        })}
+      </select>
+    );
+  if (def.type === 'number') return <NumberField value={Number(value)} min={def.min} max={def.max} step={def.step} unit={def.unit} onCommit={onChange} />;
+  if (def.type === 'boolean') return <input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)} />;
+  return <TextField value={String(value ?? '')} onCommit={onChange} />;
+}
+
+function DeviceProps({ panel, id }: { panel: PlumbPanel; id: string }) {
+  const project = useStore((s) => s.project);
+  const ui = usePlumbUI();
+  const d = panel.devices.find((x) => x.id === id);
+  const def = d && plumbDef(d.kind);
+  if (!d || !def) return null;
+  const set = (patch: Partial<PlumbDevice>) => editPanel(panel.id, (p) => void Object.assign(p.devices.find((x) => x.id === id)!, patch));
+  const setParam = (key: string, v: string | number | boolean) =>
+    editPanel(panel.id, (p) => {
+      const dev = p.devices.find((x) => x.id === id)!;
+      dev.params = { ...dev.params, [key]: v };
+      dropDeadPipes(p);
+    });
+  const flow = ui.sim ? simulatePlumbing(project, panel) : null;
+  const lpm = flow?.deviceFlow[id];
+  return (
+    <div className="props">
+      <h3>{deviceTitle(d)}</h3>
+      <p className="meta">{def.description}</p>
+      {!d.link && (
+        <Field label="Label">
+          <TextField value={d.label} onCommit={(v) => set({ label: v.slice(0, 80) })} />
+        </Field>
+      )}
+      {def.switchable && (
+        <Field label={def.switchable === 'valve' ? 'Open' : def.electric ? 'Powered' : 'Switched on'}>
+          <input type="checkbox" checked={d.on} onChange={(e) => set({ on: e.target.checked })} />
+        </Field>
+      )}
+      {def.params
+        .filter((q) => q.key !== 'powerPanel')
+        .map((q) => (
+          <Field key={q.key} label={q.label}>
+            <ParamInput def={q} value={d.params[q.key]} onChange={(v) => setParam(q.key, v)} />
+          </Field>
+        ))}
+      {def.power && (
+        <Field label="Fed from" hint="The electrical panel that gets a load for this device">
+          <select value={String(d.params.powerPanel ?? '')} onChange={(e) => setParam('powerPanel', e.target.value)}>
+            <option value="">{project.panels[0]?.name ?? 'First panel'} (usual)</option>
+            {project.panels.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.code ? `${p.code} ` : ''}
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
+      {def.power && <p className="meta">⚡ It appears as a load of {Math.round(Number(d.params.watts ?? def.power.watts))} W in the electrical panel: wire it there.{Number(d.params.volts) < 100 ? ' At low voltage it needs a power supply (add one in that panel).' : ''}</p>}
+      {lpm !== undefined && def.group !== 'Linked' && <p className="meta">Flow through it: {lpm.toFixed(1)} L/min.</p>}
+      {d.link && <p className="meta">This is where a pipe of the floor plan arrives. Connect its port to the devices of the panel; it goes when that pipe is removed from the plan.</p>}
+      <div className="row gap">
+        <button onClick={() => set({ rot: (((d.rot ?? 0) + 90) % 360 || undefined) as PlumbDevice['rot'] })} title="Turn the device (R)">
+          <Icon name="reset" size={16} /> Turn
+        </button>
+        {!d.link && (
+          <button
+            className="danger"
+            onClick={() => {
+              editPanel(panel.id, (p) => removeDevice(p, id));
+              ui.select(NO_SEL);
+            }}
+          >
+            <Icon name="trash" size={16} /> Remove
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PanelPipeProps({ panel, id }: { panel: PlumbPanel; id: string }) {
+  const ui = usePlumbUI();
+  const p = panel.pipes.find((x) => x.id === id);
+  if (!p) return null;
+  const info = serviceInfo(p.service);
+  const patch = (m: string, dn: number) =>
+    editPanel(panel.id, (pp) => {
+      const q = pp.pipes.find((x) => x.id === id)!;
+      q.material = m;
+      q.dn = dn;
+    });
+  return (
+    <div className="props">
+      <h3 style={{ color: info.color }}>{info.label} pipe</h3>
+      <PipeSpecFields service={p.service} material={p.material} dn={p.dn} onChange={patch} />
+      <Field label="Label">
+        <TextField value={p.label ?? ''} onCommit={(v) => editPanel(panel.id, (pp) => void (pp.pipes.find((x) => x.id === id)!.label = v.slice(0, 40) || undefined))} />
+      </Field>
+      <button
+        className="danger"
+        onClick={() => {
+          editPanel(panel.id, (pp) => void (pp.pipes = pp.pipes.filter((x) => x.id !== id)));
+          ui.select(NO_SEL);
+        }}
+      >
+        <Icon name="trash" size={16} /> Remove pipe
+      </button>
+    </div>
+  );
+}
+

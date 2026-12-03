@@ -202,7 +202,7 @@ export const PLUMB_DEVICES: PlumbDeviceDef[] = [
   pass('lift-pump', 'Sewage lift pump', 'Pumps waste up to the drain when it lies lower.', 'pump', 'Waste', power(400, 230), { power: { watts: 400, volts: 230 }, switchable: 'power', part: 'Sewage lift pump' }),
   // ---- made from the floor plan
   {
-    id: 'pipe-end', name: 'Pipe from the plan', description: 'Where a pipe of the floor plan arrives at this panel.', group: 'Linked', glyph: 'pipeend', hidden: true, size: fixed(70, 30),
+    id: 'pipe-end', name: 'Pipe from the plan', description: 'Where a pipe of the floor plan arrives at this panel.', group: 'Linked', glyph: 'pipeend', hidden: true, size: fixed(170, 30),
     ports: () => [{ id: 'p', label: '', side: 'r', at: 0.5, service: 'any' }], through: () => [], params: [], part: 'Pipe connection',
   },
 ];

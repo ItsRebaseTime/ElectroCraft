@@ -11,6 +11,11 @@ import { useFloorUI } from './ui/floor/floorState';
 import { useView3D } from './ui/view3d/view3dState';
 import { ExportDialog } from './ui/ExportDialog';
 import { Palette } from './ui/Palette';
+import { PlumbPalette } from './ui/plumbing/PlumbPalette';
+import { PlumbProperties } from './ui/plumbing/PlumbProperties';
+import { PlumbPlanEditor } from './ui/plumbing/PlumbPlanEditor';
+import { PlumbPanelEditor } from './ui/plumbing/PlumbPanelEditor';
+import { usePlumbUI } from './ui/plumbing/plumbState';
 import { ProjectTree } from './ui/ProjectTree';
 import { Properties } from './ui/Properties';
 import { Toolbar } from './ui/Toolbar';
@@ -28,7 +33,8 @@ export default function App() {
   const dirty = useStore((s) => s.dirty);
   const layoutKind = useResolvedLayout();
   const view = useFloorUI((s) => s.view);
-  const is3D = useView3D((s) => s.on);
+  const is3D = useView3D((s) => s.on) && view !== 'plumbing';
+  const plumbMode = usePlumbUI((s) => s.mode);
 
   useEffect(() => {
     document.title = `${name}${dirty ? ' *' : ''} - HomeCraft`;
@@ -74,18 +80,20 @@ export default function App() {
           <div className="main">
             <aside className="left">
               <ProjectTree />
-              {view === 'floor' ? <FloorPalette /> : <Palette />}
+              {view === 'plumbing' ? <PlumbPalette /> : view === 'floor' ? <FloorPalette /> : <Palette />}
             </aside>
             <main>
               {is3D ? (
                 <Suspense fallback={<div className="view3d-fail">Loading 3D view…</div>}>{view === 'floor' ? <Floor3D /> : <Panel3D />}</Suspense>
+              ) : view === 'plumbing' ? (
+                plumbMode === 'plan' ? <PlumbPlanEditor /> : <PlumbPanelEditor />
               ) : view === 'floor' ? (
                 <FloorEditor />
               ) : (
                 <Editor />
               )}
             </main>
-            <aside className="right">{view === 'floor' ? <FloorProperties /> : <Properties />}</aside>
+            <aside className="right">{view === 'plumbing' ? <PlumbProperties /> : view === 'floor' ? <FloorProperties /> : <Properties />}</aside>
           </div>
         </div>
       )}

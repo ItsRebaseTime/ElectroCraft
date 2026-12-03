@@ -2144,3 +2144,55 @@ label.button-like {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- plumbing ---- */
+.plumb-issues {
+  position: absolute;
+  left: 12px;
+  bottom: 44px;
+  max-width: min(520px, 80%);
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #78350f;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.parts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin: 6px 0;
+}
+.parts-table td {
+  padding: 3px 4px;
+  vertical-align: top;
+  border-top: 1px solid var(--border, #e5e7eb);
+}
+.parts-table tr.first td {
+  border-top: 2px solid var(--border, #cbd5e1);
+}
+.parts-table td.grp {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--muted, #475569);
+}
+.parts-table td.num {
+  text-align: right;
+  white-space: nowrap;
+}
+.issue-list {
+  margin: 6px 0;
+  padding-left: 0;
+  list-style: none;
+  font-size: 12px;
+  color: #92400e;
+}
+.issue-list li {
+  margin: 4px 0;
+}
+.plumb-spec .spec-fields {
+  padding: 4px 8px;
+}

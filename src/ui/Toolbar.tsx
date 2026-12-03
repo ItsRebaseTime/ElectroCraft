@@ -8,6 +8,7 @@ import { useLayoutMode } from './layout';
 import { ModulesMenuItems } from './modules/ModulesMenu';
 import { ViewOptionsList } from './ViewOptions';
 import { FloorTools } from './floor/FloorPalette';
+import { PlumbTools } from './plumbing/PlumbPalette';
 import { useFloorUI } from './floor/floorState';
 import { useView3D } from './view3d/view3dState';
 
@@ -131,6 +132,9 @@ export function Toolbar() {
         <button className={view === 'floor' ? 'on' : ''} aria-pressed={view === 'floor'} onClick={() => setView('floor')}>
           <Icon name="floor" size={16} /> Floor plan
         </button>
+        <button className={view === 'plumbing' ? 'on' : ''} aria-pressed={view === 'plumbing'} onClick={() => setView('plumbing')}>
+          <Icon name="pipe" size={16} /> Plumbing
+        </button>
       </span>
 
       <span className="seg small view-switch" role="group" aria-label="Dimension">
@@ -143,7 +147,11 @@ export function Toolbar() {
       </span>
 
       <div className="group">
-        {is3D ? null : view === 'floor' ? (
+        {is3D ? null : view === 'plumbing' ? (
+          <>
+            <PlumbTools />
+          </>
+        ) : view === 'floor' ? (
           <FloorTools />
         ) : (
           <>
