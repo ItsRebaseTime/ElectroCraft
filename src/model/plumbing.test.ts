@@ -1,0 +1,175 @@
+import { describe, expect, it } from 'vitest';
+import { createFloorPlan } from './floor';
+import { createProject, parseProject, serializeProject } from './project';
+import { createDevice, createPlumbPanel, connectPorts, devicePassages } from './plumbDevices';
+import { plumbingBom, deflection, standardAngle } from './plumbBom';
+import { simulatePlumbing } from './plumbSim';
+import { syncPlumbingLinks } from './plumbSync';
+import { addFixture, addPipe, addPlumbMarker, nearestSize, pipePath, pipeSpec, removeNode, removePipe, splitPipe, pipesAt, pipeDemand, markerEnd, materialsFor, PIPE_MATERIALS, PLUMB_FIXTURES, plumbingOf } from './plumbing';
+import type { PlumbPipe, Project } from './types';
+
+function house(): { project: Project; shower: string; basin: string; marker: string; panelId: string } {
+  const project = createProject('t');
+  const plan = createFloorPlan('Ground');
+  plan.pxPerM = 100;
+  project.floorPlans.push(plan);
+  const panel = createPlumbPanel('Water');
+  project.plumbingPanels = [panel];
+  const m = addPlumbMarker(plan, panel.id, 100, 100);
+  const shower = addFixture(plan, 'shower', 400, 100);
+  const basin = addFixture(plan, 'basin', 400, 300);
+  return { project, shower: shower.id, basin: basin.id, marker: m.id, panelId: panel.id };
+}
+
+describe('materials', () => {
+  it('cover supply and waste with metric outer diameters', () => {
+    for (const s of ['cold', 'hot', 'waste'] as const) expect(materialsFor(s).length).toBeGreaterThanOrEqual(4);
+    for (const id of ['pvcu', 'copper', 'stainless', 'pex']) expect(PIPE_MATERIALS.some((m) => m.id === id)).toBe(true);
+    expect(nearestSize('pex', 21)).toBe(20);
+    expect(pipeSpec('waste', 'pex', 22).material).toBe('pvc-waste'); // supply pipe is not a drain
+    expect(PLUMB_FIXTURES.every((f) => f.connections.length > 0)).toBe(true);
+  });
+});
+
+describe('the pipe network of a plan', () => {
+  it('connects a fixture to a panel, and a service only to its own connection', () => {
+    const { project, shower, marker } = house();
+    const plan = project.floorPlans[0];
+    expect(typeof addPipe(plan, 'waste', { fixture: shower, service: 'cold' }, { marker })).toBe('string');
+    const p = addPipe(plan, 'cold', { fixture: shower, service: 'cold' }, { marker }, [{ x: 300, y: 100 }]) as PlumbPipe;
+    expect(p.id).toBeTruthy();
+    expect(typeof addPipe(plan, 'cold', { fixture: shower, service: 'cold' }, { marker })).toBe('string'); // already used
+    expect(pipePath(plan, p)!.length).toBe(3);
+  });
+
+  it('splits a pipe with a junction so other pipes can branch off, and merges again when it is removed', () => {
+    const { project, shower, basin, marker } = house();
+    const plan = project.floorPlans[0];
+    const main = addPipe(plan, 'cold', { fixture: shower, service: 'cold' }, { marker }, [{ x: 250, y: 100 }]) as PlumbPipe;
+    const node = splitPipe(plan, main.id, { x: 250, y: 100 })!;
+    const pl = plumbingOf(plan);
+    expect(pl.pipes.length).toBe(2);
+    const branch = addPipe(plan, 'cold', { fixture: basin, service: 'cold' }, { node: node.id }, [{ x: 250, y: 300 }]);
+    expect(typeof branch).not.toBe('string');
+    expect(pipesAt(pl, { node: node.id }).length).toBe(3);
+    // the pipe from the panel carries the demand of both fixtures
+    const toPanel = pl.pipes.find((p) => markerEnd(p))!;
+    expect(pipeDemand(pl, toPanel)).toBeGreaterThan(9);
+    removePipe(plan, (branch as PlumbPipe).id);
+    removeNode(plan, node.id);
+    expect(pl.pipes.length).toBe(1);
+    expect(pl.nodes.length).toBe(0);
+  });
+});
+
+describe('parts list', () => {
+  it('counts pipe, bends of different angles, tees and reducers', () => {
+    const { project, shower, basin, marker } = house();
+    const plan = project.floorPlans[0];
+    const main = addPipe(plan, 'cold', { fixture: shower, service: 'cold' }, { marker }, [{ x: 250, y: 100 }]) as PlumbPipe;
+    main.dn = 25;
+    const node = splitPipe(plan, main.id, { x: 200, y: 100 })!;
+    const branch = addPipe(plan, 'cold', { fixture: basin, service: 'cold' }, { node: node.id }, [{ x: 200, y: 280 }, { x: 300, y: 300 }]) as PlumbPipe;
+    branch.dn = 16;
+    const bom = plumbingBom(project).map((l) => l.text);
+    expect(bom.some((t) => /tee/.test(t))).toBe(true);
+    expect(bom.some((t) => /reducer to Ø16/.test(t))).toBe(true);
+    expect(bom.some((t) => /bend 90°/.test(t))).toBe(true);
+    expect(deflection({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 20, y: 10 })).toBeCloseTo(45);
+    expect(standardAngle(44)).toBe(45);
+  });
+});
+
+describe('the plumbing panel', () => {
+  it('gets a connection device for every pipe that arrives at it, and loses it with the pipe', () => {
+    const { project, shower, marker, panelId } = house();
+    const plan = project.floorPlans[0];
+    const pipe = addPipe(plan, 'cold', { fixture: shower, service: 'cold' }, { marker }) as PlumbPipe;
+    expect(syncPlumbingLinks(project)).toBe(true);
+    const panel = project.plumbingPanels!.find((p) => p.id === panelId)!;
+    expect(panel.devices.filter((d) => d.link?.pipe === pipe.id).length).toBe(1);
+    removePipe(plan, pipe.id);
+    syncPlumbingLinks(project);
+    expect(panel.devices.length).toBe(0);
+  });
+
+  it('carries the demand through open valves and a meter, and stops at a closed valve', () => {
+    const { project, shower, marker, panelId } = house();
+    const plan = project.floorPlans[0];
+    addPipe(plan, 'cold', { fixture: shower, service: 'cold' }, { marker });
+    syncPlumbingLinks(project);
+    const panel = project.plumbingPanels!.find((p) => p.id === panelId)!;
+    const end = panel.devices[0];
+    const inlet = createDevice('inlet', 400, 0);
+    const meter = createDevice('meter-cold', 200, 0);
+    const valve = createDevice('ball', 300, 0);
+    panel.devices.push(inlet, meter, valve);
+    const spec = { service: 'cold' as const, material: 'pex', dn: 25 };
+    expect(connectPorts(panel, { device: end.id, port: 'p' }, { device: meter.id, port: 'a' }, spec)).toBeNull();
+    expect(connectPorts(panel, { device: meter.id, port: 'b' }, { device: valve.id, port: 'a' }, spec)).toBeNull();
+    expect(connectPorts(panel, { device: valve.id, port: 'b' }, { device: inlet.id, port: 'out' }, spec)).toBeNull();
+    let flow = simulatePlumbing(project, panel);
+    expect(flow.deviceFlow[meter.id]).toBeCloseTo(9);
+    expect(flow.issues).toEqual([]);
+    valve.on = false;
+    flow = simulatePlumbing(project, panel);
+    expect(flow.deviceFlow[meter.id] ?? 0).toBe(0);
+    expect(flow.issues.length).toBe(1);
+  });
+
+  it('hot water comes through a heater, not past it', () => {
+    const { project, marker, panelId } = house();
+    const plan = project.floorPlans[0];
+    const basin = plumbingOf(plan).fixtures[1];
+    addPipe(plan, 'hot', { fixture: basin.id, service: 'hot' }, { marker });
+    syncPlumbingLinks(project);
+    const panel = project.plumbingPanels!.find((p) => p.id === panelId)!;
+    const end = panel.devices[0];
+    const heater = createDevice('heater', 100, 100);
+    const inlet = createDevice('inlet', 300, 100);
+    panel.devices.push(heater, inlet);
+    expect(connectPorts(panel, { device: end.id, port: 'p' }, { device: heater.id, port: 'hot' }, { service: 'hot', material: 'copper', dn: 22 })).toBeNull();
+    expect(connectPorts(panel, { device: heater.id, port: 'cold' }, { device: inlet.id, port: 'out' }, { service: 'cold', material: 'copper', dn: 22 })).toBeNull();
+    expect(simulatePlumbing(project, panel).issues).toEqual([]);
+    heater.on = false;
+    expect(devicePassages(heater)).toEqual([]);
+    expect(simulatePlumbing(project, panel).issues.length).toBe(1);
+  });
+
+  it('a powered device is a load in the electrical panel, and goes with the device', () => {
+    const { project, panelId } = house();
+    const panel = project.plumbingPanels!.find((p) => p.id === panelId)!;
+    const valve = createDevice('evalve', 0, 0);
+    panel.devices.push(valve);
+    syncPlumbingLinks(project);
+    const electrical = project.panels[0];
+    const load = electrical.items.find((i) => i.link?.circuit === `plumb:${valve.id}`);
+    expect(load?.defId).toBe('load');
+    expect(load?.params.P).toBe(10);
+    panel.devices = [];
+    syncPlumbingLinks(project);
+    expect(electrical.items.some((i) => i.link?.circuit.startsWith('plumb:'))).toBe(false);
+  });
+});
+
+describe('files', () => {
+  it('keep the plumbing through save and load', () => {
+    const { project, shower, marker } = house();
+    addPipe(project.floorPlans[0], 'cold', { fixture: shower, service: 'cold' }, { marker }, [{ x: 250, y: 100 }]);
+    syncPlumbingLinks(project);
+    const again = parseProject(serializeProject(project));
+    expect(again.warnings).toEqual([]);
+    expect(again.project.floorPlans[0].plumbing?.pipes.length).toBe(1);
+    expect(again.project.plumbingPanels?.[0].devices.length).toBe(1);
+    expect(syncPlumbingLinks(again.project)).toBe(false);
+  });
+  it('drop what is unknown', () => {
+    const { project } = house();
+    const raw = JSON.parse(serializeProject(project));
+    raw.floorPlans[0].plumbing.fixtures.push({ id: 'zz', kind: 'nope', x: 1, y: 1, label: 'x' });
+    raw.floorPlans[0].plumbing.pipes.push({ id: 'pz', service: 'cold', material: 'pex', dn: 20, a: { fixture: 'missing', service: 'cold' }, b: { marker: 'missing' } });
+    const { project: p } = parseProject(JSON.stringify(raw));
+    expect(p.floorPlans[0].plumbing?.fixtures.length).toBe(2);
+    expect(p.floorPlans[0].plumbing?.pipes.length).toBe(0);
+  });
+});

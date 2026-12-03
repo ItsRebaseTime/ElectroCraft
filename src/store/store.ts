@@ -4,6 +4,7 @@ import { createProject } from '../model/project';
 import { syncCustomModules } from '../model/defs';
 import { applyDimensions } from '../model/dimensions';
 import { syncFloorLinks } from '../model/floorSync';
+import { syncPlumbingLinks } from '../model/plumbSync';
 import { emptyRuntime, type SimRuntime } from '../model/sim';
 
 export type Tool = 'select' | 'wire' | 'pan';
@@ -81,6 +82,7 @@ export const useStore = create<State>((set, get) => ({
   setProject: (project, fileName, dirty = false) => {
     syncCustomModules(project.modules ?? []);
     syncFloorLinks(project);
+    syncPlumbingLinks(project);
     set({
       project,
       fileName,
@@ -101,6 +103,7 @@ export const useStore = create<State>((set, get) => ({
       syncCustomModules(draft.modules ?? []);
       for (const plan of draft.floorPlans) applyDimensions(plan);
       syncFloorLinks(draft);
+      syncPlumbingLinks(draft);
       const activeStillExists = draft.panels.some((p) => p.id === s.activePanelId);
       return {
         project: draft,

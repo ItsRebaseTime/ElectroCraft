@@ -149,7 +149,7 @@ export function syncFloorLinks(project: Project): boolean {
     // remove items whose circuit is gone, ended elsewhere, or changed kind
     const gone = panel.items.filter((it) => {
       const k = linkKey(it);
-      if (!k) return false;
+      if (!k || k.startsWith('plumb:')) return false; // loads of plumbing devices are kept by plumbSync
       const w = want.get(k);
       return !w || w.defId !== it.defId;
     });

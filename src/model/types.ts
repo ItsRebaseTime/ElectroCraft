@@ -504,6 +504,8 @@ export interface Project {
   connectors?: ConnectorDef[];
   /** Floor plans with outlets, cables and the places of the panels. */
   floorPlans: FloorPlan[];
+  /** Plumbing panels (manifold boards): valves, collectors, filters, meters ... between the supply, the waste and the pipes of the floor plans. */
+  plumbingPanels?: PlumbPanel[];
 }
 
 // ---------------------------------------------------------------- floor plans
@@ -723,6 +725,130 @@ export interface FloorPlan {
   elevationMm?: number;
   /** 3D: where this plan's top left corner is in the building, mm east / south of the building origin (aligns plans with pictures of different sizes). */
   offsetMm?: { x: number; z: number };
+  /** Plumbing: fixtures, pipes, junctions and the places of the plumbing panels. */
+  plumbing?: PlanPlumbing;
+}
+
+// ---------------------------------------------------------------- plumbing
+
+/** What a pipe carries: cold or hot water supply, or waste (drain). */
+export type PlumbService = 'cold' | 'hot' | 'waste';
+
+/** A fixture on a floor plan: a basin, shower, WC, washing machine ... with the connections its kind has (cold, hot, waste). */
+export interface PlumbFixture {
+  id: string;
+  /** Key of PLUMB_FIXTURES. */
+  kind: string;
+  x: number;
+  y: number;
+  label: string;
+  /** 3D: height of the connection above the floor, mm; missing = the usual one of its kind. */
+  heightMm?: number;
+  /** Peak water use in litres per minute; missing = the usual one of its kind. */
+  flowLpm?: number;
+  note?: string;
+}
+
+/** One end of a pipe: a connection of a fixture, a junction / inline device, or a plumbing panel. */
+export type PlumbEnd = { fixture: string; service: PlumbService } | { node: string } | { marker: string };
+
+/** A point of the pipe network: a junction (tee, cross, elbow ...) or an inline device on a pipe (valve, meter ...). */
+export interface PlumbNode {
+  id: string;
+  /** junction, valve (isolation), meter (water meter or a drain flow meter), check (check valve), cleanout (inspection / clean-out on a drain). */
+  kind: 'junction' | 'valve' | 'meter' | 'check' | 'cleanout';
+  service: PlumbService;
+  x: number;
+  y: number;
+  heightMm?: number;
+  label?: string;
+  /** Valves: open (default). */
+  open?: boolean;
+}
+
+/** A pipe between two ends, with the bends of its route. A pipe is split by putting a junction on it. */
+export interface PlumbPipe {
+  id: string;
+  service: PlumbService;
+  /** Key of PIPE_MATERIALS. */
+  material: string;
+  /** Outer diameter in mm. */
+  dn: number;
+  a: PlumbEnd;
+  b: PlumbEnd;
+  /** Bends between its ends, in order from `a`. */
+  bends?: Vec[];
+  /** 3D: height of the run above the floor, mm; missing = the usual one of its service. */
+  heightMm?: number;
+  /** Waste: fall in percent (1 to 5), for the notes and the 3D view. */
+  slopePct?: number;
+  label?: string;
+}
+
+/** A plumbing panel placed on a floor plan; the pipes of the plan end at it. */
+export interface PlumbMarker {
+  id: string;
+  panelId: string;
+  x: number;
+  y: number;
+  /** 3D: bottom of the board above the floor, mm. */
+  heightMm?: number;
+}
+
+export interface PlanPlumbing {
+  fixtures: PlumbFixture[];
+  nodes: PlumbNode[];
+  pipes: PlumbPipe[];
+  markers: PlumbMarker[];
+}
+
+/** A device in a plumbing panel. */
+export interface PlumbDevice {
+  id: string;
+  /** Key of PLUMB_DEVICES. */
+  kind: string;
+  x: number;
+  y: number;
+  /** Turned clockwise by this many degrees (missing = 0). */
+  rot?: 90 | 180 | 270;
+  params: Record<string, ParamValue>;
+  /** Valves: open. Powered devices: switched on (an electric valve is open while it has power). */
+  on: boolean;
+  label: string;
+  note?: string;
+  /** The end of a pipe of a floor plan that arrives at this panel: this device is that pipe's connection point. */
+  link?: { pipe: string };
+}
+
+/** A port of a device. */
+export interface PlumbPortRef {
+  device: string;
+  port: string;
+}
+
+/** A pipe between two ports in a plumbing panel. */
+export interface PlumbPanelPipe {
+  id: string;
+  service: PlumbService;
+  material: string;
+  dn: number;
+  from: PlumbPortRef;
+  to: PlumbPortRef;
+  /** Bends of a hand-drawn route (the stubs at the ports are added); missing = routed automatically. */
+  nodes?: Vec[] | null;
+  label?: string;
+}
+
+export interface PlumbPanel {
+  id: string;
+  name: string;
+  /** Short location code, e.g. WB1. */
+  code: string;
+  floor: string;
+  room: string;
+  devices: PlumbDevice[];
+  pipes: PlumbPanelPipe[];
+  notes: string;
 }
 
 /** Which conductor a wire belongs to, for visibility settings. */
