@@ -770,3 +770,14 @@ describe('shapes on a floor plan', () => {
     expect(sanitizeFloorPlans([{ id: 'old', points: [] }])[0].shapes).toEqual([]); // old files
   });
 });
+
+describe('linked cables in files', () => {
+  it('stay linked through save and load', () => {
+    const plan = createFloorPlan('t');
+    const a = addFloorPoint(plan, 'socket', 10, 10);
+    const c = startFloorCircuit(plan, a.id, true) as { routed?: false };
+    expect(c.routed).toBe(false);
+    const back = sanitizeFloorPlans(JSON.parse(JSON.stringify([plan])));
+    expect(back[0].circuits[0].routed).toBe(false);
+  });
+});

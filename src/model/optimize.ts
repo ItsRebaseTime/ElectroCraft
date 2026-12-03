@@ -392,10 +392,18 @@ export function chooseEntry(plan: FloorPlan, project: RouteProject, c: FloorCirc
 }
 
 /** Optimize every circuit of a plan that has outlets (or only the given ones). Returns the saving in metres. */
-export function optimizePlan(plan: FloorPlan, project: RouteProject, ids?: string[]): { circuits: number; savedM: number; entries: number } {
+export function optimizePlan(plan: FloorPlan, project: RouteProject, ids?: string[]): { circuits: number; savedM: number; entries: number; routed: number } {
   let circuits = 0;
   let saved = 0;
   let entries = 0;
+  // linked circuits get their route now
+  let routedNow = 0;
+  for (const c of plan.circuits) {
+    if (c.routed === false && (!ids || ids.includes(c.id))) {
+      delete c.routed;
+      routedNow++;
+    }
+  }
   // twice round: what a circuit crosses depends on how the others run
   for (let pass = 0; pass < 2; pass++) {
     for (const c of plan.circuits) {
@@ -407,5 +415,5 @@ export function optimizePlan(plan: FloorPlan, project: RouteProject, ids?: strin
       if (pass === 0) saved += Math.max(0, r.before - r.after);
     }
   }
-  return { circuits, savedM: saved / 1000, entries };
+  return { circuits: circuits + routedNow, savedM: saved / 1000, entries, routed: routedNow };
 }

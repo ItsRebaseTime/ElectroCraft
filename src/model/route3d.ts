@@ -586,6 +586,22 @@ export function circuitRoutes3D(plan: FloorPlan, project: RouteProject, c: Floor
   const outlets = [...circuitPoints(plan, c).map((p) => p.id), ...(c.hub ? [c.hub] : [])];
   const markers = c.panel ? [c.panel] : [];
   const target = riser ? riserTarget(plan, project, c) : null;
+  // only linked: a straight line from outlet to outlet to the panel, at their own heights
+  if (c.routed === false) {
+    return circuitPaths(plan, c).map((path) => {
+      const pts: Vec3[] = path.map((v) => {
+        const w = toWorld(plan, v);
+        const outlet = plan.points.find((p) => outlets.includes(p.id) && Math.hypot(p.x - v.x, p.y - v.y) < 1.5);
+        const marker = plan.panels.find((m) => markers.includes(m.id) && (['top', 'bottom'] as const).some((e) => Math.hypot(markerPort(plan, m, e).x - v.x, markerPort(plan, m, e).y - v.y) < 1.5));
+        const entry = marker ? (circuitEntry(plan, c)) : undefined;
+        const y = outlet ? Math.max(CLEARANCE, pointHeightMm(plan, outlet)) : marker ? (entry === 'top' ? markerTopMm(plan, project, marker.id) : markerBottomMm(plan, marker.id)) : trunkY;
+        return { x: w.x, y, z: w.z };
+      });
+      let length = 0;
+      for (let i = 1; i < pts.length; i++) length += dist3(pts[i - 1], pts[i]);
+      return { pts, length, crossings: 0 };
+    });
+  }
   return circuitPaths(plan, c).map((path) => {
     const route = routeCable3D(plan, project, path, { trunkY, outlets, markers });
     if (!target || !route.pts.length) return route;
