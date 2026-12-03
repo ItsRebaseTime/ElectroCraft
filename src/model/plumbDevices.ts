@@ -184,7 +184,7 @@ export const PLUMB_DEVICES: PlumbDeviceDef[] = [
   // ---- heating and pumps
   {
     id: 'heater', name: 'Water heater', description: 'Heats the cold water that comes in and gives it out hot.', group: 'Heating and pumps', glyph: 'heater', size: fixed(84, 100),
-    ports: () => [{ id: 'cold', label: 'Cold in', side: 'b', at: 0.3, service: 'cold' }, { id: 'hot', label: 'Hot out', side: 'b', at: 0.7, service: 'hot' }],
+    ports: () => [{ id: 'cold', label: 'Cold in', side: 'l', at: 0.85, service: 'cold' }, { id: 'hot', label: 'Hot out', side: 'r', at: 0.85, service: 'hot' }],
     through: (_p, on) => (on ? [['cold', 'hot']] : []), params: [numberParam('litres', 'Volume', 80, 5, 1000, 1, 'L'), select('energy', 'Heated by', ['Electric', 'Heat pump', 'Gas', 'Heat exchanger'], 'Electric'), ...power(2000, 230)], power: { watts: 2000, volts: 230 }, switchable: 'power', part: 'Water heater',
   },
   pass('pump-booster', 'Booster pump', 'Raises the pressure.', 'pump', 'Heating and pumps', power(750, 230), { power: { watts: 750, volts: 230 }, switchable: 'power', part: 'Booster pump' }),

@@ -102,8 +102,9 @@ export function DeviceGlyph({ glyph, w, h, d, flow }: { glyph: PlumbGlyph; w: nu
   const s = { fill: '#ffffff', stroke: INK, strokeWidth: 1.4 };
   const thin = { fill: 'none', stroke: INK, strokeWidth: 1.2 };
   const open = d.on;
+  // text stays upright when the device is turned
   const text = (t: string, x = cx, y = cy + 3.5, size = 10, fill = INK) => (
-    <text x={x} y={y} fontSize={size} textAnchor="middle" fill={fill} fontFamily="Helvetica, Arial, sans-serif" fontWeight={600} pointerEvents="none">
+    <text x={x} y={y} fontSize={size} textAnchor="middle" fill={fill} fontFamily="Helvetica, Arial, sans-serif" fontWeight={600} pointerEvents="none" transform={d.rot ? `rotate(${-d.rot} ${x} ${y - size * 0.35})` : undefined}>
       {t}
     </text>
   );
@@ -329,7 +330,7 @@ export function DeviceGlyph({ glyph, w, h, d, flow }: { glyph: PlumbGlyph; w: nu
       return (
         <>
           <rect x={1} y={1} width={w - 2} height={h - 2} rx={h / 2} fill="#f8fafc" stroke={INK} strokeWidth={1.2} strokeDasharray="4 2" />
-          <text x={8} y={h / 2 + 3} fontSize={8.5} fill={INK} fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
+          <text x={8} y={h / 2 + 3} fontSize={8.5} fill={INK} fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none" transform={d.rot ? `rotate(${-d.rot} ${w / 2} ${h / 2})` : undefined}>
             {(d.label || "pipe").slice(0, 32)}
           </text>
         </>

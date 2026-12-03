@@ -40,7 +40,7 @@ describe('the example projects', () => {
     expect(plan.points.some((p) => (p.kind as string) === 'amp')).toBe(false);
     // the board has a breaker for every power circuit, and the patch panel takes every data cable
     const board = project.panels.find((p) => p.code === 'DB1')!;
-    expect(board.items.filter((i) => i.link && i.defId === 'load')).toHaveLength(plan.circuits.filter((c) => c.medium === 'power').length);
+    expect(board.items.filter((i) => i.link && !i.link.circuit.startsWith('plumb:') && i.defId === 'load')).toHaveLength(plan.circuits.filter((c) => c.medium === 'power').length);
     const media = project.panels.find((p) => p.code === 'MC')!;
     const cables = media.items.filter((i) => i.link);
     expect(cables.length).toBe(plan.circuits.filter((c) => c.panel && c.medium !== 'power' && c.medium !== 'audio').reduce((a, c) => a + circuitCables(plan, c), 0));
