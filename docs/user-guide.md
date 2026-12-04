@@ -302,6 +302,20 @@ Cold and hot of one piece become one faucet, a drain a siphon, sized for the app
 suggestions follow, accepted devices move with their furniture, rejected ones stay out (*Bring back the rejected*), and suggestions nobody
 asks for any more go. You still place the waste exit and the cold and hot supply yourself.
 
+### Connect the devices
+
+*Connect the devices > Arrange connections* draws the links between the placed devices and the panels, as dashed straight lines (nothing is
+routed yet). The **lights and the switch** of each room go on one lighting circuit; the **ordinary sockets** of each room in one chain;
+every **appliance** (hob, oven, fridge, dishwasher, washing machine, air conditioner, LED driver) and every floor heating **thermostat**
+on a cable of its own; all the **network, TV and fibre** outlets of a kind to the media cabinet; power to the nearest main board.
+**Pipes** form a branching tree: the drains toward the waste exit, cold and hot from the plumbing panel, a tee where a branch leaves a trunk,
+sized by what is beyond them (a drain by its biggest fixture, a supply pipe for 1.5 m/s). It warns when the waste exit or the plumbing panel
+is missing: you place those yourself, with the supply.
+
+Look the links over. To correct one: select the wrong line and press Delete (or use the delete button in its properties), then choose the
+cable or pipe tool and click the two devices. Running it again replaces only the links it made that are still links and that you have not
+changed; routed cables and pipes, and circuits you edited, stay. *Clear automatic links* removes them.
+
 ### 3D
 
 The **2D / 3D** switch in the toolbar shows the current workspace in 3D. Drag to turn the view, wheel to zoom, right-drag to pan; the

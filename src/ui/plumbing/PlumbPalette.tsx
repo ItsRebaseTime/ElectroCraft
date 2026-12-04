@@ -4,6 +4,7 @@ import { paletteDevices, DEVICE_GROUPS } from '../../model/plumbDevices';
 import { APPLIANCES, PLUMB_DEVICE_KINDS, PLUMB_SERVICES, materialsFor, pipeMaterial } from '../../model/plumbing';
 import type { PlumbService } from '../../model/types';
 import { useStore } from '../../store/store';
+import { arrangePlanConnections } from '../floor/connectAction';
 import { activePlan, useFloorUI } from '../floor/floorState';
 import { Icon } from '../Icon';
 import { usePlumbUI } from './plumbState';
@@ -144,6 +145,9 @@ export function PlumbPalette({ onPicked }: { onPicked?: () => void }) {
                       </span>
                     </button>
                   ))}
+                  <button className="small" title="Link the placed devices: pipes as a tree from the plumbing panel (cold, hot) and to the waste exit, and the cables of the plan" onClick={() => plan && arrangePlanConnections(plan.id)}>
+                    <Icon name="optimize" size={16} /> Arrange connections
+                  </button>
                   {linked > 0 && (
                     <button className="small primary" title="Design the route of the linked (dashed) pipes: right angles, few bends, round walls, along the pipes already there" onClick={() => route(plan.id)}>
                       <Icon name="optimize" size={16} /> Route {linked} linked pipe{linked === 1 ? '' : 's'}

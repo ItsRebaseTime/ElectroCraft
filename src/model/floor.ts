@@ -431,6 +431,7 @@ export function addPointToCircuit(plan: FloorPlan, circuitId: string, pointId: s
   const c = plan.circuits.find((x) => x.id === circuitId);
   const p = plan.points.find((x) => x.id === pointId);
   if (!c || !p) return 'Not found.';
+  delete c.auto;
   if (!pointMedia(p).includes(c.medium)) return `${p.label} is a ${pointMedia(p).map((m) => mediumInfo(m).label.toLowerCase()).join(' / ')} outlet; "${c.name}" carries ${mediumInfo(c.medium).label.toLowerCase()}.`;
   const used = circuitOf(plan, pointId, c.medium);
   if (used) return used.id === c.id ? `${p.label} is already in this circuit.` : `${p.label} is already in "${used.name}".`;
@@ -445,6 +446,7 @@ export function addBendToCircuit(plan: FloorPlan, circuitId: string, x: number, 
 export function removePointFromCircuit(plan: FloorPlan, circuitId: string, pointId: string) {
   const c = plan.circuits.find((x) => x.id === circuitId);
   if (!c) return;
+  delete c.auto;
   c.nodes = c.nodes.filter((n) => !('point' in n) || n.point !== pointId);
   if (c.feed === pointId) c.feed = undefined;
   if (c.bends) delete c.bends[pointId];
@@ -499,6 +501,7 @@ const lastFeedPoint = (c: FloorCircuit): string | undefined => {
 export function attachPanel(plan: FloorPlan, circuitId: string, markerId: string | undefined, feedPoint?: string) {
   const c = plan.circuits.find((x) => x.id === circuitId);
   if (!c) return;
+  delete c.auto;
   c.panel = markerId && plan.panels.some((m) => m.id === markerId) ? markerId : undefined;
   if (!c.panel) return;
   c.hub = undefined; // a cable ends at a panel or at a speaker device, not both
@@ -514,6 +517,7 @@ export function removeFloorCircuit(plan: FloorPlan, circuitId: string) {
 export function movePointInCircuit(plan: FloorPlan, circuitId: string, pointId: string, dir: -1 | 1) {
   const c = plan.circuits.find((x) => x.id === circuitId);
   if (!c) return;
+  delete c.auto;
   const idx = c.nodes.findIndex((n) => 'point' in n && n.point === pointId);
   let j = idx + dir;
   while (j >= 0 && j < c.nodes.length && !('point' in c.nodes[j])) j += dir;
@@ -1000,6 +1004,7 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
         if (ci.entryAuto === true) circuit.entryAuto = true;
       }
       if (ci.routed === false) circuit.routed = false;
+      if (ci.auto === true && circuit.routed === false) circuit.auto = true;
       if (typeof ci.feed === 'string' && circuit.topology === 'chain' && circuit.nodes.some((n) => 'point' in n && n.point === ci.feed)) circuit.feed = ci.feed;
       if (typeof ci.hub === 'string' && circuit.medium === 'audio' && plan.points.some((q) => q.id === ci.hub && q.kind === 'speaker')) {
         circuit.hub = ci.hub;

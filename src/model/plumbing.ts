@@ -341,7 +341,7 @@ export function addPipe(plan: FloorPlan, service: PlumbService, a: PlumbEnd, b: 
     if ('node' in e) {
       const n = pl.nodes.find((x) => x.id === e.node);
       if (n && n.service !== service) return 'That junction carries another kind of pipe.';
-      if (n && n.kind !== 'junction' && pipesAt(pl, { node: n.id }).length >= 2) return 'A valve or meter sits on a pipe and has two ends.';
+      if (n && n.kind !== 'junction' && n.kind !== 'exit' && pipesAt(pl, { node: n.id }).length >= 2) return 'A valve or meter sits on a pipe and has two ends.';
     }
   }
   const sp = pipeSpec(service, spec?.material, spec?.dn);

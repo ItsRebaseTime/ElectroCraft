@@ -54,6 +54,7 @@ function sanitizeNeed(r: unknown, ids: Set<string>): FurnNeed | null {
   const n: FurnNeed = { id: str(r.id, 24), kind: r.kind as NeedKind, x: formula(r.x), y: formula(r.y), side: SIDES.includes(r.side as (typeof SIDES)[number]) ? (r.side as FurnNeed['side']) : 'back' };
   if (typeof r.count === 'number') n.count = Math.round(finite(r.count, 1, 12, 1));
   if (typeof r.note === 'string' && r.note) n.note = r.note.slice(0, 120);
+  if (r.dedicated === true) n.dedicated = true;
   return n;
 }
 

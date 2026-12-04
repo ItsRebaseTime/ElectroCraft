@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { loadFloorImage } from '../../io/floorImage';
 import { ZONE_KINDS } from '../../model/zones';
+import { arrangePlanConnections, clearPlanConnections } from './connectAction';
 import { acceptAllSuggestions, clearSuggestions, placeDevices, restoreRejected, SUGGESTION_COLORS, SUGGESTION_LABELS } from '../../model/placement';
 import { allFurniture, FURNITURE_CATEGORIES } from '../../model/furniture';
 import '../../model/furnitureLibrary';
@@ -314,6 +315,23 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
                   ) : null;
                 })}
               </ul>
+            </div>
+
+            <div className="group">
+              <div className="group-head static">
+                <Icon name="cable" size={16} /> Connect the devices <span className="meta count">{(plan.circuits.filter((c) => c.auto).length + (plan.plumbing?.pipes.filter((p) => p.auto).length ?? 0)) || ''}</span>
+              </div>
+              <p className="meta" style={{ margin: '2px 8px' }}>
+                Draws dashed links, nothing routed yet: the lights and switch of each room together, the sockets of each room in a chain, an appliance on a cable of its own, the data outlets to the media cabinet, and the pipes as a tree from the plumbing panel and to the waste exit. Look them over: select a wrong link and press Delete, then connect the two devices by hand.
+              </p>
+              <div className="row gap-s" style={{ margin: '4px 8px', flexWrap: 'wrap' }}>
+                <button className="small primary" onClick={() => arrangePlanConnections(plan.id)}>
+                  <Icon name="optimize" size={14} /> Arrange connections
+                </button>
+                <button className="small" title="Remove the links made by Arrange connections that are still only links" onClick={() => clearPlanConnections(plan.id)}>
+                  Clear automatic links
+                </button>
+              </div>
             </div>
 
             <div className="group">

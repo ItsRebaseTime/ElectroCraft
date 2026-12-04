@@ -70,6 +70,7 @@ export function sanitizePlanPlumbing(raw: unknown): PlanPlumbing | undefined {
     const pipe: PlumbPipe = { id: uniq(p.id, 'pp'), service: sv, ...spec, a, b };
     const bends = (Array.isArray(p.bends) ? p.bends : []).slice(0, 200).filter((v): v is Vec => isObj(v) && typeof v.x === 'number' && typeof v.y === 'number').map((v) => ({ x: num(v.x, -COORD, COORD, 0), y: num(v.y, -COORD, COORD, 0) }));
     if (p.routed === false) pipe.routed = false;
+    if (p.auto === true && pipe.routed === false) pipe.auto = true;
     else if (bends.length) pipe.bends = bends;
     if (typeof p.heightMm === 'number') pipe.heightMm = num(p.heightMm, -5000, 20_000, 0);
     if (typeof p.slopePct === 'number') pipe.slopePct = num(p.slopePct, 0, 20, 2);

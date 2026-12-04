@@ -558,6 +558,8 @@ export interface FurnNeed {
   side: 'back' | 'left' | 'right' | 'front' | 'top';
   count?: number;
   note?: string;
+  /** A socket for an appliance (hob, oven, fridge ...): it gets its own cable to the panel instead of joining the sockets of the room. */
+  dedicated?: boolean;
 }
 
 export interface FurnitureDef {
@@ -734,6 +736,8 @@ export interface FloorCircuit {
    * Missing = routed (files from before links have routes). Running the router sets it back to missing.
    */
   routed?: false;
+  /** Made by "arrange connections" and not changed since: a new run replaces it while it is only a link. */
+  auto?: true;
   /** Power circuits: connected load in watts; missing = the sum of the outlets. */
   watts?: number;
   /** Power circuits: the number of phases; missing = the most of its outlets. */
@@ -962,6 +966,8 @@ export interface PlumbPipe {
   bends?: Vec[];
   /** false = only linked: a straight dashed line between its ends until the router has run (missing = routed). */
   routed?: false;
+  /** Made by "arrange connections" and not changed since: a new run replaces it while it is only a link. */
+  auto?: true;
   /** 3D: height of the run above the floor, mm; missing = the usual one of its service. */
   heightMm?: number;
   /** Waste: fall in percent (1 to 5), for the notes and the 3D view. */
