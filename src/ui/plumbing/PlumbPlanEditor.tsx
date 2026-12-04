@@ -2,7 +2,7 @@
 // and the places of the plumbing panels.
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { planSize } from '../../model/floor';
-import { addFixture, addNode, addPipe, addPlumbMarker, connectionOffset, endPosition, fixtureConnections, fixtureKind, markerOffset, pipePath, plumbingOf, removeFixture, removeNode, removePipe, removePlumbMarker, serviceInfo, splitPipe, SYMBOL_R, pipeMaterial, connectionFree } from '../../model/plumbing';
+import { addFixture, addNode, addPipe, addPlumbMarker, connectionOffset, endPosition, fixtureConnections, fixtureDn, fixtureName, markerOffset, pipePath, plumbingOf, removeFixture, removeNode, removePipe, removePlumbMarker, serviceInfo, splitPipe, SYMBOL_R, pipeMaterial, connectionFree } from '../../model/plumbing';
 import { mainPlumbMarker } from '../../model/plumbRiser';
 import type { FloorPlan, PlumbEnd, PlumbNode, PlumbService, Project, Vec } from '../../model/types';
 import { WallsLayer } from '../floor/WallsLayer';
@@ -129,7 +129,15 @@ export function PlumbPlanEditor() {
       notify(`That is ${serviceInfo(to.service).label.toLowerCase()}, not ${serviceInfo(d.service).label.toLowerCase()}.`, 'error');
       return;
     }
-    const spec = uiRef.current.spec[d.service];
+    let spec = uiRef.current.spec[d.service];
+    // a pipe that ends at a device takes the diameter set for what is connected to it
+    for (const e of [d.from, to.end]) {
+      const dev = 'fixture' in e ? pl?.fixtures.find((x) => x.id === e.fixture) : undefined;
+      if (dev) {
+        spec = { ...spec, dn: fixtureDn(dev) };
+        break;
+      }
+    }
     let msg: string | null = null;
     let made = '';
     edit((p) => {
@@ -202,7 +210,9 @@ export function PlumbPlanEditor() {
     } else if (u.tool === 'fixture') {
       let id = '';
       edit((p) => {
-        id = addFixture(p, u.fixtureKind, at0.x, at0.y).id;
+        const f = addFixture(p, u.fixtureKind, at0.x, at0.y, u.appliance);
+        if (u.fixtureKind === 'valve' && u.valveService === 'hot') f.service = 'hot';
+        id = f.id;
       });
       u.select({ kind: 'fixture', id });
     } else if (u.tool === 'exit') {
@@ -419,7 +429,7 @@ export function PlumbPlanEditor() {
             return (
               <g key={f.id} transform={`translate(${f.x} ${f.y})`} style={{ cursor: ui.tool === 'select' ? 'move' : undefined }}>
                 <g data-hit={`x:${f.id}`}>
-                  <FixtureSymbol kind={f.kind} r={rr} selected={selected} />
+                  <FixtureSymbol kind={f.kind} r={rr} selected={selected} service={f.kind === 'valve' ? f.service : f.hot === false ? 'cold-only' : undefined} />
                   <circle r={rr * 1.1} fill="transparent" />
                 </g>
                 {fixtureConnections(f).map((c) => {
@@ -431,7 +441,7 @@ export function PlumbPlanEditor() {
                 <text y={-rr * 1.5} fontSize={rr * 0.9} textAnchor="middle" fontWeight="bold" fill="#111827" stroke="#ffffff" strokeWidth={rr * 0.3} paintOrder="stroke" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
                   {f.label}
                 </text>
-                <title>{`${f.label}: ${fixtureKind(f.kind).label}`}</title>
+                <title>{`${f.label}: ${fixtureName(f)}`}</title>
               </g>
             );
           })}

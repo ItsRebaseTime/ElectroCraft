@@ -3,7 +3,7 @@
 // to the connection of a fixture and of the plumbing panel. The pipes of an upper floor go on, down or up, to the panel, and the
 // waste of a waste exit on an upper floor goes down in a stack to an exit of a lower floor.
 import { toWorld } from './floor3d';
-import { fixtureKind, markerOffset, pipePath, serviceInfo } from './plumbing';
+import { fixtureHeight, markerOffset, pipePath, serviceInfo } from './plumbing';
 import { CLEARANCE, facePoint, nearestFace, routeCable3D } from './route3d';
 import { ceilingHeight } from './walls';
 import { mainPlumbMarker } from './plumbRiser';
@@ -20,7 +20,8 @@ export function endHeight(plan: FloorPlan, e: PlumbEnd, service: PlumbService): 
   if ('fixture' in e) {
     const f = pl?.fixtures.find((x) => x.id === e.fixture);
     if (!f) return RUN_HEIGHT[service];
-    return service === 'waste' ? Math.min(f.heightMm ?? fixtureKind(f.kind).height, 120) : (f.heightMm ?? fixtureKind(f.kind).height);
+    // a drain only falls: it leaves the siphon at its height or at the floor run, whichever is higher
+    return service === 'waste' ? Math.max(fixtureHeight(f), RUN_HEIGHT.waste) : fixtureHeight(f);
   }
   if ('node' in e) return pl?.nodes.find((n) => n.id === e.node)?.heightMm ?? RUN_HEIGHT[service];
   return (pl?.markers.find((m) => m.id === e.marker)?.heightMm ?? 1000) + PORT_RISE[service];

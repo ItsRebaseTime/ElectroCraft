@@ -3,7 +3,7 @@ import { saveFile } from '../../io/files';
 import { dropDeadPipes, deviceTitle, plumbDef, removeDevice } from '../../model/plumbDevices';
 import { plumbingBom, type BomLine } from '../../model/plumbBom';
 import { simulatePlumbing } from '../../model/plumbSim';
-import { fixtureKind, fixtureFlow, materialsFor, pipeMaterial, JOINTS, nearestSize, pipeMetres, serviceInfo, setPipeMaterial, removeFixture, removeNode, removePipe, removePlumbMarker, pipePath, wasteWithoutExit } from '../../model/plumbing';
+import { APPLIANCES, applianceOf, deviceInfo, fixtureConnections, fixtureDn, fixtureHeight, fixtureValve, setAppliance, fixtureFlow, materialsFor, pipeMaterial, JOINTS, nearestSize, pipeMetres, serviceInfo, setPipeMaterial, removeFixture, removeNode, removePipe, removePlumbMarker, pipePath, wasteWithoutExit } from '../../model/plumbing';
 import type { FloorPlan, ParamDef, PlumbDevice, PlumbNode, PlumbPanel, Project } from '../../model/types';
 import { useStore } from '../../store/store';
 import { Field, NumberField, TextField } from '../fields';
@@ -138,26 +138,68 @@ function FixtureProps({ plan, id }: { plan: FloorPlan; id: string }) {
   const ui = usePlumbUI();
   const f = plan.plumbing?.fixtures.find((x) => x.id === id);
   if (!f) return null;
-  const kind = fixtureKind(f.kind);
+  const app = applianceOf(f);
   const set = (patch: Partial<typeof f>) => edit((p) => void Object.assign(p.plumbing!.fixtures.find((x) => x.id === id)!, patch));
+  const own = (k: 'valveType' | 'dn' | 'flowLpm' | 'heightMm') => (f[k] !== undefined ? ' (set by hand)' : '');
   return (
     <div className="props">
       <h3>
-        {f.label} <span className="badge">{kind.label}</span>
+        {f.label} <span className="badge">{deviceInfo(f.kind).label}</span>
       </h3>
       <Field label="Label">
         <TextField value={f.label} onCommit={(v) => set({ label: v.slice(0, 20) || f.label })} />
       </Field>
-      <Field label="Peak flow" hint="Litres per minute it draws when used">
+      <Field label="Connected to" hint="what the device feeds or drains; choosing one sets the pipe diameter, valve type, flow and height to its usual values (and resizes the pipes that end here)">
+        <select value={app.id} onChange={(e) => edit((p) => setAppliance(p, id, e.target.value))}>
+          {APPLIANCES.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      {f.kind === 'valve' && (
+        <Field label="Supplies">
+          <select value={f.service ?? 'cold'} onChange={(e) => set({ service: e.target.value === 'hot' ? 'hot' : undefined })}>
+            <option value="cold">Cold water</option>
+            <option value="hot">Hot water</option>
+          </select>
+        </Field>
+      )}
+      {f.kind === 'faucet' && (
+        <Field label="Hot water">
+          <input type="checkbox" checked={f.hot !== false} onChange={(e) => set({ hot: e.target.checked ? undefined : false })} />
+        </Field>
+      )}
+      <Field label={f.kind === 'siphon' ? 'Trap type' : 'Valve type'} hint={`usual for ${app.label.toLowerCase()}: ${f.kind === 'siphon' ? app.trap : app.valve || 'none'}${own('valveType')}`}>
+        <TextField value={fixtureValve(f)} onCommit={(v) => set({ valveType: v.slice(0, 60) || undefined })} />
+      </Field>
+      <Field label="Pipe diameter" hint={`outer diameter of the pipe that connects, mm; usual ${f.kind === 'siphon' ? app.wasteDn : app.supplyDn}${own('dn')}. New pipes to this device take it.`}>
+        <NumberField
+          value={fixtureDn(f)}
+          min={6}
+          max={400}
+          step={1}
+          unit="mm"
+          onCommit={(v) =>
+            edit((p) => {
+              const fx = p.plumbing!.fixtures.find((x) => x.id === id)!;
+              fx.dn = v;
+              for (const pp of p.plumbing!.pipes) if (('fixture' in pp.a && pp.a.fixture === id) || ('fixture' in pp.b && pp.b.fixture === id)) pp.dn = nearestSize(pp.material, v);
+            })
+          }
+        />
+      </Field>
+      <Field label={f.kind === 'siphon' ? 'Discharge' : 'Peak flow'} hint={`litres per minute${own('flowLpm')}`}>
         <NumberField value={fixtureFlow(f)} min={0} max={1000} step={0.5} unit="L/min" onCommit={(v) => set({ flowLpm: v })} />
       </Field>
-      <Field label="Connection height" hint="mm above the floor (3D)">
-        <NumberField value={f.heightMm ?? kind.height} min={-5000} max={20000} step={50} unit="mm" onCommit={(v) => set({ heightMm: v })} />
+      <Field label="Connection height" hint={`mm above the floor (3D)${own('heightMm')}`}>
+        <NumberField value={fixtureHeight(f)} min={-5000} max={20000} step={50} unit="mm" onCommit={(v) => set({ heightMm: v })} />
       </Field>
       <Field label="Note">
         <TextField value={f.note ?? ''} onCommit={(v) => set({ note: v.slice(0, 200) || undefined })} />
       </Field>
-      <p className="meta">Connections: {kind.connections.map((c) => c.label.toLowerCase()).join(', ')}. Start a pipe from a coloured dot.</p>
+      <p className="meta">Connections: {fixtureConnections(f).map((c) => c.label.toLowerCase()).join(', ')}. Start a pipe from a coloured dot.</p>
       <button
         className="danger"
         onClick={() => {
@@ -165,7 +207,7 @@ function FixtureProps({ plan, id }: { plan: FloorPlan; id: string }) {
           ui.select(NO_SEL);
         }}
       >
-        <Icon name="trash" size={16} /> Remove fixture
+        <Icon name="trash" size={16} /> Remove device
       </button>
     </div>
   );

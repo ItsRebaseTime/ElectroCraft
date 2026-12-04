@@ -5,10 +5,10 @@ import { createDevice, createPlumbPanel, connectPorts, devicePassages } from './
 import { plumbingBom, deflection, standardAngle } from './plumbBom';
 import { simulatePlumbing } from './plumbSim';
 import { syncPlumbingLinks } from './plumbSync';
-import { addFixture, addPipe, addPlumbMarker, nearestSize, pipePath, pipeSpec, removeNode, removePipe, splitPipe, pipesAt, pipeDemand, markerEnd, addNode, wasteWithoutExit, materialsFor, PIPE_MATERIALS, PLUMB_FIXTURES, plumbingOf } from './plumbing';
+import { addFixture, addPipe, addPlumbMarker, nearestSize, pipePath, pipeSpec, removeNode, removePipe, splitPipe, pipesAt, pipeDemand, markerEnd, addNode, wasteWithoutExit, materialsFor, PIPE_MATERIALS, APPLIANCES, plumbingOf, addAppliance, setAppliance, fixtureConnections, fixtureDn } from './plumbing';
 import type { PlumbPipe, Project } from './types';
 
-function house(): { project: Project; shower: string; basin: string; marker: string; panelId: string } {
+function house(): { project: Project; shower: string; basin: string; showerTrap: string; basinTrap: string; marker: string; panelId: string } {
   const project = createProject('t');
   const plan = createFloorPlan('Ground');
   plan.pxPerM = 100;
@@ -16,9 +16,11 @@ function house(): { project: Project; shower: string; basin: string; marker: str
   const panel = createPlumbPanel('Water');
   project.plumbingPanels = [panel];
   const m = addPlumbMarker(plan, panel.id, 100, 100);
-  const shower = addFixture(plan, 'shower', 400, 100);
-  const basin = addFixture(plan, 'basin', 400, 300);
-  return { project, shower: shower.id, basin: basin.id, marker: m.id, panelId: panel.id };
+  const shower = addFixture(plan, 'faucet', 400, 100, 'shower');
+  const basin = addFixture(plan, 'faucet', 400, 300, 'basin');
+  const showerTrap = addFixture(plan, 'siphon', 400, 140, 'shower');
+  const basinTrap = addFixture(plan, 'siphon', 400, 340, 'basin');
+  return { project, shower: shower.id, basin: basin.id, showerTrap: showerTrap.id, basinTrap: basinTrap.id, marker: m.id, panelId: panel.id };
 }
 
 describe('materials', () => {
@@ -27,7 +29,7 @@ describe('materials', () => {
     for (const id of ['pvcu', 'copper', 'stainless', 'pex']) expect(PIPE_MATERIALS.some((m) => m.id === id)).toBe(true);
     expect(nearestSize('pex', 21)).toBe(20);
     expect(pipeSpec('waste', 'pex', 22).material).toBe('pvc-waste'); // supply pipe is not a drain
-    expect(PLUMB_FIXTURES.every((f) => f.connections.length > 0)).toBe(true);
+    expect(APPLIANCES.every((a) => a.supply || a.wasteLpm > 0)).toBe(true);
   });
 });
 
@@ -154,7 +156,7 @@ describe('the plumbing panel', () => {
 
 describe('the waste exit', () => {
   it('stands alone: drains run to it without a plumbing panel, and a drain that goes nowhere is reported', () => {
-    const { project, shower, basin } = house();
+    const { project, showerTrap: shower, basinTrap: basin } = house();
     const plan = project.floorPlans[0];
     const pl = plumbingOf(plan);
     expect(wasteWithoutExit(pl).map((f) => f.id).sort()).toEqual([basin, shower].sort());
@@ -172,7 +174,7 @@ describe('the waste exit', () => {
   });
 
   it('is where a waste pipe leaves a panel: the panel drains through it, not through an outlet', () => {
-    const { project, shower, marker, panelId } = house();
+    const { project, showerTrap: shower, marker, panelId } = house();
     const plan = project.floorPlans[0];
     const exit = addNode(plan, 'exit', 'waste', 600, 600);
     addPipe(plan, 'waste', { fixture: shower, service: 'waste' }, { marker });
@@ -197,6 +199,51 @@ describe('the waste exit', () => {
   });
 });
 
+describe('devices and what is connected to them', () => {
+  it('are a valve, a faucet and a siphon; the appliance sets diameter and valve type, and the user can override them', () => {
+    const { project } = house();
+    const plan = project.floorPlans[0];
+    const [tap, trap] = addAppliance(plan, 'basin', 100, 500);
+    expect([tap.kind, trap.kind]).toEqual(['faucet', 'siphon']);
+    expect(fixtureConnections(tap).map((c) => c.service)).toEqual(['cold', 'hot']);
+    expect(fixtureConnections(trap).map((c) => c.service)).toEqual(['waste']);
+    const [wcValve, wcTrap] = addAppliance(plan, 'wc', 200, 500);
+    expect(wcValve.kind).toBe('valve');
+    expect(fixtureConnections(wcValve).map((c) => c.service)).toEqual(['cold']);
+    expect(fixtureDn(wcTrap)).toBe(110);
+    // a pipe to the device takes the diameter of the appliance; connecting another appliance resizes it
+    const mk = plumbingOf(plan).markers[0];
+    const pipe = addPipe(plan, 'waste', { fixture: wcTrap.id, service: 'waste' }, { marker: mk.id }, [], { dn: fixtureDn(wcTrap) }) as PlumbPipe;
+    expect(pipe.dn).toBe(110);
+    setAppliance(plan, wcTrap.id, 'basin');
+    expect(plumbingOf(plan).pipes.find((p) => p.id === pipe.id)!.dn).toBe(40);
+    // an unusual appliance: set by hand
+    wcTrap.dn = 75;
+    expect(fixtureDn(wcTrap)).toBe(75);
+  });
+
+  it('are made from the fixtures of older files: a basin becomes a faucet and a siphon, and its waste pipe follows the siphon', () => {
+    const { project, marker } = house();
+    const plan = project.floorPlans[0];
+    const pl = plumbingOf(plan);
+    pl.fixtures = [];
+    pl.pipes = [];
+    const old = JSON.parse(serializeProject(project));
+    old.floorPlans[0].plumbing.fixtures = [{ id: 'f1', kind: 'basin', x: 400, y: 300, label: 'WB1' }, { id: 'f2', kind: 'wc', x: 500, y: 300, label: 'WC1' }];
+    old.floorPlans[0].plumbing.pipes = [
+      { id: 'p1', service: 'waste', material: 'pvc-waste', dn: 40, a: { fixture: 'f1', service: 'waste' }, b: { marker } },
+      { id: 'p2', service: 'cold', material: 'pex', dn: 16, a: { fixture: 'f2', service: 'cold' }, b: { marker } },
+    ];
+    const got = parseProject(JSON.stringify(old)).project.floorPlans[0].plumbing!;
+    expect(got.fixtures.map((f) => f.kind).sort()).toEqual(['faucet', 'siphon', 'siphon', 'valve']);
+    expect(got.pipes.length).toBe(2);
+    const waste = got.pipes.find((p) => p.service === 'waste')!;
+    expect(got.fixtures.find((f) => 'fixture' in waste.a && f.id === waste.a.fixture)?.kind).toBe('siphon');
+    const cold = got.pipes.find((p) => p.service === 'cold')!;
+    expect(got.fixtures.find((f) => 'fixture' in cold.a && f.id === cold.a.fixture)?.kind).toBe('valve');
+  });
+});
+
 describe('files', () => {
   it('keep the plumbing through save and load', () => {
     const { project, shower, marker } = house();
@@ -214,7 +261,7 @@ describe('files', () => {
     raw.floorPlans[0].plumbing.fixtures.push({ id: 'zz', kind: 'nope', x: 1, y: 1, label: 'x' });
     raw.floorPlans[0].plumbing.pipes.push({ id: 'pz', service: 'cold', material: 'pex', dn: 20, a: { fixture: 'missing', service: 'cold' }, b: { marker: 'missing' } });
     const { project: p } = parseProject(JSON.stringify(raw));
-    expect(p.floorPlans[0].plumbing?.fixtures.length).toBe(2);
+    expect(p.floorPlans[0].plumbing?.fixtures.length).toBe(4);
     expect(p.floorPlans[0].plumbing?.pipes.length).toBe(0);
   });
 });

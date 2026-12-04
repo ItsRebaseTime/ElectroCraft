@@ -1,6 +1,6 @@
 // Reads the plumbing of a loaded project file: whatever is wrong or unknown is dropped, numbers are limited.
 import { createPlumbPanel, defaultDeviceParams, devicePorts, plumbDef } from './plumbDevices';
-import { fixtureConnections, fixtureKind, pipeSpec, PLUMB_FIXTURES, plumbUid } from './plumbing';
+import { applianceKind, APPLIANCES, fixtureConnections, isDeviceKind, nextFixtureLabel, pipeSpec, plumbUid, SIPHON_DROP } from './plumbing';
 import type { PlanPlumbing, PlumbDevice, PlumbEnd, PlumbFixture, PlumbMarker, PlumbNode, PlumbPanel, PlumbPanelPipe, PlumbPipe, PlumbService, ParamValue, Vec } from './types';
 
 const SERVICES: PlumbService[] = ['cold', 'hot', 'waste'];
@@ -20,13 +20,44 @@ export function sanitizePlanPlumbing(raw: unknown): PlanPlumbing | undefined {
     return id;
   };
   const out: PlanPlumbing = { fixtures: [], nodes: [], pipes: [], markers: [] };
+  // files from before the devices were only valve, faucet and siphon: a fixture "basin" becomes a faucet and a siphon (the waste end
+  // of its pipes moves to the siphon), a "wc" a valve and a siphon
+  const siphonOf = new Map<string, string>();
   for (const f of (Array.isArray(raw.fixtures) ? raw.fixtures : []).slice(0, 2000)) {
-    if (!isObj(f) || !PLUMB_FIXTURES.some((k) => k.id === f.kind)) continue;
-    const fx: PlumbFixture = { id: uniq(f.id, 'x'), kind: String(f.kind), x: num(f.x, -COORD, COORD, 0), y: num(f.y, -COORD, COORD, 0), label: str(f.label, 20) || fixtureKind(String(f.kind)).prefix };
-    if (typeof f.heightMm === 'number') fx.heightMm = num(f.heightMm, -5000, 20_000, 0);
-    if (typeof f.flowLpm === 'number') fx.flowLpm = num(f.flowLpm, 0, 1000, 0);
-    if (typeof f.note === 'string' && f.note) fx.note = f.note.slice(0, 200);
-    out.fixtures.push(fx);
+    if (!isObj(f)) continue;
+    const x = num(f.x, -COORD, COORD, 0);
+    const y = num(f.y, -COORD, COORD, 0);
+    const extra = (fx: PlumbFixture) => {
+      if (typeof f.note === 'string' && f.note) fx.note = f.note.slice(0, 200);
+      if (typeof f.valveType === 'string' && f.valveType) fx.valveType = f.valveType.slice(0, 60);
+      if (typeof f.dn === 'number') fx.dn = num(f.dn, 6, 400, 16);
+      return fx;
+    };
+    if (isDeviceKind(f.kind)) {
+      const fx: PlumbFixture = { id: uniq(f.id, 'x'), kind: f.kind, appliance: applianceKind(typeof f.appliance === 'string' ? f.appliance : undefined).id, x, y, label: str(f.label, 20) || nextFixtureLabel({ fixtures: out.fixtures }, applianceKind(typeof f.appliance === 'string' ? f.appliance : undefined).prefix) };
+      if (f.service === 'hot') fx.service = 'hot';
+      if (f.hot === false) fx.hot = false;
+      if (typeof f.heightMm === 'number') fx.heightMm = num(f.heightMm, -5000, 20_000, 0);
+      if (typeof f.flowLpm === 'number') fx.flowLpm = num(f.flowLpm, 0, 1000, 0);
+      out.fixtures.push(extra(fx));
+      continue;
+    }
+    const app = APPLIANCES.find((k) => k.id === f.kind);
+    if (!app) continue;
+    const label = str(f.label, 20) || app.prefix;
+    let first: PlumbFixture | null = null;
+    if (app.supply) {
+      first = { id: uniq(f.id, 'x'), kind: app.supply, appliance: app.id, x, y, label };
+      if (app.supply === 'faucet' && !app.hot) first.hot = false;
+      if (typeof f.heightMm === 'number') first.heightMm = num(f.heightMm, -5000, 20_000, 0);
+      if (typeof f.flowLpm === 'number') first.flowLpm = num(f.flowLpm, 0, 1000, 0);
+      out.fixtures.push(first);
+    }
+    if (!app.supply || app.wasteLpm > 0) {
+      const sp: PlumbFixture = { id: first ? uniq(undefined, 'x') : uniq(f.id, 'x'), kind: 'siphon', appliance: app.id, x, y: first ? y + SIPHON_DROP : y, label };
+      out.fixtures.push(sp);
+      if (typeof f.id === 'string') siphonOf.set(f.id, sp.id);
+    }
   }
   for (const n of (Array.isArray(raw.nodes) ? raw.nodes : []).slice(0, 4000)) {
     const sv = isObj(n) ? service(n.service) : null;
@@ -47,8 +78,8 @@ export function sanitizePlanPlumbing(raw: unknown): PlanPlumbing | undefined {
   const end = (e: unknown, sv: PlumbService): PlumbEnd | null => {
     if (!isObj(e)) return null;
     if (typeof e.fixture === 'string') {
-      const f = out.fixtures.find((x) => x.id === e.fixture);
       const s = service(e.service) ?? sv;
+      const f = out.fixtures.find((x) => x.id === (s === 'waste' && siphonOf.has(e.fixture as string) ? siphonOf.get(e.fixture as string) : e.fixture));
       return f && fixtureConnections(f).some((c) => c.service === s) ? { fixture: f.id, service: s } : null;
     }
     if (typeof e.node === 'string') return out.nodes.some((n) => n.id === e.node) ? { node: e.node } : null;

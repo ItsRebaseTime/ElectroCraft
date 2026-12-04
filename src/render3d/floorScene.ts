@@ -8,7 +8,7 @@ import { buildPanelScene } from './panelScene';
 import { DEFAULT_RENDER_OPTIONS } from '../model/types';
 import { circuitRoutes3D, faceFrame, facePoint, nearestFace, pointHeightMm } from '../model/route3d';
 import { layoutCables3D } from '../model/cableLayout3d';
-import { fixtureKind } from '../model/plumbing';
+import { fixtureHeight } from '../model/plumbing';
 import { nodePoint3D, pipeColor, pipeRoute3D, stackRoute3D, stackInfo } from '../model/plumbRoute3d';
 import type { FloorCircuit, FloorPlan, FloorPoint, Project } from '../model/types';
 import { inPolygon, slabOpenings, stairRise, stairSteps } from '../model/stairs';
@@ -343,17 +343,59 @@ function addPlumbing(g: THREE.Group, plan: FloorPlan, o: FloorSceneOptions) {
   const RUN = -1;
   const pl = plan.plumbing;
   if (!pl) return;
+  // the devices: a valve, a faucet or a siphon at the height of its connection, on the face of the wall it stands at (or on a post)
   for (const f of pl.fixtures) {
-    const k = fixtureKind(f.kind);
     const w = toWorld(plan, f);
-    const big = f.kind === 'bath' ? [1700, 450, 750] : f.kind === 'shower' ? [900, 40, 900] : f.kind === 'wc' ? [380, 400, 650] : f.kind === 'washer' || f.kind === 'dishwasher' ? [600, 850, 600] : f.kind === 'floor-drain' || f.kind === 'tap' ? [140, 60, 140] : [550, 200, 450];
-    const m = new THREE.Mesh(new THREE.BoxGeometry(big[0], big[1], big[2]), new THREE.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.4 }));
-    const standing = f.kind === 'wc' || f.kind === 'washer' || f.kind === 'dishwasher' || f.kind === 'bath' || f.kind === 'shower' || f.kind === 'floor-drain';
-    m.position.set(w.x, standing ? big[1] / 2 : Math.max(big[1] / 2, k.height + 150), w.z);
-    m.userData = { fixtureId: f.id };
-    g.add(m);
-    const tag = label(f.label, null, 700);
-    tag.position.set(w.x, m.position.y + big[1] / 2 + 160, w.z);
+    const h = f.kind === 'siphon' ? Math.max(fixtureHeight(f), 120) : fixtureHeight(f);
+    const near = nearestFace(plan, w, 250);
+    const at = near ? facePoint(near.face, near.s, h) : { x: w.x, y: h, z: w.z };
+    const grp = new THREE.Group();
+    grp.position.set(at.x, at.y, at.z);
+    if (near) grp.rotation.y = -Math.atan2(near.face.u.z, near.face.u.x);
+    const chrome = new THREE.MeshStandardMaterial({ color: f.kind === 'siphon' ? 0xa8adb3 : 0xd5dbe0, roughness: 0.25, metalness: 0.7 });
+    const mark = new THREE.MeshStandardMaterial({ color: f.kind === 'valve' && f.service === 'hot' ? 0xd93025 : 0x1d6fd6, roughness: 0.5 });
+    if (f.kind === 'valve') {
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(24, 24, 80, 14), chrome);
+      body.rotation.z = Math.PI / 2;
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(14, 14, 70), mark);
+      handle.position.set(0, 34, 0);
+      grp.add(body, handle);
+    } else if (f.kind === 'faucet') {
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(26, 30, 70, 14), chrome);
+      const spout = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 140, 10), chrome);
+      spout.rotation.z = Math.PI / 2;
+      spout.position.set(60, 40, 0);
+      const knob1 = new THREE.Mesh(new THREE.SphereGeometry(16, 10, 8), new THREE.MeshStandardMaterial({ color: 0x1d6fd6 }));
+      knob1.position.set(-30, 20, 0);
+      grp.add(base, spout, knob1);
+      if (f.hot !== false) {
+        const knob2 = new THREE.Mesh(new THREE.SphereGeometry(16, 10, 8), new THREE.MeshStandardMaterial({ color: 0xd93025 }));
+        knob2.position.set(30, 20, 0);
+        grp.add(knob2);
+      }
+    } else {
+      const u = new THREE.Mesh(new THREE.TorusGeometry(40, 17, 8, 16, Math.PI), chrome);
+      u.rotation.z = Math.PI;
+      u.position.set(0, -10, 0);
+      const up = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 80, 10), chrome);
+      up.position.set(-40, 30, 0);
+      const out = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 40, 10), chrome);
+      out.position.set(40, 10, 0);
+      grp.add(u, up, out);
+    }
+    grp.traverse((o3) => {
+      o3.userData = { fixtureId: f.id };
+    });
+    g.add(grp);
+    if (!near && at.y > 60) {
+      // away from a wall the device stands on a post (the appliance it belongs to)
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, at.y, 8), new THREE.MeshStandardMaterial({ color: 0x9aa3ab, roughness: 0.6 }));
+      post.position.set(at.x, at.y / 2, at.z);
+      post.userData = { fixtureId: f.id };
+      g.add(post);
+    }
+    const tag = label(f.label, null, 500);
+    tag.position.set(at.x, at.y + 150, at.z);
     g.add(tag);
   }
   for (const m of pl.markers) {

@@ -3,7 +3,7 @@
 //  - every powered device (electric valve, pump, descaler, heater ...) is a load in an electrical panel (the one it names, or the first).
 import { createItem } from './project';
 import { createDevice, deviceVolts, deviceWatts, isPowered, plumbDef } from './plumbDevices';
-import { fixtureKind, markerEnd, serviceInfo } from './plumbing';
+import { applianceOf, markerEnd, serviceInfo } from './plumbing';
 import { placeFloorItems } from './floorSync';
 import type { PlumbDevice, PlumbPanel, Project } from './types';
 
@@ -24,7 +24,7 @@ function pipeEndLabel(project: Project, pipeId: string): { text: string; service
     let out = false;
     if ('fixture' in far) {
       const f = pl.fixtures.find((x) => x.id === far.fixture);
-      to = f ? `${f.label} ${fixtureKind(f.kind).label.toLowerCase()}` : '';
+      to = f ? `${f.label} ${applianceOf(f).label.toLowerCase()}` : '';
     } else if ('node' in far) {
       const n = pl.nodes.find((x) => x.id === far.node);
       const below = pl.pipes.filter((p) => p.id !== pipe.id && ('node' in p.a && p.a.node === far.node ? true : 'node' in p.b && p.b.node === far.node)).length;

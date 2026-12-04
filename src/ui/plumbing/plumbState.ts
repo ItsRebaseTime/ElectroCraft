@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { DEFAULT_PIPE } from '../../model/plumbing';
+import { DEFAULT_PIPE, type DeviceKind } from '../../model/plumbing';
 import type { PlumbEnd, PlumbPortRef, PlumbService, Vec } from '../../model/types';
 
 export type PlumbTool = 'select' | 'pipe' | 'fixture' | 'junction' | 'valve' | 'meter' | 'check' | 'cleanout' | 'exit' | 'marker' | 'device' | 'pan';
@@ -20,7 +20,10 @@ interface PlumbUI {
   /** The plan with its fixtures and pipes, or the inside of a plumbing panel. */
   mode: 'plan' | 'panel';
   tool: PlumbTool;
-  fixtureKind: string;
+  /** The device the fixture tool places (valve, faucet, siphon), what is connected to it, and which water a valve supplies. */
+  fixtureKind: DeviceKind;
+  appliance: string;
+  valveService: 'cold' | 'hot';
   deviceKind: string;
   /** The service a new pipe gets when it starts at a panel or a free point, and the material and diameter new pipes get per service. */
   service: PlumbService;
@@ -37,7 +40,9 @@ interface PlumbUI {
   viewports: Record<string, PlumbViewport>;
   setMode: (m: 'plan' | 'panel') => void;
   setTool: (t: PlumbTool) => void;
-  setFixtureKind: (k: string) => void;
+  setFixtureKind: (k: DeviceKind) => void;
+  setApplianceKind: (k: string) => void;
+  setValveService: (s: 'cold' | 'hot') => void;
   setDeviceKind: (k: string) => void;
   setService: (s: PlumbService) => void;
   setSpec: (s: PlumbService, spec: { material: string; dn: number }) => void;
@@ -54,7 +59,9 @@ interface PlumbUI {
 export const usePlumbUI = create<PlumbUI>((set) => ({
   mode: 'plan',
   tool: 'select',
-  fixtureKind: 'basin',
+  fixtureKind: 'faucet',
+  appliance: 'basin',
+  valveService: 'cold',
   deviceKind: 'ball',
   service: 'cold',
   spec: { cold: { ...DEFAULT_PIPE.cold }, hot: { ...DEFAULT_PIPE.hot }, waste: { ...DEFAULT_PIPE.waste } },
@@ -69,6 +76,8 @@ export const usePlumbUI = create<PlumbUI>((set) => ({
   setMode: (mode) => set({ mode, tool: 'select', selection: NO_SEL, pipeDraft: null, portDraft: null }),
   setTool: (tool) => set({ tool, pipeDraft: null, portDraft: null }),
   setFixtureKind: (fixtureKind) => set({ fixtureKind, tool: 'fixture', pipeDraft: null }),
+  setApplianceKind: (appliance) => set({ appliance }),
+  setValveService: (valveService) => set({ valveService }),
   setDeviceKind: (deviceKind) => set({ deviceKind, tool: 'device', portDraft: null }),
   setService: (service) => set({ service }),
   setSpec: (s, spec) => set((st) => ({ spec: { ...st.spec, [s]: spec } })),

@@ -1,7 +1,7 @@
 import { addPlumbPanel } from './plumbActions';
 import { routePlanPipes } from '../../model/plumbRouter';
 import { paletteDevices, DEVICE_GROUPS } from '../../model/plumbDevices';
-import { PLUMB_FIXTURES, PLUMB_SERVICES, materialsFor, pipeMaterial } from '../../model/plumbing';
+import { APPLIANCES, PLUMB_DEVICE_KINDS, PLUMB_SERVICES, materialsFor, pipeMaterial } from '../../model/plumbing';
 import type { PlumbService } from '../../model/types';
 import { useStore } from '../../store/store';
 import { activePlan, useFloorUI } from '../floor/floorState';
@@ -152,17 +152,39 @@ export function PlumbPalette({ onPicked }: { onPicked?: () => void }) {
                 </div>
                 <div className="group">
                   <div className="group-head static">
-                    <Icon name="home" size={16} /> Fixtures
+                    <Icon name="home" size={16} /> Devices
                   </div>
-                  {PLUMB_FIXTURES.map((f) => (
-                    <button key={f.id} className={`entry kind ${ui.tool === 'fixture' && ui.fixtureKind === f.id ? 'sel' : ''}`} onClick={() => pick(ui.setFixtureKind)(f.id)}>
-                      <span className="kind-glyph">{f.prefix}</span>
+                  <p className="meta" style={{ margin: '2px 8px' }}>
+                    A device is a point where pipes end. Say what is connected to it: the pipe diameter and valve type follow, and can be changed.
+                  </p>
+                  <label className="field" style={{ margin: '4px 8px' }}>
+                    Connected to
+                    <select value={ui.appliance} onChange={(e) => ui.setApplianceKind(e.target.value)}>
+                      {APPLIANCES.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {PLUMB_DEVICE_KINDS.map((k) => (
+                    <button key={k.id} className={`entry kind ${ui.tool === 'fixture' && ui.fixtureKind === k.id ? 'sel' : ''}`} title={k.hint} onClick={() => ui.setFixtureKind(k.id)}>
+                      <span className="kind-glyph">{k.prefix}</span>
                       <span className="entry-text">
-                        <span className="entry-name">{f.label}</span>
-                        <span className="entry-sub">{f.connections.map((c) => c.label.toLowerCase()).join(', ')}{f.flowLpm ? ` · ${f.flowLpm} L/min` : ''}</span>
+                        <span className="entry-name">{k.label}</span>
+                        <span className="entry-sub">{k.hint}</span>
                       </span>
                     </button>
                   ))}
+                  {ui.tool === 'fixture' && ui.fixtureKind === 'valve' && (
+                    <div className="seg" style={{ margin: '4px 8px' }}>
+                      {(['cold', 'hot'] as const).map((s) => (
+                        <button key={s} className={ui.valveService === s ? 'on' : ''} onClick={() => ui.setValveService(s)}>
+                          {s === 'cold' ? 'Cold' : 'Hot'}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </>
             )}

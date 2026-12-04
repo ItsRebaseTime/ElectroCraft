@@ -104,53 +104,97 @@ export function innerDiameter(material: string, dn: number): number {
   return Math.max(8, dn * 0.72);
 }
 
-// ---------------------------------------------------------------- fixtures
+// ---------------------------------------------------------------- devices on a plan and what is connected to them
+
+/**
+ * What a plan holds is only three kinds of device, the points where a pipe ends: a valve (a supply of cold or hot water), a faucet
+ * (cold and hot together, or cold only) and a siphon (the trap, where the waste leaves). What is connected to them (a basin, a WC, a
+ * washing machine, anything) is a setting, the "appliance": it sets the usual pipe diameter, valve type, flow and height, and every
+ * one of them can be overridden for an unusual appliance.
+ */
+export type DeviceKind = 'valve' | 'faucet' | 'siphon';
 
 export interface FixtureConnection {
   service: PlumbService;
   label: string;
 }
 
-export interface FixtureKind {
+export interface DeviceInfo {
+  id: DeviceKind;
+  label: string;
+  prefix: string;
+  hint: string;
+}
+export const PLUMB_DEVICE_KINDS: DeviceInfo[] = [
+  { id: 'valve', label: 'Valve', prefix: 'V', hint: 'A supply point with an isolation valve: cold or hot water (a WC, a washing machine, a heater)' },
+  { id: 'faucet', label: 'Faucet', prefix: 'F', hint: 'A tap or mixer: cold and hot water together (or cold only)' },
+  { id: 'siphon', label: 'Siphon (trap)', prefix: 'S', hint: 'A trap where the waste leaves a fixture into the drain' },
+];
+export const deviceInfo = (id: string): DeviceInfo => PLUMB_DEVICE_KINDS.find((k) => k.id === id) ?? PLUMB_DEVICE_KINDS[1];
+export const isDeviceKind = (id: unknown): id is DeviceKind => PLUMB_DEVICE_KINDS.some((k) => k.id === id);
+
+/** What can be connected to a device: the usual diameters, valve types, flow and heights of its kind. */
+export interface Appliance {
   id: string;
   label: string;
   prefix: string;
   /** Peak use in litres per minute (supply) and what runs out (waste); the figures of EN 806-3 / EN 12056 rounded. */
   flowLpm: number;
-  /** Pipe diameter of the waste connection the kind usually has (mm). */
-  wasteDn: number;
-  /** The supply diameter the kind usually has (mm). */
+  wasteLpm: number;
+  /** The device its supply comes through (none: it has no supply), and whether it is cold and hot or cold only. */
+  supply: 'valve' | 'faucet' | null;
+  hot: boolean;
+  /** Pipe outer diameters of its supply and waste connections (mm). */
   supplyDn: number;
-  connections: FixtureConnection[];
-  /** Usual height of the connections above the floor, mm (3D). */
-  height: number;
-  /** The glyph of the symbol. */
-  glyph: 'basin' | 'sink' | 'shower' | 'bath' | 'wc' | 'bidet' | 'washer' | 'dishwasher' | 'tap' | 'drain' | 'utility' | 'heater' | 'urinal';
+  wasteDn: number;
+  /** The valve (or tap) and the trap it usually has. */
+  valve: string;
+  trap: string;
+  /** Usual height of its supply and its waste connection above the floor, mm (3D). */
+  supplyHeight: number;
+  wasteHeight: number;
 }
+
+export const APPLIANCES: Appliance[] = [
+  { id: 'basin', label: 'Wash basin', prefix: 'WB', flowLpm: 6, wasteLpm: 6, supply: 'faucet', hot: true, supplyDn: 16, wasteDn: 40, valve: 'Mixer tap, angle valves 1/2"', trap: 'Bottle trap', supplyHeight: 550, wasteHeight: 500 },
+  { id: 'kitchen-sink', label: 'Kitchen sink', prefix: 'KS', flowLpm: 8, wasteLpm: 8, supply: 'faucet', hot: true, supplyDn: 16, wasteDn: 50, valve: 'Mixer tap, angle valves 1/2"', trap: 'Tubular trap with standpipe', supplyHeight: 550, wasteHeight: 500 },
+  { id: 'shower', label: 'Shower', prefix: 'SH', flowLpm: 9, wasteLpm: 9, supply: 'faucet', hot: true, supplyDn: 16, wasteDn: 50, valve: 'Thermostatic shower mixer', trap: 'Shower trap (50 mm)', supplyHeight: 1000, wasteHeight: 100 },
+  { id: 'bath', label: 'Bath', prefix: 'BT', flowLpm: 15, wasteLpm: 15, supply: 'faucet', hot: true, supplyDn: 20, wasteDn: 50, valve: 'Bath mixer', trap: 'Bath trap with overflow', supplyHeight: 550, wasteHeight: 150 },
+  { id: 'wc', label: 'WC', prefix: 'WC', flowLpm: 6, wasteLpm: 9, supply: 'valve', hot: false, supplyDn: 16, wasteDn: 110, valve: 'Angle valve 1/2"', trap: 'Integrated WC trap (P or S)', supplyHeight: 200, wasteHeight: 200 },
+  { id: 'bidet', label: 'Bidet', prefix: 'BD', flowLpm: 6, wasteLpm: 6, supply: 'faucet', hot: true, supplyDn: 16, wasteDn: 40, valve: 'Bidet mixer', trap: 'Bottle trap', supplyHeight: 400, wasteHeight: 150 },
+  { id: 'urinal', label: 'Urinal', prefix: 'UR', flowLpm: 3, wasteLpm: 3, supply: 'valve', hot: false, supplyDn: 16, wasteDn: 50, valve: 'Flush valve', trap: 'Urinal trap', supplyHeight: 1000, wasteHeight: 400 },
+  { id: 'washer', label: 'Washing machine', prefix: 'WM', flowLpm: 10, wasteLpm: 25, supply: 'valve', hot: false, supplyDn: 16, wasteDn: 50, valve: 'Washing machine valve 3/4"', trap: 'Standpipe trap', supplyHeight: 1000, wasteHeight: 600 },
+  { id: 'dishwasher', label: 'Dishwasher', prefix: 'DW', flowLpm: 6, wasteLpm: 15, supply: 'valve', hot: false, supplyDn: 16, wasteDn: 40, valve: 'Angle valve 1/2" with check', trap: 'Trap with dishwasher spigot', supplyHeight: 500, wasteHeight: 400 },
+  { id: 'utility-sink', label: 'Utility sink', prefix: 'US', flowLpm: 10, wasteLpm: 10, supply: 'faucet', hot: true, supplyDn: 16, wasteDn: 50, valve: 'Mixer tap, angle valves 1/2"', trap: 'Bottle trap', supplyHeight: 700, wasteHeight: 500 },
+  { id: 'tap', label: 'Outdoor tap', prefix: 'OT', flowLpm: 12, wasteLpm: 0, supply: 'faucet', hot: false, supplyDn: 20, wasteDn: 50, valve: 'Frost-proof garden tap', trap: 'No trap', supplyHeight: 600, wasteHeight: 0 },
+  { id: 'floor-drain', label: 'Floor drain', prefix: 'FD', flowLpm: 0, wasteLpm: 15, supply: null, hot: false, supplyDn: 16, wasteDn: 50, valve: '', trap: 'Floor drain trap', supplyHeight: 0, wasteHeight: 0 },
+  { id: 'other', label: 'Other (set it yourself)', prefix: 'X', flowLpm: 6, wasteLpm: 6, supply: 'faucet', hot: true, supplyDn: 16, wasteDn: 50, valve: 'Isolation valve', trap: 'Bottle trap', supplyHeight: 600, wasteHeight: 300 },
+];
+export const applianceKind = (id?: string): Appliance => APPLIANCES.find((k) => k.id === id) ?? APPLIANCES[APPLIANCES.length - 1];
+/** Kept for the code that names things by their appliance. */
+export const applianceOf = (f: Pick<PlumbFixture, 'appliance'>): Appliance => applianceKind(f.appliance);
 
 const C: FixtureConnection = { service: 'cold', label: 'Cold' };
 const H: FixtureConnection = { service: 'hot', label: 'Hot' };
 const W: FixtureConnection = { service: 'waste', label: 'Waste' };
 
-export const PLUMB_FIXTURES: FixtureKind[] = [
-  { id: 'basin', label: 'Wash basin', prefix: 'WB', flowLpm: 6, wasteDn: 40, supplyDn: 16, connections: [C, H, W], height: 550, glyph: 'basin' },
-  { id: 'kitchen-sink', label: 'Kitchen sink', prefix: 'KS', flowLpm: 8, wasteDn: 50, supplyDn: 16, connections: [C, H, W], height: 550, glyph: 'sink' },
-  { id: 'shower', label: 'Shower', prefix: 'SH', flowLpm: 9, wasteDn: 50, supplyDn: 16, connections: [C, H, W], height: 1000, glyph: 'shower' },
-  { id: 'bath', label: 'Bath', prefix: 'BT', flowLpm: 15, wasteDn: 50, supplyDn: 20, connections: [C, H, W], height: 550, glyph: 'bath' },
-  { id: 'wc', label: 'WC', prefix: 'WC', flowLpm: 6, wasteDn: 110, supplyDn: 16, connections: [C, W], height: 200, glyph: 'wc' },
-  { id: 'bidet', label: 'Bidet', prefix: 'BD', flowLpm: 6, wasteDn: 40, supplyDn: 16, connections: [C, H, W], height: 400, glyph: 'bidet' },
-  { id: 'urinal', label: 'Urinal', prefix: 'UR', flowLpm: 3, wasteDn: 50, supplyDn: 16, connections: [C, W], height: 1000, glyph: 'urinal' },
-  { id: 'washer', label: 'Washing machine', prefix: 'WM', flowLpm: 10, wasteDn: 50, supplyDn: 16, connections: [C, W], height: 1000, glyph: 'washer' },
-  { id: 'dishwasher', label: 'Dishwasher', prefix: 'DW', flowLpm: 6, wasteDn: 40, supplyDn: 16, connections: [C, W], height: 500, glyph: 'dishwasher' },
-  { id: 'utility-sink', label: 'Utility sink', prefix: 'US', flowLpm: 10, wasteDn: 50, supplyDn: 16, connections: [C, H, W], height: 700, glyph: 'utility' },
-  { id: 'tap', label: 'Outdoor tap', prefix: 'OT', flowLpm: 12, wasteDn: 50, supplyDn: 20, connections: [C], height: 600, glyph: 'tap' },
-  { id: 'floor-drain', label: 'Floor drain', prefix: 'FD', flowLpm: 0, wasteDn: 50, supplyDn: 16, connections: [W], height: 0, glyph: 'drain' },
-];
-export const fixtureKind = (id: string): FixtureKind => PLUMB_FIXTURES.find((k) => k.id === id) ?? PLUMB_FIXTURES[0];
+/** The connections of a device, in the order they are drawn: a valve one supply, a faucet cold and hot (or cold only), a siphon the waste. */
+export const fixtureConnections = (f: Pick<PlumbFixture, 'kind'> & Partial<Pick<PlumbFixture, 'service' | 'hot'>>): FixtureConnection[] =>
+  f.kind === 'siphon' ? [W] : f.kind === 'valve' ? [f.service === 'hot' ? H : C] : f.hot === false ? [C] : [C, H];
 
-/** The connections of a fixture, in the order they are drawn. */
-export const fixtureConnections = (f: Pick<PlumbFixture, 'kind'>): FixtureConnection[] => fixtureKind(f.kind).connections;
-export const fixtureFlow = (f: PlumbFixture): number => (typeof f.flowLpm === 'number' ? f.flowLpm : fixtureKind(f.kind).flowLpm);
+/** Peak flow in L/min: its own setting, else what the connected appliance usually draws (a siphon: what it discharges). */
+export const fixtureFlow = (f: PlumbFixture): number => (typeof f.flowLpm === 'number' ? f.flowLpm : f.kind === 'siphon' ? applianceOf(f).wasteLpm : applianceOf(f).flowLpm);
+/** Outer diameter of the pipe that connects to the device, mm. */
+export const fixtureDn = (f: PlumbFixture): number => (typeof f.dn === 'number' ? f.dn : f.kind === 'siphon' ? applianceOf(f).wasteDn : applianceOf(f).supplyDn);
+/** The valve, tap or trap fitted. */
+export const fixtureValve = (f: PlumbFixture): string => f.valveType || (f.kind === 'siphon' ? applianceOf(f).trap : applianceOf(f).valve);
+/** Height of the connection above the floor, mm. */
+export const fixtureHeight = (f: PlumbFixture): number => (typeof f.heightMm === 'number' ? f.heightMm : f.kind === 'siphon' ? applianceOf(f).wasteHeight : applianceOf(f).supplyHeight);
+/** What the device is called: "Faucet: Wash basin". */
+export const fixtureName = (f: PlumbFixture): string => `${deviceInfo(f.kind).label.replace(' (trap)', '')}: ${applianceOf(f).label}`;
+
+/** Offset between the devices of one appliance placed together (faucet above, siphon below), px at zoom 1. */
+export const SIPHON_DROP = 36;
 
 /** Radius of the symbol of a fixture, a node or a panel marker on the plan, in px at zoom 1. */
 export const SYMBOL_R = 14;
@@ -164,8 +208,7 @@ export function markerOffset(service: PlumbService, r = SYMBOL_R * 1.2): Vec {
   return service === 'cold' ? { x: -r * 1.3, y: 0 } : service === 'hot' ? { x: r * 1.3, y: 0 } : { x: 0, y: r };
 }
 
-export function nextFixtureLabel(pl: Pick<PlanPlumbing, 'fixtures'>, kindId: string): string {
-  const prefix = fixtureKind(kindId).prefix;
+export function nextFixtureLabel(pl: Pick<PlanPlumbing, 'fixtures'>, prefix: string): string {
   const used = new Set(pl.fixtures.map((f) => f.label));
   for (let n = 1; ; n++) if (!used.has(`${prefix}${n}`)) return `${prefix}${n}`;
 }
@@ -177,11 +220,46 @@ export const emptyPlumbing = (): PlanPlumbing => ({ fixtures: [], nodes: [], pip
 export const plumbingOf = (plan: FloorPlan): PlanPlumbing => (plan.plumbing ??= emptyPlumbing());
 export const hasPlumbing = (plan: FloorPlan): boolean => !!plan.plumbing && (plan.plumbing.fixtures.length > 0 || plan.plumbing.pipes.length > 0 || plan.plumbing.markers.length > 0);
 
-export function addFixture(plan: FloorPlan, kindId: string, x: number, y: number): PlumbFixture {
+/** Place a device (valve, faucet or siphon) with the appliance connected to it; its diameter, valve and flow follow the appliance until set by hand. */
+export function addFixture(plan: FloorPlan, device: DeviceKind, x: number, y: number, appliance = 'basin', label?: string): PlumbFixture {
   const pl = plumbingOf(plan);
-  const f: PlumbFixture = { id: plumbUid('x'), kind: kindId, x: Math.round(x), y: Math.round(y), label: nextFixtureLabel(pl, kindId) };
+  const app = applianceKind(appliance);
+  const f: PlumbFixture = { id: plumbUid('x'), kind: device, appliance: app.id, x: Math.round(x), y: Math.round(y), label: label ?? nextFixtureLabel(pl, app.prefix) };
+  if (device === 'faucet' && !app.hot) f.hot = false;
   pl.fixtures.push(f);
   return f;
+}
+
+/** The devices an appliance needs, placed together: its supply (faucet or valve) and its siphon below. */
+export function addAppliance(plan: FloorPlan, appliance: string, x: number, y: number, label?: string): PlumbFixture[] {
+  const app = applianceKind(appliance);
+  const tag = label ?? nextFixtureLabel(plumbingOf(plan), app.prefix);
+  const out: PlumbFixture[] = [];
+  if (app.supply) out.push(addFixture(plan, app.supply, x, y, app.id, tag));
+  if (app.wasteLpm > 0 || !app.supply) out.push(addFixture(plan, 'siphon', x, y + (app.supply ? SIPHON_DROP : 0), app.id, tag));
+  return out;
+}
+
+/**
+ * Connect another appliance to a device: its usual diameter, valve type, flow and height replace the ones set by hand, and the pipes
+ * that end at the device take the new diameter (to the nearest size of their material). Set them again afterwards for an unusual one.
+ */
+export function setAppliance(plan: FloorPlan, fixtureId: string, appliance: string) {
+  const pl = plan.plumbing;
+  const f = pl?.fixtures.find((x) => x.id === fixtureId);
+  if (!pl || !f) return;
+  const app = applianceKind(appliance);
+  f.appliance = app.id;
+  delete f.flowLpm;
+  delete f.dn;
+  delete f.valveType;
+  delete f.heightMm;
+  if (f.kind === 'faucet') {
+    if (app.hot) delete f.hot;
+    else f.hot = false;
+  }
+  const dn = fixtureDn(f);
+  for (const p of pl.pipes) if (('fixture' in p.a && p.a.fixture === f.id) || ('fixture' in p.b && p.b.fixture === f.id)) p.dn = nearestSize(p.material, dn);
 }
 
 export function addPlumbMarker(plan: FloorPlan, panelId: string, x: number, y: number): PlumbMarker {
@@ -255,7 +333,8 @@ export function addPipe(plan: FloorPlan, service: PlumbService, a: PlumbEnd, b: 
   if (sameEnd(a, b)) return 'A pipe needs two different ends.';
   for (const e of [a, b]) {
     if ('fixture' in e) {
-      if (!fixtureConnections({ kind: pl.fixtures.find((f) => f.id === e.fixture)?.kind ?? '' }).some((c) => c.service === e.service)) return 'The fixture has no such connection.';
+      const fx = pl.fixtures.find((f) => f.id === e.fixture);
+      if (!fx || !fixtureConnections(fx).some((c) => c.service === e.service)) return 'The device has no such connection.';
       if (e.service !== service) return `That connection takes ${serviceInfo(e.service).label.toLowerCase()}, not ${serviceInfo(service).label.toLowerCase()}.`;
       if (!connectionFree(pl, e.fixture, e.service)) return 'That connection already has a pipe: split it with a junction to branch.';
     }
@@ -467,7 +546,7 @@ export function pipeDemand(pl: PlanPlumbing, pipe: PlumbPipe): number {
   const me = markerEnd(pipe);
   if (!me) return 0;
   const fixes = fixturesBeyond(pl, pipe, me.far).filter((f) => fixtureConnections(f).some((c) => c.service === pipe.service));
-  return simultaneousFlow(fixes.map((f) => (pipe.service === 'waste' ? (fixtureKind(f.kind).flowLpm || 15) : fixtureFlow(f))));
+  return simultaneousFlow(fixes.map((f) => (pipe.service === 'waste' ? fixtureFlow(f) || 15 : fixtureFlow(f))));
 }
 
 /** Flow velocity in m/s of a flow in L/min through a pipe. */

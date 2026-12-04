@@ -1,96 +1,43 @@
 // Drawings of the fixtures on the plan and of the devices of a plumbing panel (plain SVG, drawn from their size).
 import type { ReactNode } from 'react';
 import type { PlumbGlyph } from '../../model/plumbDevices';
-import { fixtureKind } from '../../model/plumbing';
 import type { PlumbDevice } from '../../model/types';
 
 const INK = '#1f2937';
 
-/** A fixture seen from above, in a box of `r` radius around (0, 0). */
-export function FixtureSymbol({ kind, r, selected }: { kind: string; r: number; selected?: boolean }) {
-  const g = fixtureKind(kind).glyph;
-  const sw = r * 0.09;
-  const common = { fill: '#ffffff', stroke: selected ? '#1d4ed8' : INK, strokeWidth: selected ? sw * 1.6 : sw };
+/** A device of the plan (valve, faucet or siphon) in a box of `r` radius around (0, 0): no appliance is drawn, only the device itself. */
+export function FixtureSymbol({ kind, r, selected, service }: { kind: string; r: number; selected?: boolean; service?: string }) {
+  const sw = r * 0.1;
+  const ink = selected ? '#1d4ed8' : INK;
+  const common = { fill: '#ffffff', stroke: ink, strokeWidth: selected ? sw * 1.6 : sw };
   let body: ReactNode;
-  switch (g) {
-    case 'basin':
-      body = (
-        <>
-          <rect x={-r} y={-r * 0.75} width={r * 2} height={r * 1.5} rx={r * 0.3} {...common} />
-          <ellipse cx={0} cy={r * 0.05} rx={r * 0.62} ry={r * 0.45} fill="#dbeafe" stroke={INK} strokeWidth={sw * 0.7} />
-          <circle cx={0} cy={r * 0.05} r={r * 0.08} fill={INK} />
-        </>
-      );
-      break;
-    case 'sink':
-    case 'utility':
-      body = (
-        <>
-          <rect x={-r * 1.1} y={-r * 0.75} width={r * 2.2} height={r * 1.5} rx={r * 0.1} {...common} />
-          <rect x={-r * 0.95} y={-r * 0.55} width={r * 1.1} height={r * 1.1} rx={r * 0.15} fill="#dbeafe" stroke={INK} strokeWidth={sw * 0.7} />
-          {g === 'sink' && <rect x={r * 0.3} y={-r * 0.55} width={r * 0.6} height={r * 1.1} rx={r * 0.1} fill="#dbeafe" stroke={INK} strokeWidth={sw * 0.7} />}
-        </>
-      );
-      break;
-    case 'shower':
-      body = (
-        <>
-          <rect x={-r} y={-r} width={r * 2} height={r * 2} {...common} />
-          <circle cx={0} cy={0} r={r * 0.55} fill="#dbeafe" stroke={INK} strokeWidth={sw * 0.7} />
-          <path d={`M${-r * 0.3} ${-r * 0.3}L${r * 0.3} ${r * 0.3}M${r * 0.3} ${-r * 0.3}L${-r * 0.3} ${r * 0.3}`} stroke={INK} strokeWidth={sw * 0.7} />
-        </>
-      );
-      break;
-    case 'bath':
-      body = (
-        <>
-          <rect x={-r * 1.3} y={-r * 0.75} width={r * 2.6} height={r * 1.5} rx={r * 0.35} {...common} />
-          <rect x={-r * 1.1} y={-r * 0.55} width={r * 2.2} height={r * 1.1} rx={r * 0.5} fill="#dbeafe" stroke={INK} strokeWidth={sw * 0.7} />
-        </>
-      );
-      break;
-    case 'wc':
-      body = (
-        <>
-          <rect x={-r * 0.6} y={-r * 0.95} width={r * 1.2} height={r * 0.5} rx={r * 0.1} {...common} />
-          <path d={`M${-r * 0.55} ${-r * 0.4}h${r * 1.1}v${r * 0.45}a${r * 0.55} ${r * 0.7} 0 0 1 ${-r * 1.1} 0z`} {...common} />
-        </>
-      );
-      break;
-    case 'urinal':
-      body = <path d={`M${-r * 0.6} ${-r * 0.9}h${r * 1.2}v${r * 1}a${r * 0.6} ${r * 0.8} 0 0 1 ${-r * 1.2} 0z`} {...common} />;
-      break;
-    case 'bidet':
-      body = <ellipse cx={0} cy={0} rx={r * 0.6} ry={r * 0.9} {...common} />;
-      break;
-    case 'washer':
-    case 'dishwasher':
-      body = (
-        <>
-          <rect x={-r * 0.9} y={-r * 0.9} width={r * 1.8} height={r * 1.8} rx={r * 0.12} {...common} />
-          <circle cx={0} cy={r * 0.1} r={r * 0.5} fill="#dbeafe" stroke={INK} strokeWidth={sw * 0.7} />
-          {g === 'dishwasher' && <path d={`M${-r * 0.3} ${r * 0.1}h${r * 0.6}`} stroke={INK} strokeWidth={sw * 0.7} />}
-        </>
-      );
-      break;
-    case 'tap':
-      body = (
-        <>
-          <circle cx={0} cy={0} r={r * 0.7} {...common} />
-          <path d={`M${-r * 0.35} ${r * 0.1}h${r * 0.7}M0 ${r * 0.1}v${-r * 0.4}`} stroke={INK} strokeWidth={sw * 1.2} />
-        </>
-      );
-      break;
-    case 'drain':
-      body = (
-        <>
-          <rect x={-r * 0.7} y={-r * 0.7} width={r * 1.4} height={r * 1.4} {...common} />
-          <path d={`M${-r * 0.4} ${-r * 0.2}h${r * 0.8}M${-r * 0.4} ${r * 0.2}h${r * 0.8}M${-r * 0.4} 0h${r * 0.8}`} stroke={INK} strokeWidth={sw * 0.7} />
-        </>
-      );
-      break;
-    default:
-      body = <circle r={r * 0.8} {...common} />;
+  if (kind === 'valve') {
+    // a valve: the bow-tie on a short pipe with a handle
+    body = (
+      <>
+        <line x1={-r * 0.9} y1={0} x2={r * 0.9} y2={0} stroke={ink} strokeWidth={sw} />
+        <path d={`M${-r * 0.55} ${-r * 0.45}L${r * 0.55} ${r * 0.45}V${-r * 0.45}L${-r * 0.55} ${r * 0.45}z`} {...common} fill={service === 'hot' ? '#fecaca' : '#dbeafe'} />
+        <path d={`M0 0V${-r * 0.85}M${-r * 0.35} ${-r * 0.85}h${r * 0.7}`} stroke={ink} strokeWidth={sw * 1.2} fill="none" />
+      </>
+    );
+  } else if (kind === 'siphon') {
+    // a trap: the U of the water seal
+    body = (
+      <>
+        <path d={`M${-r * 0.6} ${-r * 0.8}V${r * 0.1}a${r * 0.6} ${r * 0.6} 0 0 0 ${r * 1.2} 0V${-r * 0.35}h${r * 0.4}`} fill="none" stroke={ink} strokeWidth={sw * 1.5} strokeLinecap="round" />
+        <path d={`M${-r * 0.45} ${r * 0.1}a${r * 0.45} ${r * 0.45} 0 0 0 ${r * 0.9} 0z`} fill="#dbeafe" stroke="none" />
+      </>
+    );
+  } else {
+    // a faucet: the body with a spout, and a handle each for cold and hot
+    body = (
+      <>
+        <rect x={-r * 0.35} y={-r * 0.15} width={r * 0.7} height={r * 0.7} rx={r * 0.1} {...common} />
+        <path d={`M0 ${-r * 0.15}V${-r * 0.55}h${r * 0.7}v${r * 0.3}`} fill="none" stroke={ink} strokeWidth={sw * 1.4} strokeLinecap="round" />
+        <circle cx={-r * 0.6} cy={r * 0.05} r={r * 0.2} fill="#1d6fd6" stroke={ink} strokeWidth={sw * 0.6} />
+        {service !== 'cold-only' && <circle cx={r * 0.0 + r * 0.6} cy={r * 0.05} r={r * 0.2} fill="#d93025" stroke={ink} strokeWidth={sw * 0.6} />}
+      </>
+    );
   }
   return <g>{body}</g>;
 }

@@ -739,17 +739,31 @@ export interface FloorPlan {
 /** What a pipe carries: cold or hot water supply, or waste (drain). */
 export type PlumbService = 'cold' | 'hot' | 'waste';
 
-/** A fixture on a floor plan: a basin, shower, WC, washing machine ... with the connections its kind has (cold, hot, waste). */
+/**
+ * A device on a floor plan, a point where pipes end: a valve (one supply, cold or hot), a faucet (cold and hot, or cold only) or a
+ * siphon (the trap, for the waste). `appliance` says what is connected to it and sets the usual diameter, valve type, flow and
+ * height; the fields below override them for an unusual appliance.
+ */
 export interface PlumbFixture {
   id: string;
-  /** Key of PLUMB_FIXTURES. */
-  kind: string;
+  /** valve | faucet | siphon. */
+  kind: 'valve' | 'faucet' | 'siphon';
+  /** Key of APPLIANCES: what is connected (basin, WC, washing machine ...). */
+  appliance?: string;
   x: number;
   y: number;
   label: string;
-  /** 3D: height of the connection above the floor, mm; missing = the usual one of its kind. */
+  /** Valve: which water it supplies (missing = cold). */
+  service?: 'cold' | 'hot';
+  /** Faucet: false = cold only. */
+  hot?: false;
+  /** The valve, tap or trap fitted, if not the usual one of the appliance. */
+  valveType?: string;
+  /** Outer diameter of the pipe that connects, mm; missing = the usual one of the appliance. */
+  dn?: number;
+  /** 3D: height of the connection above the floor, mm; missing = the usual one. */
   heightMm?: number;
-  /** Peak water use in litres per minute; missing = the usual one of its kind. */
+  /** Peak water use in litres per minute (a siphon: what runs out); missing = the usual one of the appliance. */
   flowLpm?: number;
   note?: string;
 }

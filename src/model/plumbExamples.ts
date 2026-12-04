@@ -3,7 +3,7 @@
 // plumbing panel gets the usual chain: supply, isolation valve, electric shut-off valve, meter, backflow preventer, filter, pressure
 // reducer, descaler, manifold, water heater with its hot meter and manifold. The drains do not go to the panel: they run to a waste exit.
 import { createDevice, connectPorts, createPlumbPanel } from './plumbDevices';
-import { addFixture, addNode, addPipe, addPlumbMarker, connectionOffset, fixtureConnections, markerOffset, nearestOnPipe, plumbingOf, splitPipe } from './plumbing';
+import { addAppliance, addNode, addPipe, addPlumbMarker, connectionOffset, fixtureConnections, fixtureDn, markerOffset, nearestOnPipe, plumbingOf, splitPipe } from './plumbing';
 import { syncPlumbingLinks } from './plumbSync';
 import type { FloorPlan, PlumbDevice, PlumbPanel, PlumbPipe, PlumbService, Project, Vec } from './types';
 
@@ -36,10 +36,8 @@ export function buildPlanPlumbing(project: Project, panelId: string, spec: PlanP
   const plan = project.floorPlans.find((f) => f.id === spec.planId)!;
   const marker = addPlumbMarker(plan, panelId, spec.marker.x, spec.marker.y);
   const fixtures = spec.fixtures.map(([kind, x, y, label]) => {
-    const f = addFixture(plan, kind, x, y);
-    if (label) f.label = label;
-    return f;
-  });
+    return addAppliance(plan, kind, x, y, label);
+  }).flat();
   for (const service of ['cold', 'hot', 'waste'] as const) {
     const users = fixtures.filter((f) => fixtureConnections(f).some((c) => c.service === service));
     if (!users.length) continue;
@@ -89,7 +87,7 @@ export function buildPlanPlumbing(project: Project, panelId: string, spec: PlanP
         if (!host) throw new Error(`no trunk at ${c.x},${ty}`);
         const node = splitPipe(plan, host.id, { x: c.x, y: ty }, 'junction')!;
         for (const q of plumbingOf(plan).pipes) if (('node' in q.a && q.a.node === node.id) || ('node' in q.b && q.b.node === node.id)) pieces.add(q.id);
-        const dn = service === 'waste' ? (f.kind === 'wc' ? 110 : ['bath', 'shower', 'kitchen-sink', 'washer', 'utility-sink'].includes(f.kind) ? 50 : 40) : SPEC[service].branch.dn;
+        const dn = fixtureDn(f);
         const branch = addPipe(plan, service, { fixture: f.id, service }, { node: node.id }, [], { material: SPEC[service].branch.material, dn });
         if (typeof branch === 'string') throw new Error(branch);
       }

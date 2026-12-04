@@ -1,13 +1,13 @@
 // The parts list of the plumbing: pipe by material and diameter, and the fittings the drawn network needs (bends of every angle,
 // tees, wyes, crosses, reducers, adapters between materials, connections to fixtures and panels), plus the devices of the panels.
 import { plumbDef } from './plumbDevices';
-import { JOINTS, fixtureKind, markerEnd, pipeMaterial, pipePath, pipesAt, polyLength, serviceInfo } from './plumbing';
+import { JOINTS, applianceOf, fixtureDn, fixtureName, fixtureValve, markerEnd, pipeMaterial, pipePath, pipesAt, polyLength, serviceInfo } from './plumbing';
 import { mainPlumbMarker, riserMm } from './plumbRiser';
 import { stackInfo } from './plumbRoute3d';
 import type { FloorPlan, PlumbPipe, PlumbService, Project } from './types';
 
 export interface BomLine {
-  group: 'Pipe' | 'Bends' | 'Junctions' | 'Reducers and adapters' | 'Connections' | 'Valves and meters' | 'Panel devices';
+  group: 'Pipe' | 'Bends' | 'Junctions' | 'Reducers and adapters' | 'Connections' | 'Valves and meters' | 'Fixture devices' | 'Panel devices';
   text: string;
   qty: number;
   unit: 'm' | 'pcs';
@@ -62,13 +62,19 @@ export function plumbingBom(project: Project): BomLine[] {
       for (const e of [p.a, p.b]) {
         if ('fixture' in e) {
           const f = pl.fixtures.find((x) => x.id === e.fixture);
-          const kind = f ? fixtureKind(f.kind).label.toLowerCase() : 'fixture';
+          const kind = f ? applianceOf(f).label.toLowerCase() : 'fixture';
           add('Connections', p.service === 'waste' ? part(p.material, p.dn, `waste connector to ${kind}`) : part(p.material, p.dn, `adapter to ${kind} (G 1/2" thread)`), 1, 'pcs', p.service);
         } else if ('marker' in e) {
           add('Connections', part(p.material, p.dn, 'adapter to the plumbing panel'), 1, 'pcs', p.service);
         }
       }
     }
+    // the valves, taps and traps at the ends of the pipes, as set for what is connected
+    for (const f of pl.fixtures) {
+      if (!pipesAt(pl, { fixture: f.id }).length) continue;
+      add('Fixture devices', `${fixtureValve(f)} (${applianceOf(f).label.toLowerCase()}, Ø${fixtureDn(f)})`, 1, 'pcs', f.kind === 'siphon' ? 'waste' : undefined);
+    }
+    void fixtureName;
     for (const n of pl.nodes) {
       const touching = pipesAt(pl, { node: n.id });
       if (!touching.length) continue;
@@ -102,7 +108,7 @@ export function plumbingBom(project: Project): BomLine[] {
     }
     for (const p of panel.pipes) add('Panel devices', `Pipe piece ${pipeMaterial(p.material).short} Ø${p.dn} (${serviceInfo(p.service).label.toLowerCase()})`, 1, 'pcs', p.service);
   }
-  const order = ['Pipe', 'Bends', 'Junctions', 'Reducers and adapters', 'Connections', 'Valves and meters', 'Panel devices'];
+  const order = ['Pipe', 'Bends', 'Junctions', 'Reducers and adapters', 'Connections', 'Valves and meters', 'Fixture devices', 'Panel devices'];
   return [...lines.values()].sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.text.localeCompare(b.text));
 }
 
