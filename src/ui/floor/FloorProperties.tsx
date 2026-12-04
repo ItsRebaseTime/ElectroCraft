@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { loadFloorImage } from '../../io/floorImage';
 import { removeDimension } from '../../model/dimensions';
+import { createGroup, groupOf, setGroupLayout, ungroup } from '../../model/floorGroups';
 import {
   FLOOR_KINDS, isPowerMedium, MAX_POINT_COUNT, circuitEntry, circuitPhases, pointPhases, attachHub, attachPanel, circuitHub, circuitCables, circuitFeed, circuitLayer, pointLayer, circuitMetres, circuitOf, circuitPoints, circuitTopology, circuitWatts, floorKind, mediumInfo, movePointInCircuit, planSummary, pointCount, pointWatts, removeFloorCircuit, removeFloorMarker,
   removeFloorPoint, removePointFromCircuit, setCircuitFeed, FLOOR_MEDIA, removeFloorShape, shapeInfo, shapeLayer, normalizeFloorShape,
@@ -318,6 +319,7 @@ function PointProps({ plan, pointId }: { plan: FloorPlan; pointId: string }) {
       ) : (
         <p className="meta">Not in a circuit yet. Use the cable tool to connect it.</p>
       )}
+      {groupOf(plan, p.id) && <GroupControls plan={plan} ids={[p.id]} />}
       <div className="row gap">
         <button
           className="danger"
@@ -753,6 +755,45 @@ function MultiShapeProps({ plan, ids }: { plan: FloorPlan; ids: string[] }) {
   );
 }
 
+/** Put the selected sockets and switches in one frame (a row, a column or a grid), or change or take apart the frame they are in. */
+function GroupControls({ plan, ids }: { plan: FloorPlan; ids: string[] }) {
+  const notify = useStore((s) => s.notify);
+  const frames = Array.from(new Set(ids.map((id) => groupOf(plan, id)?.id).filter((x): x is string => !!x)));
+  const frame = frames.length === 1 ? plan.groups?.find((g) => g.id === frames[0]) : undefined;
+  const make = (layout: 'h' | 'v' | 'grid') =>
+    edit(plan.id, (pl) => {
+      const res = createGroup(pl, ids, layout, 2);
+      if (typeof res === 'string') notify(res, 'error');
+    });
+  return (
+    <Field label="Frame" hint="Outlets built into one plate, 71 mm apart; each is still wired on its own">
+      {frame ? (
+        <div className="row gap">
+          <select value={frame.layout} aria-label="Layout of the frame" onChange={(e) => edit(plan.id, (pl) => setGroupLayout(pl, pl.groups!.find((g) => g.id === frame.id)!, e.target.value as 'h' | 'v' | 'grid'))}>
+            <option value="h">Row (side by side)</option>
+            <option value="v">Column (stacked)</option>
+            <option value="grid">Grid</option>
+          </select>
+          {frame.layout === 'grid' && <NumberField value={frame.cols} min={2} max={12} step={1} unit="per row" onCommit={(v) => edit(plan.id, (pl) => setGroupLayout(pl, pl.groups!.find((g) => g.id === frame.id)!, 'grid', v))} />}
+          <button onClick={() => edit(plan.id, (pl) => ungroup(pl, frame.id))}>Take apart</button>
+        </div>
+      ) : (
+        <div className="row gap">
+          <button disabled={ids.length < 2} onClick={() => make('h')} title="Side by side along the wall">
+            Row
+          </button>
+          <button disabled={ids.length < 2} onClick={() => make('v')} title="One above the other">
+            Column
+          </button>
+          <button disabled={ids.length < 2} onClick={() => make('grid')} title="Rows and columns">
+            Grid
+          </button>
+        </div>
+      )}
+    </Field>
+  );
+}
+
 /** Several outlets selected at once. */
 function MultiPointProps({ plan, ids }: { plan: FloorPlan; ids: string[] }) {
   const ui = useFloorUI();
@@ -775,6 +816,7 @@ function MultiPointProps({ plan, ids }: { plan: FloorPlan; ids: string[] }) {
           ))}
         </select>
       </Field>
+      <GroupControls plan={plan} ids={ids} />
       <div className="row gap">
         <button onClick={() => copySelectedOutlets(plan)}>
           <Icon name="copy" size={16} /> Copy (Ctrl+C)

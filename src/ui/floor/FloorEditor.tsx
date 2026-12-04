@@ -5,6 +5,7 @@ import {
 } from '../../model/floor';
 import type { FloorCircuit, FloorOpening, FloorPanelMarker, FloorPlan, FloorPoint, FloorShape, Project, Vec } from '../../model/types';
 import { useStore } from '../../store/store';
+import { groupCols, groupOf, groupSlotNear, joinGroup } from '../../model/floorGroups';
 import { addDimension, dimensionLine, snapPanelToWall, snapToWalls } from '../../model/dimensions';
 import { addOpening, addWall, mmToPx, moveOpening, moveWallEnd, moveWalls, OPENING_PRESETS, removeOpenings, removeWalls, snapPoint, nearestWall, wallsOf, openingsOf } from '../../model/walls';
 import { WallsLayer } from './WallsLayer';
@@ -547,7 +548,9 @@ export function FloorEditor() {
           return;
         }
         // pressing one of several selected outlets moves them all
-        const group = hit.kind === 'p' && current.length > 1 && current.includes(hit.id) ? plan.points.filter((p) => current.includes(p.id)).map((p) => ({ id: p.id, x: p.x, y: p.y })) : undefined;
+        // (an outlet in a frame moves the whole frame)
+        const frame = hit.kind === 'p' && !(current.length > 1 && current.includes(hit.id)) ? groupOf(plan, hit.id) : undefined;
+        const group = hit.kind === 'p' && current.length > 1 && current.includes(hit.id) ? plan.points.filter((p) => current.includes(p.id)).map((p) => ({ id: p.id, x: p.x, y: p.y })) : frame ? plan.points.filter((p) => frame.members.includes(p.id)).map((p) => ({ id: p.id, x: p.x, y: p.y })) : undefined;
         if (!group) fl.select({ kind: hit.kind === 'p' ? 'point' : 'marker', id: hit.id, ids: [hit.id] });
         dragRef.current = { type: 'move', kind: hit.kind === 'p' ? 'point' : 'marker', id: hit.id, sx: e.clientX, sy: e.clientY, ox: item.x, oy: item.y, started: false, group };
         return;
@@ -739,6 +742,16 @@ export function FloorEditor() {
     const down = downAt.current;
     dragRef.current = null;
     downAt.current = null;
+    if (d?.type === 'move' && d.started && d.kind === 'point' && !d.group) {
+      // an outlet dropped next to a frame joins it
+      const at = planRef.current?.points.find((q) => q.id === d.id);
+      const target = planRef.current && at && !groupOf(planRef.current, at.id) ? groupSlotNear(planRef.current, at, 14 / vpRef.current.z, at.id) : null;
+      if (target) {
+        edit((pl) => {
+          joinGroup(pl, target.id, d.id);
+        });
+      }
+    }
     if (d?.type === 'shapemove' || d?.type === 'wallmove' || d?.type === 'wallend' || d?.type === 'openmove' || d?.type === 'stairmove') return;
     if (d?.type === 'shaperesize') {
       // a new shape that was only clicked gets the usual size; the others are turned the right way round
@@ -1139,6 +1152,27 @@ export function FloorEditor() {
               ))}
             </g>
           )}
+
+          {/* frames: the plate round outlets that are built in together */}
+          {(plan.groups ?? []).map((g) => {
+            const pts = g.members.map((m) => plan.points.find((q) => q.id === m)).filter((q): q is FloorPoint => !!q);
+            if (pts.length < 2) return null;
+            const pad = r * 1.25;
+            const x0 = Math.min(...pts.map((q) => q.x)) - pad;
+            const x1 = Math.max(...pts.map((q) => q.x)) + pad;
+            const y0 = Math.min(...pts.map((q) => q.y)) - pad;
+            const y1 = Math.max(...pts.map((q) => q.y)) + pad;
+            return (
+              <g key={`g${g.id}`} pointerEvents="none">
+                <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx={r * 0.5} fill="#ffffff" fillOpacity={0.7} stroke="#6b7280" strokeWidth={1.4 * k} />
+                {g.layout !== 'h' && (
+                  <text x={(x0 + x1) / 2} y={y0 - 3 * k} fontSize={r * 0.7} textAnchor="middle" fill="#6b7280" fontFamily="Helvetica, Arial, sans-serif">
+                    {g.layout === 'v' ? `▮ ×${pts.length} stacked` : `▦ ${groupCols(g)} × ${Math.ceil(pts.length / groupCols(g))}`}
+                  </text>
+                )}
+              </g>
+            );
+          })}
 
           {/* outlets */}
           {shownPoints.map((p) => (

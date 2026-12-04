@@ -512,6 +512,18 @@ export interface Project {
 /** What a cable carries. */
 export type FloorMedium = 'power' | 'lighting' | 'network' | 'coax' | 'audio' | 'fiber' | 'phone' | 'other';
 
+/** Outlets in one frame on a wall: side by side (h), stacked (v) or in rows (grid), 71 mm apart. */
+export interface FloorGroup {
+  id: string;
+  layout: 'h' | 'v' | 'grid';
+  /** Outlets per row (grid); a row has all of them (h), a column has one per row (v). */
+  cols: number;
+  /** The first member is the anchor; the others follow it in reading order. */
+  members: string[];
+  /** Unit vector along the wall the row runs on, in plan pixels. */
+  dir: Vec;
+}
+
 export interface FloorPoint {
   id: string;
   /** Key of FLOOR_KINDS (socket, light, network, tv, fiber ...). */
@@ -711,6 +723,8 @@ export interface FloorPlan {
   /** Pixels per metre of the drawing; 0 = not set (no lengths). */
   pxPerM: number;
   points: FloorPoint[];
+  /** Sockets, switches and outlets built into one frame: a row, a column or a grid (the members are still wired one by one). */
+  groups?: FloorGroup[];
   panels: FloorPanelMarker[];
   circuits: FloorCircuit[];
   /** 3D: walls and what is in them. */

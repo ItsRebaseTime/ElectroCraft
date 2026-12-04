@@ -781,3 +781,44 @@ describe('linked cables in files', () => {
     expect(back[0].circuits[0].routed).toBe(false);
   });
 });
+
+describe('frames of outlets', () => {
+  it('lay sockets and switches in a row, a column or a grid, 71 mm apart, and keep them wired one by one', async () => {
+    const { createGroup, groupOf, groupSlots, setGroupLayout, leaveGroup, GROUP_PITCH_MM } = await import('./floorGroups');
+    const { plan } = rig();
+    plan.pxPerM = 1000; // 1 px = 1 mm
+    const a = addFloorPoint(plan, 'socket', 100, 100);
+    const b = addFloorPoint(plan, 'switch', 300, 300);
+    const c = addFloorPoint(plan, 'socket', 500, 500);
+    const g = createGroup(plan, [a.id, b.id, c.id], 'h');
+    if (typeof g === 'string') throw new Error(g);
+    expect(groupSlots(plan, g).map((s) => Math.round(s.x))).toEqual([100, 171, 242]);
+    expect(plan.points.filter((p) => groupOf(plan, p.id)).length).toBe(3);
+    setGroupLayout(plan, g, 'v');
+    expect(plan.points.map((p) => p.x)).toEqual([100, 100, 100]);
+    expect(plan.points.map((p) => p.heightMm)).toEqual([300, 300 + GROUP_PITCH_MM, 300 + 2 * GROUP_PITCH_MM]);
+    setGroupLayout(plan, g, 'grid', 2);
+    expect(plan.points.map((p) => [Math.round(p.x), p.heightMm])).toEqual([[100, 300], [171, 300], [100, 371]]);
+    // each member is still an outlet of its own that a circuit connects individually
+    const lamp = addFloorPoint(plan, 'light', 0, 0);
+    expect(createGroup(plan, [lamp.id, addFloorPoint(plan, 'socket', 0, 0).id], 'h')).toMatch(/ceiling/);
+    leaveGroup(plan, c.id);
+    expect(plan.groups![0].members).toEqual([a.id, b.id]);
+    removeFloorPoint(plan, a.id);
+    expect(plan.groups).toBeUndefined();
+  });
+
+  it('survive saving', async () => {
+    const { createGroup } = await import('./floorGroups');
+    const { plan } = rig();
+    const a = addFloorPoint(plan, 'socket', 10, 10);
+    const b = addFloorPoint(plan, 'socket', 20, 10);
+    createGroup(plan, [a.id, b.id], 'h');
+    const [back] = sanitizeFloorPlans(JSON.parse(JSON.stringify([plan])));
+    expect(back.groups?.[0].members).toEqual([a.id, b.id]);
+    const raw = JSON.parse(JSON.stringify([plan]));
+    raw[0].groups.push({ id: 'x', members: [a.id, 'nope'] });
+    expect(sanitizeFloorPlans(raw)[0].groups).toHaveLength(1);
+  });
+});
+

@@ -1,6 +1,6 @@
 // Floor plans: outlets, cable circuits and the places of the panels. Pure helpers on the project data; the part that
 // creates the matching items in the panels is floorSync.ts.
-import type { FloorCircuit, FloorDimension, FloorStair, FloorLayer, FloorOpening, FloorRoomLabel, FloorWall, FloorShape, FloorShapeType, FloorMedium, FloorNode, FloorPanelMarker, FloorPlan, FloorPoint, Project, Vec } from './types';
+import type { FloorCircuit, FloorDimension, FloorGroup, FloorStair, FloorLayer, FloorOpening, FloorRoomLabel, FloorWall, FloorShape, FloorShapeType, FloorMedium, FloorNode, FloorPanelMarker, FloorPlan, FloorPoint, Project, Vec } from './types';
 
 const rid = () => Math.random().toString(36).slice(2, 9);
 export const floorUid = (prefix: string) => prefix + rid();
@@ -301,6 +301,11 @@ export function attachHub(plan: FloorPlan, circuitId: string, pointId: string | 
 
 export function removeFloorPoint(plan: FloorPlan, pointId: string) {
   plan.points = plan.points.filter((p) => p.id !== pointId);
+  if (plan.groups) {
+    for (const g of plan.groups) g.members = g.members.filter((m) => m !== pointId);
+    plan.groups = plan.groups.filter((g) => g.members.length > 1);
+    if (!plan.groups.length) delete plan.groups;
+  }
   if (plan.dimensions) {
     plan.dimensions = plan.dimensions.filter((d) => d.point !== pointId);
     if (!plan.dimensions.length) delete plan.dimensions;
@@ -954,6 +959,21 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
       }
       plan.circuits.push(circuit);
     }
+    // frames of outlets: members must exist and belong to one frame only
+    const taken = new Set<string>();
+    const groups: FloorGroup[] = [];
+    for (const g of (Array.isArray(o.groups) ? o.groups : []).slice(0, 500)) {
+      if (!g || typeof g !== 'object' || !Array.isArray(g.members)) continue;
+      const members = g.members.filter((m): m is string => typeof m === 'string' && plan.points.some((q) => q.id === m) && !taken.has(m));
+      if (members.length < 2) continue;
+      members.forEach((m) => taken.add(m));
+      const layout = g.layout === 'v' || g.layout === 'grid' ? g.layout : 'h';
+      const dx = typeof g.dir?.x === 'number' ? g.dir.x : 1;
+      const dy = typeof g.dir?.y === 'number' ? g.dir.y : 0;
+      const l = Math.hypot(dx, dy) || 1;
+      groups.push({ id: uniq(g.id, 'g'), layout, cols: Math.round(finite(g.cols, 1, 12, 2)), members, dir: { x: dx / l, y: dy / l } });
+    }
+    if (groups.length) plan.groups = groups;
     return [plan];
   });
 }
