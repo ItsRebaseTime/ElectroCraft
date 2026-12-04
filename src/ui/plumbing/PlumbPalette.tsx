@@ -132,10 +132,11 @@ export function PlumbPalette({ onPicked }: { onPicked?: () => void }) {
                     ['meter', 'Meter', 'A water meter (cold, hot) or a flow meter in a drain'],
                     ['check', 'Check valve', 'One-way valve in a supply pipe'],
                     ['cleanout', 'Clean-out', 'Inspection point in a drain'],
+                    ['exit', 'Waste exit', 'Where the waste leaves the building (sewer, septic tank); pipe the drains to it'],
                   ] as const).map(([id, name, sub]) => (
                     <button key={id} className={`entry kind ${ui.tool === id ? 'sel' : ''}`} onClick={() => ui.setTool(id)}>
                       <span className="kind-glyph">
-                        <Icon name={id === 'junction' ? 'plus' : id === 'meter' ? 'meter' : 'switch'} size={18} />
+                        <Icon name={id === 'junction' || id === 'exit' ? 'plus' : id === 'meter' ? 'meter' : 'switch'} size={18} />
                       </span>
                       <span className="entry-text">
                         <span className="entry-name">{name}</span>

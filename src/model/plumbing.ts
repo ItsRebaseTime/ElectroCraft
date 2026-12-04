@@ -421,6 +421,28 @@ export function fixturesBeyond(pl: PlanPlumbing, pipe: PlumbPipe, from: PlumbEnd
   return [...out.values()];
 }
 
+/** Fixtures of a plan whose waste pipe reaches neither a waste exit nor a plumbing panel (or that have no waste pipe at all). */
+export function wasteWithoutExit(pl: PlanPlumbing): PlumbFixture[] {
+  return pl.fixtures.filter((f) => {
+    if (!fixtureConnections(f).some((c) => c.service === 'waste')) return false;
+    const seen = new Set<string>();
+    const queue: PlumbEnd[] = [{ fixture: f.id, service: 'waste' }];
+    while (queue.length) {
+      const at = queue.shift()!;
+      for (const p of pl.pipes) {
+        if (p.service !== 'waste' || seen.has(p.id)) continue;
+        const a = sameEnd(p.a, at) ? p.b : sameEnd(p.b, at) ? p.a : null;
+        if (!a) continue;
+        seen.add(p.id);
+        if ('marker' in a) return false;
+        if ('node' in a && pl.nodes.find((n) => n.id === a.node)?.kind === 'exit') return false;
+        if ('node' in a) queue.push(a);
+      }
+    }
+    return true;
+  });
+}
+
 /** Which end of a pipe is the one at a marker (a pipe may arrive at the panel with either end). */
 export function markerEnd(pipe: PlumbPipe): { marker: string; far: PlumbEnd } | null {
   if ('marker' in pipe.a) return { marker: pipe.a.marker, far: pipe.b };

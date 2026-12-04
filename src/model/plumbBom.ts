@@ -71,6 +71,11 @@ export function plumbingBom(project: Project): BomLine[] {
     for (const n of pl.nodes) {
       const touching = pipesAt(pl, { node: n.id });
       if (!touching.length) continue;
+      if (n.kind === 'exit') {
+        const big = touching.reduce((a, b) => (b.dn > a.dn ? b : a));
+        add('Connections', part(big.material, big.dn, 'waste exit connection (sewer, septic tank or soakaway)'), 1, 'pcs', 'waste');
+        continue;
+      }
       if (n.kind !== 'junction') {
         const name = n.kind === 'valve' ? 'Isolation valve' : n.kind === 'check' ? 'Check valve' : n.kind === 'cleanout' ? 'Clean-out (inspection)' : n.service === 'waste' ? 'Waste flow meter' : `Water meter (${n.service})`;
         const big = touching.reduce((a, b) => (b.dn > a.dn ? b : a));

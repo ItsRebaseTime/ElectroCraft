@@ -760,8 +760,9 @@ export type PlumbEnd = { fixture: string; service: PlumbService } | { node: stri
 /** A point of the pipe network: a junction (tee, cross, elbow ...) or an inline device on a pipe (valve, meter ...). */
 export interface PlumbNode {
   id: string;
-  /** junction, valve (isolation), meter (water meter or a drain flow meter), check (check valve), cleanout (inspection / clean-out on a drain). */
-  kind: 'junction' | 'valve' | 'meter' | 'check' | 'cleanout';
+  /** junction, valve (isolation), meter (water meter or a drain flow meter), check (check valve), cleanout (inspection / clean-out on a drain),
+   *  exit (where the waste leaves the building: sewer, septic tank, soakaway; waste only, it stands alone and needs no plumbing panel). */
+  kind: 'junction' | 'valve' | 'meter' | 'check' | 'cleanout' | 'exit';
   service: PlumbService;
   x: number;
   y: number;

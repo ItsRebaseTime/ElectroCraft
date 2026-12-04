@@ -19,6 +19,7 @@ const apartment = (p: Project) =>
         planId: p.floorPlans[0].id,
         marker: { x: 1030, y: 585 },
         trunks: { cold: 470, hot: 430, waste: 500 },
+        exitLabel: 'Sewer exit',
         fixtures: [
           ['bath', 850, 110, 'BT1'], ['basin', 763, 322, 'WB1'], ['wc', 926, 322, 'WC1'],
           ['kitchen-sink', 1110, 97, 'KS1'], ['dishwasher', 1050, 97, 'DW1'],
@@ -39,6 +40,7 @@ const house = (p: Project) => {
         planId: ground.id,
         marker: { x: 950, y: 640 },
         trunks: { cold: 560, hot: 540, waste: 505 },
+        exitLabel: 'Sewer exit',
         fixtures: [
           ['shower', 735, 475, 'SH1'], ['basin', 820, 475, 'WB1'], ['wc', 895, 475, 'WC1'],
           ['kitchen-sink', 620, 395, 'KS1'], ['dishwasher', 680, 395, 'DW1'],
@@ -49,6 +51,7 @@ const house = (p: Project) => {
         planId: first.id,
         marker: { x: 950, y: 640 },
         trunks: { cold: 560, hot: 540, waste: 505 },
+        exitLabel: 'Stack to the ground floor',
         fixtures: [['shower', 735, 475, 'SH2'], ['basin', 820, 475, 'WB2'], ['wc', 895, 475, 'WC2']],
       },
     ],

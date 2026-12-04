@@ -18,6 +18,11 @@ toolbar; the left list switches between **Plan pipes** and **Plumbing panel**.
   the white balls on its bends.
 * **Junction, valve, meter, check valve, clean-out:** click a pipe with one of these tools to put it in the line. A valve opens
   and closes with a double-click. Meters exist for cold water, hot water and for waste (a flow meter in a drain).
+* **Waste exit:** where the waste leaves the building (the sewer, a septic tank, a soakaway). It is its own point on the plan and needs
+  no plumbing panel: pipe the drains straight to it. A plumbing panel may also take waste, as an option: a waste pipe from the panel to
+  the exit (or to a junction on another drain) is the waste leaving the panel, and the water simulation treats its connection in the
+  panel as a drain (set *Waste leaves the panel here* on it when it does not go to an exit). The overview warns of a fixture whose
+  waste goes neither to an exit nor to a panel.
 * **Plumbing panels:** add one with the plus next to *Plumbing panels*, then click the plan. The supply and the waste can be in
   different places of the house: use several panels. A panel can stand on several floors; the one on the lowest floor is the panel, the
   markers on the others are **risers** (dashed): the pipes of that floor run on, down or up, to it, and the parts list counts that
@@ -61,7 +66,7 @@ the ones chosen on the left). Double-click a valve to open or close it, **R** tu
 
 **Show the water** lights the pipes that have water from a supply and animates them. The demand of each arriving pipe (what the
 fixtures beyond it use, reduced as it gets unlikely that all run at once) is traced through the open valves to a supply, or for
-waste to an outlet, and added to every pipe and device on the way: meters show what passes them. The panel warns about a pipe
+waste to an outlet or to a waste pipe that leaves the panel, and added to every pipe and device on the way: meters show what passes them. The panel warns about a pipe
 nobody supplies or drains (a closed valve, a switched-off heater), a port with no pipe, and a supply pipe that is too thin (over
 2 m/s). Pressure drop is not calculated.
 

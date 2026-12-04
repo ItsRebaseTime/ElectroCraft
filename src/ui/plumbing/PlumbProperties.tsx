@@ -3,7 +3,7 @@ import { saveFile } from '../../io/files';
 import { dropDeadPipes, deviceTitle, plumbDef, removeDevice } from '../../model/plumbDevices';
 import { plumbingBom, type BomLine } from '../../model/plumbBom';
 import { simulatePlumbing } from '../../model/plumbSim';
-import { fixtureKind, fixtureFlow, materialsFor, pipeMaterial, JOINTS, nearestSize, pipeMetres, serviceInfo, setPipeMaterial, removeFixture, removeNode, removePipe, removePlumbMarker, pipePath } from '../../model/plumbing';
+import { fixtureKind, fixtureFlow, materialsFor, pipeMaterial, JOINTS, nearestSize, pipeMetres, serviceInfo, setPipeMaterial, removeFixture, removeNode, removePipe, removePlumbMarker, pipePath, wasteWithoutExit } from '../../model/plumbing';
 import type { FloorPlan, ParamDef, PlumbDevice, PlumbPanel, Project } from '../../model/types';
 import { useStore } from '../../store/store';
 import { Field, NumberField, TextField } from '../fields';
@@ -54,6 +54,7 @@ function Overview({ plan }: { plan?: FloorPlan }) {
   const bom = plumbingBom(project);
   const pl = plan?.plumbing;
   const metres = { cold: 0, hot: 0, waste: 0 };
+  const stranded = pl ? (pl.pipes.length > 0 ? wasteWithoutExit(pl) : []) : [];
   for (const p of pl?.pipes ?? []) metres[p.service] += (plan && pipeMetres(plan, p)) || 0;
   return (
     <div className="props">
@@ -76,6 +77,11 @@ function Overview({ plan }: { plan?: FloorPlan }) {
             </ul>
           )}
         </>
+      )}
+      {stranded.length > 0 && (
+        <p className="meta" style={{ color: "#b45309" }}>
+          The waste of {stranded.map((f) => f.label).join(', ')} goes nowhere yet: pipe it to a waste exit (or to a plumbing panel).
+        </p>
       )}
       <PartsList lines={bom} />
     </div>
@@ -244,7 +250,7 @@ function NodeProps({ plan, id }: { plan: FloorPlan; id: string }) {
   const touching = plan.plumbing!.pipes.filter((p) => ('node' in p.a && p.a.node === id) || ('node' in p.b && p.b.node === id));
   return (
     <div className="props">
-      <h3 style={{ color: serviceInfo(n.service).color }}>{{ junction: 'Junction', valve: 'Valve', meter: n.service === 'waste' ? 'Waste flow meter' : 'Water meter', check: 'Check valve', cleanout: 'Clean-out' }[n.kind]}</h3>
+      <h3 style={{ color: serviceInfo(n.service).color }}>{{ junction: 'Junction', valve: 'Valve', meter: n.service === 'waste' ? 'Waste flow meter' : 'Water meter', check: 'Check valve', cleanout: 'Clean-out', exit: 'Waste exit' }[n.kind]}</h3>
       <Field label="Label">
         <TextField value={n.label ?? ''} onCommit={(v) => set({ label: v.slice(0, 40) || undefined })} />
       </Field>
@@ -257,7 +263,7 @@ function NodeProps({ plan, id }: { plan: FloorPlan; id: string }) {
         <NumberField value={n.heightMm ?? 300} min={-5000} max={20000} step={50} unit="mm" onCommit={(v) => set({ heightMm: v })} />
       </Field>
       <p className="meta">
-        {touching.length} pipe{touching.length === 1 ? '' : 's'} meet here{n.kind === 'junction' ? `: ${touching.length === 3 ? (n.service === 'waste' ? 'a wye (45° branch)' : 'a tee') : touching.length === 4 ? 'a cross' : touching.length === 2 ? 'a coupling or bend' : ''}` : ''}. Start a pipe from here to branch.
+        {touching.length} pipe{touching.length === 1 ? '' : 's'} meet here{n.kind === 'junction' ? `: ${touching.length === 3 ? (n.service === 'waste' ? 'a wye (45° branch)' : 'a tee') : touching.length === 4 ? 'a cross' : touching.length === 2 ? 'a coupling or bend' : ''}` : ''}. {n.kind === 'exit' ? 'Waste from the drains, or from a plumbing panel, ends here: the sewer, a septic tank or a soakaway. It needs no panel.' : 'Start a pipe from here to branch.'}
       </p>
       <button
         className="danger"

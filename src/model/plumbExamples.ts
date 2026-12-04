@@ -1,9 +1,9 @@
 // Builds the plumbing of the example projects (a dev tool: plumbExamples.test.ts runs it with WRITE_EXAMPLES=1 to rewrite the .ec files).
 // A plan gets fixtures, one trunk pipe per service from the plumbing panel with a junction wherever a fixture branches off, and the
 // plumbing panel gets the usual chain: supply, isolation valve, electric shut-off valve, meter, backflow preventer, filter, pressure
-// reducer, descaler, manifold, water heater with its hot meter and manifold, and the waste header with meter, clean-out and backwater valve.
+// reducer, descaler, manifold, water heater with its hot meter and manifold. The drains do not go to the panel: they run to a waste exit.
 import { createDevice, connectPorts, createPlumbPanel } from './plumbDevices';
-import { addFixture, addPipe, addPlumbMarker, connectionOffset, fixtureConnections, markerOffset, nearestOnPipe, plumbingOf, splitPipe } from './plumbing';
+import { addFixture, addNode, addPipe, addPlumbMarker, connectionOffset, fixtureConnections, markerOffset, nearestOnPipe, plumbingOf, splitPipe } from './plumbing';
 import { syncPlumbingLinks } from './plumbSync';
 import type { FloorPlan, PlumbDevice, PlumbPanel, PlumbPipe, PlumbService, Project, Vec } from './types';
 
@@ -14,6 +14,8 @@ export interface PlanPlumbingSpec {
   /** The y of the trunk line of each service on this plan. */
   trunks: Record<PlumbService, number>;
   fixtures: [kind: string, x: number, y: number, label?: string][];
+  /** Name of the waste exit that the drains of this plan lead to (default "Waste exit"). */
+  exitLabel?: string;
 }
 
 const R = 14;
@@ -45,19 +47,27 @@ export function buildPlanPlumbing(project: Project, panelId: string, spec: PlanP
     // fixtures on both sides of the panel: one trunk runs to the far end of each side, from a junction at the corner of the first
     const east = users.filter((f) => conn(f).x >= port.x);
     const west = users.filter((f) => conn(f).x < port.x);
-    const sides = [east, west].filter((g) => g.length).sort((x, y) => y.length - x.length);
+    // the drains do not go to the panel: one trunk from the waste exit (just beyond the easternmost drain) to the westernmost one
+    const sides = service === 'waste' ? [users] : [east, west].filter((g) => g.length).sort((x, y) => y.length - x.length);
     const pieces = new Set<string>();
     let corner: Vec | null = null;
+    let exit: ReturnType<typeof addNode> | null = null;
     let first = true;
     for (const group of sides) {
-      const far = group.reduce((a, b) => (Math.abs(conn(b).x - port.x) > Math.abs(conn(a).x - port.x) ? b : a));
+      const farX = service === 'waste' ? Math.max(...group.map((f) => conn(f).x)) + 45 : port.x;
+      const far = group.reduce((a, b) => (Math.abs(conn(b).x - farX) > Math.abs(conn(a).x - farX) ? b : a));
       const fc = conn(far);
       let trunk: PlumbPipe | string;
-      if (first) {
-        // a drain trunk above the panel leaves the panel's bottom connection sideways, not through the board itself
-        const bends = service === 'waste' && ty < port.y + 14
-          ? [{ x: port.x, y: port.y + 14 }, { x: port.x - 40, y: port.y + 14 }, { x: port.x - 40, y: ty }, { x: fc.x, y: ty }]
-          : [{ x: port.x, y: ty }, { x: fc.x, y: ty }];
+      if (service === 'waste') {
+        // the waste does not go to the panel: it leaves through its own exit, which every side of the trunk starts from
+        if (!exit) {
+          exit = addNode(plan, 'exit', 'waste', farX, ty);
+          exit.label = spec.exitLabel ?? 'Waste exit';
+        }
+        trunk = addPipe(plan, service, { node: exit.id }, { fixture: far.id, service }, [{ x: fc.x, y: ty }], SPEC[service].trunk);
+        first = false;
+      } else if (first) {
+        const bends = [{ x: port.x, y: ty }, { x: fc.x, y: ty }];
         corner = bends[bends.length - 2];
         trunk = addPipe(plan, service, { marker: marker.id }, { fixture: far.id, service }, bends, SPEC[service].trunk);
         first = false;
@@ -110,7 +120,6 @@ export function buildPanelDevices(project: Project, panel: PlumbPanel, spec: Pan
   const by = (s: PlumbService) => ends.filter((d) => pipeService(d) === s);
   const cold = { service: 'cold' as const, material: 'copper', dn: 35 };
   const hot = { service: 'hot' as const, material: 'copper', dn: 22 };
-  const waste = { service: 'waste' as const, material: 'pvc-waste', dn: 110 };
   const link = (a: PlumbDevice, ap: string, b: PlumbDevice, bp: string, sp: { service: PlumbService; material: string; dn: number }) => {
     const msg = connectPorts(panel, { device: a.id, port: ap }, { device: b.id, port: bp }, sp);
     if (msg) throw new Error(`${panel.name}: ${a.kind}.${ap} -> ${b.kind}.${bp}: ${msg}`);
@@ -120,10 +129,8 @@ export function buildPanelDevices(project: Project, panel: PlumbPanel, spec: Pan
   const column = 1100;
   const coldEnds = by('cold');
   const hotEnds = by('hot');
-  const wasteEnds = by('waste');
   coldEnds.forEach((d, i) => Object.assign(d, { x: column, y: 20 + i * 44, rot: 180 as const }));
   hotEnds.forEach((d, i) => Object.assign(d, { x: column, y: 170 + i * 44, rot: 180 as const }));
-  wasteEnds.forEach((d, i) => Object.assign(d, { x: column, y: 380 + i * 44, rot: 180 as const }));
 
   // cold: supply to the manifold
   const inlet = add('inlet', 20, 40, { label: 'Mains' });
@@ -156,17 +163,6 @@ export function buildPanelDevices(project: Project, panel: PlumbPanel, spec: Pan
   link(hmeter, 'b', manifoldH, 'in', hot);
   hotEnds.forEach((d, i) => link(manifoldH, `o${i + 1}`, d, 'p', { service: 'hot', material: 'copper', dn: 22 }));
 
-  // waste: the pipes of the plans into a header, then meter, clean-out, backwater valve and the sewer
-  const header = add('header', 940, 370, { rot: 180, label: 'Waste header', params: { inlets: Math.max(2, wasteEnds.length) } });
-  const wmeter = add('meter-waste', 830, 380, { label: 'Waste meter' });
-  const cleanout = add('cleanout', 740, 384);
-  const bw = add('backwater', 650, 384);
-  const outlet = add('outlet', 520, 376, { rot: 180, label: 'Sewer' });
-  wasteEnds.forEach((d, i) => link(d, 'p', header, `i${i + 1}`, waste));
-  link(header, 'out', wmeter, 'b', waste);
-  link(wmeter, 'a', cleanout, 'b', waste);
-  link(cleanout, 'a', bw, 'b', waste);
-  link(bw, 'a', outlet, 'in', waste);
   void spec;
 }
 

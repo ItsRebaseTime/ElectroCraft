@@ -30,8 +30,8 @@ export function sanitizePlanPlumbing(raw: unknown): PlanPlumbing | undefined {
   }
   for (const n of (Array.isArray(raw.nodes) ? raw.nodes : []).slice(0, 4000)) {
     const sv = isObj(n) ? service(n.service) : null;
-    if (!isObj(n) || !sv || !['junction', 'valve', 'meter', 'check', 'cleanout'].includes(String(n.kind))) continue;
-    const node: PlumbNode = { id: uniq(n.id, 'n'), kind: n.kind as PlumbNode['kind'], service: sv, x: num(n.x, -COORD, COORD, 0), y: num(n.y, -COORD, COORD, 0) };
+    if (!isObj(n) || !sv || !['junction', 'valve', 'meter', 'check', 'cleanout', 'exit'].includes(String(n.kind))) continue;
+    const node: PlumbNode = { id: uniq(n.id, 'n'), kind: n.kind as PlumbNode['kind'], service: n.kind === 'exit' ? 'waste' : sv, x: num(n.x, -COORD, COORD, 0), y: num(n.y, -COORD, COORD, 0) };
     if (typeof n.heightMm === 'number') node.heightMm = num(n.heightMm, -5000, 20_000, 0);
     if (typeof n.label === 'string' && n.label) node.label = n.label.slice(0, 40);
     if (n.open === false) node.open = false;

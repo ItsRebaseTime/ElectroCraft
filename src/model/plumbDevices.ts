@@ -203,7 +203,7 @@ export const PLUMB_DEVICES: PlumbDeviceDef[] = [
   // ---- made from the floor plan
   {
     id: 'pipe-end', name: 'Pipe from the plan', description: 'Where a pipe of the floor plan arrives at this panel.', group: 'Linked', glyph: 'pipeend', hidden: true, size: fixed(170, 30),
-    ports: () => [{ id: 'p', label: '', side: 'r', at: 0.5, service: 'any' }], through: () => [], params: [], part: 'Pipe connection',
+    ports: () => [{ id: 'p', label: '', side: 'r', at: 0.5, service: 'any' }], through: () => [], params: [{ key: 'out', label: 'Waste leaves the panel here (to the waste exit or to other pipes)', type: 'boolean', default: false }], part: 'Pipe connection',
   },
 ];
 

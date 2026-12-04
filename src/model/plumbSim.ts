@@ -24,6 +24,9 @@ export interface PlumbFlow {
 
 const key = (device: string, port: string) => `${device}:${port}`;
 
+/** A pipe of a plan that carries the waste away from the panel (it is marked so, or it goes to a waste exit). */
+export const leavesPanel = (d: PlumbDevice): boolean => !!d.link && d.params.out === true;
+
 /** The pipe of a floor plan that a device of the panel stands for, with its demand in L/min. */
 function linkedDemand(project: Project, d: PlumbDevice): { service: PlumbService; lpm: number; name: string } | null {
   if (!d.link) return null;
@@ -56,7 +59,8 @@ export function simulatePlumbing(project: Project, panel: PlumbPanel): PlumbFlow
 
   // water from the supplies
   const supplies = panel.devices.filter((d) => d.kind === 'inlet' && d.on).map((d) => key(d.id, 'out'));
-  const drains = panel.devices.filter((d) => d.kind === 'outlet').map((d) => key(d.id, 'in'));
+  // the waste leaves through an outlet device, or through a waste pipe of the plan that leaves the panel (to a waste exit or other pipes)
+  const drains = [...panel.devices.filter((d) => d.kind === 'outlet').map((d) => key(d.id, 'in')), ...panel.devices.filter(leavesPanel).map((d) => key(d.id, 'p'))];
   const queue = [...supplies];
   for (const s of supplies) flow.wet.add(s);
   while (queue.length) {
@@ -71,7 +75,8 @@ export function simulatePlumbing(project: Project, panel: PlumbPanel): PlumbFlow
   // the demand of the pipes of the plans, along the shortest way to a supply or a drain
   for (const d of panel.devices) {
     const need = linkedDemand(project, d);
-    if (!d.link) continue;
+    if (d.link && leavesPanel(d) && !panel.pipes.some((p) => p.from.device === d.id || p.to.device === d.id)) flow.issues.push({ device: d.id, text: `${deviceName(d)}: the waste pipe that leaves the panel is not connected to anything in it.` });
+    if (!d.link || leavesPanel(d)) continue;
     const start = key(d.id, 'p');
     if (!need) {
       flow.issues.push({ device: d.id, text: `${deviceName(d)}: its pipe is no longer on a floor plan.` });
@@ -102,7 +107,7 @@ export function simulatePlumbing(project: Project, panel: PlumbPanel): PlumbFlow
       }
     }
     if (!found) {
-      flow.issues.push({ device: d.id, text: need.service === 'waste' ? `${deviceName(d)}: the waste cannot reach a waste outlet (a valve or a gap in the way).` : `${deviceName(d)}: no ${need.service} water reaches it (closed valve, switched off heater or no supply).` });
+      flow.issues.push({ device: d.id, text: need.service === 'waste' ? `${deviceName(d)}: the waste cannot get out of the panel (a valve or a gap in the way, or no waste pipe or outlet leaves the panel).` : `${deviceName(d)}: no ${need.service} water reaches it (closed valve, switched off heater or no supply).` });
       continue;
     }
     for (let at = found; at !== start; ) {

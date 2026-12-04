@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { DEFAULT_PIPE } from '../../model/plumbing';
 import type { PlumbEnd, PlumbPortRef, PlumbService, Vec } from '../../model/types';
 
-export type PlumbTool = 'select' | 'pipe' | 'fixture' | 'junction' | 'valve' | 'meter' | 'check' | 'cleanout' | 'marker' | 'device' | 'pan';
+export type PlumbTool = 'select' | 'pipe' | 'fixture' | 'junction' | 'valve' | 'meter' | 'check' | 'cleanout' | 'exit' | 'marker' | 'device' | 'pan';
 export type PlumbSelKind = 'fixture' | 'node' | 'pipe' | 'marker' | 'device' | 'ppipe' | null;
 export interface PlumbSelection {
   kind: PlumbSelKind;

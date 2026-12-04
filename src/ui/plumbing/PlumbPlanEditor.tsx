@@ -2,7 +2,7 @@
 // and the places of the plumbing panels.
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { planSize } from '../../model/floor';
-import { addFixture, addPipe, addPlumbMarker, connectionOffset, endPosition, fixtureConnections, fixtureKind, markerOffset, pipePath, plumbingOf, removeFixture, removeNode, removePipe, removePlumbMarker, serviceInfo, splitPipe, SYMBOL_R, pipeMaterial, connectionFree } from '../../model/plumbing';
+import { addFixture, addNode, addPipe, addPlumbMarker, connectionOffset, endPosition, fixtureConnections, fixtureKind, markerOffset, pipePath, plumbingOf, removeFixture, removeNode, removePipe, removePlumbMarker, serviceInfo, splitPipe, SYMBOL_R, pipeMaterial, connectionFree } from '../../model/plumbing';
 import { mainPlumbMarker } from '../../model/plumbRiser';
 import type { FloorPlan, PlumbEnd, PlumbNode, PlumbService, Project, Vec } from '../../model/types';
 import { WallsLayer } from '../floor/WallsLayer';
@@ -27,7 +27,7 @@ const hitOf = (t: EventTarget | null): Hit | null => {
   return null;
 };
 
-const NODE_LABEL: Record<PlumbNode['kind'], string> = { junction: 'Junction', valve: 'Valve', meter: 'Meter', check: 'Check valve', cleanout: 'Clean-out' };
+const NODE_LABEL: Record<PlumbNode['kind'], string> = { junction: 'Junction', valve: 'Valve', meter: 'Meter', check: 'Check valve', cleanout: 'Clean-out', exit: 'Waste exit' };
 
 export function PlumbPlanEditor() {
   const project = useStore((s) => s.project);
@@ -205,6 +205,14 @@ export function PlumbPlanEditor() {
         id = addFixture(p, u.fixtureKind, at0.x, at0.y).id;
       });
       u.select({ kind: 'fixture', id });
+    } else if (u.tool === 'exit') {
+      let id = '';
+      edit((p) => {
+        const n = addNode(p, 'exit', 'waste', at0.x, at0.y);
+        n.label = 'Waste exit';
+        id = n.id;
+      });
+      u.select({ kind: 'node', id });
     } else if (u.tool === 'marker') {
       if (!u.markerPanel) return;
       let id = '';
@@ -376,10 +384,15 @@ export function PlumbPlanEditor() {
           {(pl?.nodes ?? []).map((n) => {
             const selected = sel.kind === 'node' && sel.id === n.id;
             const col = serviceInfo(n.service).color;
-            const rr = (n.kind === 'junction' ? 5 : 9) * Math.max(0.8, Math.min(2, k * 1.4));
+            const rr = (n.kind === 'junction' ? 5 : n.kind === 'exit' ? 12 : 9) * Math.max(0.8, Math.min(2, k * 1.4));
             return (
               <g key={n.id} transform={`translate(${n.x} ${n.y})`} data-hit={`n:${n.id}`} style={{ cursor: ui.tool === 'select' ? 'move' : undefined }}>
-                {n.kind === 'junction' ? (
+                {n.kind === 'exit' ? (
+                  <g>
+                    <circle r={rr} fill="#ffffff" stroke={selected ? '#1d4ed8' : col} strokeWidth={2.5 * k * 1.4} />
+                    <path d={`M0 ${-rr * 0.6}V${rr * 0.5}M${-rr * 0.4} ${rr * 0.1}L0 ${rr * 0.55}L${rr * 0.4} ${rr * 0.1}`} fill="none" stroke={col} strokeWidth={k * 1.8} pointerEvents="none" />
+                  </g>
+                ) : n.kind === 'junction' ? (
                   <circle r={rr} fill={col} stroke={selected ? '#1d4ed8' : '#ffffff'} strokeWidth={1.6 * k * 1.4} />
                 ) : (
                   <g>
@@ -449,7 +462,7 @@ export function PlumbPlanEditor() {
         </g>
       </svg>
       <div className="floor-hint">
-        {ui.tool === 'pipe' ? (draft ? 'Click the connection, junction, panel or pipe it goes to. It is a dashed link until you press Route. Esc = cancel.' : 'Click a coloured connection of a fixture, a panel or a pipe to start.') : ui.tool === 'fixture' ? 'Click the plan to place a fixture.' : ui.tool === 'marker' ? 'Click the plan to place the plumbing panel.' : ui.tool === 'select' ? 'Drag fixtures, junctions and panels; select a pipe to move its bends. Start a pipe from a coloured dot.' : 'Click a pipe to put it there.'}
+        {ui.tool === 'pipe' ? (draft ? 'Click the connection, junction, panel or pipe it goes to. It is a dashed link until you press Route. Esc = cancel.' : 'Click a coloured connection of a fixture, a panel or a pipe to start.') : ui.tool === 'fixture' ? 'Click the plan to place a fixture.' : ui.tool === 'marker' ? 'Click the plan to place the plumbing panel.' : ui.tool === 'exit' ? 'Click the plan where the waste leaves the building (sewer, septic tank, soakaway). Then pipe the drains to it.' : ui.tool === 'select' ? 'Drag fixtures, junctions and panels; select a pipe to move its bends. Start a pipe from a coloured dot.' : 'Click a pipe to put it there.'}
       </div>
     </div>
   );

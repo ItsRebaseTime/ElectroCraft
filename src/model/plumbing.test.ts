@@ -5,7 +5,7 @@ import { createDevice, createPlumbPanel, connectPorts, devicePassages } from './
 import { plumbingBom, deflection, standardAngle } from './plumbBom';
 import { simulatePlumbing } from './plumbSim';
 import { syncPlumbingLinks } from './plumbSync';
-import { addFixture, addPipe, addPlumbMarker, nearestSize, pipePath, pipeSpec, removeNode, removePipe, splitPipe, pipesAt, pipeDemand, markerEnd, materialsFor, PIPE_MATERIALS, PLUMB_FIXTURES, plumbingOf } from './plumbing';
+import { addFixture, addPipe, addPlumbMarker, nearestSize, pipePath, pipeSpec, removeNode, removePipe, splitPipe, pipesAt, pipeDemand, markerEnd, addNode, wasteWithoutExit, materialsFor, PIPE_MATERIALS, PLUMB_FIXTURES, plumbingOf } from './plumbing';
 import type { PlumbPipe, Project } from './types';
 
 function house(): { project: Project; shower: string; basin: string; marker: string; panelId: string } {
@@ -149,6 +149,51 @@ describe('the plumbing panel', () => {
     panel.devices = [];
     syncPlumbingLinks(project);
     expect(electrical.items.some((i) => i.link?.circuit.startsWith('plumb:'))).toBe(false);
+  });
+});
+
+describe('the waste exit', () => {
+  it('stands alone: drains run to it without a plumbing panel, and a drain that goes nowhere is reported', () => {
+    const { project, shower, basin } = house();
+    const plan = project.floorPlans[0];
+    const pl = plumbingOf(plan);
+    expect(wasteWithoutExit(pl).map((f) => f.id).sort()).toEqual([basin, shower].sort());
+    const exit = addNode(plan, 'exit', 'waste', 600, 200);
+    expect(exit.service).toBe('waste');
+    expect(addPipe(plan, 'waste', { fixture: shower, service: 'waste' }, { node: exit.id }, [{ x: 600, y: 100 }])).toHaveProperty('id');
+    expect(wasteWithoutExit(pl).map((f) => f.id)).toEqual([basin]);
+    const j = splitPipe(plan, pl.pipes[0].id, { x: 500, y: 100 }, 'junction')!;
+    expect(addPipe(plan, 'waste', { fixture: basin, service: 'waste' }, { node: j.id })).toHaveProperty('id');
+    expect(wasteWithoutExit(pl)).toEqual([]);
+    expect(plumbingBom(project).some((l) => l.text.includes('waste exit connection'))).toBe(true);
+    // it survives a save
+    const back = parseProject(serializeProject(project)).project;
+    expect(back.floorPlans[0].plumbing!.nodes.find((n) => n.kind === 'exit')?.service).toBe('waste');
+  });
+
+  it('is where a waste pipe leaves a panel: the panel drains through it, not through an outlet', () => {
+    const { project, shower, marker, panelId } = house();
+    const plan = project.floorPlans[0];
+    const exit = addNode(plan, 'exit', 'waste', 600, 600);
+    addPipe(plan, 'waste', { fixture: shower, service: 'waste' }, { marker });
+    addPipe(plan, 'waste', { marker }, { node: exit.id });
+    syncPlumbingLinks(project);
+    const panel = project.plumbingPanels!.find((p) => p.id === panelId)!;
+    const [inn, out] = panel.devices.filter((d) => d.link);
+    const outEnd = panel.devices.find((d) => d.params.out === true)!;
+    const inEnd = panel.devices.find((d) => d.link && d.params.out !== true)!;
+    expect(inn && out && outEnd.id !== inEnd.id).toBe(true);
+    const trap = createDevice('trap', 200, 0);
+    panel.devices.push(trap);
+    const spec = { service: 'waste' as const, material: 'pvc-waste', dn: 50 };
+    expect(connectPorts(panel, { device: inEnd.id, port: 'p' }, { device: trap.id, port: 'a' }, spec)).toBeNull();
+    expect(connectPorts(panel, { device: trap.id, port: 'b' }, { device: outEnd.id, port: 'p' }, spec)).toBeNull();
+    const flow = simulatePlumbing(project, panel);
+    expect(flow.issues).toEqual([]);
+    expect(flow.deviceFlow[trap.id]).toBeGreaterThan(0);
+    // cut the way out: the waste has nowhere to go
+    panel.pipes = panel.pipes.filter((p) => p.from.device !== outEnd.id && p.to.device !== outEnd.id);
+    expect(simulatePlumbing(project, panel).issues.length).toBeGreaterThan(0);
   });
 });
 

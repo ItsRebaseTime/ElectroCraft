@@ -175,7 +175,7 @@ A floor plan may have a `plumbing` object:
 ```jsonc
 "plumbing": {
   "fixtures": [ { "id": "x1", "kind": "shower", "x": 745, "y": 485, "label": "SH1", "flowLpm": 9 } ],
-  "nodes":    [ { "id": "n1", "kind": "junction", "service": "cold", "x": 840, "y": 745 } ],   // junction | valve | meter | check | cleanout
+  "nodes":    [ { "id": "n1", "kind": "junction", "service": "cold", "x": 840, "y": 745 } ],   // junction | valve | meter | check | cleanout | exit (waste exit, waste only)
   "pipes":    [ { "id": "pp1", "service": "cold", "material": "pex-al", "dn": 26,                // dn = outer diameter in mm
                   "a": { "marker": "pm1" }, "b": { "fixture": "x1", "service": "cold" },        // ends: fixture + service, node, or marker
                   "bends": [ { "x": 938, "y": 745 } ] } ],

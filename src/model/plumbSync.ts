@@ -12,7 +12,7 @@ const COL_X = 20;
 const ROW_H = 44;
 
 /** What a pipe of a plan is called in the panel: its service and what it leads to. */
-function pipeEndLabel(project: Project, pipeId: string): { text: string; service: string } | null {
+function pipeEndLabel(project: Project, pipeId: string): { text: string; service: string; out: boolean } | null {
   for (const plan of project.floorPlans) {
     const pl = plan.plumbing;
     const pipe = pl?.pipes.find((p) => p.id === pipeId);
@@ -21,15 +21,18 @@ function pipeEndLabel(project: Project, pipeId: string): { text: string; service
     if (!me) return null;
     const far = me.far;
     let to = '';
+    let out = false;
     if ('fixture' in far) {
       const f = pl.fixtures.find((x) => x.id === far.fixture);
       to = f ? `${f.label} ${fixtureKind(f.kind).label.toLowerCase()}` : '';
     } else if ('node' in far) {
       const n = pl.nodes.find((x) => x.id === far.node);
       const below = pl.pipes.filter((p) => p.id !== pipe.id && ('node' in p.a && p.a.node === far.node ? true : 'node' in p.b && p.b.node === far.node)).length;
-      to = n ? `${n.label || (n.kind === 'junction' ? 'branch' : n.kind)} (${below} more)` : '';
+      to = n ? `${n.label || (n.kind === 'junction' ? 'branch' : n.kind === 'exit' ? 'waste exit' : n.kind)} (${below} more)` : '';
+      out = pipe.service === 'waste' && n?.kind === 'exit';
+      if (out) to = n!.label || 'waste exit';
     }
-    return { text: `${serviceInfo(pipe.service).label}: ${plan.name}${to ? ` to ${to}` : ''}`, service: pipe.service };
+    return { text: `${serviceInfo(pipe.service).label}: ${plan.name}${to ? ` to ${to}` : ''}`, service: pipe.service, out };
   }
   return null;
 }
@@ -86,7 +89,7 @@ export function syncPlumbingLinks(project: Project): boolean {
       const d = have.get(id);
       if (!d) {
         const at = nextFreeSpot(panel);
-        panel.devices.push(createDevice('pipe-end', at.x, at.y, { label: info.text, link: { pipe: id } }));
+        panel.devices.push(createDevice('pipe-end', at.x, at.y, { label: info.text, link: { pipe: id }, params: { out: info.out } }));
         changed = true;
       } else if (d.label !== info.text) {
         d.label = info.text;
