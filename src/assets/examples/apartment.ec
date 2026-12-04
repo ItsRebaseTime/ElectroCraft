@@ -5,7 +5,7 @@
   "author": "HomeCraft examples",
   "revision": "A",
   "created": "2026-11-20T20:44:49.427Z",
-  "modified": "2026-12-04T15:42:33.919Z",
+  "modified": "2026-12-04T16:20:12.535Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -1052,7 +1052,7 @@
           "slot": 12
         },
         {
-          "id": "i2jdnjt7",
+          "id": "inq5728e",
           "defId": "load",
           "x": 206,
           "y": 1556,
@@ -1070,11 +1070,11 @@
           "model": "",
           "note": "Plumbing: Electric valve, 24 V",
           "link": {
-            "circuit": "plumb:doe7p7v2"
+            "circuit": "plumb:doewrkp0"
           }
         },
         {
-          "id": "i48ct0nd",
+          "id": "is1l343k",
           "defId": "load",
           "x": 52,
           "y": 1654,
@@ -1092,11 +1092,11 @@
           "model": "",
           "note": "Plumbing: Electromagnetic descaler, 230 V",
           "link": {
-            "circuit": "plumb:dz69syxh"
+            "circuit": "plumb:dpra77mu"
           }
         },
         {
-          "id": "is7g8d7k",
+          "id": "idsvdjcv",
           "defId": "load",
           "x": 206,
           "y": 1654,
@@ -1114,7 +1114,7 @@
           "model": "",
           "note": "Plumbing: Water heater, 230 V",
           "link": {
-            "circuit": "plumb:drx5iuke"
+            "circuit": "plumb:dom3l9uy"
           }
         }
       ],
@@ -4613,49 +4613,49 @@
       "plumbing": {
         "fixtures": [
           {
-            "id": "xtc6ys7u",
+            "id": "xb1gc71y",
             "kind": "bath",
             "x": 850,
             "y": 110,
             "label": "BT1"
           },
           {
-            "id": "xs0wcb9x",
+            "id": "xsln6gts",
             "kind": "basin",
             "x": 763,
             "y": 322,
             "label": "WB1"
           },
           {
-            "id": "xydxfiln",
+            "id": "xbycvmux",
             "kind": "wc",
             "x": 926,
             "y": 322,
             "label": "WC1"
           },
           {
-            "id": "x8hym7o8",
+            "id": "xsazp52h",
             "kind": "kitchen-sink",
             "x": 1110,
             "y": 97,
             "label": "KS1"
           },
           {
-            "id": "x21ppojx",
+            "id": "x61siaqu",
             "kind": "dishwasher",
             "x": 1050,
             "y": 97,
             "label": "DW1"
           },
           {
-            "id": "xramlq0h",
+            "id": "xlq3r07w",
             "kind": "washer",
             "x": 1200,
             "y": 575,
             "label": "WM1"
           },
           {
-            "id": "xc8x26fz",
+            "id": "x2gw8yeb",
             "kind": "utility-sink",
             "x": 1290,
             "y": 575,
@@ -4664,70 +4664,70 @@
         ],
         "nodes": [
           {
-            "id": "niknycue",
+            "id": "n77av9rn",
             "kind": "junction",
             "service": "cold",
             "x": 1100.2,
             "y": 470
           },
           {
-            "id": "ns863u34",
+            "id": "nkxnurgh",
             "kind": "junction",
             "service": "cold",
             "x": 1040.2,
             "y": 470
           },
           {
-            "id": "n1vy6mcd",
+            "id": "ns450vqc",
             "kind": "junction",
             "service": "cold",
             "x": 1190.2,
             "y": 470
           },
           {
-            "id": "n4h3k8hd",
+            "id": "njmrvjw0",
             "kind": "junction",
             "service": "cold",
             "x": 1008.16,
             "y": 470
           },
           {
-            "id": "n8rofecw",
+            "id": "ntbga25o",
             "kind": "junction",
             "service": "cold",
             "x": 840.2,
             "y": 470
           },
           {
-            "id": "n1m2jer6",
+            "id": "nqf44t1e",
             "kind": "junction",
             "service": "cold",
             "x": 916.2,
             "y": 470
           },
           {
-            "id": "nvu58z7f",
+            "id": "n84ki6jo",
             "kind": "junction",
             "service": "hot",
             "x": 1119.8,
             "y": 430
           },
           {
-            "id": "nkzbkja2",
+            "id": "nuapvlvp",
             "kind": "junction",
             "service": "hot",
             "x": 1051.84,
             "y": 430
           },
           {
-            "id": "nsaht7lv",
+            "id": "nmu0kx6p",
             "kind": "junction",
             "service": "hot",
             "x": 859.8,
             "y": 430
           },
           {
-            "id": "nthq0iwy",
+            "id": "nfo6rwzt",
             "kind": "exit",
             "service": "waste",
             "x": 1335,
@@ -4735,42 +4735,42 @@
             "label": "Sewer exit"
           },
           {
-            "id": "ngmlla8a",
+            "id": "n1obom9k",
             "kind": "junction",
             "service": "waste",
             "x": 850,
             "y": 500
           },
           {
-            "id": "nuwgbof4",
+            "id": "nmb89lxk",
             "kind": "junction",
             "service": "waste",
             "x": 926,
             "y": 500
           },
           {
-            "id": "nj35kms9",
+            "id": "nxs5izew",
             "kind": "junction",
             "service": "waste",
             "x": 1110,
             "y": 500
           },
           {
-            "id": "nuk75tj7",
+            "id": "ndwn1xsv",
             "kind": "junction",
             "service": "waste",
             "x": 1050,
             "y": 500
           },
           {
-            "id": "nl0f5eik",
+            "id": "nwivel04",
             "kind": "junction",
             "service": "waste",
             "x": 1200,
             "y": 500
           },
           {
-            "id": "nbqx2jn1",
+            "id": "nguv6mdn",
             "kind": "junction",
             "service": "waste",
             "x": 1290,
@@ -4779,77 +4779,77 @@
         ],
         "pipes": [
           {
-            "id": "pplr2f8hy",
+            "id": "pprdpnlxk",
             "service": "cold",
             "material": "pex-al",
             "dn": 26,
             "a": {
-              "marker": "pm54wl471"
+              "marker": "pmkzpnshl"
             },
             "b": {
-              "node": "n4h3k8hd"
+              "node": "njmrvjw0"
             }
           },
           {
-            "id": "ppehuiam5",
+            "id": "ppv4ktm4q",
             "service": "cold",
             "material": "pex-al",
             "dn": 26,
             "a": {
-              "node": "niknycue"
+              "node": "n77av9rn"
             },
             "b": {
-              "node": "n1vy6mcd"
+              "node": "ns450vqc"
             }
           },
           {
-            "id": "pptqbopnn",
+            "id": "pp0emxvja",
             "service": "cold",
             "material": "pex-al",
             "dn": 16,
             "a": {
-              "fixture": "x8hym7o8",
+              "fixture": "xsazp52h",
               "service": "cold"
             },
             "b": {
-              "node": "niknycue"
+              "node": "n77av9rn"
             }
           },
           {
-            "id": "ppr9k38fd",
+            "id": "pp3g1ufbq",
             "service": "cold",
             "material": "pex-al",
             "dn": 26,
             "a": {
-              "node": "ns863u34"
+              "node": "nkxnurgh"
             },
             "b": {
-              "node": "niknycue"
+              "node": "n77av9rn"
             }
           },
           {
-            "id": "ppbpr27o3",
+            "id": "ppu8mt1r4",
             "service": "cold",
             "material": "pex-al",
             "dn": 16,
             "a": {
-              "fixture": "x21ppojx",
+              "fixture": "x61siaqu",
               "service": "cold"
             },
             "b": {
-              "node": "ns863u34"
+              "node": "nkxnurgh"
             }
           },
           {
-            "id": "ppbyyy1f5",
+            "id": "ppt3hss1h",
             "service": "cold",
             "material": "pex-al",
             "dn": 26,
             "a": {
-              "node": "n1vy6mcd"
+              "node": "ns450vqc"
             },
             "b": {
-              "fixture": "xc8x26fz",
+              "fixture": "x2gw8yeb",
               "service": "cold"
             },
             "bends": [
@@ -4860,28 +4860,28 @@
             ]
           },
           {
-            "id": "ppoy9phn8",
+            "id": "pp5x48y0i",
             "service": "cold",
             "material": "pex-al",
             "dn": 16,
             "a": {
-              "fixture": "xramlq0h",
+              "fixture": "xlq3r07w",
               "service": "cold"
             },
             "b": {
-              "node": "n1vy6mcd"
+              "node": "ns450vqc"
             }
           },
           {
-            "id": "ppx9tozv6",
+            "id": "pp2jvnc8s",
             "service": "cold",
             "material": "pex-al",
             "dn": 26,
             "a": {
-              "node": "n4h3k8hd"
+              "node": "njmrvjw0"
             },
             "b": {
-              "node": "ns863u34"
+              "node": "nkxnurgh"
             },
             "bends": [
               {
@@ -4891,27 +4891,27 @@
             ]
           },
           {
-            "id": "pp3sb5zjy",
+            "id": "pp8oi9gcu",
             "service": "cold",
             "material": "pex-al",
             "dn": 26,
             "a": {
-              "node": "n4h3k8hd"
+              "node": "njmrvjw0"
             },
             "b": {
-              "node": "n1m2jer6"
+              "node": "nqf44t1e"
             }
           },
           {
-            "id": "pp5zhssc8",
+            "id": "ppzqmjii9",
             "service": "cold",
             "material": "pex-al",
             "dn": 26,
             "a": {
-              "node": "n8rofecw"
+              "node": "ntbga25o"
             },
             "b": {
-              "fixture": "xs0wcb9x",
+              "fixture": "xsln6gts",
               "service": "cold"
             },
             "bends": [
@@ -4922,65 +4922,65 @@
             ]
           },
           {
-            "id": "pp3db4oyb",
+            "id": "ppwrufk2f",
             "service": "cold",
             "material": "pex-al",
             "dn": 16,
             "a": {
-              "fixture": "xtc6ys7u",
+              "fixture": "xb1gc71y",
               "service": "cold"
             },
             "b": {
-              "node": "n8rofecw"
+              "node": "ntbga25o"
             }
           },
           {
-            "id": "ppmgcqupu",
+            "id": "ppf5m4f5j",
             "service": "cold",
             "material": "pex-al",
             "dn": 26,
             "a": {
-              "node": "n1m2jer6"
+              "node": "nqf44t1e"
             },
             "b": {
-              "node": "n8rofecw"
+              "node": "ntbga25o"
             }
           },
           {
-            "id": "ppl1rp1u1",
+            "id": "ppq5ngumb",
             "service": "cold",
             "material": "pex-al",
             "dn": 16,
             "a": {
-              "fixture": "xydxfiln",
+              "fixture": "xbycvmux",
               "service": "cold"
             },
             "b": {
-              "node": "n1m2jer6"
+              "node": "nqf44t1e"
             }
           },
           {
-            "id": "ppukae3m3",
+            "id": "ppbui6trv",
             "service": "hot",
             "material": "copper",
             "dn": 22,
             "a": {
-              "marker": "pm54wl471"
+              "marker": "pmkzpnshl"
             },
             "b": {
-              "node": "nkzbkja2"
+              "node": "nuapvlvp"
             }
           },
           {
-            "id": "ppwhvaor0",
+            "id": "pp9k0yhvf",
             "service": "hot",
             "material": "copper",
             "dn": 22,
             "a": {
-              "node": "nvu58z7f"
+              "node": "n84ki6jo"
             },
             "b": {
-              "fixture": "xc8x26fz",
+              "fixture": "x2gw8yeb",
               "service": "hot"
             },
             "bends": [
@@ -4991,28 +4991,28 @@
             ]
           },
           {
-            "id": "pp9xgx1bg",
+            "id": "pppqesmbh",
             "service": "hot",
             "material": "pex",
             "dn": 16,
             "a": {
-              "fixture": "x8hym7o8",
+              "fixture": "xsazp52h",
               "service": "hot"
             },
             "b": {
-              "node": "nvu58z7f"
+              "node": "n84ki6jo"
             }
           },
           {
-            "id": "ppevney6y",
+            "id": "ppipg10l8",
             "service": "hot",
             "material": "copper",
             "dn": 22,
             "a": {
-              "node": "nkzbkja2"
+              "node": "nuapvlvp"
             },
             "b": {
-              "node": "nvu58z7f"
+              "node": "n84ki6jo"
             },
             "bends": [
               {
@@ -5022,27 +5022,27 @@
             ]
           },
           {
-            "id": "ppfuwu188",
+            "id": "ppcskehgg",
             "service": "hot",
             "material": "copper",
             "dn": 22,
             "a": {
-              "node": "nkzbkja2"
+              "node": "nuapvlvp"
             },
             "b": {
-              "node": "nsaht7lv"
+              "node": "nmu0kx6p"
             }
           },
           {
-            "id": "pplz8leqm",
+            "id": "ppxgdt0b0",
             "service": "hot",
             "material": "copper",
             "dn": 22,
             "a": {
-              "node": "nsaht7lv"
+              "node": "nmu0kx6p"
             },
             "b": {
-              "fixture": "xs0wcb9x",
+              "fixture": "xsln6gts",
               "service": "hot"
             },
             "bends": [
@@ -5053,40 +5053,40 @@
             ]
           },
           {
-            "id": "ppay779n7",
+            "id": "pp8c347h9",
             "service": "hot",
             "material": "pex",
             "dn": 16,
             "a": {
-              "fixture": "xtc6ys7u",
+              "fixture": "xb1gc71y",
               "service": "hot"
             },
             "b": {
-              "node": "nsaht7lv"
+              "node": "nmu0kx6p"
             }
           },
           {
-            "id": "ppqycmufy",
+            "id": "ppj2y3leu",
             "service": "waste",
             "material": "pvc-waste",
             "dn": 110,
             "a": {
-              "node": "nthq0iwy"
+              "node": "nfo6rwzt"
             },
             "b": {
-              "node": "nbqx2jn1"
+              "node": "nguv6mdn"
             }
           },
           {
-            "id": "ppsbl2yqc",
+            "id": "ppbebofwy",
             "service": "waste",
             "material": "pvc-waste",
             "dn": 110,
             "a": {
-              "node": "ngmlla8a"
+              "node": "n1obom9k"
             },
             "b": {
-              "fixture": "xs0wcb9x",
+              "fixture": "xsln6gts",
               "service": "waste"
             },
             "bends": [
@@ -5097,148 +5097,148 @@
             ]
           },
           {
-            "id": "ppiyassv6",
+            "id": "pph0axv2a",
             "service": "waste",
             "material": "pvc-waste",
             "dn": 50,
             "a": {
-              "fixture": "xtc6ys7u",
+              "fixture": "xb1gc71y",
               "service": "waste"
             },
             "b": {
-              "node": "ngmlla8a"
+              "node": "n1obom9k"
             }
           },
           {
-            "id": "ppdlc9a1v",
+            "id": "ppektvwo4",
             "service": "waste",
             "material": "pvc-waste",
             "dn": 110,
             "a": {
-              "node": "nuwgbof4"
+              "node": "nmb89lxk"
             },
             "b": {
-              "node": "ngmlla8a"
+              "node": "n1obom9k"
             }
           },
           {
-            "id": "ppwtfk06m",
+            "id": "pptzmsdbu",
             "service": "waste",
             "material": "pvc-waste",
             "dn": 110,
             "a": {
-              "fixture": "xydxfiln",
+              "fixture": "xbycvmux",
               "service": "waste"
             },
             "b": {
-              "node": "nuwgbof4"
+              "node": "nmb89lxk"
             }
           },
           {
-            "id": "pp767tizg",
+            "id": "ppnyeiglx",
             "service": "waste",
             "material": "pvc-waste",
             "dn": 110,
             "a": {
-              "node": "nj35kms9"
+              "node": "nxs5izew"
             },
             "b": {
-              "node": "nuk75tj7"
+              "node": "ndwn1xsv"
             }
           },
           {
-            "id": "pptc5ql19",
+            "id": "ppqyrelhh",
             "service": "waste",
             "material": "pvc-waste",
             "dn": 50,
             "a": {
-              "fixture": "x8hym7o8",
+              "fixture": "xsazp52h",
               "service": "waste"
             },
             "b": {
-              "node": "nj35kms9"
+              "node": "nxs5izew"
             }
           },
           {
-            "id": "ppwndn9ch",
+            "id": "pprh56a8y",
             "service": "waste",
             "material": "pvc-waste",
             "dn": 110,
             "a": {
-              "node": "nuk75tj7"
+              "node": "ndwn1xsv"
             },
             "b": {
-              "node": "nuwgbof4"
+              "node": "nmb89lxk"
             }
           },
           {
-            "id": "pp3ig9uco",
+            "id": "pp160kzxh",
             "service": "waste",
             "material": "pvc-waste",
             "dn": 40,
             "a": {
-              "fixture": "x21ppojx",
+              "fixture": "x61siaqu",
               "service": "waste"
             },
             "b": {
-              "node": "nuk75tj7"
+              "node": "ndwn1xsv"
             }
           },
           {
-            "id": "ppot5nqbv",
+            "id": "ppp47ictj",
             "service": "waste",
             "material": "pvc-waste",
             "dn": 110,
             "a": {
-              "node": "nl0f5eik"
+              "node": "nwivel04"
             },
             "b": {
-              "node": "nj35kms9"
+              "node": "nxs5izew"
             }
           },
           {
-            "id": "pppw6lwgi",
+            "id": "ppyvi7fzw",
             "service": "waste",
             "material": "pvc-waste",
             "dn": 50,
             "a": {
-              "fixture": "xramlq0h",
+              "fixture": "xlq3r07w",
               "service": "waste"
             },
             "b": {
-              "node": "nl0f5eik"
+              "node": "nwivel04"
             }
           },
           {
-            "id": "ppghi3aoh",
+            "id": "ppi46obf4",
             "service": "waste",
             "material": "pvc-waste",
             "dn": 110,
             "a": {
-              "node": "nbqx2jn1"
+              "node": "nguv6mdn"
             },
             "b": {
-              "node": "nl0f5eik"
+              "node": "nwivel04"
             }
           },
           {
-            "id": "ppjtu0058",
+            "id": "ppp8v6zbn",
             "service": "waste",
             "material": "pvc-waste",
             "dn": 50,
             "a": {
-              "fixture": "xc8x26fz",
+              "fixture": "x2gw8yeb",
               "service": "waste"
             },
             "b": {
-              "node": "nbqx2jn1"
+              "node": "nguv6mdn"
             }
           }
         ],
         "markers": [
           {
-            "id": "pm54wl471",
-            "panelId": "wpj2kh193",
+            "id": "pmkzpnshl",
+            "panelId": "wp6ti9hxc",
             "x": 1030,
             "y": 585
           }
@@ -5248,14 +5248,14 @@
   ],
   "plumbingPanels": [
     {
-      "id": "wpj2kh193",
+      "id": "wp6ti9hxc",
       "name": "Water panel",
       "code": "WP1",
       "floor": "Ground floor",
       "room": "Utility room",
       "devices": [
         {
-          "id": "de1c7030",
+          "id": "dvfbkv9x",
           "kind": "pipe-end",
           "x": 1100,
           "y": 20,
@@ -5265,12 +5265,12 @@
           "on": true,
           "label": "Cold water: 3rd floor to branch (2 more)",
           "link": {
-            "pipe": "pplr2f8hy"
+            "pipe": "pprdpnlxk"
           },
           "rot": 180
         },
         {
-          "id": "d8o33glt",
+          "id": "dxf4ca7q",
           "kind": "pipe-end",
           "x": 1100,
           "y": 170,
@@ -5280,12 +5280,12 @@
           "on": true,
           "label": "Hot water: 3rd floor to branch (2 more)",
           "link": {
-            "pipe": "ppukae3m3"
+            "pipe": "ppbui6trv"
           },
           "rot": 180
         },
         {
-          "id": "dxybxb5y",
+          "id": "ddu689c5",
           "kind": "inlet",
           "x": 20,
           "y": 40,
@@ -5298,7 +5298,7 @@
           "label": "Mains"
         },
         {
-          "id": "dkv7e323",
+          "id": "dqfgxc6w",
           "kind": "ball",
           "x": 120,
           "y": 48,
@@ -5307,7 +5307,7 @@
           "label": "Main valve"
         },
         {
-          "id": "doe7p7v2",
+          "id": "doewrkp0",
           "kind": "evalve",
           "x": 200,
           "y": 48,
@@ -5322,7 +5322,7 @@
           "label": "Leak shut-off"
         },
         {
-          "id": "d0ec4vl6",
+          "id": "dl1dhat2",
           "kind": "meter-cold",
           "x": 290,
           "y": 44,
@@ -5334,7 +5334,7 @@
           "label": "Cold meter"
         },
         {
-          "id": "dkf6x7dq",
+          "id": "dtgozog9",
           "kind": "backflow",
           "x": 370,
           "y": 48,
@@ -5343,7 +5343,7 @@
           "label": ""
         },
         {
-          "id": "djo6uzfj",
+          "id": "dwwi43zn",
           "kind": "filter-sediment",
           "x": 450,
           "y": 44,
@@ -5355,7 +5355,7 @@
           "label": ""
         },
         {
-          "id": "daaa573a",
+          "id": "dbevlmuu",
           "kind": "prv",
           "x": 540,
           "y": 48,
@@ -5366,7 +5366,7 @@
           "label": ""
         },
         {
-          "id": "d5clf88p",
+          "id": "d62rq4vw",
           "kind": "tee",
           "x": 640,
           "y": 44,
@@ -5375,7 +5375,7 @@
           "label": ""
         },
         {
-          "id": "dz69syxh",
+          "id": "dpra77mu",
           "kind": "descaler",
           "x": 700,
           "y": 40,
@@ -5388,7 +5388,7 @@
           "label": "Descaler"
         },
         {
-          "id": "dg8qgsrv",
+          "id": "di80by8p",
           "kind": "manifold",
           "x": 810,
           "y": 20,
@@ -5401,7 +5401,7 @@
           "label": "Cold manifold"
         },
         {
-          "id": "drx5iuke",
+          "id": "dom3l9uy",
           "kind": "heater",
           "x": 700,
           "y": 130,
@@ -5414,7 +5414,7 @@
           "label": "Water heater"
         },
         {
-          "id": "d09efs27",
+          "id": "dja8in9d",
           "kind": "meter-hot",
           "x": 830,
           "y": 190,
@@ -5426,7 +5426,7 @@
           "label": "Hot meter"
         },
         {
-          "id": "dpt3gdrv",
+          "id": "dsl2f8yg",
           "kind": "manifold",
           "x": 940,
           "y": 150,
@@ -5441,198 +5441,198 @@
       ],
       "pipes": [
         {
-          "id": "wqck9xq9q",
+          "id": "wqc5vyzdo",
           "service": "cold",
           "material": "copper",
           "dn": 35,
           "from": {
-            "device": "dxybxb5y",
+            "device": "ddu689c5",
             "port": "out"
           },
           "to": {
-            "device": "dkv7e323",
+            "device": "dqfgxc6w",
             "port": "a"
           }
         },
         {
-          "id": "wqmllqihu",
+          "id": "wqppdte4w",
           "service": "cold",
           "material": "copper",
           "dn": 35,
           "from": {
-            "device": "dkv7e323",
+            "device": "dqfgxc6w",
             "port": "b"
           },
           "to": {
-            "device": "doe7p7v2",
+            "device": "doewrkp0",
             "port": "a"
           }
         },
         {
-          "id": "wqmuealbc",
+          "id": "wqgdoz6zp",
           "service": "cold",
           "material": "copper",
           "dn": 35,
           "from": {
-            "device": "doe7p7v2",
+            "device": "doewrkp0",
             "port": "b"
           },
           "to": {
-            "device": "d0ec4vl6",
+            "device": "dl1dhat2",
             "port": "a"
           }
         },
         {
-          "id": "wqquz7t6y",
+          "id": "wq7idt1hf",
           "service": "cold",
           "material": "copper",
           "dn": 35,
           "from": {
-            "device": "d0ec4vl6",
+            "device": "dl1dhat2",
             "port": "b"
           },
           "to": {
-            "device": "dkf6x7dq",
+            "device": "dtgozog9",
             "port": "a"
           }
         },
         {
-          "id": "wq83ushnn",
+          "id": "wq1amsmoh",
           "service": "cold",
           "material": "copper",
           "dn": 35,
           "from": {
-            "device": "dkf6x7dq",
+            "device": "dtgozog9",
             "port": "b"
           },
           "to": {
-            "device": "djo6uzfj",
+            "device": "dwwi43zn",
             "port": "a"
           }
         },
         {
-          "id": "wqicejc61",
+          "id": "wq0nxaxo6",
           "service": "cold",
           "material": "copper",
           "dn": 35,
           "from": {
-            "device": "djo6uzfj",
+            "device": "dwwi43zn",
             "port": "b"
           },
           "to": {
-            "device": "daaa573a",
+            "device": "dbevlmuu",
             "port": "a"
           }
         },
         {
-          "id": "wqcczs1ou",
+          "id": "wquj0c2r2",
           "service": "cold",
           "material": "copper",
           "dn": 35,
           "from": {
-            "device": "daaa573a",
+            "device": "dbevlmuu",
             "port": "b"
           },
           "to": {
-            "device": "d5clf88p",
+            "device": "d62rq4vw",
             "port": "a"
           }
         },
         {
-          "id": "wq0p8vqof",
+          "id": "wqzx1spkp",
           "service": "cold",
           "material": "copper",
           "dn": 35,
           "from": {
-            "device": "d5clf88p",
+            "device": "d62rq4vw",
             "port": "b"
           },
           "to": {
-            "device": "dz69syxh",
+            "device": "dpra77mu",
             "port": "a"
           }
         },
         {
-          "id": "wq8qwnsoy",
+          "id": "wqh64g29k",
           "service": "cold",
           "material": "copper",
           "dn": 35,
           "from": {
-            "device": "dz69syxh",
+            "device": "dpra77mu",
             "port": "b"
           },
           "to": {
-            "device": "dg8qgsrv",
+            "device": "di80by8p",
             "port": "in"
           }
         },
         {
-          "id": "wqydc0zs3",
+          "id": "wqgw5x64h",
           "service": "cold",
           "material": "pex-al",
           "dn": 26,
           "from": {
-            "device": "dg8qgsrv",
+            "device": "di80by8p",
             "port": "o1"
           },
           "to": {
-            "device": "de1c7030",
+            "device": "dvfbkv9x",
             "port": "p"
           }
         },
         {
-          "id": "wqgr24992",
+          "id": "wqfr1zd2g",
           "service": "cold",
           "material": "copper",
           "dn": 35,
           "from": {
-            "device": "d5clf88p",
+            "device": "d62rq4vw",
             "port": "c"
           },
           "to": {
-            "device": "drx5iuke",
+            "device": "dom3l9uy",
             "port": "cold"
           }
         },
         {
-          "id": "wql839k7j",
+          "id": "wq3140a09",
           "service": "hot",
           "material": "copper",
           "dn": 22,
           "from": {
-            "device": "drx5iuke",
+            "device": "dom3l9uy",
             "port": "hot"
           },
           "to": {
-            "device": "d09efs27",
+            "device": "dja8in9d",
             "port": "a"
           }
         },
         {
-          "id": "wql1q3qal",
+          "id": "wqxazwysf",
           "service": "hot",
           "material": "copper",
           "dn": 22,
           "from": {
-            "device": "d09efs27",
+            "device": "dja8in9d",
             "port": "b"
           },
           "to": {
-            "device": "dpt3gdrv",
+            "device": "dsl2f8yg",
             "port": "in"
           }
         },
         {
-          "id": "wqim28r2e",
+          "id": "wqr34lcbv",
           "service": "hot",
           "material": "copper",
           "dn": 22,
           "from": {
-            "device": "dpt3gdrv",
+            "device": "dsl2f8yg",
             "port": "o1"
           },
           "to": {
-            "device": "d8o33glt",
+            "device": "dxf4ca7q",
             "port": "p"
           }
         }

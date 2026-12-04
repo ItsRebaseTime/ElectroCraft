@@ -770,6 +770,8 @@ export interface PlumbNode {
   label?: string;
   /** Valves: open (default). */
   open?: boolean;
+  /** Waste exit only: the waste goes on down (or up) in a stack to this exit of another floor plan. */
+  stack?: { plan: string; node: string };
 }
 
 /** A pipe between two ends, with the bends of its route. A pipe is split by putting a junction on it. */

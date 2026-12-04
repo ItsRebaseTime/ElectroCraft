@@ -3,6 +3,7 @@
 import { plumbDef } from './plumbDevices';
 import { JOINTS, fixtureKind, markerEnd, pipeMaterial, pipePath, pipesAt, polyLength, serviceInfo } from './plumbing';
 import { mainPlumbMarker, riserMm } from './plumbRiser';
+import { stackInfo } from './plumbRoute3d';
 import type { FloorPlan, PlumbPipe, PlumbService, Project } from './types';
 
 export interface BomLine {
@@ -73,7 +74,12 @@ export function plumbingBom(project: Project): BomLine[] {
       if (!touching.length) continue;
       if (n.kind === 'exit') {
         const big = touching.reduce((a, b) => (b.dn > a.dn ? b : a));
-        add('Connections', part(big.material, big.dn, 'waste exit connection (sewer, septic tank or soakaway)'), 1, 'pcs', 'waste');
+        const st = stackInfo(project, plan, n);
+        if (st) {
+          // the waste goes on down in a stack: its pipe, and a bend where it leaves the floor and one where it joins the exit below
+          add('Pipe', `${pipeMaterial(st.material).short} Ø${st.dn} (${pipeMaterial(st.material).name})`, Math.round(st.metres * 100) / 100, 'm', 'waste');
+          add('Bends', part(st.material, st.dn, 'bend 90°'), 2, 'pcs', 'waste');
+        } else add('Connections', part(big.material, big.dn, 'waste exit connection (sewer, septic tank or soakaway)'), 1, 'pcs', 'waste');
         continue;
       }
       if (n.kind !== 'junction') {

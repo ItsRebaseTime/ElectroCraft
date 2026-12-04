@@ -417,7 +417,7 @@ export function detour(plan: FloorPlan, plans: FloorPlan[], a: XZ, b: XZ, ceilin
  * One cable along a drawn path (the polyline of the 2D plan, in pixels). Outlets on the path (within 1.5 px) get a drop to their
  * height, a panel at its end gets a rise to the top of its enclosure; the run itself is at `trunkY`.
  */
-export function routeCable3D(plan: FloorPlan, project: RouteProject, path: Vec[], opts: { trunkY: number; faceTol?: number; outlets?: string[]; markers?: string[] }): CableRoute3D {
+export function routeCable3D(plan: FloorPlan, project: RouteProject, path: Vec[], opts: { trunkY: number; faceTol?: number; outlets?: string[]; markers?: string[]; stops?: (number | null)[] }): CableRoute3D {
   const tol = opts.faceTol ?? 250;
   const plans = project.floorPlans ?? [plan];
   const ceil = ceilingHeight(plan);
@@ -429,7 +429,8 @@ export function routeCable3D(plan: FloorPlan, project: RouteProject, path: Vec[]
   // panel; any other bend (a corner in the room, where the cable leaves a wall) stays on the floor or the ceiling, else the cable
   // would climb the wall and come down again right there, a spike.
   const nears = path.map((v) => nearestFace(plan, toWorld(plan, v), tol));
-  const isStop = path.map((v) => {
+  const isStop = path.map((v, i) => {
+    if (opts.stops?.[i] != null) return true;
     if (plan.points.some((p) => (!opts.outlets || opts.outlets.includes(p.id)) && Math.hypot(p.x - v.x, p.y - v.y) < 1.5)) return true;
     return plan.panels.some((m) => (!opts.markers || opts.markers.includes(m.id)) && (['top', 'bottom'] as const).some((e) => Math.hypot(markerPort(plan, m, e).x - v.x, markerPort(plan, m, e).y - v.y) < 1.5));
   });
@@ -458,7 +459,9 @@ export function routeCable3D(plan: FloorPlan, project: RouteProject, path: Vec[]
     const last = i === path.length - 1;
     const levels: number[] = [];
     const bends: boolean[] = [];
-    const own = outlet ? Math.max(CLEARANCE, pointHeightMm(plan, outlet)) : marker ? (marker.entry === 'top' ? markerTopMm(plan, project, marker.id) : markerBottomMm(plan, marker.id)) : null;
+    // `stops`: heights of connections the caller knows (a fixture, a junction), for runs that are not cables
+    const fixed = opts.stops?.[i] ?? null;
+    const own = outlet ? Math.max(CLEARANCE, pointHeightMm(plan, outlet)) : marker ? (marker.entry === 'top' ? markerTopMm(plan, project, marker.id) : markerBottomMm(plan, marker.id)) : fixed;
     if (own === null) levels.push(trunk), bends.push(true);
     else if (first) levels.push(own, trunk), bends.push(false, true);
     else if (last) levels.push(trunk, own), bends.push(true, false);

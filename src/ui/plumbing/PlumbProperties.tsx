@@ -4,7 +4,7 @@ import { dropDeadPipes, deviceTitle, plumbDef, removeDevice } from '../../model/
 import { plumbingBom, type BomLine } from '../../model/plumbBom';
 import { simulatePlumbing } from '../../model/plumbSim';
 import { fixtureKind, fixtureFlow, materialsFor, pipeMaterial, JOINTS, nearestSize, pipeMetres, serviceInfo, setPipeMaterial, removeFixture, removeNode, removePipe, removePlumbMarker, pipePath, wasteWithoutExit } from '../../model/plumbing';
-import type { FloorPlan, ParamDef, PlumbDevice, PlumbPanel, Project } from '../../model/types';
+import type { FloorPlan, ParamDef, PlumbDevice, PlumbNode, PlumbPanel, Project } from '../../model/types';
 import { useStore } from '../../store/store';
 import { Field, NumberField, TextField } from '../fields';
 import { ask } from '../dialogs';
@@ -259,6 +259,7 @@ function NodeProps({ plan, id }: { plan: FloorPlan; id: string }) {
           <input type="checkbox" checked={n.open !== false} onChange={(e) => set({ open: e.target.checked ? undefined : false })} />
         </Field>
       )}
+      {n.kind === 'exit' && <StackField plan={plan} node={n} set={set} />}
       <Field label="Height" hint="mm above the floor (3D)">
         <NumberField value={n.heightMm ?? 300} min={-5000} max={20000} step={50} unit="mm" onCommit={(v) => set({ heightMm: v })} />
       </Field>
@@ -275,6 +276,25 @@ function NodeProps({ plan, id }: { plan: FloorPlan; id: string }) {
         <Icon name="trash" size={16} /> Remove
       </button>
     </div>
+  );
+}
+
+/** A waste exit on an upper floor can hand its waste on, down in a stack, to an exit of another floor plan. */
+function StackField({ plan, node, set }: { plan: FloorPlan; node: PlumbNode; set: (patch: Partial<PlumbNode>) => void }) {
+  const project = useStore((s) => s.project);
+  const options = project.floorPlans.flatMap((f) => (f.id === plan.id ? [] : (f.plumbing?.nodes ?? []).filter((x) => x.kind === 'exit').map((x) => ({ value: `${f.id}|${x.id}`, text: `${f.name}: ${x.label || 'Waste exit'}` }))));
+  const cur = node.stack ? `${node.stack.plan}|${node.stack.node}` : '';
+  return (
+    <Field label="Goes on down to" hint="the waste leaves in a stack that drops along the wall to the exit of another floor; leave empty when it leaves the building here">
+      <select value={cur} onChange={(e) => set({ stack: e.target.value ? { plan: e.target.value.split('|')[0], node: e.target.value.split('|')[1] } : undefined })}>
+        <option value="">Leaves the building here</option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.text}
+          </option>
+        ))}
+      </select>
+    </Field>
   );
 }
 

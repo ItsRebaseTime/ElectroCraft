@@ -35,6 +35,7 @@ export function sanitizePlanPlumbing(raw: unknown): PlanPlumbing | undefined {
     if (typeof n.heightMm === 'number') node.heightMm = num(n.heightMm, -5000, 20_000, 0);
     if (typeof n.label === 'string' && n.label) node.label = n.label.slice(0, 40);
     if (n.open === false) node.open = false;
+    if (n.kind === 'exit' && isObj(n.stack) && typeof n.stack.plan === 'string' && typeof n.stack.node === 'string') node.stack = { plan: n.stack.plan.slice(0, 80), node: n.stack.node.slice(0, 80) };
     out.nodes.push(node);
   }
   for (const m of (Array.isArray(raw.markers) ? raw.markers : []).slice(0, 100)) {

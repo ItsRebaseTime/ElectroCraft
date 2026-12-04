@@ -23,6 +23,8 @@ toolbar; the left list switches between **Plan pipes** and **Plumbing panel**.
   the exit (or to a junction on another drain) is the waste leaving the panel, and the water simulation treats its connection in the
   panel as a drain (set *Waste leaves the panel here* on it when it does not go to an exit). The overview warns of a fixture whose
   waste goes neither to an exit nor to a panel.
+* **A stack between floors:** a waste exit on an upper floor can hand its waste on to the exit of a lower floor (the *Goes on down to* field
+  of the exit): the 3D view and the parts list then carry a stack (pipe and two bends) straight down along the wall to it.
 * **Plumbing panels:** add one with the plus next to *Plumbing panels*, then click the plan. The supply and the waste can be in
   different places of the house: use several panels. A panel can stand on several floors; the one on the lowest floor is the panel, the
   markers on the others are **risers** (dashed): the pipes of that floor run on, down or up, to it, and the parts list counts that
@@ -78,6 +80,10 @@ move or delete the plumbing device and the load follows; wire it in the electric
 add there. An electric valve is open while it has power (or, set to *normally open*, while it has not).
 
 ## In 3D
+
+In 3D the pipes never hang in the air, like the cables: away from walls a pipe lies on the floor (or the ceiling, for a run that
+high); where it passes a wall it follows the wall face at the height of its service, one pipe radius off it; it rises to the
+connection of a fixture, and the panel hangs on its wall. Junctions, valves and exits sit on the wall face too.
 
 The 3D view shows fixtures as blocks, pipes as tubes the width of their diameter (cold at 35 cm, hot at 50 cm, waste near the floor)
 with drops to the connections, junctions as balls, and the plumbing panels. Risers run between the floors.

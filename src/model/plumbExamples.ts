@@ -16,6 +16,8 @@ export interface PlanPlumbingSpec {
   fixtures: [kind: string, x: number, y: number, label?: string][];
   /** Name of the waste exit that the drains of this plan lead to (default "Waste exit"). */
   exitLabel?: string;
+  /** Where the waste exit stands (x on the trunk line); by default just beyond the easternmost drain. Put it on a wall. */
+  exitX?: number;
 }
 
 const R = 14;
@@ -54,7 +56,7 @@ export function buildPlanPlumbing(project: Project, panelId: string, spec: PlanP
     let exit: ReturnType<typeof addNode> | null = null;
     let first = true;
     for (const group of sides) {
-      const farX = service === 'waste' ? Math.max(...group.map((f) => conn(f).x)) + 45 : port.x;
+      const farX = service === 'waste' ? (spec.exitX ?? Math.max(...group.map((f) => conn(f).x)) + 45) : port.x;
       const far = group.reduce((a, b) => (Math.abs(conn(b).x - farX) > Math.abs(conn(a).x - farX) ? b : a));
       const fc = conn(far);
       let trunk: PlumbPipe | string;

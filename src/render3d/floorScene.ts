@@ -6,10 +6,10 @@ import { enclosureRect } from '../model/geometry';
 import { mediumInfo, floorKind, PORT_MM, circuitRoutes } from '../model/floor';
 import { buildPanelScene } from './panelScene';
 import { DEFAULT_RENDER_OPTIONS } from '../model/types';
-import { circuitRoutes3D, faceFrame, nearestFace, pointHeightMm } from '../model/route3d';
+import { circuitRoutes3D, faceFrame, facePoint, nearestFace, pointHeightMm } from '../model/route3d';
 import { layoutCables3D } from '../model/cableLayout3d';
 import { fixtureKind } from '../model/plumbing';
-import { endHeight, pipeColor, pipeRoute3D } from '../model/plumbRoute3d';
+import { nodePoint3D, pipeColor, pipeRoute3D, stackRoute3D, stackInfo } from '../model/plumbRoute3d';
 import type { FloorCircuit, FloorPlan, FloorPoint, Project } from '../model/types';
 import { inPolygon, slabOpenings, stairRise, stairSteps } from '../model/stairs';
 import { ceilingHeight, detectRooms, wallsOf } from '../model/walls';
@@ -360,6 +360,13 @@ function addPlumbing(g: THREE.Group, plan: FloorPlan, o: FloorSceneOptions) {
     const w = toWorld(plan, m);
     const box = new THREE.Mesh(new THREE.BoxGeometry(700, 900, 220), new THREE.MeshStandardMaterial({ color: 0x0f4c81, roughness: 0.5 }));
     box.position.set(w.x, (m.heightMm ?? 1000) + 450, w.z);
+    // the board hangs on the wall it stands at
+    const wall = nearestFace(plan, w, 250);
+    if (wall) {
+      const q = facePoint(wall.face, wall.s, 0);
+      box.position.set(q.x + wall.face.n.x * 98, (m.heightMm ?? 1000) + 450, q.z + wall.face.n.z * 98);
+      box.rotation.y = -Math.atan2(wall.face.u.z, wall.face.u.x);
+    }
     box.userData = { plumbMarkerId: m.id };
     g.add(box);
     const name = o.project.plumbingPanels?.find((p) => p.id === m.panelId)?.name ?? 'Plumbing panel';
@@ -368,14 +375,31 @@ function addPlumbing(g: THREE.Group, plan: FloorPlan, o: FloorSceneOptions) {
     g.add(tag);
   }
   for (const n of pl.nodes) {
-    const w = toWorld(plan, n);
     const col = new THREE.Color(pipeColor(n.service));
     const pipe = pl.pipes.find((p) => ('node' in p.a && p.a.node === n.id) || ('node' in p.b && p.b.node === n.id));
     const r = Math.max(10, (pipe?.dn ?? 20) * (n.kind === 'junction' ? 0.8 : 1.2));
     const mesh = new THREE.Mesh(n.kind === 'junction' ? new THREE.SphereGeometry(r, 12, 8) : new THREE.BoxGeometry(r * 2.4, r * 2.4, r * 2.4), new THREE.MeshStandardMaterial({ color: n.kind === 'junction' ? col : 0xffffff, roughness: 0.5, emissive: col, emissiveIntensity: n.kind === 'junction' ? 0 : 0.35 }));
-    mesh.position.set(w.x, n.heightMm ?? endHeight(plan, { node: n.id }, n.service), w.z);
+    const at = nodePoint3D(plan, n);
+    mesh.position.set(at.x, at.y, at.z);
     mesh.userData = { plumbNodeId: n.id };
     g.add(mesh);
+    // a waste exit on an upper floor: the stack goes on down to the exit it is joined to
+    const stack = n.kind === 'exit' ? stackRoute3D(o.project, plan, n) : null;
+    if (stack) {
+      const info = stackInfo(o.project, plan, n);
+      const sm = new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 });
+      const rad = Math.max(10, (info?.dn ?? 110) / 2);
+      for (let i = 1; i < stack.length; i++) {
+        const sa = new THREE.Vector3(stack[i - 1].x, stack[i - 1].y, stack[i - 1].z);
+        const sb = new THREE.Vector3(stack[i].x, stack[i].y, stack[i].z);
+        const len = sa.distanceTo(sb);
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, len, 12, 1), sm);
+        cyl.position.copy(sa.clone().add(sb).multiplyScalar(0.5));
+        cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), sb.clone().sub(sa).normalize());
+        cyl.userData = { plumbNodeId: n.id };
+        g.add(cyl);
+      }
+    }
   }
   for (const p of pl.pipes) {
     const pts = pipeRoute3D(plan, o.project, p);
@@ -416,7 +440,7 @@ function addPlumbing(g: THREE.Group, plan: FloorPlan, o: FloorSceneOptions) {
       (p.bends ?? []).forEach((v, index) => {
         const w = toWorld(plan, v);
         let y = RUN;
-        for (const q of pts) if (Math.hypot(q.x - w.x, q.z - w.z) < 3) y = Math.max(y === RUN ? 0 : y, q.y);
+        for (const q of pts) if (Math.hypot(q.x - w.x, q.z - w.z) < 60) y = Math.max(y === RUN ? 0 : y, q.y);
         const ball = new THREE.Mesh(new THREE.SphereGeometry(Math.max(30, radius * 1.6), 14, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }));
         ball.renderOrder = 10;
         ball.position.set(w.x, y, w.z);
