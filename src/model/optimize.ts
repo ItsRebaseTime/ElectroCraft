@@ -8,7 +8,7 @@ import { toWorld } from './floor3d';
 import { circuitRoutes3D, detour, trunkHeight, type RouteProject } from './route3d';
 import type { FloorCircuit, FloorNode, FloorPlan, FloorPoint, Vec } from './types';
 import { blockedSpans } from './route3d';
-import { ceilingHeight, mmToPx, wallLengthMm, wallsOf } from './walls';
+import { ceilingHeight, mmToPx, wallLengthMm, flatWalls } from './walls';
 
 /** What passing through a wall costs, in mm of cable. */
 export const WALL_PENALTY = 400;
@@ -43,7 +43,7 @@ export function spanViolations(plan: FloorPlan, c: FloorCircuit): number {
   for (const path of circuitPaths(plan, c))
     for (let i = 1; i < path.length; i++) {
       const [a, b] = [path[i - 1], path[i]];
-      for (const w of wallsOf(plan)) {
+      for (const w of flatWalls(plan)) {
         const d1x = b.x - a.x, d1y = b.y - a.y, d2x = w.x2 - w.x1, d2y = w.y2 - w.y1;
         const den = d1x * d2y - d1y * d2x;
         if (Math.abs(den) < 1e-9) continue;

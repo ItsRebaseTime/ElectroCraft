@@ -3,7 +3,7 @@
 // same service that is already routed is cheap, so branches gather along their trunk.
 import { orthogonal } from './floor';
 import { endPosition, plumbingOf } from './plumbing';
-import { wallsOf } from './walls';
+import { flatWalls } from './walls';
 import type { FloorPlan, PlumbPipe, Vec } from './types';
 
 const STEP = 10;
@@ -24,7 +24,7 @@ export function routePipePath(plan: FloorPlan, p: PlumbPipe, a: Vec, b: Vec): Ve
   const w = Math.ceil((plan.w || 1600) / STEP) + 1;
   const h = Math.ceil((plan.h || 1000) / STEP) + 1;
   const cell = (v: Vec) => ({ x: Math.max(0, Math.min(w - 1, Math.round(v.x / STEP))), y: Math.max(0, Math.min(h - 1, Math.round(v.y / STEP))) });
-  const walls = wallsOf(plan).map((q) => [{ x: q.x1, y: q.y1 }, { x: q.x2, y: q.y2 }] as const);
+  const walls = flatWalls(plan).map((q) => [{ x: q.x1, y: q.y1 }, { x: q.x2, y: q.y2 }] as const);
   // cells of the pipes that already have a route, with the way they run there (1 = along x, 2 = along y) and their service
   const occ = new Map<number, { mask: number; same: number; waste: number; other: number }>();
   for (const q of plumbingOf(plan).pipes) {

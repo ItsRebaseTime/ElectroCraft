@@ -7,7 +7,8 @@ import type { FloorCircuit, FloorOpening, FloorPanelMarker, FloorPlan, FloorPoin
 import { useStore } from '../../store/store';
 import { groupCols, groupOf, groupSlotNear, joinGroup } from '../../model/floorGroups';
 import { addDimension, dimensionLine, snapPanelToWall, snapToWalls } from '../../model/dimensions';
-import { addOpening, addWall, mmToPx, moveOpening, moveWallEnd, moveWalls, OPENING_PRESETS, removeOpenings, removeWalls, snapPoint, nearestWall, wallsOf, openingsOf } from '../../model/walls';
+import { bulgeThrough } from '../../model/wallGeom';
+import { addOpening, clampOpening, addWall, mmToPx, moveOpening, moveWallEnd, moveWalls, OPENING_PRESETS, removeOpenings, removeWalls, snapPoint, nearestWall, wallsOf, openingsOf } from '../../model/walls';
 import { WallsLayer } from './WallsLayer';
 import { hopPaths, layoutCables } from '../../model/cableLayout';
 import { layoutPipes } from '../../model/plumbHops';
@@ -36,6 +37,7 @@ type Drag =
   // walls: moved as a whole, one end moved, and an opening slid along its wall
   | { type: 'wallmove'; ids: string[]; from: Map<string, { x1: number; y1: number; x2: number; y2: number }>; sx: number; sy: number; started: boolean }
   | { type: 'wallend'; id: string; end: 1 | 2; sx: number; sy: number; started: boolean }
+  | { type: 'wallbulge'; id: string; sx: number; sy: number; started: boolean }
   | { type: 'openmove'; id: string; sx: number; sy: number; started: boolean }
   // a stair moved
   | { type: 'stairmove'; id: string; ox: number; oy: number; sx: number; sy: number; started: boolean };
@@ -455,6 +457,10 @@ export function FloorEditor() {
       dragRef.current = { type: 'wallend', id: wid, end: Number(end) === 2 ? 2 : 1, sx: e.clientX, sy: e.clientY, started: false };
       return;
     }
+    if (!panning && u.tool === 'select' && hit?.kind === 'wb') {
+      dragRef.current = { type: 'wallbulge', id: hit.id, sx: e.clientX, sy: e.clientY, started: false };
+      return;
+    }
     if (!panning && u.tool === 'select' && hit?.kind === 'w' && u.dimFor) {
       // a dimension from the outlet chosen in its properties to this wall
       const pid = u.dimFor;
@@ -617,7 +623,7 @@ export function FloorEditor() {
       }, false);
       return;
     }
-    if (d.type === 'wallmove' || d.type === 'wallend' || d.type === 'openmove') {
+    if (d.type === 'wallmove' || d.type === 'wallend' || d.type === 'openmove' || d.type === 'wallbulge') {
       if (!d.started) {
         if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < CLICK_SLOP) return;
         d.started = true;
@@ -630,6 +636,14 @@ export function FloorEditor() {
         else if (d.type === 'wallend') {
           const q = snapPoint(p, at, { tolerance: 8 / z, ignore: [d.id] });
           moveWallEnd(p, d.id, d.end, q.x, q.y, !e.altKey);
+        } else if (d.type === 'wallbulge') {
+          const wl = p.walls?.find((q) => q.id === d.id);
+          if (wl) {
+            const b = bulgeThrough(wl, at);
+            if (b) wl.bulge = Math.round(b * 1000) / 1000;
+            else delete wl.bulge;
+            for (const o of p.openings ?? []) clampOpening(p, o);
+          }
         } else moveOpening(p, d.id, at, 60 / z);
       }, false);
       return;
@@ -752,7 +766,7 @@ export function FloorEditor() {
         });
       }
     }
-    if (d?.type === 'shapemove' || d?.type === 'wallmove' || d?.type === 'wallend' || d?.type === 'openmove' || d?.type === 'stairmove') return;
+    if (d?.type === 'shapemove' || d?.type === 'wallmove' || d?.type === 'wallend' || d?.type === 'wallbulge' || d?.type === 'openmove' || d?.type === 'stairmove') return;
     if (d?.type === 'shaperesize') {
       // a new shape that was only clicked gets the usual size; the others are turned the right way round
       edit((p) => {

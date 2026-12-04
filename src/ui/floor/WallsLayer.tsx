@@ -1,4 +1,5 @@
 import type { FloorOpening, FloorPlan, FloorWall, Vec } from '../../model/types';
+import { wallPointAt, wallPolyline } from '../../model/wallGeom';
 import { mmToPx, openingEnds, openingsOf, wallOutline, wallsOf } from '../../model/walls';
 
 const WALL_FILL = '#4b5563';
@@ -90,7 +91,7 @@ export function WallsLayer({
           <g key={w.id} data-hit={`w:${w.id}`}>
             <polygon points={pts} fill={w.color ?? WALL_FILL} stroke={sel ? '#1d4ed8' : '#1f2937'} strokeWidth={(sel ? 2 : 1) * k} strokeLinejoin="miter" />
             {/* a wider invisible stroke so thin walls are easy to click */}
-            <line x1={w.x1} y1={w.y1} x2={w.x2} y2={w.y2} stroke="transparent" strokeWidth={Math.max(mmToPx(plan, w.thicknessMm), 12 * k)} pointerEvents="stroke" />
+            <polyline points={wallPolyline(w).map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="transparent" strokeWidth={Math.max(mmToPx(plan, w.thicknessMm), 12 * k)} pointerEvents="stroke" />
           </g>
         );
       })}
@@ -103,9 +104,16 @@ export function WallsLayer({
         walls
           .filter((w) => selectedWalls.has(w.id))
           .flatMap((w) =>
-            ([1, 2] as const).map((end) => (
-              <circle key={`${w.id}${end}`} cx={end === 1 ? w.x1 : w.x2} cy={end === 1 ? w.y1 : w.y2} r={5 * k} fill="#ffffff" stroke="#1d4ed8" strokeWidth={2 * k} data-hit={`wh:${w.id}:${end}`} style={{ cursor: 'move' }} />
-            )),
+            [
+              ...([1, 2] as const).map((end) => (
+                <circle key={`${w.id}${end}`} cx={end === 1 ? w.x1 : w.x2} cy={end === 1 ? w.y1 : w.y2} r={5 * k} fill="#ffffff" stroke="#1d4ed8" strokeWidth={2 * k} data-hit={`wh:${w.id}:${end}`} style={{ cursor: 'move' }} />
+              )),
+              // the middle of the wall: drag it sideways to bend the wall into an arc (back to the middle line: straight again)
+              (() => {
+                const m = wallPointAt(w, 0.5);
+                return <rect key={`${w.id}b`} x={m.x - 4.5 * k} y={m.y - 4.5 * k} width={9 * k} height={9 * k} rx={2 * k} fill="#fde68a" stroke="#1d4ed8" strokeWidth={1.8 * k} transform={`rotate(45 ${m.x} ${m.y})`} data-hit={`wb:${w.id}`} style={{ cursor: 'move' }}><title>Drag to curve the wall</title></rect>;
+              })(),
+            ],
           )}
     </g>
   );

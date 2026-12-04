@@ -2,7 +2,7 @@
 // them through, windows do not. Millimetres, in world coordinates (x, z = the plan's y).
 import { toWorld } from './floor3d';
 import type { FloorPlan } from './types';
-import { detectRooms, openingsOf, wallLengthMm, wallsOf } from './walls';
+import { detectRooms, flatOpenings, wallLengthMm, flatWalls } from './walls';
 
 /** Radius of the person (mm). */
 export const BODY = 220;
@@ -11,7 +11,7 @@ export const EYE = 1600;
 
 /** May a person with this radius stand at (x, z)? Free of walls, except in the clear width of a door or opening. */
 export function canStand(plan: FloorPlan, x: number, z: number, radius = BODY): boolean {
-  for (const w of wallsOf(plan)) {
+  for (const w of flatWalls(plan)) {
     const a = toWorld(plan, { x: w.x1, y: w.y1 });
     const b = toWorld(plan, { x: w.x2, y: w.y2 });
     const len = Math.hypot(b.x - a.x, b.z - a.z);
@@ -24,7 +24,7 @@ export function canStand(plan: FloorPlan, x: number, z: number, radius = BODY): 
     if (d >= w.thicknessMm / 2 + radius) continue;
     // inside the wall's reach: only a door or opening (the person fits in its width) lets them through
     const L = wallLengthMm(plan, w);
-    const passes = openingsOf(plan).some((o) => {
+    const passes = flatOpenings(plan).some((o) => {
       if (o.wallId !== w.id || o.kind === 'window') return false;
       if ((w.baseMm ?? 0) > 0 || o.sillMm > 300) return false;
       const c = o.t * L;

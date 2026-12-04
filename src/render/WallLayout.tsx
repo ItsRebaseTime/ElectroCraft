@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { floorKind, FLOOR_MEDIA, mediumInfo, pointLayer } from '../model/floor';
 import { roomElevations, type FaceElevation } from '../model/wallLayout';
 import type { FloorMedium, FloorPlan, Project } from '../model/types';
-import { openingEnds, openingsOf, wallsOf, type Room } from '../model/walls';
+import { openingEnds, flatOpenings, flatWalls, type Room } from '../model/walls';
 import { toWorld } from '../model/floor3d';
 
 export interface WallLayoutOptions {
@@ -277,7 +277,7 @@ function SurfaceView({ plan, room, o, tf, kind }: { plan: FloorPlan; room: Room;
       {room.polygon.map((a, i) => {
         const b = room.polygon[(i + 1) % room.polygon.length];
         const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-        const w = wallsOf(plan).find((q) => ids.has(q.id) && distToWall(q, mid) < 1.5);
+        const w = flatWalls(plan).find((q) => ids.has(q.id) && distToWall(q, mid) < 1.5);
         if (!w) return null;
         const pa = tf(toWorld(plan, a));
         const pb = tf(toWorld(plan, b));
@@ -289,10 +289,10 @@ function SurfaceView({ plan, room, o, tf, kind }: { plan: FloorPlan; room: Room;
         );
       })}
       {o.openings &&
-        openingsOf(plan)
+        flatOpenings(plan)
           .filter((q) => ids.has(q.wallId))
           .map((q) => {
-            const w = wallsOf(plan).find((x) => x.id === q.wallId)!;
+            const w = flatWalls(plan).find((x) => x.id === q.wallId)!;
             const [a, b] = openingEnds(plan, w, q).map((v) => toWorld(plan, v));
             if (!nearEdge(world, { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, 60)) return null;
             const ta = tf(a);

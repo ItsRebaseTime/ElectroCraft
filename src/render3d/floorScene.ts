@@ -13,7 +13,7 @@ import { fixtureHeight } from '../model/plumbing';
 import { nodePoint3D, pipeColor, pipeRoute3D, pipeSolids, planMid, hoppedPipeRoute, stackRoute3D, stackInfo } from '../model/plumbRoute3d';
 import type { FloorCircuit, FloorPlan, FloorPoint, Project } from '../model/types';
 import { inPolygon, slabOpenings, stairRise, stairSteps } from '../model/stairs';
-import { ceilingHeight, detectRooms, wallsOf } from '../model/walls';
+import { ceilingHeight, detectRooms, flatWalls, parentWallId } from '../model/walls';
 
 export type Vis = 'show' | 'fade' | 'hide';
 
@@ -168,7 +168,7 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
 
   // walls
   const wallVis = o.objVis(plan, 'walls');
-  for (const w of wallsOf(plan)) {
+  for (const w of flatWalls(plan)) {
     const lv = o.layerVis(plan, layerOf(w.layer).id);
     if (wallVis === 'hide' || lv === 'hide') continue;
     const fade = wallVis === 'fade' || lv === 'fade';
@@ -177,8 +177,8 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
     const wg = new THREE.Group();
     wg.position.set(a.x, layerY(w.layer ?? wallsLayer.id) - layerY(wallsLayer.id), a.z);
     wg.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
-    wg.userData = { wallId: w.id };
-    const selected = o.selected.walls.includes(w.id);
+    wg.userData = { wallId: parentWallId(w.id) };
+    const selected = o.selected.walls.includes(parentWallId(w.id));
     const base = new THREE.Color(w.color ?? WALL_COLOR);
     for (const p of cutPieces(wallPieces(plan, w), o.cutAt)) {
       const len = p.s1 - p.s0;
@@ -196,7 +196,7 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
       }
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(len, h, depth), m);
       mesh.position.set((p.s0 + p.s1) / 2, (p.y0 + p.y1) / 2, 0);
-      mesh.userData = p.opening ? { openingId: p.opening, wallId: w.id } : { wallId: w.id };
+      mesh.userData = p.opening ? { openingId: p.opening, wallId: parentWallId(w.id) } : { wallId: parentWallId(w.id) };
       if (p.opening && o.selected.openings.includes(p.opening)) (m as THREE.MeshStandardMaterial).emissive = new THREE.Color(SEL);
       wg.add(mesh);
     }

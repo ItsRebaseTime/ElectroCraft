@@ -639,7 +639,7 @@ export interface FloorLayer {
   offsetMm?: { x: number; z: number };
 }
 
-/** A wall: a straight piece between two points of the plan drawing, with a thickness and a height (mm). */
+/** A wall: a straight or curved piece between two points of the plan drawing, with a thickness and a height (mm). */
 export interface FloorWall {
   id: string;
   x1: number;
@@ -650,6 +650,8 @@ export interface FloorWall {
   heightMm: number;
   /** Bottom of the wall above the floor, mm (0 = on the floor). */
   baseMm?: number;
+  /** A curved wall: how far its middle bulges to the left of the way it goes, as a fraction of its chord (0.5 = half circle); missing = straight. */
+  bulge?: number;
   color?: string;
   layer?: string;
 }

@@ -746,6 +746,7 @@ function sanitizeWalls(plan: FloorPlan, o: Partial<FloorPlan>) {
       heightMm: finite(w.heightMm, 100, 20_000, 2500),
     };
     if (typeof w.baseMm === 'number' && w.baseMm !== 0) wall.baseMm = finite(w.baseMm, -5000, 20_000, 0);
+    if (typeof w.bulge === 'number' && Math.abs(w.bulge) >= 0.01) wall.bulge = finite(w.bulge, -0.9, 0.9, 0);
     if (typeof w.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(w.color)) wall.color = w.color;
     if (typeof w.layer === 'string' && plan.layers.some((l) => l.id === w.layer)) wall.layer = w.layer;
     walls.push(wall);

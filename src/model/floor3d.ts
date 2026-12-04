@@ -1,7 +1,7 @@
 // What the 3D view of a floor plan is made of, as plain numbers (millimetres): heights of layers, the pieces of a wall around its
 // doors and windows, outlines of rooms. The three.js side only turns these into meshes.
 import type { FloorLayer, FloorOpening, FloorPlan, FloorWall, Vec } from './types';
-import { ceilingHeight, mmToPx, openingsOf, pxToMm, wallLengthMm, wallsOf } from './walls';
+import { ceilingHeight, mmToPx, flatOpenings, pxToMm, wallLengthMm, flatWalls } from './walls';
 
 /** Height of a layer above the floor of its plan (mm): its own, else the ceiling for the layer called ceiling, else the floor. */
 export function layerElevation(plan: Pick<FloorPlan, 'ceilingHeightMm'>, layer: Pick<FloorLayer, 'id' | 'elevationMm'> | undefined): number {
@@ -31,7 +31,7 @@ const EPS = 1e-6;
 function joined(plan: FloorPlan, w: FloorWall, end: 1 | 2): boolean {
   const x = end === 1 ? w.x1 : w.x2;
   const y = end === 1 ? w.y1 : w.y2;
-  return wallsOf(plan).some((q) => {
+  return flatWalls(plan).some((q) => {
     if (q === w) return false;
     const dx = q.x2 - q.x1;
     const dy = q.y2 - q.y1;
@@ -53,7 +53,7 @@ export function wallPieces(plan: FloorPlan, w: FloorWall): WallPiece[] {
   const out: WallPiece[] = [];
   const ext0 = joined(plan, w, 1) ? w.thicknessMm / 2 : 0;
   const ext1 = joined(plan, w, 2) ? w.thicknessMm / 2 : 0;
-  const ops = openingsOf(plan)
+  const ops = flatOpenings(plan)
     .filter((o) => o.wallId === w.id)
     .map((o) => ({ o, from: Math.max(0, o.t * L - o.widthMm / 2), to: Math.min(L, o.t * L + o.widthMm / 2) }))
     .filter((x) => x.to - x.from > 1)
@@ -87,7 +87,7 @@ export function cutPieces(pieces: WallPiece[], level: number | null): WallPiece[
 /** Axis-aligned bounds (mm) of the walls and image of a plan, for framing the camera. */
 export function planBounds(plan: FloorPlan): { x0: number; z0: number; x1: number; z1: number } {
   const pts: Vec[] = [];
-  for (const w of wallsOf(plan)) pts.push({ x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 });
+  for (const w of flatWalls(plan)) pts.push({ x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 });
   if (plan.image) pts.push({ x: 0, y: 0 }, { x: plan.image.w, y: plan.image.h });
   if (!pts.length) pts.push({ x: 0, y: 0 }, { x: plan.w, y: plan.h });
   const xs = pts.map((p) => p.x);
@@ -98,6 +98,6 @@ export function planBounds(plan: FloorPlan): { x0: number; z0: number; x1: numbe
 }
 
 /** The opening a piece belongs to (for picking), and its record. */
-export const openingOfPiece = (plan: FloorPlan, p: WallPiece): FloorOpening | undefined => (p.opening ? openingsOf(plan).find((o) => o.id === p.opening) : undefined);
+export const openingOfPiece = (plan: FloorPlan, p: WallPiece): FloorOpening | undefined => (p.opening ? flatOpenings(plan).find((o) => o.id === p.opening) : undefined);
 
 export const wallThicknessPx = mmToPx;

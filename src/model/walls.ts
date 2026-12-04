@@ -1,6 +1,7 @@
 // Walls, doors and windows of a floor plan: drawing helpers and room detection. Pure functions on the plan data.
 // Coordinates are the plan drawing's pixels; thicknesses, heights and widths are millimetres (see mmToPx).
 import { floorUid } from './floor';
+import { flatWalls, nearestOnWall, parentWallId, wallLength, wallPointAt, wallPolyline } from './wallGeom';
 import type { FloorOpening, FloorOpeningKind, FloorPlan, FloorRoomLabel, FloorShape, FloorWall, Vec } from './types';
 
 export const DEFAULT_WALL = { thicknessMm: 150, heightMm: 2500 };
@@ -18,8 +19,11 @@ export const scaleOf = (plan: Pick<FloorPlan, 'pxPerM'>): number => (plan.pxPerM
 export const mmToPx = (plan: Pick<FloorPlan, 'pxPerM'>, mm: number): number => (mm / 1000) * scaleOf(plan);
 export const pxToMm = (plan: Pick<FloorPlan, 'pxPerM'>, px: number): number => (px / scaleOf(plan)) * 1000;
 
-export const wallLengthPx = (w: Pick<FloorWall, 'x1' | 'y1' | 'x2' | 'y2'>): number => Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+export const wallLengthPx = (w: Pick<FloorWall, 'x1' | 'y1' | 'x2' | 'y2' | 'bulge'>): number => wallLength(w);
 export const wallLengthMm = (plan: Pick<FloorPlan, 'pxPerM'>, w: FloorWall): number => pxToMm(plan, wallLengthPx(w));
+
+/** The walls as straight walls (an arc is a chain of chords): what geometry that only knows straight walls works on. */
+export { flatWalls, flatOpenings, flatPlan, parentWallId } from './wallGeom';
 
 export function newWallDefaults(plan: FloorPlan): { thicknessMm: number; heightMm: number } {
   return plan.wallDefaults ?? { thicknessMm: DEFAULT_WALL.thicknessMm, heightMm: ceilingHeight(plan) };
@@ -81,29 +85,63 @@ export function moveWalls(plan: FloorPlan, ids: string[], dx: number, dy: number
   }
 }
 
-/** Where a drawn point lands: on the end of a wall, in line (horizontal / vertical) with the previous point, or on the grid. */
+/** Steps of the angle a drawn wall snaps to, degrees. */
+export const ANGLE_STEP = 15;
+
+/**
+ * Where a drawn point lands, first match wins: on the end of a wall, on the middle of a wall, on a wall's middle line (a wall that
+ * ends in the side of another one), in line with the previous point at a multiple of 15 degrees (0 and 90 are the usual ones),
+ * or on the grid.
+ */
 export function snapPoint(plan: FloorPlan, p: Vec, opts: { from?: Vec; tolerance: number; grid?: number; ignore?: string[] }): Vec {
   const tol = opts.tolerance;
+  const walls = wallsOf(plan).filter((w) => !opts.ignore?.includes(w.id));
   let best: Vec | null = null;
   let bd = tol;
-  for (const w of wallsOf(plan)) {
-    if (opts.ignore?.includes(w.id)) continue;
+  for (const w of walls) {
     for (const e of [{ x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 }]) {
       const d = Math.hypot(e.x - p.x, e.y - p.y);
       if (d < bd) (best = e), (bd = d);
     }
   }
   if (best) return { ...best };
+  for (const w of walls) {
+    const m = wallPointAt(w, 0.5);
+    const d = Math.hypot(m.x - p.x, m.y - p.y);
+    if (d < bd) (best = m), (bd = d);
+  }
+  if (best) return { x: Math.round(best.x), y: Math.round(best.y) };
   let { x, y } = p;
+  let angled = false;
   if (opts.from) {
     const dx = x - opts.from.x;
     const dy = y - opts.from.y;
-    if (Math.abs(dy) < tol && Math.abs(dx) > Math.abs(dy)) y = opts.from.y;
-    else if (Math.abs(dx) < tol && Math.abs(dy) > Math.abs(dx)) x = opts.from.x;
+    const len = Math.hypot(dx, dy);
+    if (len > tol * 2) {
+      const step = (ANGLE_STEP * Math.PI) / 180;
+      const ang = Math.round(Math.atan2(dy, dx) / step) * step;
+      // distance of the point from the ray at that angle
+      const off = Math.abs(-Math.sin(ang) * dx + Math.cos(ang) * dy);
+      if (off <= tol) {
+        const along = Math.cos(ang) * dx + Math.sin(ang) * dy;
+        x = opts.from.x + Math.cos(ang) * along;
+        y = opts.from.y + Math.sin(ang) * along;
+        angled = true;
+      }
+    }
   }
+  // onto the middle line of a wall (a T-junction), where the point is that close to one
+  let near: { point: Vec; dist: number } | null = null;
+  for (const w of walls) {
+    const n = nearestOnWall(w, { x, y });
+    if (n.dist <= tol && n.t > 0.001 && n.t < 0.999 && (!near || n.dist < near.dist)) near = n;
+  }
+  if (near) return { x: Math.round(near.point.x), y: Math.round(near.point.y) };
   if (opts.grid && opts.grid > 0) {
-    if (!opts.from || x !== opts.from.x) x = Math.round(x / opts.grid) * opts.grid;
-    if (!opts.from || y !== opts.from.y) y = Math.round(y / opts.grid) * opts.grid;
+    if (!angled) {
+      x = Math.round(x / opts.grid) * opts.grid;
+      y = Math.round(y / opts.grid) * opts.grid;
+    }
   }
   return { x: Math.round(x), y: Math.round(y) };
 }
@@ -161,13 +199,9 @@ export function clampOpening(plan: FloorPlan, o: FloorOpening) {
 export function nearestWall(plan: FloorPlan, p: Vec, tolerance: number): { wall: FloorWall; t: number; dist: number } | null {
   let best: { wall: FloorWall; t: number; dist: number } | null = null;
   for (const w of wallsOf(plan)) {
-    const dx = w.x2 - w.x1;
-    const dy = w.y2 - w.y1;
-    const l2 = dx * dx + dy * dy;
-    if (l2 < 1e-9) continue;
-    const t = Math.min(1, Math.max(0, ((p.x - w.x1) * dx + (p.y - w.y1) * dy) / l2));
-    const d = Math.hypot(p.x - (w.x1 + t * dx), p.y - (w.y1 + t * dy));
-    if (d <= tolerance && (!best || d < best.dist)) best = { wall: w, t, dist: d };
+    if (wallLengthPx(w) < 1e-3) continue;
+    const { t, dist } = nearestOnWall(w, p);
+    if (dist <= tolerance && (!best || dist < best.dist)) best = { wall: w, t, dist };
   }
   return best;
 }
@@ -223,23 +257,23 @@ export function removeOpenings(plan: FloorPlan, ids: string[]) {
 
 /** The four corners (px) of a wall's footprint: its middle line widened by half the thickness on each side. */
 export function wallOutline(plan: FloorPlan, w: FloorWall): Vec[] {
-  const len = wallLengthPx(w) || 1;
-  const nx = (-(w.y2 - w.y1) / len) * (mmToPx(plan, w.thicknessMm) / 2);
-  const ny = ((w.x2 - w.x1) / len) * (mmToPx(plan, w.thicknessMm) / 2);
-  return [
-    { x: w.x1 + nx, y: w.y1 + ny },
-    { x: w.x2 + nx, y: w.y2 + ny },
-    { x: w.x2 - nx, y: w.y2 - ny },
-    { x: w.x1 - nx, y: w.y1 - ny },
-  ];
+  const half = mmToPx(plan, w.thicknessMm) / 2;
+  const pl = wallPolyline(w);
+  // each point of the middle line is moved to both sides along the normal there (at a bend of a curve, along the mean of both pieces)
+  const normals = pl.map((_, i) => {
+    const a = pl[Math.max(0, i - 1)];
+    const b = pl[Math.min(pl.length - 1, i + 1)];
+    const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    return { x: (b.y - a.y) / l, y: -(b.x - a.x) / l };
+  });
+  return [...pl.map((p, i) => ({ x: p.x + normals[i].x * half, y: p.y + normals[i].y * half })), ...pl.map((p, i) => ({ x: p.x - normals[i].x * half, y: p.y - normals[i].y * half })).reverse()];
 }
 
 /** The two ends (px) of an opening along its wall. */
 export function openingEnds(plan: FloorPlan, w: FloorWall, o: FloorOpening): [Vec, Vec] {
   const len = wallLengthPx(w) || 1;
   const half = mmToPx(plan, o.widthMm) / 2 / len;
-  const at = (t: number): Vec => ({ x: w.x1 + (w.x2 - w.x1) * t, y: w.y1 + (w.y2 - w.y1) * t });
-  return [at(o.t - half), at(o.t + half)];
+  return [wallPointAt(w, Math.max(0, o.t - half)), wallPointAt(w, Math.min(1, o.t + half))];
 }
 
 // ---------------------------------------------------------------- rooms
@@ -291,7 +325,7 @@ function interiorPoint(poly: Vec[]): Vec {
  * Rooms are on the inside of the middle lines of the walls.
  */
 export function detectRooms(plan: FloorPlan): Room[] {
-  const walls = wallsOf(plan).filter((w) => wallLengthPx(w) > NEAR);
+  const walls = flatWalls(plan).filter((w) => wallLengthPx(w) > NEAR);
   if (!walls.length) return [];
   // nodes: points merged within NEAR
   const nodes: Vec[] = [];
@@ -373,7 +407,7 @@ export function detectRooms(plan: FloorPlan): Room[] {
       face.forEach((a, i) => {
         const b = face[(i + 1) % face.length];
         const e = edges.get(a < b ? `${a}-${b}` : `${b}-${a}`);
-        e?.walls.forEach((w) => wallIds.add(w));
+        e?.walls.forEach((w) => wallIds.add(parentWallId(w)));
       });
       const centre = interiorPoint(poly);
       const id = 'r' + poly.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`).sort().join('|');

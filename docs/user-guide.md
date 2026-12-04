@@ -252,6 +252,14 @@ Draw the walls over the picture of the plan to get a 3D model and wall layouts.
 * A **panel snaps to a wall** like a device does when you place or drag it close to one: it hangs on the face of the wall with its front turned into the room (`Alt` moves it freely).
 * A panel on the plan has a **layer**, a **height** (bottom of the enclosure above that layer) and a **turn** for the 3D view.
 
+### Curved walls and snapping
+
+Select a wall and drag the yellow diamond in its middle sideways to bend it into an arc (drag it back to the middle line for a straight
+wall), or type the bulge in the properties (*Curve*, with *Flip* for the other side). Doors and windows can sit on an arc. Drawing
+snaps, in this order, to the end of a wall, the middle of a wall, the middle line of a wall (so a wall can end in the side of another),
+a multiple of 15 degrees from the previous point, and the grid (Alt moves the end alone). Rooms, walking, cables and pipes follow the
+curve (it is treated as a chain of short straight pieces). Dimension lines to curved walls are not supported.
+
 ### 3D
 
 The **2D / 3D** switch in the toolbar shows the current workspace in 3D. Drag to turn the view, wheel to zoom, right-drag to pan; the

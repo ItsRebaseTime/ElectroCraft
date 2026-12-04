@@ -204,3 +204,82 @@ describe('building offset', () => {
     expect(sanitizeFloorPlans(JSON.parse(JSON.stringify([p])))[0].offsetMm).toBeUndefined();
   });
 });
+
+describe('curved walls', () => {
+  const plan = () => {
+    const p = createFloorPlan('F');
+    p.pxPerM = 100;
+    return p;
+  };
+
+  it('are arcs through their two ends: length, middle, tangent and the nearest point', async () => {
+    const g = await import('./wallGeom');
+    const w = { x1: 0, y1: 0, x2: 200, y2: 0, bulge: 0.5 }; // a half circle of radius 100 (bulging to the left of the way it goes: up, y down)
+    const a = g.wallArc(w)!;
+    expect(a.r).toBeCloseTo(100);
+    expect(g.wallLength(w)).toBeCloseTo(Math.PI * 100, 3);
+    const m = g.wallPointAt(w, 0.5);
+    expect(m.x).toBeCloseTo(100);
+    expect(m.y).toBeCloseTo(-100);
+    expect(g.wallPointAt(w, 0)).toMatchObject({ x: expect.closeTo(0), y: expect.closeTo(0) });
+    expect(g.wallPointAt(w, 1).x).toBeCloseTo(200);
+    const n = g.nearestOnWall(w, { x: 100, y: -130 });
+    expect(n.t).toBeCloseTo(0.5, 3);
+    expect(n.dist).toBeCloseTo(30);
+    expect(g.bulgeThrough({ x1: 0, y1: 0, x2: 200, y2: 0 }, { x: 100, y: -100 })).toBeCloseTo(0.5);
+    expect(g.bulgeThrough({ x1: 0, y1: 0, x2: 200, y2: 0 }, { x: 100, y: 100 })).toBeCloseTo(-0.5);
+    // a shallow arc the other way round
+    expect(g.wallPointAt({ x1: 0, y1: 0, x2: 200, y2: 0, bulge: -0.1 }, 0.5).y).toBeCloseTo(20);
+  });
+
+  it('are flattened into chords for rooms: a half-circle bay closes a room, with the right area', async () => {
+    const { flatWalls, parentWallId } = await import('./wallGeom');
+    const p = plan();
+    // a 4 m x 2 m box whose top is a half circle bulging out (up)
+    addWall(p, 0, 0, 0, 200);
+    addWall(p, 0, 200, 400, 200);
+    addWall(p, 400, 200, 400, 0);
+    const arc = addWall(p, 0, 0, 400, 0);
+    arc.bulge = 0.5;
+    const flat = flatWalls(p);
+    expect(flat.length).toBeGreaterThan(10);
+    expect(new Set(flat.filter((w) => w.id.startsWith(arc.id)).map((w) => parentWallId(w.id)))).toEqual(new Set([arc.id]));
+    const rooms = detectRooms(p);
+    expect(rooms).toHaveLength(1);
+    expect(rooms[0].areaM2).toBeCloseTo(4 * 2 + (Math.PI * 4) / 2, 0); // the box plus a half circle of radius 2 m
+    expect(rooms[0].wallIds).toContain(arc.id);
+  });
+
+  it('carry doors and windows at their place along the arc', async () => {
+    const { flatOpenings } = await import('./wallGeom');
+    const p = plan();
+    const arc = addWall(p, 0, 0, 400, 0);
+    arc.bulge = 0.5;
+    const o = addOpening(p, 'window', { x: 200, y: -200 }, 30)!;
+    expect(o.wallId).toBe(arc.id);
+    expect(o.t).toBeCloseTo(0.5, 2);
+    const fo = flatOpenings(p).find((q) => q.id === o.id)!;
+    expect(fo.wallId.startsWith(`${arc.id}~`)).toBe(true);
+    expect(fo.t).toBeGreaterThan(0);
+    expect(fo.t).toBeLessThan(1);
+  });
+
+  it('snap to ends, middles, 15 degree steps and the middle line of a wall', () => {
+    const p = plan();
+    addWall(p, 0, 0, 400, 0);
+    expect(snapPoint(p, { x: 203, y: 2 }, { tolerance: 8 })).toEqual({ x: 200, y: 0 }); // the middle of the wall
+    expect(snapPoint(p, { x: 150, y: 3 }, { tolerance: 8 })).toEqual({ x: 150, y: 0 }); // onto its middle line
+    const q = snapPoint(createFloorPlan('E'), { x: 173, y: 103 }, { from: { x: 0, y: 0 }, tolerance: 8 });
+    expect(Math.atan2(q.y, q.x) * (180 / Math.PI)).toBeCloseTo(30, 0); // close to 30 degrees: snapped to it
+  });
+
+  it('survive saving', async () => {
+    const p = plan();
+    const w = addWall(p, 0, 0, 100, 0);
+    w.bulge = 0.3;
+    const { sanitizeFloorPlans } = await import('./floor');
+    const [back] = sanitizeFloorPlans(JSON.parse(JSON.stringify([p])));
+    expect(back.walls![0].bulge).toBe(0.3);
+  });
+});
+

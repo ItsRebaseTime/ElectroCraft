@@ -33,6 +33,33 @@ export function WallProps({ plan, ids }: { plan: FloorPlan; ids: string[] }) {
         <Icon name="wall" /> {one ? 'Wall' : `${walls.length} walls`}
       </h3>
       {one && <p className="meta">Length {m(wallLengthMm(plan, one))}{plan.pxPerM > 0 ? '' : ' (set the scale of the plan for real lengths)'}</p>}
+      {one && (
+        <Field label="Curve" hint="how far the middle of the wall bulges sideways, mm (0 = straight); you can also drag the yellow diamond in the middle of the wall">
+          <div className="row gap">
+            <NumberField
+              value={Math.round(Math.abs(one.bulge ?? 0) * Math.hypot(one.x2 - one.x1, one.y2 - one.y1) * (plan.pxPerM > 0 ? 1000 / plan.pxPerM : 20))}
+              min={0}
+              max={20000}
+              step={50}
+              unit="mm"
+              onCommit={(v) =>
+                edit(plan.id, (p) => {
+                  const w = p.walls?.find((q) => q.id === one.id);
+                  if (!w) return;
+                  const chordMm = Math.hypot(w.x2 - w.x1, w.y2 - w.y1) * (p.pxPerM > 0 ? 1000 / p.pxPerM : 20);
+                  const b = Math.min(0.9, v / Math.max(chordMm, 1)) * (Math.sign(w.bulge ?? 1) || 1);
+                  if (Math.abs(b) < 0.01) delete w.bulge;
+                  else w.bulge = Math.round(b * 1000) / 1000;
+                  for (const o of p.openings ?? []) clampOpening(p, o);
+                })
+              }
+            />
+            <button disabled={!one.bulge} title="Bulge to the other side" onClick={() => edit(plan.id, (p) => void (p.walls!.find((q) => q.id === one.id)!.bulge = -(one.bulge ?? 0)))}>
+              Flip
+            </button>
+          </div>
+        </Field>
+      )}
       <Field label="Thickness" hint="mm">
         <NumberField value={common('thicknessMm')} min={20} max={2000} step={10} onCommit={(v) => set({ thicknessMm: v })} />
       </Field>

@@ -7,7 +7,7 @@ import { layerElevation, toWorld } from './floor3d';
 import { enclosureRect } from './geometry';
 import type { FloorCircuit, FloorPlan, FloorWall, Project, Vec } from './types';
 import { inPolygon, slabOpenings } from './stairs';
-import { ceilingHeight, openingsOf, wallLengthMm, wallsOf } from './walls';
+import { ceilingHeight, flatOpenings, wallLengthMm, flatWalls } from './walls';
 
 export interface Vec3 {
   x: number;
@@ -83,7 +83,7 @@ export const facePoint = (f: Face, s: number, y: number): Vec3 => ({ x: f.a.x + 
 /** The wall face nearest to a point (world mm), when it is within `tol` of the wall's surface. */
 export function nearestFace(plan: FloorPlan, p: { x: number; z: number }, tol: number): { face: Face; s: number; dist: number } | null {
   let best: { face: Face; s: number; dist: number } | null = null;
-  for (const w of wallsOf(plan)) {
+  for (const w of flatWalls(plan)) {
     const f = faceFrame(plan, w, 1);
     if (f.len < 1) continue;
     const s = Math.min(f.len, Math.max(0, (p.x - f.a.x) * f.u.x + (p.z - f.a.z) * f.u.z));
@@ -107,7 +107,7 @@ export function faceAhead(plan: FloorPlan, p: { x: number; z: number }, towards:
   if (len > 1) {
     const d = { x: dx / len, z: dz / len };
     let bestT = Infinity;
-    for (const w of wallsOf(plan)) {
+    for (const w of flatWalls(plan)) {
       const f = faceFrame(plan, w, 1);
       if (f.len < 1) continue;
       const den = d.x * f.u.z - d.z * f.u.x;
@@ -117,7 +117,7 @@ export function faceAhead(plan: FloorPlan, p: { x: number; z: number }, towards:
       if (t > 1 && u >= -1 && u <= -1 + f.len + 2 && t < bestT) bestT = t;
     }
     if (bestT < Infinity) {
-      for (const w of wallsOf(plan)) {
+      for (const w of flatWalls(plan)) {
         // the face on this side of the wall: the point just before the wall
         const q = { x: p.x + d.x * Math.max(0, bestT - w.thicknessMm / 2 - 20), z: p.z + d.z * Math.max(0, bestT - w.thicknessMm / 2 - 20) };
         const n = nearestFace(plan, q, 60);
@@ -140,7 +140,7 @@ export interface Rect {
 /** Doors and windows of a wall as keep-out rectangles (with a margin; a door reaches down to below the floor). */
 export function faceObstacles(plan: FloorPlan, wall: FloorWall, margin = OPENING_MARGIN): Rect[] {
   const L = wallLengthMm(plan, wall);
-  return openingsOf(plan)
+  return flatOpenings(plan)
     .filter((o) => o.wallId === wall.id)
     .map((o) => ({
       s0: o.t * L - o.widthMm / 2 - margin,
@@ -312,7 +312,7 @@ export const SPAN_MARGIN = 100;
 /** Spans along a wall (mm from its start) that a cable may not cross: the doors, windows and openings with a margin, merged. */
 export function blockedSpans(plan: FloorPlan, wall: FloorWall): [number, number][] {
   const L = wallLengthMm(plan, wall);
-  const raw = openingsOf(plan)
+  const raw = flatOpenings(plan)
     .filter((o) => o.wallId === wall.id)
     .map((o): [number, number] => [o.t * L - o.widthMm / 2 - SPAN_MARGIN, o.t * L + o.widthMm / 2 + SPAN_MARGIN])
     .sort((x, y) => x[0] - y[0]);
@@ -339,7 +339,7 @@ export function detour(plan: FloorPlan, plans: FloorPlan[], a: XZ, b: XZ, ceilin
   let crossings = 0;
   // the first wall that is crossed inside a blocked span
   let hit: { t: number; wall: FloorWall; s: number; spans: [number, number][] } | null = null;
-  for (const wall of wallsOf(plan)) {
+  for (const wall of flatWalls(plan)) {
     const w1 = toWorld(plan, { x: wall.x1, y: wall.y1 });
     const w2 = toWorld(plan, { x: wall.x2, y: wall.y2 });
     const m = meet(a, b, w1, w2);

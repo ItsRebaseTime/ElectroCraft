@@ -5,7 +5,7 @@ import { enclosureRect } from './geometry';
 import { circuitRoutes3D, faceFrame, nearestFace, pointHeightMm, type Face } from './route3d';
 import { toWorld } from './floor3d';
 import type { FloorMedium, FloorPlan, Project } from './types';
-import { openingsOf, pointInPolygon, pxToMm, wallLengthMm, wallsOf, type Room } from './walls';
+import { flatOpenings, pointInPolygon, pxToMm, wallLengthMm, flatWalls, type Room } from './walls';
 
 export interface ElevationOpening {
   id: string;
@@ -74,7 +74,7 @@ export function roomWalls(plan: FloorPlan, room: Room): { wallId: string; side: 
     const b = poly[(i + 1) % poly.length];
     const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     // the wall whose middle line the edge lies on
-    const w = wallsOf(plan).find((q) => {
+    const w = flatWalls(plan).find((q) => {
       const dx = q.x2 - q.x1;
       const dy = q.y2 - q.y1;
       const l2 = dx * dx + dy * dy;
@@ -106,7 +106,7 @@ export function roomElevations(plan: FloorPlan, project: Pick<Project, 'panels'>
   const faces = roomWalls(plan, room);
   const routes = plan.circuits.map((c) => ({ c, routes: circuitRoutes3D(plan, project, c) }));
   return faces.map(({ wallId, side, from, to }, i): FaceElevation => {
-    const wall = wallsOf(plan).find((w) => w.id === wallId)!;
+    const wall = flatWalls(plan).find((w) => w.id === wallId)!;
     const f: Face = faceFrame(plan, wall, side);
     const Lfull = wallLengthMm(plan, wall);
     const L = to - from;
@@ -118,7 +118,7 @@ export function roomElevations(plan: FloorPlan, project: Pick<Project, 'panels'>
     const pa = { x: w1.x + ud.x * from, z: w1.z + ud.z * from };
     const pb = { x: w1.x + ud.x * to, z: w1.z + ud.z * to };
     const el: FaceElevation = { wallId, label: letter(i), lengthMm: L, baseMm: base, topMm: base + wall.heightMm, thicknessMm: wall.thicknessMm, openings: [], outlets: [], cables: [], panels: [], a: side === 1 ? pa : pb, b: side === 1 ? pb : pa };
-    for (const o of openingsOf(plan).filter((q) => q.wallId === wallId)) {
+    for (const o of flatOpenings(plan).filter((q) => q.wallId === wallId)) {
       // seen from the side that faces the room, the wall runs the other way when that is the far side
       const c = o.t * Lfull;
       const s0 = c - o.widthMm / 2;
