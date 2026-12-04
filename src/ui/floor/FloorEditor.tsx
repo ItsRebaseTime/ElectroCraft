@@ -11,6 +11,8 @@ import { bulgeThrough } from '../../model/wallGeom';
 import { addOpening, clampOpening, addWall, mmToPx, moveOpening, moveWallEnd, moveWalls, OPENING_PRESETS, removeOpenings, removeWalls, snapPoint, nearestWall, wallsOf, openingsOf } from '../../model/walls';
 import { WallsLayer } from './WallsLayer';
 import { ZonesLayer } from './ZonesLayer';
+import { ObjectsLayer } from './ObjectsLayer';
+import { addObject, furnitureDef, removeObject, resolveFurniture, snapObjectToWall } from '../../model/furniture';
 import { addZone, insertZoneNode, moveZone, moveZoneNode, moveZonePort, removeZone, zoneKind } from '../../model/zones';
 import { hopPaths, layoutCables } from '../../model/cableLayout';
 import { layoutPipes } from '../../model/plumbHops';
@@ -44,6 +46,9 @@ type Drag =
   | { type: 'zonenode'; id: string; index: number; sx: number; sy: number; started: boolean }
   | { type: 'zoneport'; id: string; which: 'in' | 'out'; sx: number; sy: number; started: boolean }
   | { type: 'zonemove'; id: string; last: Vec; sx: number; sy: number; started: boolean }
+  // furniture: moved (with its offset from the grab point), turned by its handle
+  | { type: 'objmove'; id: string; dx: number; dy: number; sx: number; sy: number; started: boolean }
+  | { type: 'objturn'; id: string; sx: number; sy: number; started: boolean }
   | { type: 'openmove'; id: string; sx: number; sy: number; started: boolean }
   // a stair moved
   | { type: 'stairmove'; id: string; ox: number; oy: number; sx: number; sy: number; started: boolean };
@@ -423,6 +428,7 @@ export function FloorEditor() {
       else if (s.kind === 'opening') removeOpenings(p, ids);
       else if (s.kind === 'stair') removeStairs(p, ids);
       else if (s.kind === 'zone') for (const id of ids) removeZone(p, id);
+      else if (s.kind === 'object') for (const id of ids) removeObject(p, id);
     });
     useFloorUI.getState().select(NONE);
     useFloorUI.getState().setCircuit(null);
@@ -486,6 +492,19 @@ export function FloorEditor() {
       const [wid, end] = hit.id.split(':');
       dragRef.current = { type: 'wallend', id: wid, end: Number(end) === 2 ? 2 : 1, sx: e.clientX, sy: e.clientY, started: false };
       return;
+    }
+    if (!panning && u.tool === 'select' && hit?.kind === 'or') {
+      dragRef.current = { type: 'objturn', id: hit.id, sx: e.clientX, sy: e.clientY, started: false };
+      return;
+    }
+    if (!panning && u.tool === 'select' && hit?.kind === 'ob') {
+      const ob = plan.objects?.find((x) => x.id === hit.id);
+      if (ob) {
+        useFloorUI.getState().select({ kind: 'object', id: ob.id, ids: [ob.id] });
+        const at = toPlan(e.clientX, e.clientY);
+        dragRef.current = { type: 'objmove', id: ob.id, dx: ob.x - at.x, dy: ob.y - at.y, sx: e.clientX, sy: e.clientY, started: false };
+        return;
+      }
     }
     if (!panning && u.tool === 'select' && (hit?.kind === 'zn' || hit?.kind === 'zp' || hit?.kind === 'zm')) {
       const [zid, rest] = hit.id.split(':');
@@ -674,6 +693,41 @@ export function FloorEditor() {
       }, false);
       return;
     }
+    if (d.type === 'objmove' || d.type === 'objturn') {
+      if (!d.started) {
+        if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < CLICK_SLOP) return;
+        d.started = true;
+        useStore.getState().checkpoint();
+      }
+      const at = toPlan(e.clientX, e.clientY);
+      const z = vpRef.current.z;
+      const proj = useStore.getState().project;
+      edit((p) => {
+        const ob = p.objects?.find((x) => x.id === d.id);
+        const def = ob && furnitureDef(proj, ob.def);
+        if (!ob || !def) return;
+        const r = resolveFurniture(def, ob.params);
+        if (d.type === 'objturn') {
+          // the handle is in front of the object: its direction from the centre is the way the front faces
+          let deg = (Math.atan2(at.y - ob.y, at.x - ob.x) * 180) / Math.PI - 90;
+          if (!e.altKey) deg = Math.round(deg / 15) * 15;
+          ob.rot = ((deg % 360) + 360) % 360;
+          delete ob.attach;
+          return;
+        }
+        const target = { x: at.x + d.dx, y: at.y + d.dy };
+        // flush against a wall it is dragged to (Alt: free)
+        const sn = !e.altKey && def.mount !== 'ceiling' ? snapObjectToWall(p, r.depth, target, 14 / z + 6) : null;
+        if (sn) {
+          Object.assign(ob, { x: sn.x, y: sn.y, rot: sn.rot, attach: { wall: sn.wall, side: sn.side } });
+        } else {
+          ob.x = Math.round(target.x * 100) / 100;
+          ob.y = Math.round(target.y * 100) / 100;
+          delete ob.attach;
+        }
+      }, false);
+      return;
+    }
     if (d.type === 'zonenode' || d.type === 'zoneport' || d.type === 'zonemove') {
       if (!d.started) {
         if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < CLICK_SLOP) return;
@@ -837,7 +891,7 @@ export function FloorEditor() {
         });
       }
     }
-    if (d?.type === 'shapemove' || d?.type === 'wallmove' || d?.type === 'wallend' || d?.type === 'wallbulge' || d?.type === 'zonenode' || d?.type === 'zoneport' || d?.type === 'zonemove' || d?.type === 'openmove' || d?.type === 'stairmove') return;
+    if (d?.type === 'shapemove' || d?.type === 'wallmove' || d?.type === 'wallend' || d?.type === 'wallbulge' || d?.type === 'objmove' || d?.type === 'objturn' || d?.type === 'zonenode' || d?.type === 'zoneport' || d?.type === 'zonemove' || d?.type === 'openmove' || d?.type === 'stairmove') return;
     if (d?.type === 'shaperesize') {
       // a new shape that was only clicked gets the usual size; the others are turned the right way round
       edit((p) => {
@@ -879,8 +933,21 @@ export function FloorEditor() {
       else if (hit?.kind === 'p') u.select({ kind: 'point', id: hit.id, ids: [hit.id] });
       else if (hit?.kind === 'm') u.select({ kind: 'marker', id: hit.id });
       else if (hit?.kind === 'st') u.select({ kind: 'stair', id: hit.id, ids: [hit.id] });
+      else if (hit?.kind === 'ob') u.select({ kind: 'object', id: hit.id, ids: [hit.id] });
       else if (hit?.kind === 'z') u.select({ kind: 'zone', id: hit.id, ids: [hit.id] });
       else u.select(NONE);
+    } else if (u.tool === 'object') {
+      const def = furnitureDef(useStore.getState().project, u.objectDef);
+      if (!def) return;
+      let id = '';
+      edit((pl) => {
+        const r = resolveFurniture(def);
+        const sn = def.mount !== 'ceiling' ? snapObjectToWall(pl, r.depth, at, 20 / vpRef.current.z + 6) : null;
+        const ob = addObject(pl, def, sn?.x ?? at.x, sn?.y ?? at.y);
+        if (sn) Object.assign(ob, { rot: sn.rot, attach: { wall: sn.wall, side: sn.side } });
+        id = ob.id;
+      });
+      u.select({ kind: 'object', id, ids: [id] });
     } else if (u.tool === 'zone') {
       const z = vpRef.current.z;
       const d = u.zoneDraft;
@@ -1117,6 +1184,11 @@ export function FloorEditor() {
               </g>
             );
           })()}
+
+          {/* furniture and appliances */}
+          {objVisibility(ui, plan.id, 'objects') !== 'hide' && (
+            <ObjectsLayer plan={plan} project={project} k={k} selected={sel.kind === 'object' ? sel.id : null} faded={objVisibility(ui, plan.id, 'objects') === 'fade'} handles={ui.tool === 'select'} hidden={(id) => objVisibility(ui, plan.id, `obj:${id}`) === 'hide'} />
+          )}
 
           {/* walls with their doors and windows */}
           {objVisibility(ui, plan.id, 'walls') !== 'hide' && (
@@ -1383,6 +1455,7 @@ export function FloorEditor() {
       )}
       {ui.tool === 'shape' && <div className="floor-hint">{ui.shapeType === 'text' ? 'Click the plan to place a text, then type it in the properties.' : `Drag on the plan to draw: ${shapeInfo(ui.shapeType).label}. Click for the usual size.`}</div>}
       {ui.tool === 'point' && <div className="floor-hint">Click the plan to place: {floorKind(ui.kind).label}.</div>}
+      {ui.tool === 'object' && <div className="floor-hint">Click the plan to place it. Close to a wall it stands with its back against it. Select it to turn it with the handle, change its size in the properties.</div>}
       {ui.tool === 'zone' && <div className="floor-hint">{ui.zoneDraft.length ? (ui.zoneDraft.length >= 3 ? 'Click the first corner or press Enter to close the zone; Esc cancels.' : 'Click the next corner.') : 'Click the corners of the zone, in order round it. A zone can be drawn inside another one.'}</div>}
       {ui.tool === 'wall' && <div className="floor-hint">{ui.wallDraft ? 'Click to add the next wall; click the last point again, press Enter or Esc to finish.' : 'Click where the wall starts. Walls snap to each other and to straight lines.'}</div>}
       {(ui.tool === 'door' || ui.tool === 'window') && <div className="floor-hint">Click on a wall to place it. Size and height are set in the properties.</div>}

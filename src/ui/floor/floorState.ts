@@ -3,9 +3,9 @@ import { circuitLayer, pointLayer, planOf, shapeLayer, type FloorClip } from '..
 import type { ZoneKind } from '../../model/zones';
 import type { FloorCircuit, FloorPanelMarker, FloorPlan, FloorPoint, FloorShape, FloorShapeType, Project, Vec } from '../../model/types';
 
-export type FloorTool = 'select' | 'point' | 'shape' | 'circuit' | 'panel' | 'scale' | 'pan' | 'wall' | 'door' | 'window' | 'stair' | 'zone';
+export type FloorTool = 'select' | 'point' | 'shape' | 'circuit' | 'panel' | 'scale' | 'pan' | 'wall' | 'door' | 'window' | 'stair' | 'zone' | 'object';
 export interface FloorSelection {
-  kind: 'point' | 'shape' | 'circuit' | 'marker' | 'wall' | 'opening' | 'stair' | 'zone' | null;
+  kind: 'point' | 'shape' | 'circuit' | 'marker' | 'wall' | 'opening' | 'stair' | 'zone' | 'object' | null;
   id: string | null;
   /** Several outlets (or several shapes) selected at once (Ctrl+click, or a box for outlets); `id` is one of them. */
   ids?: string[];
@@ -56,6 +56,9 @@ interface FloorUI {
   /** The zone tool: the kind of zone drawn, and the corners clicked so far. */
   zoneKind: ZoneKind;
   zoneDraft: Vec[];
+  /** The furniture the object tool places. */
+  objectDef: string;
+  setObjectDef: (id: string) => void;
   setZoneKind: (k: ZoneKind) => void;
   setZoneDraft: (d: Vec[]) => void;
   /** The door / window preset (OPENING_PRESETS) the opening tools place. */
@@ -115,6 +118,8 @@ export const useFloorUI = create<FloorUI>((set) => ({
   wallDraft: null,
   zoneKind: 'heat-wire',
   zoneDraft: [],
+  objectDef: 'sofa',
+  setObjectDef: (objectDef) => set({ objectDef, tool: 'object', circuitId: null, wallDraft: null, zoneDraft: [] }),
   setZoneKind: (zoneKind) => set({ zoneKind, tool: 'zone', circuitId: null, wallDraft: null, zoneDraft: [] }),
   setZoneDraft: (zoneDraft) => set({ zoneDraft }),
   openingPreset: 'door',

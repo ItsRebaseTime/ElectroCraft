@@ -4,6 +4,7 @@ import { createProject } from '../model/project';
 import { syncCustomModules } from '../model/defs';
 import { applyDimensions } from '../model/dimensions';
 import { applyObjectAttachments } from '../model/furniture';
+import '../model/furnitureLibrary';
 import { syncFloorLinks } from '../model/floorSync';
 import { syncPlumbingLinks } from '../model/plumbSync';
 import { emptyRuntime, type SimRuntime } from '../model/sim';

@@ -1,6 +1,8 @@
 import { useRef } from 'react';
 import { loadFloorImage } from '../../io/floorImage';
 import { ZONE_KINDS } from '../../model/zones';
+import { allFurniture, FURNITURE_CATEGORIES } from '../../model/furniture';
+import '../../model/furnitureLibrary';
 import { FLOOR_KINDS, FLOOR_MEDIA, FLOOR_SHAPES, createFloorPlan, mediumInfo, planSummary } from '../../model/floor';
 import { addPanel } from '../../store/actions';
 import { selectActivePanel, useStore } from '../../store/store';
@@ -212,6 +214,49 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
                 </div>
               ))}
               <p className="meta">{plan.shapes.length ? 'Drag on the plan to draw; select a shape to move or resize it.' : 'Draw walls, rooms and notes over the picture, in the layer of your choice.'}</p>
+            </div>
+
+            <div className="group">
+              <div className="group-head static">
+                <Icon name="furniture" size={16} /> Furniture and appliances <span className="meta count">{(plan.objects?.length ?? 0) || ''}</span>
+                <VisCycle label="Furniture" value={objVisibility(ui, plan.id, 'objects')} onChange={(v) => ui.setObjVis(plan.id, 'objects', v)} />
+              </div>
+              <p className="meta" style={{ margin: '2px 8px' }}>
+                Click one, then the plan. Near a wall it stands with its back against it. Sizes are changed in the properties.
+              </p>
+              {FURNITURE_CATEGORIES.map((cat) => {
+                const list = allFurniture(project).filter((d) => d.category === cat);
+                if (!list.length) return null;
+                return (
+                  <details key={cat} open={cat === 'Living room' || list.some((d) => d.id === ui.objectDef)}>
+                    <summary className="meta" style={{ cursor: 'pointer', margin: '4px 8px' }}>
+                      {cat} ({list.length})
+                    </summary>
+                    {list.map((d) => (
+                      <div key={d.id} className="kind-row">
+                        <button
+                          className={`entry kind ${ui.tool === 'object' && ui.objectDef === d.id ? 'sel' : ''}`}
+                          onClick={() => {
+                            ui.setObjectDef(d.id);
+                            onPicked?.();
+                          }}
+                        >
+                          <span className="kind-glyph shape" aria-hidden>
+                            <Icon name="furniture" size={18} />
+                          </span>
+                          <span className="entry-text">
+                            <span className="entry-name">{d.name}</span>
+                            <span className="entry-sub">
+                              {Math.round(Number(d.params.find((p) => p.key === 'width')?.default ?? 0))} × {Math.round(Number(d.params.find((p) => p.key === 'depth')?.default ?? 0))} mm{d.mount === 'wall' ? ', on the wall' : d.mount === 'ceiling' ? ', on the ceiling' : ''}
+                            </span>
+                          </span>
+                          <Icon name="plus" size={16} />
+                        </button>
+                      </div>
+                    ))}
+                  </details>
+                );
+              })}
             </div>
 
             <div className="group">

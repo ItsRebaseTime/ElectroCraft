@@ -14,6 +14,8 @@ import { nodePoint3D, pipeColor, pipeRoute3D, pipeSolids, planMid, hoppedPipeRou
 import type { FloorCircuit, FloorPlan, FloorPoint, Project } from '../model/types';
 import { inPolygon, slabOpenings, stairRise, stairSteps } from '../model/stairs';
 import { zoneKind } from '../model/zones';
+import { furnitureDef, resolveFurniture } from '../model/furniture';
+import { buildFurnitureGroup } from './furnitureModel';
 import { ceilingHeight, detectRooms, flatWalls, parentWallId } from '../model/walls';
 
 export type Vis = 'show' | 'fade' | 'hide';
@@ -42,7 +44,7 @@ export interface FloorSceneOptions {
   circuitVis: (plan: FloorPlan, c: FloorCircuit) => Vis;
   layerVis: (plan: FloorPlan, layerId: string) => Vis;
   objVis: (plan: FloorPlan, key: string) => Vis;
-  selected: { walls: string[]; openings: string[]; markers: string[]; points: string[]; circuits: string[] };
+  selected: { walls: string[]; openings: string[]; markers: string[]; points: string[]; circuits: string[]; objects?: string[] };
   onChange?: () => void;
 }
 
@@ -186,6 +188,21 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
         g.add(s);
       }
     });
+  }
+
+  // furniture and appliances
+  if (o.objVis(plan, 'objects') !== 'hide') {
+    for (const ob of plan.objects ?? []) {
+      const d = furnitureDef(o.project, ob.def);
+      if (!d || o.objVis(plan, `obj:${ob.id}`) === 'hide') continue;
+      const grp = buildFurnitureGroup(d, ob.params, { objectId: ob.id }, (o.selected.objects ?? []).includes(ob.id));
+      const r = resolveFurniture(d, ob.params);
+      const w = toWorld(plan, { x: ob.x, y: ob.y });
+      const y0 = layerY(plan.layers[0]?.id) + (d.mount === 'ceiling' ? ceil - r.height : d.mount === 'wall' ? ob.elevationMm ?? r.mountY : ob.elevationMm ?? 0);
+      grp.position.set(w.x, y0, w.z);
+      grp.rotation.y = (-ob.rot * Math.PI) / 180;
+      g.add(grp);
+    }
   }
 
   // walls

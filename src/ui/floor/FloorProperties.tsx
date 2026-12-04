@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { loadFloorImage } from '../../io/floorImage';
 import { removeDimension } from '../../model/dimensions';
+import { furnitureDef, paramValues, removeObject, resolveFurniture } from '../../model/furniture';
 import { defaultPorts, ensureThermostat, removeZone, ZONE_KINDS, zoneAreaM2, zoneChildren, zoneKind } from '../../model/zones';
 import { createGroup, groupOf, setGroupLayout, ungroup } from '../../model/floorGroups';
 import {
@@ -780,6 +781,95 @@ function MultiShapeProps({ plan, ids }: { plan: FloorPlan; ids: string[] }) {
   );
 }
 
+/** A piece of furniture or an appliance: its settings (the size and the counts that make its shape), turn, height and what it stands against. */
+function ObjectProps({ plan, id }: { plan: FloorPlan; id: string }) {
+  const ui = useFloorUI();
+  const project = useStore((s) => s.project);
+  const o = plan.objects?.find((q) => q.id === id);
+  const def = o ? furnitureDef(project, o.def) : undefined;
+  if (!o || !def) return null;
+  const r = resolveFurniture(def, o.params);
+  const set = (fn: (q: NonNullable<typeof o>) => void) => edit(plan.id, (p) => void fn(p.objects!.find((q) => q.id === id)!));
+  const setParam = (key: string, value: number | boolean | string | undefined) =>
+    set((q) => {
+      q.params = { ...(q.params ?? {}) };
+      if (value === undefined) delete q.params[key];
+      else q.params[key] = value;
+      if (!Object.keys(q.params).length) delete q.params;
+    });
+  const values = paramValues(def, o.params);
+  return (
+    <div className="props">
+      <h3>
+        <Icon name="furniture" /> {o.label} <span className="badge">{def.name}</span>
+      </h3>
+      <Field label="Label">
+        <TextField value={o.label} onCommit={(v) => set((q) => void (q.label = v.slice(0, 30) || q.label))} />
+      </Field>
+      {def.params.map((p) => {
+        const set1 = o.params?.[p.key] !== undefined;
+        if (p.type === 'boolean') {
+          return (
+            <Field key={p.key} label={p.label}>
+              <input type="checkbox" checked={Boolean(o.params?.[p.key] ?? p.default)} onChange={(e) => setParam(p.key, e.target.checked)} />
+            </Field>
+          );
+        }
+        if (p.type === 'select') {
+          return (
+            <Field key={p.key} label={p.label}>
+              <select value={String(o.params?.[p.key] ?? p.default)} onChange={(e) => setParam(p.key, isNaN(Number(e.target.value)) ? e.target.value : Number(e.target.value))}>
+                {(p.options ?? []).map((op) => (
+                  <option key={String(typeof op === 'object' ? op.value : op)} value={String(typeof op === 'object' ? op.value : op)}>
+                    {typeof op === 'object' ? op.label ?? String(op.value) : String(op)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          );
+        }
+        return (
+          <Field key={p.key} label={p.label} hint={p.auto ? (set1 ? 'set by you; the button goes back to the usual number' : 'follows the size: change it to set your own') : undefined}>
+            <div className="row gap">
+              <NumberField value={Math.round(values[p.key] * 10) / 10} min={p.min ?? 0} max={p.max ?? 100000} step={p.step ?? 10} unit={p.unit} onCommit={(v) => setParam(p.key, v)} />
+              {p.auto && set1 && (
+                <button className="small" title="Back to the number that follows the size" onClick={() => setParam(p.key, undefined)}>
+                  Auto
+                </button>
+              )}
+            </div>
+          </Field>
+        );
+      })}
+      <Field label="Turn" hint="degrees clockwise on the plan; 0 has the back to the top. Dragging the handle in front of it turns it too (Alt: any angle).">
+        <NumberField value={Math.round(o.rot)} min={0} max={359} step={15} unit="°" onCommit={(v) => set((q) => void ((q.rot = v), delete q.attach))} />
+      </Field>
+      {def.mount !== 'ceiling' && (
+        <Field label={def.mount === 'wall' ? 'Height of its bottom' : 'Raised'} hint="mm above the floor">
+          <NumberField value={o.elevationMm ?? (def.mount === 'wall' ? r.mountY : 0)} min={0} max={5000} step={50} unit="mm" onCommit={(v) => set((q) => void (q.elevationMm = v || undefined))} />
+        </Field>
+      )}
+      <p className="meta">
+        {Math.round(r.width)} × {Math.round(r.depth)} × {Math.round(r.height)} mm.{' '}
+        {o.attach ? 'Stands against a wall (it moves with the wall).' : 'Not against a wall: drag it near one to stand it against it.'}
+        {r.needs.length ? ` Needs ${Array.from(new Set(r.needs.map((n) => n.kind))).join(', ')}.` : ''}
+      </p>
+      {r.errors.length > 0 && <p className="meta" style={{ color: '#b45309' }}>{r.errors[0]}</p>}
+      <div className="row gap">
+        <button
+          className="danger"
+          onClick={() => {
+            edit(plan.id, (p) => removeObject(p, id));
+            ui.select(NONE);
+          }}
+        >
+          <Icon name="trash" size={16} /> Delete
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** A heating zone or a no-go area: its kind, power or pipe spacing, the zone around it, thermostat or supply and return. */
 function ZoneProps({ plan, id }: { plan: FloorPlan; id: string }) {
   const ui = useFloorUI();
@@ -956,6 +1046,7 @@ export function FloorProperties() {
   if (s.kind === 'circuit' && s.id && plan.circuits.some((c) => c.id === s.id)) return <CircuitProps plan={plan} circuitId={s.id} />;
   if (s.kind === 'marker' && s.id && plan.panels.some((m) => m.id === s.id)) return <MarkerProps plan={plan} markerId={s.id} />;
   if (s.kind === 'wall' && selectedIds(s).some((id) => (plan.walls ?? []).some((w) => w.id === id))) return <WallProps plan={plan} ids={selectedIds(s)} />;
+  if (s.kind === 'object' && s.id && (plan.objects ?? []).some((q) => q.id === s.id)) return <ObjectProps plan={plan} id={s.id} />;
   if (s.kind === 'zone' && s.id && (plan.zones ?? []).some((q) => q.id === s.id)) return <ZoneProps plan={plan} id={s.id} />;
   if (s.kind === 'stair' && s.id && (plan.stairs ?? []).some((q) => q.id === s.id)) return <StairProps plan={plan} id={s.id} />;
   if (s.kind === 'opening' && s.id && (plan.openings ?? []).some((o) => o.id === s.id)) return <OpeningProps plan={plan} id={s.id} />;
