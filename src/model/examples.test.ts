@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { syncFloorLinks } from './floorSync';
-import { circuitCables, circuitOf } from './floor';
+import { circuitCables, circuitOf, isPowerMedium } from './floor';
 import { layoutPanel, termKey } from './geometry';
 import { allDefs } from './defs';
 import { parseProject } from './project';
@@ -40,10 +40,10 @@ describe('the example projects', () => {
     expect(plan.points.some((p) => (p.kind as string) === 'amp')).toBe(false);
     // the board has a breaker for every power circuit, and the patch panel takes every data cable
     const board = project.panels.find((p) => p.code === 'DB1')!;
-    expect(board.items.filter((i) => i.link && !i.link.circuit.startsWith('plumb:') && i.defId === 'load')).toHaveLength(plan.circuits.filter((c) => c.medium === 'power').length);
+    expect(board.items.filter((i) => i.link && !i.link.circuit.startsWith('plumb:') && i.defId === 'load')).toHaveLength(plan.circuits.filter((c) => isPowerMedium(c.medium)).length);
     const media = project.panels.find((p) => p.code === 'MC')!;
     const cables = media.items.filter((i) => i.link);
-    expect(cables.length).toBe(plan.circuits.filter((c) => c.panel && c.medium !== 'power' && c.medium !== 'audio').reduce((a, c) => a + circuitCables(plan, c), 0));
+    expect(cables.length).toBe(plan.circuits.filter((c) => c.panel && !isPowerMedium(c.medium) && c.medium !== 'audio').reduce((a, c) => a + circuitCables(plan, c), 0));
     expect(media.wires.filter((w) => w.to.terminal.startsWith('P')).length).toBe(cables.length);
   });
 });

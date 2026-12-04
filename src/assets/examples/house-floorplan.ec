@@ -4204,7 +4204,7 @@
         {
           "id": "c2q7aozv",
           "name": "Lighting Living room",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -4235,7 +4235,7 @@
         {
           "id": "cdg89vq6",
           "name": "Switch Living room",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -4262,7 +4262,7 @@
         {
           "id": "cd1er9l5",
           "name": "Lighting Kitchen",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -4289,7 +4289,7 @@
         {
           "id": "cyxc2fjz",
           "name": "Switch Kitchen",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -4316,7 +4316,7 @@
         {
           "id": "c834o062",
           "name": "Lighting Bedroom 1",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -4343,7 +4343,7 @@
         {
           "id": "ci90u4s9",
           "name": "Switch Bedroom 1",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -4370,7 +4370,7 @@
         {
           "id": "conxirvq",
           "name": "Lighting Home office",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -4393,7 +4393,7 @@
         {
           "id": "caf0odqq",
           "name": "Switch Home office",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -4416,7 +4416,7 @@
         {
           "id": "cesph5n9",
           "name": "Lighting Bathroom",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -4447,7 +4447,7 @@
         {
           "id": "cqy6wqcu",
           "name": "Switch Bathroom",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -4470,7 +4470,7 @@
         {
           "id": "cyiu52gq",
           "name": "Lighting Bedroom 2",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -4501,7 +4501,7 @@
         {
           "id": "cxlc5rgs",
           "name": "Switch Bedroom 2",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -4524,7 +4524,7 @@
         {
           "id": "cma2dd6i",
           "name": "Lighting Hall",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -4547,7 +4547,7 @@
         {
           "id": "czz1y7si",
           "name": "Switch Hall",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -5764,7 +5764,7 @@
         {
           "id": "c0wx8tyr",
           "name": "Lighting Room 1",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -5787,7 +5787,7 @@
         {
           "id": "cpu6lqp7",
           "name": "Switch Room 1",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -5810,7 +5810,7 @@
         {
           "id": "cxqtz2at",
           "name": "Lighting Room 2",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -5833,7 +5833,7 @@
         {
           "id": "cc5bsz6f",
           "name": "Switch Room 2",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -5856,7 +5856,7 @@
         {
           "id": "cln8d8xw",
           "name": "Lighting Room 3",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -5879,7 +5879,7 @@
         {
           "id": "c3adj79g",
           "name": "Switch Room 3",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -5902,7 +5902,7 @@
         {
           "id": "cl5am4q9",
           "name": "Lighting Room 4",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",
@@ -5925,7 +5925,7 @@
         {
           "id": "czb1a0mb",
           "name": "Switch Room 4",
-          "medium": "power",
+          "medium": "lighting",
           "topology": "chain",
           "cable": "3x1.5 mm²",
           "color": "#e8710a",

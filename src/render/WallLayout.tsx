@@ -35,7 +35,7 @@ export interface WallLayoutOptions {
 
 export const DEFAULT_WALL_LAYOUT_OPTIONS: WallLayoutOptions = {
   wires: true,
-  media: { power: true, network: true, coax: true, audio: true, fiber: true, phone: true, other: true },
+  media: { power: true, lighting: true, network: true, coax: true, audio: true, fiber: true, phone: true, other: true },
   outlets: true,
   outletLabels: true,
   outletHeights: true,

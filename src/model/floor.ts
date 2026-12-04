@@ -25,6 +25,7 @@ export interface MediumInfo {
 
 export const FLOOR_MEDIA: MediumInfo[] = [
   { id: 'power', label: 'Power', color: '#e8710a', cables: ['3x1.5 mm²', '3x2.5 mm²', '5x1.5 mm²', '5x2.5 mm²', '5x4 mm²', '5x6 mm²', '5x10 mm²'], topology: 'chain', chainable: true },
+  { id: 'lighting', label: 'Lighting', color: '#e6b800', cables: ['3x1.5 mm²', '3x2.5 mm²', '5x1.5 mm²', '2x1.5 mm²'], topology: 'chain', chainable: true },
   { id: 'network', label: 'Network', color: '#2563eb', cables: ['Cat6', 'Cat5e', 'Cat6a', 'Cat7'], topology: 'star', chainable: false },
   { id: 'coax', label: 'TV / coax', color: '#9333ea', cables: ['RG6', 'RG11', 'RG59'], topology: 'star', chainable: false },
   { id: 'audio', label: 'Audio', color: '#0d9488', cables: ['2x1.5 mm² speaker cable', '2x2.5 mm² speaker cable', '2x4 mm² speaker cable', '2x0.75 mm² speaker cable'], topology: 'star', chainable: false },
@@ -33,6 +34,8 @@ export const FLOOR_MEDIA: MediumInfo[] = [
   { id: 'other', label: 'Other', color: '#475569', cables: ['Cable'], topology: 'chain', chainable: true },
 ];
 export const mediumInfo = (m: FloorMedium): MediumInfo => FLOOR_MEDIA.find((x) => x.id === m) ?? FLOOR_MEDIA[FLOOR_MEDIA.length - 1];
+/** Mains power: sockets, and the lights and switches of the lighting circuits (they carry a load and are drawn yellow). */
+export const isPowerMedium = (m: FloorMedium): boolean => m === 'power' || m === 'lighting';
 
 export interface FloorKind {
   id: string;
@@ -58,8 +61,8 @@ export interface FloorKind {
 
 export const FLOOR_KINDS: FloorKind[] = [
   { id: 'socket', label: 'Socket', medium: 'power', prefix: 'S', unit: 'socket', icon: 'fkSocket', layer: 'walls', phases: true, watts: 150, height: 300 },
-  { id: 'light', label: 'Light', medium: 'power', prefix: 'L', unit: 'light', icon: 'fkLight', layer: 'ceiling', watts: 60, height: 'ceiling' },
-  { id: 'switch', label: 'Light switch', medium: 'power', prefix: 'SW', unit: 'switch', icon: 'fkSwitch', layer: 'walls', watts: 0, height: 1100 },
+  { id: 'light', label: 'Light', medium: 'lighting', prefix: 'L', unit: 'light', icon: 'fkLight', layer: 'ceiling', watts: 60, height: 'ceiling' },
+  { id: 'switch', label: 'Light switch', medium: 'lighting', prefix: 'SW', unit: 'switch', icon: 'fkSwitch', layer: 'walls', watts: 0, height: 1100 },
   { id: 'network', label: 'Network outlet (RJ45)', medium: 'network', prefix: 'RJ', unit: 'port', icon: 'fkNetwork', layer: 'walls', height: 300 },
   { id: 'wifi', label: 'Wi-Fi access point', medium: 'network', prefix: 'AP', unit: 'access point', icon: 'fkWifi', layer: 'ceiling', poe: 13, height: 'ceiling' },
   { id: 'camera', label: 'Camera', medium: 'network', prefix: 'CAM', unit: 'camera', icon: 'fkCamera', layer: 'ceiling', poe: 8, height: 'ceiling' },
@@ -168,7 +171,7 @@ export function addFloorPoint(plan: FloorPlan, kindId: string, x: number, y: num
   const point: FloorPoint = { id: floorUid('p'), kind: kind.id, x: Math.round(x), y: Math.round(y), label: nextPointLabel(plan, kind.id) };
   point.layer = layer && plan.layers.some((l) => l.id === layer) ? layer : defaultLayerFor(plan, kind.id);
   if (count > 1) point.count = Math.min(MAX_POINT_COUNT, Math.round(count));
-  if (kind.medium === 'power') point.watts = kind.watts ?? 0;
+  if (isPowerMedium(kind.medium)) point.watts = kind.watts ?? 0;
   if (kind.medium === 'network' && kind.poe) point.poeWatts = kind.poe;
   plan.points.push(point);
   return point;
@@ -484,7 +487,7 @@ export const pointWatts = (p: FloorPoint): number => (p.watts ?? 0) * pointCount
 
 /** Connected load of a circuit in watts: its own figure, or the sum of the outlets. */
 export function circuitWatts(plan: FloorPlan, c: FloorCircuit): number {
-  if (c.medium !== 'power') return 0;
+  if (!isPowerMedium(c.medium)) return 0;
   if (typeof c.watts === 'number') return c.watts;
   return circuitPoints(plan, c).reduce((a, p) => a + pointWatts(p), 0);
 }
@@ -840,7 +843,7 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
       const point: FloorPoint = { id: uniq(pt.id, 'p'), kind: kind.id, x: finite(pt.x, -COORD, COORD, 0), y: finite(pt.y, -COORD, COORD, 0), label: text(pt.label, 16, kind.prefix) };
       const count = Math.round(finite(legacyAmp ? (pt as { channels?: number }).channels : pt.count, 1, MAX_POINT_COUNT, legacyDouble ? 2 : 1));
       if (count > 1) point.count = count;
-      if (kind.medium === 'power') point.watts = finite(pt.watts, 0, 1_000_000, legacyAppliance ? 1000 : kind.watts ?? 0) / (legacyDouble && typeof pt.watts === 'number' ? 2 : 1);
+      if (isPowerMedium(kind.medium)) point.watts = finite(pt.watts, 0, 1_000_000, legacyAppliance ? 1000 : kind.watts ?? 0) / (legacyDouble && typeof pt.watts === 'number' ? 2 : 1);
       if (kind.medium === 'network' && typeof pt.poeWatts === 'number' && pt.poeWatts > 0) point.poeWatts = finite(pt.poeWatts, 0, 100, 0);
       if (kind.phases && (pt.phases === 2 || pt.phases === 3)) point.phases = pt.phases;
           point.layer = plan.layers.some((l) => l.id === pt.layer) && !legacyAppliance && !legacyAmp ? pt.layer : defaultLayerFor(plan, kind.id);
@@ -945,7 +948,7 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
         circuit.panel = undefined;
       }
       if (circuit.panel) finalizeRun(circuit); // files from before the run to the panel was stored apart
-      if (medium === 'power') {
+      if (isPowerMedium(medium)) {
         if (typeof ci.watts === 'number' && Number.isFinite(ci.watts)) circuit.watts = finite(ci.watts, 0, 1_000_000, 0);
         if (ci.phases === 1 || ci.phases === 2 || ci.phases === 3) circuit.phases = ci.phases;
       }

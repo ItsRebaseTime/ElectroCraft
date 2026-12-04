@@ -1,7 +1,7 @@
 // Keeps the panels in step with the floor plans: every circuit that ends at a panel becomes an item in that panel
 // (a load for a power circuit, a cable for a network / coax / fibre circuit) that the user wires to the panel's modules.
 import { getAsset, getDef } from './defs';
-import { circuitEntry, circuitPhases, circuitPoints, circuitTopology, circuitWatts, circuitMetres, mediumInfo, pointCount, pointPhases, pointWatts } from './floor';
+import { circuitEntry, circuitPhases, circuitPoints, circuitTopology, circuitWatts, circuitMetres, isPowerMedium, mediumInfo, pointCount, pointPhases, pointWatts } from './floor';
 import { enclosureRect } from './geometry';
 import { createItem } from './project';
 import { riserMetres } from './route3d';
@@ -34,7 +34,7 @@ export function wantedFloorItems(project: Project): Wanted[] {
       const marker = plan.panels.find((m) => m.id === circuit.panel);
       const panel = marker && project.panels.find((p) => p.id === marker.panelId);
       if (!panel) continue;
-      const defId = circuit.medium === 'power' ? 'load' : FLOOR_PORT;
+      const defId = isPowerMedium(circuit.medium) ? 'load' : FLOOR_PORT;
       if (circuitTopology(circuit) === 'star') {
         for (const p of circuitPoints(plan, circuit)) {
           // an outlet that cannot share a cable (network, coax, fibre ...) brings one cable per port

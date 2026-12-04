@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { layerElevation, toWorld, wallPieces, cutPieces } from '../model/floor3d';
 import { enclosureRect } from '../model/geometry';
-import { mediumInfo, floorKind, PORT_MM, circuitRoutes } from '../model/floor';
+import { isPowerMedium, mediumInfo, floorKind, PORT_MM, circuitRoutes } from '../model/floor';
 import { buildPanelScene } from './panelScene';
 import { DEFAULT_RENDER_OPTIONS } from '../model/types';
 import { circuitRoutes3D, faceFrame, facePoint, nearestFace, pointHeightMm } from '../model/route3d';
@@ -270,13 +270,13 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
     const laid0 = layoutCables3D(plan, items.map((x) => ({ group: x.group, pts: x.pts })));
     // a cable never goes through a pipe: it goes over it
     const pipesHere = o.pipes && plan.plumbing?.pipes.length ? pipeSolids(plan, o.project) : [];
-    const laid = pipesHere.length ? laid0.map((pts, n) => (items[n].c.routed === false ? pts : hopOver({ id: items[n].group, pts, r: items[n].c.medium === 'power' ? 6 : 3.5 }, pipesHere, ceilingHeight(plan), planMid(plan)))) : laid0;
+    const laid = pipesHere.length ? laid0.map((pts, n) => (items[n].c.routed === false ? pts : hopOver({ id: items[n].group, pts, r: isPowerMedium(items[n].c.medium) ? 6 : 3.5 }, pipesHere, ceilingHeight(plan), planMid(plan)))) : laid0;
     const black = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide });
     shown.forEach((c) => {
       const vis = o.circuitVis(plan, c);
       const selected = o.selected.circuits.includes(c.id);
       const color = new THREE.Color(c.color || mediumInfo(c.medium).color);
-      const radius = (c.medium === 'power' ? 6 : 3.5) * (selected ? 1.6 : 1);
+      const radius = (isPowerMedium(c.medium) ? 6 : 3.5) * (selected ? 1.6 : 1);
       const fade = vis === 'fade' && !selected;
       const m = new THREE.MeshStandardMaterial({ color, roughness: 0.5, transparent: fade, opacity: fade ? 0.2 : 1, emissive: selected ? SEL : 0x000000, emissiveIntensity: 0.5 });
       const outline = fade ? new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide, transparent: true, opacity: 0.2 }) : black;

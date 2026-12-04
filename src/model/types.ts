@@ -510,7 +510,7 @@ export interface Project {
 // ---------------------------------------------------------------- floor plans
 
 /** What a cable carries. */
-export type FloorMedium = 'power' | 'network' | 'coax' | 'audio' | 'fiber' | 'phone' | 'other';
+export type FloorMedium = 'power' | 'lighting' | 'network' | 'coax' | 'audio' | 'fiber' | 'phone' | 'other';
 
 export interface FloorPoint {
   id: string;

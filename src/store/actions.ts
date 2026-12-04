@@ -478,7 +478,7 @@ export function setSectionPatch(panel: Panel, sectionId: string, edge: 'top' | '
 }
 
 /** Colour of the wire of a floor plan cable, by what it carries. */
-const FLOOR_CABLE_COLOR: Record<string, string> = { network: 'blue', coax: 'violet', audio: 'turquoise', fiber: 'green', phone: 'grey', other: 'grey' };
+const FLOOR_CABLE_COLOR: Record<string, string> = { lighting: 'yellow', network: 'blue', coax: 'violet', audio: 'turquoise', fiber: 'green', phone: 'grey', other: 'grey' };
 
 /**
  * Wire the cables that come from the floor plan (the cable items of this panel that are not wired yet) to the free jacks of a

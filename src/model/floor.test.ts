@@ -87,8 +87,8 @@ describe('floor plan outlets and circuits', () => {
 
   it('sums the load of a power circuit unless it is set by hand', () => {
     const { plan } = rig();
-    const c = circuit(plan, addFloorPoint(plan, 'socket', 0, 0).id, addFloorPoint(plan, 'light', 9, 9).id);
-    expect(circuitWatts(plan, c)).toBe(150 + 60);
+    const c = circuit(plan, addFloorPoint(plan, 'socket', 0, 0).id, addFloorPoint(plan, 'socket', 9, 9).id);
+    expect(circuitWatts(plan, c)).toBe(150 + 150);
     c.watts = 2300;
     expect(circuitWatts(plan, c)).toBe(2300);
     expect(planSummary(plan).power).toMatchObject({ points: 2, wired: 2 });
@@ -667,7 +667,7 @@ describe('phases of appliances', () => {
     const { project, plan, panel, marker } = rig();
     const hob = addFloorPoint(plan, 'socket', 0, 0);
     hob.watts = 1000; // a fixed appliance: a socket with its load
-    const lamp = addFloorPoint(plan, 'light', 50, 0);
+    expect(addFloorPoint(plan, 'light', 50, 0).kind).toBe('light');
     expect(pointPhases(hob)).toBe(1);
     hob.phases = 2;
     const c = circuit(plan, hob.id);
@@ -680,7 +680,7 @@ describe('phases of appliances', () => {
     expect(panel.items[0].params.phases).toBe(3);
     // the most phases of the outlets of a chain wins; a number set on the circuit overrides it
     const extra = addFloorPoint(plan, 'socket', 90, 0);
-    const mixed = circuit(plan, extra.id, lamp.id);
+    const mixed = circuit(plan, extra.id, addFloorPoint(plan, 'socket', 95, 0).id);
     extra.phases = 3;
     expect(circuitPhases(plan, mixed)).toBe(3);
     mixed.phases = 1;

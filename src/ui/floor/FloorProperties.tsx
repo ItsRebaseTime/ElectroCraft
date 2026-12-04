@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { loadFloorImage } from '../../io/floorImage';
 import { removeDimension } from '../../model/dimensions';
 import {
-  FLOOR_KINDS, MAX_POINT_COUNT, circuitEntry, circuitPhases, pointPhases, attachHub, attachPanel, circuitHub, circuitCables, circuitFeed, circuitLayer, pointLayer, circuitMetres, circuitOf, circuitPoints, circuitTopology, circuitWatts, floorKind, mediumInfo, movePointInCircuit, planSummary, pointCount, pointWatts, removeFloorCircuit, removeFloorMarker,
+  FLOOR_KINDS, isPowerMedium, MAX_POINT_COUNT, circuitEntry, circuitPhases, pointPhases, attachHub, attachPanel, circuitHub, circuitCables, circuitFeed, circuitLayer, pointLayer, circuitMetres, circuitOf, circuitPoints, circuitTopology, circuitWatts, floorKind, mediumInfo, movePointInCircuit, planSummary, pointCount, pointWatts, removeFloorCircuit, removeFloorMarker,
   removeFloorPoint, removePointFromCircuit, setCircuitFeed, FLOOR_MEDIA, removeFloorShape, shapeInfo, shapeLayer, normalizeFloorShape,
   mainMarkerOf,
 } from '../../model/floor';
@@ -243,7 +243,7 @@ function PointProps({ plan, pointId }: { plan: FloorPlan; pointId: string }) {
             edit(plan.id, (pl) => {
               const q = pl.points.find((x) => x.id === p.id)!;
               q.kind = next.id;
-              if (next.medium === 'power') q.watts = q.watts ?? next.watts ?? 0;
+              if (isPowerMedium(next.medium)) q.watts = q.watts ?? next.watts ?? 0;
               else delete q.watts;
             });
           }}
@@ -275,7 +275,7 @@ function PointProps({ plan, pointId }: { plan: FloorPlan; pointId: string }) {
           </select>
         </Field>
       )}
-      {kind.medium === 'power' && (
+      {isPowerMedium(kind.medium) && (
         <Field label={`Load per ${kind.unit}`} hint={`${pointWatts(p)} W in total at this place`}>
           <NumberField value={p.watts ?? 0} min={0} max={100000} step={10} unit="W" onCommit={(v) => edit(plan.id, (pl) => void (pl.points.find((x) => x.id === p.id)!.watts = v))} />
         </Field>
@@ -467,7 +467,7 @@ function CircuitProps({ plan, circuitId }: { plan: FloorPlan; circuitId: string 
           </select>
         </Field>
       )}
-      {c.medium === 'power' && (
+      {isPowerMedium(c.medium) && (
         <>
           <Field label="Phases">
             <select value={c.phases ?? ''} onChange={(e) => set({ phases: e.target.value ? (Number(e.target.value) as 1 | 2 | 3) : undefined })}>
