@@ -194,8 +194,10 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
       } else {
         m = mat(base.getHex(), selected ? { emissive: SEL, emissiveIntensity: 0.25 } : {}, fade);
       }
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(len, h, depth), m);
-      mesh.position.set((p.s0 + p.s1) / 2, (p.y0 + p.y1) / 2, 0);
+      // a piece that ends in a mitred corner is a prism with slanted ends; the others are boxes
+      const mesh = new THREE.Mesh(p.cut0 || p.cut1 ? mitredPiece(p, depth / 2) : new THREE.BoxGeometry(len, h, depth), m);
+      if (p.cut0 || p.cut1) mesh.position.set(0, 0, 0);
+      else mesh.position.set((p.s0 + p.s1) / 2, (p.y0 + p.y1) / 2, 0);
       mesh.userData = p.opening ? { openingId: p.opening, wallId: parentWallId(w.id) } : { wallId: parentWallId(w.id) };
       if (p.opening && o.selected.openings.includes(p.opening)) (m as THREE.MeshStandardMaterial).emissive = new THREE.Color(SEL);
       wg.add(mesh);
@@ -526,4 +528,30 @@ function outletMesh(plan: FloorPlan, p: FloorPoint, fade: boolean, selected: boo
   }
   mesh.userData = { pointId: p.id };
   return mesh;
+}
+
+/** A wall piece with slanted ends: the footprint (along the wall s, across it z) extruded between y0 and y1, in the frame of the wall. */
+function mitredPiece(p: { s0: number; s1: number; y0: number; y1: number; cut0?: [number, number]; cut1?: [number, number] }, half: number): THREE.BufferGeometry {
+  const a = p.cut0 ?? [p.s0, p.s0];
+  const b = p.cut1 ?? [p.s1, p.s1];
+  // corners in order round the footprint: start -z edge, end -z edge, end +z edge, start +z edge
+  const ring: [number, number][] = [[a[0], -half], [b[0], -half], [b[1], half], [a[1], half]];
+  const pos: number[] = [];
+  const tri = (u: [number, number, number], v: [number, number, number], w: [number, number, number]) => pos.push(...u, ...v, ...w);
+  const at = (i: number, y: number): [number, number, number] => [ring[i][0], y, ring[i][1]];
+  // top and bottom
+  tri(at(0, p.y1), at(2, p.y1), at(1, p.y1));
+  tri(at(0, p.y1), at(3, p.y1), at(2, p.y1));
+  tri(at(0, p.y0), at(1, p.y0), at(2, p.y0));
+  tri(at(0, p.y0), at(2, p.y0), at(3, p.y0));
+  // the four sides
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    tri(at(i, p.y0), at(j, p.y1), at(j, p.y0));
+    tri(at(i, p.y0), at(i, p.y1), at(j, p.y1));
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
 }

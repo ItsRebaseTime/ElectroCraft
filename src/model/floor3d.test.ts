@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createFloorPlan } from './floor';
-import { cutPieces, layerElevation, planBounds, toWorld, wallPieces } from './floor3d';
+import { wallEndCuts, cutPieces, layerElevation, planBounds, toWorld, wallPieces } from './floor3d';
 import { addOpening, addWall } from './walls';
 
 /** A plan of 100 px per metre with one wall, 4 m long, 2.5 m high, 150 mm thick. */
@@ -79,6 +79,47 @@ describe('wall pieces', () => {
     const { p, w } = plan();
     addOpening(p, 'door', { x: 20, y: 0 }, 10);
     expect(wallPieces(p, w).every((q) => q.s1 > q.s0)).toBe(true);
+  });
+});
+
+describe('mitred corners', () => {
+  it('cut the ends of walls that meet at a right angle, at 45 degrees, in a T and in a corner of three', () => {
+    const { p, w } = plan(); // a wall from (0,0) to (400,0), 150 mm thick, 100 px per metre
+    const b = addWall(p, 400, 0, 400, 300);
+    const px = (mm: number) => (mm / 1000) * 100;
+    const [m, pl] = wallEndCuts(p, w, 2);
+    expect(m).toBeCloseTo(px(75)); // the outer edge (the -z side, away from the other wall) runs on by half the other wall's thickness
+    expect(pl).toBeCloseTo(-px(75)); // the inner edge stops short by the same
+    expect(wallEndCuts(p, w, 1)).toEqual([0, 0]); // a free end is square
+    // the other wall seen from the corner: the same, the other way round
+    const [bm, bp] = wallEndCuts(p, b, 1);
+    expect(Math.abs(bm)).toBeCloseTo(px(75));
+    expect(Math.abs(bp)).toBeCloseTo(px(75));
+    expect(Math.sign(bm)).toBe(-Math.sign(bp));
+    // 45 degrees: the cuts are h * tan(22.5 degrees)
+    const q = plan();
+    addWall(q.p, 400, 0, 400 + 300, 300);
+    const [m45] = wallEndCuts(q.p, q.w, 2);
+    expect(Math.abs(m45)).toBeCloseTo(px(75) * Math.tan(Math.PI / 8), 2);
+    // ends in the side of another wall: both edges reach its middle line (square at 90 degrees)
+    const t = plan();
+    addWall(t.p, 200, -100, 200, 0);
+    expect(wallEndCuts(t.p, t.w, 2)).toEqual([0, 0]);
+    const tw = addWall(t.p, 200, 0, 200, 100);
+    void tw;
+    // three walls at the end: half a thickness past it
+    const c = plan();
+    addWall(c.p, 400, 0, 400, 300);
+    addWall(c.p, 400, 0, 400, -300);
+    expect(wallEndCuts(c.p, c.w, 2)).toEqual([px(75), px(75)]);
+  });
+
+  it('give the first and last piece of the wall their slanted ends', () => {
+    const { p, w } = plan();
+    addWall(p, 400, 0, 400, 300);
+    const solid = wallPieces(p, w).filter((q) => q.kind === 'wall');
+    expect(solid.at(-1)!.cut1).toEqual([4075, 3925]);
+    expect(solid.at(-1)!.cut0).toBeUndefined();
   });
 });
 
