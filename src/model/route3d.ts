@@ -2,7 +2,7 @@
 // from an outlet along the wall to its run (at the height of its layer, or the height of its outlets), snaps onto the wall
 // face where it passes one, and goes around doors and windows (over the lintel, under the sill, or beside them) with the fewest
 // bends it can. Where it goes from one wall to another it crosses straight (through the wall) and the crossings are counted.
-import { circuitEntry, circuitLayer, circuitPaths, mainMarkerOf, markerPort, circuitPoints, circuitTopology, floorKind, mediumInfo, pointCount } from './floor';
+import { circuitEntry, circuitLayer, circuitPaths, mainMarkerOf, markerPort, circuitPoints, circuitTopology, floorKind, mediumInfo, pointCountFor } from './floor';
 import { layerElevation, toWorld } from './floor3d';
 import { enclosureRect } from './geometry';
 import type { FloorCircuit, FloorPlan, FloorWall, Project, Vec } from './types';
@@ -633,6 +633,6 @@ export function circuitRoutes3D(plan: FloorPlan, project: RouteProject, c: Floor
 export function circuitMetres3D(plan: FloorPlan, project: RouteProject, c: FloorCircuit): number {
   const perPort = circuitTopology(c) === 'star' && !mediumInfo(c.medium).chainable;
   const pts = circuitPoints(plan, c);
-  return circuitRoutes3D(plan, project, c, true).reduce((a, r, i) => a + r.length * (perPort && pts[i] ? pointCount(pts[i]) : 1), 0) / 1000;
+  return circuitRoutes3D(plan, project, c, true).reduce((a, r, i) => a + r.length * (perPort && pts[i] ? pointCountFor(pts[i], c.medium) : 1), 0) / 1000;
 }
 

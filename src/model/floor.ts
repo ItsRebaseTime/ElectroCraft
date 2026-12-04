@@ -61,6 +61,7 @@ export interface FloorKind {
 
 export const FLOOR_KINDS: FloorKind[] = [
   { id: 'socket', label: 'Socket', medium: 'power', prefix: 'S', unit: 'socket', icon: 'fkSocket', layer: 'walls', phases: true, watts: 150, height: 300 },
+  { id: 'combo', label: 'Combo socket (power, network, fibre)', medium: 'power', prefix: 'CB', unit: 'combo socket', icon: 'fkSocket', layer: 'walls', watts: 100, height: 300 },
   { id: 'light', label: 'Light', medium: 'lighting', prefix: 'L', unit: 'light', icon: 'fkLight', layer: 'ceiling', watts: 60, height: 'ceiling' },
   { id: 'switch', label: 'Light switch', medium: 'lighting', prefix: 'SW', unit: 'switch', icon: 'fkSwitch', layer: 'walls', watts: 0, height: 1100 },
   { id: 'network', label: 'Network outlet (RJ45)', medium: 'network', prefix: 'RJ', unit: 'port', icon: 'fkNetwork', layer: 'walls', height: 300 },
@@ -75,6 +76,21 @@ export const FLOOR_KINDS: FloorKind[] = [
 /** How many of an outlet there are (sockets in a row, ports of a data outlet), at least 1. */
 export const MAX_POINT_COUNT = 12;
 export const pointCount = (p: Pick<FloorPoint, 'count'>): number => Math.min(MAX_POINT_COUNT, Math.max(1, Math.round(p.count ?? 1)));
+
+/** The kinds of connection a combo socket can have, in the order they are listed. */
+export const COMBO_MEDIA = ['power', 'network', 'fiber', 'coax'] as const;
+export const DEFAULT_COMBO: NonNullable<FloorPoint['combo']> = { power: 1, network: 1 };
+/** How many connections of a kind a combo socket has. */
+export const comboCount = (p: Pick<FloorPoint, 'combo'>, m: (typeof COMBO_MEDIA)[number]): number => Math.max(0, Math.min(MAX_POINT_COUNT, Math.round((p.combo ?? DEFAULT_COMBO)[m] ?? 0)));
+/** Short text for the plan: "P1 N2 F1" for one power, two network and one fibre connection. */
+export const comboText = (p: Pick<FloorPoint, 'combo'>): string =>
+  COMBO_MEDIA.filter((m) => comboCount(p, m) > 0).map((m) => `${{ power: 'P', network: 'N', fiber: 'F', coax: 'C' }[m]}${comboCount(p, m)}`).join(' ');
+/** What an outlet carries: one medium, or for a combo socket every kind it has (one circuit of each can reach it). */
+export const pointMedia = (p: Pick<FloorPoint, 'kind' | 'combo'>): FloorMedium[] =>
+  p.kind === 'combo' ? COMBO_MEDIA.filter((m) => comboCount(p, m) > 0) : [floorKind(p.kind).medium];
+/** How many ports or cables of a medium an outlet has. */
+export const pointCountFor = (p: Pick<FloorPoint, 'kind' | 'combo' | 'count'>, m: FloorMedium): number =>
+  p.kind === 'combo' ? comboCount(p, m as (typeof COMBO_MEDIA)[number]) : pointCount(p);
 
 export const floorKind = (id: string): FloorKind => FLOOR_KINDS.find((k) => k.id === id) ?? FLOOR_KINDS[FLOOR_KINDS.length - 1];
 
@@ -172,6 +188,7 @@ export function addFloorPoint(plan: FloorPlan, kindId: string, x: number, y: num
   point.layer = layer && plan.layers.some((l) => l.id === layer) ? layer : defaultLayerFor(plan, kind.id);
   if (count > 1) point.count = Math.min(MAX_POINT_COUNT, Math.round(count));
   if (isPowerMedium(kind.medium)) point.watts = kind.watts ?? 0;
+  if (kind.id === 'combo') point.combo = { ...DEFAULT_COMBO };
   if (kind.medium === 'network' && kind.poe) point.poeWatts = kind.poe;
   plan.points.push(point);
   return point;
@@ -365,15 +382,17 @@ export const circuitPoints = (plan: FloorPlan, c: FloorCircuit): FloorPoint[] =>
     return p ? [p] : [];
   });
 
-export const circuitOf = (plan: FloorPlan, pointId: string): FloorCircuit | undefined => plan.circuits.find((c) => c.nodes.some((n) => 'point' in n && n.point === pointId));
+export const circuitOf = (plan: FloorPlan, pointId: string, medium?: FloorMedium): FloorCircuit | undefined => plan.circuits.find((c) => (!medium || c.medium === medium) && c.nodes.some((n) => 'point' in n && n.point === pointId));
 
 /** Start a circuit at an outlet. The outlet must not belong to another circuit. */
-export function startFloorCircuit(plan: FloorPlan, pointId: string, linked = false): FloorCircuit | string {
+export function startFloorCircuit(plan: FloorPlan, pointId: string, linked = false, wanted?: FloorMedium): FloorCircuit | string {
   const p = plan.points.find((x) => x.id === pointId);
   if (!p) return 'Outlet not found.';
-  const used = circuitOf(plan, pointId);
+  const media = pointMedia(p);
+  const medium = wanted && media.includes(wanted) ? wanted : media[0];
+  if (!medium) return `${p.label} has no connection.`;
+  const used = circuitOf(plan, pointId, medium);
   if (used) return `${p.label} is already in "${used.name}".`;
-  const medium = floorKind(p.kind).medium;
   const info = mediumInfo(medium);
   const n = plan.circuits.filter((c) => c.medium === medium).length + 1;
   const c: FloorCircuit = { id: floorUid('c'), ...(linked ? { routed: false as const } : {}), name: `${info.label} ${n}`, medium, topology: info.chainable ? info.topology : 'star', cable: info.cables[0], color: info.color, nodes: [{ point: pointId }], layer: pointLayer(plan, p) };
@@ -386,8 +405,8 @@ export function addPointToCircuit(plan: FloorPlan, circuitId: string, pointId: s
   const c = plan.circuits.find((x) => x.id === circuitId);
   const p = plan.points.find((x) => x.id === pointId);
   if (!c || !p) return 'Not found.';
-  if (floorKind(p.kind).medium !== c.medium) return `${p.label} is a ${mediumInfo(floorKind(p.kind).medium).label.toLowerCase()} outlet; "${c.name}" carries ${mediumInfo(c.medium).label.toLowerCase()}.`;
-  const used = circuitOf(plan, pointId);
+  if (!pointMedia(p).includes(c.medium)) return `${p.label} is a ${pointMedia(p).map((m) => mediumInfo(m).label.toLowerCase()).join(' / ')} outlet; "${c.name}" carries ${mediumInfo(c.medium).label.toLowerCase()}.`;
+  const used = circuitOf(plan, pointId, c.medium);
   if (used) return used.id === c.id ? `${p.label} is already in this circuit.` : `${p.label} is already in "${used.name}".`;
   c.nodes.push({ point: pointId });
   return null;
@@ -488,7 +507,7 @@ export function circuitPhases(plan: FloorPlan, c: FloorCircuit): 1 | 2 | 3 {
 /** Connected load of one outlet place: the load of each one times how many there are. */
 /** PoE power in watts each port of a network outlet draws from the switch (0 = none). */
 export const pointPoe = (p: FloorPoint): number => p.poeWatts ?? 0;
-export const pointWatts = (p: FloorPoint): number => (p.watts ?? 0) * pointCount(p);
+export const pointWatts = (p: FloorPoint): number => (p.watts ?? 0) * (p.kind === 'combo' ? comboCount(p, 'power') : pointCount(p));
 
 /** Connected load of a circuit in watts: its own figure, or the sum of the outlets. */
 export function circuitWatts(plan: FloorPlan, c: FloorCircuit): number {
@@ -499,7 +518,7 @@ export function circuitWatts(plan: FloorPlan, c: FloorCircuit): number {
 
 /** Number of cables a circuit has: data outlets (not chainable) get one per port, everything else one per outlet / run. */
 export const circuitCables = (plan: FloorPlan, c: FloorCircuit): number =>
-  circuitTopology(c) === 'chain' ? 1 : circuitPoints(plan, c).reduce((a, p) => a + (mediumInfo(c.medium).chainable ? 1 : pointCount(p)), 0);
+  circuitTopology(c) === 'chain' ? 1 : circuitPoints(plan, c).reduce((a, p) => a + (mediumInfo(c.medium).chainable ? 1 : pointCountFor(p, c.medium)), 0);
 
 const pos = (plan: FloorPlan, n: FloorNode): Vec | null => {
   if ('point' in n) {
@@ -671,7 +690,7 @@ export function circuitMetres(plan: FloorPlan, c: FloorCircuit): number | null {
   if (plan.pxPerM <= 0) return null;
   const perPort = circuitTopology(c) === 'star' && !mediumInfo(c.medium).chainable;
   const pts = circuitPoints(plan, c);
-  const total = circuitPaths(plan, c).reduce((a, p, i) => a + lineLength(p) * (perPort && pts[i] ? pointCount(pts[i]) : 1), 0);
+  const total = circuitPaths(plan, c).reduce((a, p, i) => a + lineLength(p) * (perPort && pts[i] ? pointCountFor(pts[i], c.medium) : 1), 0);
   return total / plan.pxPerM;
 }
 
@@ -679,11 +698,11 @@ export function circuitMetres(plan: FloorPlan, c: FloorCircuit): number | null {
 export function planSummary(plan: FloorPlan) {
   const out: Record<string, { points: number; wired: number; metres: number | null }> = {};
   for (const m of FLOOR_MEDIA) {
-    const pts = plan.points.filter((p) => floorKind(p.kind).medium === m.id);
+    const pts = plan.points.filter((p) => pointMedia(p).includes(m.id));
     if (!pts.length && !plan.circuits.some((c) => c.medium === m.id)) continue;
     const circuits = plan.circuits.filter((c) => c.medium === m.id);
-    const count = (list: FloorPoint[]) => list.reduce((a, p) => a + pointCount(p), 0);
-    const wired = count(pts.filter((p) => circuitOf(plan, p.id)));
+    const count = (list: FloorPoint[]) => list.reduce((a, p) => a + pointCountFor(p, m.id), 0);
+    const wired = count(pts.filter((p) => circuitOf(plan, p.id, m.id)));
     const metres = plan.pxPerM > 0 ? circuits.reduce((a, c) => a + (circuitMetres(plan, c) ?? 0), 0) : null;
     out[m.id] = { points: count(pts), wired, metres };
   }
@@ -851,6 +870,11 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
       if (isPowerMedium(kind.medium)) point.watts = finite(pt.watts, 0, 1_000_000, legacyAppliance ? 1000 : kind.watts ?? 0) / (legacyDouble && typeof pt.watts === 'number' ? 2 : 1);
       if (kind.medium === 'network' && typeof pt.poeWatts === 'number' && pt.poeWatts > 0) point.poeWatts = finite(pt.poeWatts, 0, 100, 0);
       if (kind.phases && (pt.phases === 2 || pt.phases === 3)) point.phases = pt.phases;
+      if (kind.id === 'combo') {
+        const combo: NonNullable<FloorPoint['combo']> = {};
+        for (const m of COMBO_MEDIA) combo[m] = Math.round(finite((pt.combo as Record<string, unknown> | undefined)?.[m], 0, MAX_POINT_COUNT, (DEFAULT_COMBO[m] ?? 0)));
+        point.combo = combo;
+      }
           point.layer = plan.layers.some((l) => l.id === pt.layer) && !legacyAppliance && !legacyAmp ? pt.layer : defaultLayerFor(plan, kind.id);
       if (legacyAmp) point.heightMm = 300;
       if (typeof pt.heightMm === 'number') point.heightMm = finite(pt.heightMm, -5000, 20_000, 0);
@@ -910,8 +934,8 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
         if ('point' in nd && typeof nd.point === 'string') {
           const p = plan.points.find((x) => x.id === nd.point);
           // one outlet belongs to one circuit, and a circuit carries one medium
-          if (pointIds.has(nd.point) && !used.has(nd.point) && p && floorKind(p.kind).medium === medium) {
-            used.add(nd.point);
+          if (pointIds.has(nd.point) && !used.has(`${medium}:${nd.point}`) && p && pointMedia(p).includes(medium)) {
+            used.add(`${medium}:${nd.point}`);
             nodes.push({ point: nd.point });
           }
         } else if ('x' in nd && 'y' in nd) nodes.push({ x: finite(nd.x, -COORD, COORD, 0), y: finite(nd.y, -COORD, COORD, 0) });

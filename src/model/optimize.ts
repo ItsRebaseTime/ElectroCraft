@@ -3,7 +3,7 @@
 // angles, along the walls), and the bends needed to keep out of the span of doors, windows and openings and of stair holes, so
 // the plan shows the route the 3D view follows. The measure is the cable in 3D: along the walls, floor and ceiling, with a penalty
 // for every wall it has to go through.
-import { circuitEnd, circuitEntry, circuitHub, circuitPaths, circuitPoints, circuitTopology, mediumInfo, pointCount } from './floor';
+import { circuitEnd, circuitEntry, circuitHub, circuitPaths, circuitPoints, circuitTopology, mediumInfo, pointCountFor } from './floor';
 import { toWorld } from './floor3d';
 import { circuitRoutes3D, detour, trunkHeight, type RouteProject } from './route3d';
 import type { FloorCircuit, FloorNode, FloorPlan, FloorPoint, Vec } from './types';
@@ -26,7 +26,7 @@ const same = (a: Vec, b: Vec) => Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.
 export function circuitCost(plan: FloorPlan, project: RouteProject, c: FloorCircuit, others?: Vec[][]): number {
   const perPort = circuitTopology(c) === 'star' && !mediumInfo(c.medium).chainable;
   const pts = circuitPoints(plan, c);
-  return circuitRoutes3D(plan, project, c).reduce((a, r, i) => a + (r.length + WALL_PENALTY * r.crossings) * (perPort && pts[i] ? pointCount(pts[i]) : 1), 0) + THROUGH_PENALTY * throughHits(plan, c) + CROSS_PENALTY * crossingsWith(circuitPaths(plan, c), others ?? otherPaths(plan, c)) + SPAN_PENALTY * spanViolations(plan, c) + BEND_PENALTY * circuitPaths(plan, c).reduce((a, p) => a + Math.max(0, p.length - 2), 0);
+  return circuitRoutes3D(plan, project, c).reduce((a, r, i) => a + (r.length + WALL_PENALTY * r.crossings) * (perPort && pts[i] ? pointCountFor(pts[i], c.medium) : 1), 0) + THROUGH_PENALTY * throughHits(plan, c) + CROSS_PENALTY * crossingsWith(circuitPaths(plan, c), others ?? otherPaths(plan, c)) + SPAN_PENALTY * spanViolations(plan, c) + BEND_PENALTY * circuitPaths(plan, c).reduce((a, p) => a + Math.max(0, p.length - 2), 0);
 }
 
 /** What a crossing (or an overlap) with another cable costs, in mm of cable: the fewer, the clearer the drawing. */

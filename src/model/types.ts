@@ -543,6 +543,8 @@ export interface FloorPoint {
   /** The layer (floor, walls, ceiling ...) the outlet is on. */
   layer?: string;
   /** 3D: height above the floor in mm; missing = the height of its layer, else the usual one of its kind. */
+  /** Combo socket: how many connections of each kind are in the one unit (power, network, fibre, coax); it can be in one circuit of each. */
+  combo?: Partial<Record<'power' | 'network' | 'fiber' | 'coax', number>>;
   heightMm?: number;
   note?: string;
 }

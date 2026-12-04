@@ -216,6 +216,17 @@ Notes: a circuit stays on one floor plan, so a cable between floors is two circu
 floor plan itself is not part of the panel PDF, but its rooms can be exported as wall layouts (see *Walls, doors and windows* and *3D*). On a phone the tools are in the column on the left, the kinds of outlet open
 from *Add*, and the properties from *Edit*; names and labels appear when you zoom in.
 
+### Lighting, frames and combo sockets
+
+* **Lighting is yellow.** Lights, light switches and their cables are the *Lighting* kind of cable (yellow), separate from the sockets' *Power*.
+  A light circuit carries only lights and switches.
+* **Frames.** Select two or more sockets or switches and press **Row**, **Column** or **Grid** in the properties: they are built into one
+  plate 71 mm apart (side by side along the wall, stacked, or in rows). Drag any one to move the whole frame; drop a single outlet next to
+  a frame to add it. The members are still separate outlets, wired one by one, and every wiring rule applies to each.
+* **Combo socket.** One unit with power, network, fibre and/or coax connections (set how many of each in its properties), for thermostats
+  and smart-home devices. With the cable tool, choose the kind of cable in the palette and click the combo socket: it can be in one circuit
+  of each kind.
+
 ### Walls, doors and windows
 
 Draw the walls over the picture of the plan to get a 3D model and wall layouts.

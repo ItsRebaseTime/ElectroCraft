@@ -33,6 +33,9 @@ interface FloorUI {
   panelToPlace: string | null;
   /** The circuit the circuit tool is adding outlets to. */
   circuitId: string | null;
+  /** Which cable the circuit tool starts at a combo socket (it has several kinds of connection). */
+  comboMedium: 'power' | 'network' | 'fiber' | 'coax';
+  setComboMedium: (m: 'power' | 'network' | 'fiber' | 'coax') => void;
   /** The outlet clicked last with the circuit tool: the panel cable of a finished circuit connects there. */
   lastPoint: string | null;
   selection: FloorSelection;
@@ -92,6 +95,8 @@ export const useFloorUI = create<FloorUI>((set) => ({
   placeCount: 1,
   panelToPlace: null,
   circuitId: null,
+  comboMedium: 'power',
+  setComboMedium: (comboMedium) => set({ comboMedium, circuitId: null }),
   lastPoint: null,
   selection: NONE,
   clipboard: null,

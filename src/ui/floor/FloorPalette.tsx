@@ -114,6 +114,22 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
           {!project.floorPlans.length && <p className="meta">Add a floor plan with a picture (the picture button) or an empty one.</p>}
         </div>
 
+        {plan && ui.tool === 'circuit' && plan.points.some((p) => p.kind === 'combo') && (
+          <div className="group">
+            <div className="group-head static">Combo sockets</div>
+            <p className="meta" style={{ margin: '2px 8px' }}>
+              A combo socket has several connections: pick the cable the next click on one starts.
+            </p>
+            <div className="seg small" role="group" aria-label="Cable at a combo socket" style={{ margin: '4px 8px' }}>
+              {(['power', 'network', 'fiber', 'coax'] as const).map((m) => (
+                <button key={m} className={ui.comboMedium === m ? 'on' : ''} onClick={() => ui.setComboMedium(m)}>
+                  {mediumInfo(m).label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {plan && (
           <>
             {plan.image && (

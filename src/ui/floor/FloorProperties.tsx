@@ -3,7 +3,7 @@ import { loadFloorImage } from '../../io/floorImage';
 import { removeDimension } from '../../model/dimensions';
 import { createGroup, groupOf, setGroupLayout, ungroup } from '../../model/floorGroups';
 import {
-  FLOOR_KINDS, isPowerMedium, MAX_POINT_COUNT, circuitEntry, circuitPhases, pointPhases, attachHub, attachPanel, circuitHub, circuitCables, circuitFeed, circuitLayer, pointLayer, circuitMetres, circuitOf, circuitPoints, circuitTopology, circuitWatts, floorKind, mediumInfo, movePointInCircuit, planSummary, pointCount, pointWatts, removeFloorCircuit, removeFloorMarker,
+  FLOOR_KINDS, COMBO_MEDIA, DEFAULT_COMBO, comboCount, isPowerMedium, MAX_POINT_COUNT, circuitEntry, circuitPhases, pointPhases, attachHub, attachPanel, circuitHub, circuitCables, circuitFeed, circuitLayer, pointLayer, circuitMetres, circuitOf, circuitPoints, circuitTopology, circuitWatts, floorKind, mediumInfo, movePointInCircuit, planSummary, pointCount, pointWatts, removeFloorCircuit, removeFloorMarker,
   removeFloorPoint, removePointFromCircuit, setCircuitFeed, FLOOR_MEDIA, removeFloorShape, shapeInfo, shapeLayer, normalizeFloorShape,
   mainMarkerOf,
 } from '../../model/floor';
@@ -256,13 +256,31 @@ function PointProps({ plan, pointId }: { plan: FloorPlan; pointId: string }) {
           ))}
         </select>
       </Field>
-      <Field label="Count" hint={mediumInfo(kind.medium).chainable ? `How many ${kind.unit}s are at this place; drawn as that many symbols` : `How many ${kind.unit}s: each one gets its own cable to the panel`}>
+      {p.kind === 'combo' && (
+        <Field label="Connections" hint="how many of each are in this one unit; each kind is wired with its own cable">
+          <div className="row gap">
+            {COMBO_MEDIA.map((m) => (
+              <label key={m} className="check" title={mediumInfo(m).label}>
+                {mediumInfo(m).label}
+                <NumberField value={comboCount(p, m)} min={0} max={MAX_POINT_COUNT} step={1} onCommit={(v) => edit(plan.id, (pl) => {
+                  const q = pl.points.find((x) => x.id === p.id)!;
+                  const next = { ...(q.combo ?? DEFAULT_COMBO), [m]: Math.round(v) };
+                  // a kind that is wired cannot be taken away
+                  if (!next[m] && circuitOf(pl, p.id, m)) return;
+                  q.combo = next;
+                })} />
+              </label>
+            ))}
+          </div>
+        </Field>
+      )}
+      {p.kind !== 'combo' && <Field label="Count" hint={mediumInfo(kind.medium).chainable ? `How many ${kind.unit}s are at this place; drawn as that many symbols` : `How many ${kind.unit}s: each one gets its own cable to the panel`}>
         <NumberField value={pointCount(p)} min={1} max={MAX_POINT_COUNT} step={1} onCommit={(v) => edit(plan.id, (pl) => {
           const q = pl.points.find((x) => x.id === p.id)!;
           if (Math.round(v) > 1) q.count = Math.round(v);
           else delete q.count;
         })} />
-      </Field>
+      </Field>}
       {kind.phases && (
         <Field label="Phases" hint="1, 2 or 3 phases: a hob can be single-phase, two-phase or three-phase">
           <select value={pointPhases(p)} onChange={(e) => edit(plan.id, (pl) => {

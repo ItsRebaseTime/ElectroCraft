@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import {
-  addBendToCircuit, circuitPoints, markerPort, addFloorPoint, addPointToCircuit, attachHub, attachPanel, circuitLayer, circuitRoutes, insertRouteBend, moveRouteBend, orthogonal, removeRouteBend, type BendRef, circuitMetres, circuitOf, pointPhases, circuitPaths, circuitTopology, layerIndex, pointLayer, createFloorPlan, floorKind, mediumInfo, placeFloorPanel, mainMarkerOf, planSize, pointCount,
+  addBendToCircuit, circuitPoints, markerPort, addFloorPoint, addPointToCircuit, attachHub, attachPanel, circuitLayer, circuitRoutes, insertRouteBend, moveRouteBend, orthogonal, removeRouteBend, type BendRef, circuitMetres, circuitOf, pointPhases, circuitPaths, circuitTopology, layerIndex, pointLayer, createFloorPlan, floorKind, comboText, mediumInfo, placeFloorPanel, mainMarkerOf, planSize, pointCount,
   removeFloorCircuit, removeFloorMarker, removeFloorPoint, startFloorCircuit, addFloorShape, normalizeFloorShape, removeFloorShape, shapeBounds, shapeLayer, DEFAULT_SHAPE_SIZE, shapeInfo,
 } from '../../model/floor';
 import type { FloorCircuit, FloorOpening, FloorPanelMarker, FloorPlan, FloorPoint, FloorShape, Project, Vec } from '../../model/types';
@@ -867,7 +867,9 @@ export function FloorEditor() {
           return;
         }
         // an outlet that already has a circuit continues that one; otherwise start a new circuit
-        const have = circuitOf(p, hit.id);
+        const comboPoint = p.points.find((q) => q.id === hit.id);
+        const wanted = comboPoint?.kind === 'combo' ? u.comboMedium : undefined;
+        const have = circuitOf(p, hit.id, wanted);
         if (have) {
           u.select({ kind: 'circuit', id: have.id });
           u.setCircuit(have.id);
@@ -877,7 +879,7 @@ export function FloorEditor() {
         let id = '';
         let msg: string | null = null;
         edit((pl) => {
-          const r = startFloorCircuit(pl, hit.id, true);
+          const r = startFloorCircuit(pl, hit.id, true, wanted);
           if (typeof r === 'string') msg = r;
           else id = r.id;
         });
@@ -1183,6 +1185,7 @@ export function FloorEditor() {
                 <text y={symbolBounds(pointCount(p), r).halfH + r * 0.95} fontSize={r * 0.82} textAnchor="middle" fill="#111827" stroke="#ffffff" strokeWidth={r * 0.3} paintOrder="stroke" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
                   {p.label}
                   {pointCount(p) > 1 ? ` ×${pointCount(p)}` : ''}
+                  {p.kind === 'combo' ? ` ${comboText(p)}` : ''}
                   {pointPhases(p) > 1 ? ` ${pointPhases(p)}ph` : ''}
                 </text>
               )}

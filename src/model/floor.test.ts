@@ -822,3 +822,29 @@ describe('frames of outlets', () => {
   });
 });
 
+describe('combo sockets', () => {
+  it('carry power, network and fibre in one unit, each in a circuit of its own kind', () => {
+    const { plan } = rig();
+    const combo = addFloorPoint(plan, 'combo', 10, 10);
+    expect(combo.combo).toEqual({ power: 1, network: 1 });
+    combo.combo = { power: 1, network: 2, fiber: 1 };
+    const sock = addFloorPoint(plan, 'socket', 50, 10);
+    const rj = addFloorPoint(plan, 'network', 90, 10);
+    const power = startFloorCircuit(plan, combo.id, false, 'power') as FloorCircuit;
+    const net = startFloorCircuit(plan, combo.id, false, 'network') as FloorCircuit;
+    const fib = startFloorCircuit(plan, combo.id, false, 'fiber') as FloorCircuit;
+    expect([power.medium, net.medium, fib.medium]).toEqual(['power', 'network', 'fiber']);
+    expect(startFloorCircuit(plan, combo.id, false, 'power')).toMatch(/already/);
+    expect(addPointToCircuit(plan, power.id, sock.id)).toBeNull();
+    expect(addPointToCircuit(plan, net.id, rj.id)).toBeNull();
+    expect(addPointToCircuit(plan, power.id, rj.id)).toMatch(/network/);
+    expect(startFloorCircuit(plan, combo.id, false, 'coax')).toMatch(/already/); // no coax connection: falls back to the first kind
+    // two network ports need two cables, a fibre port one; power is one cable
+    expect(circuitCables(plan, net)).toBe(3);
+    expect(circuitCables(plan, fib)).toBe(1);
+    const [back] = sanitizeFloorPlans(JSON.parse(JSON.stringify([plan])));
+    expect(back.circuits.map((c) => c.medium).sort()).toEqual(['fiber', 'network', 'power']);
+    expect(back.points.find((p) => p.kind === 'combo')!.combo).toEqual({ power: 1, network: 2, fiber: 1, coax: 0 });
+  });
+});
+
