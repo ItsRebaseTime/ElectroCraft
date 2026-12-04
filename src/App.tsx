@@ -24,6 +24,8 @@ import { MobileApp } from './ui/MobileApp';
 import { ConnectorEditor } from './ui/connectors/ConnectorEditor';
 import { ModuleEditor } from './ui/modules/ModuleEditor';
 import { ModuleDialogs } from './ui/modules/ModulesMenu';
+const FurnitureEditor = lazy(() => import('./ui/furniture/FurnitureEditor'));
+import { useFurnitureUI } from './ui/furniture/furnitureState';
 
 const Panel3D = lazy(() => import('./ui/view3d/Panel3D'));
 const Floor3D = lazy(() => import('./ui/view3d/Floor3D'));
@@ -35,6 +37,7 @@ export default function App() {
   const view = useFloorUI((s) => s.view);
   const is3D = useView3D((s) => s.on);
   const plumbMode = usePlumbUI((s) => s.mode);
+  const furnitureOpen = useFurnitureUI((s) => s.open);
 
   useEffect(() => {
     document.title = `${name}${dirty ? ' *' : ''} - HomeCraft`;
@@ -101,6 +104,11 @@ export default function App() {
       <ModuleEditor />
       <ConnectorEditor />
       <ModuleDialogs />
+      {furnitureOpen && (
+        <Suspense fallback={null}>
+          <FurnitureEditor />
+        </Suspense>
+      )}
       <ConfirmHost />
       <ToastHost />
     </DiagramProvider>

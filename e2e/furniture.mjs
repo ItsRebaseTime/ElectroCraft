@@ -54,6 +54,17 @@ try {
   await click(d, "//button[normalize-space()='Isometric']");
   await sleep(800);
   writeFileSync(`${OUT}/furniture-3d.png`, await d.takeScreenshot(), 'base64');
+  // the designer: open it from the Modules menu, add a cylinder, save: the piece is in the list
+  await click(d, "//button[contains(., 'Modules')]");
+  await click(d, "//button[contains(., 'Design furniture')]");
+  await d.wait(until.elementLocated(By.css('.furn-editor canvas')), 5000);
+  check('the designer opens with a 3D preview', true);
+  await click(d, "//div[contains(@class,'furn-editor')]//button[contains(., 'Cylinder')]");
+  const before = (await d.findElements(By.css('.furn-editor .furn-part'))).length;
+  check('a part was added', before === 2, String(before));
+  await click(d, "//div[contains(@class,'furn-editor')]//button[contains(@class,'primary')]");
+  s = await state(d);
+  check('the designed piece is saved in the project', (s.furnitureDefs ?? []).some((q) => q.name === 'My piece' && q.parts.length === 2), JSON.stringify((s.furnitureDefs ?? []).map((q) => q.name)));
   const errs = await d.executeScript('return window.__errs || []');
   check('no script errors', errs.length === 0);
 } finally {

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { loadFloorImage } from '../../io/floorImage';
 import { removeDimension } from '../../model/dimensions';
+import { useFurnitureUI } from '../furniture/furnitureState';
 import { furnitureDef, paramValues, removeObject, resolveFurniture } from '../../model/furniture';
 import { defaultPorts, ensureThermostat, removeZone, ZONE_KINDS, zoneAreaM2, zoneChildren, zoneKind } from '../../model/zones';
 import { createGroup, groupOf, setGroupLayout, ungroup } from '../../model/floorGroups';
@@ -856,6 +857,9 @@ function ObjectProps({ plan, id }: { plan: FloorPlan; id: string }) {
       </p>
       {r.errors.length > 0 && <p className="meta" style={{ color: '#b45309' }}>{r.errors[0]}</p>}
       <div className="row gap">
+        <button title="Open this piece in the furniture designer (the ones that come with the program are copied)" onClick={() => useFurnitureUI.getState().openEditor(def.id)}>
+          <Icon name="furniture" size={16} /> Edit the design
+        </button>
         <button
           className="danger"
           onClick={() => {

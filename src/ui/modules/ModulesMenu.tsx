@@ -4,6 +4,7 @@ import { terminalsOf } from '../../model/deviceArt';
 import type { CustomModule } from '../../model/types';
 import { useStore } from '../../store/store';
 import { Icon } from '../Icon';
+import { importFurnitureFromFile, useFurnitureUI } from '../furniture/furnitureState';
 import { commitImport, exportModulesToFile, importModulesFromFile, useModuleUI } from './moduleState';
 
 /** New / import / export entries, shared by the desktop Modules menu and the phone menu sheet. */
@@ -23,6 +24,25 @@ export function ModulesMenuItems({ onDone, variant = 'sheet' }: { onDone: () => 
         }}
       >
         <Icon name="module" size={size} /> Design a new device...
+      </button>
+      <button
+        className={cls}
+        title="Make a piece of furniture or an appliance from boxes and cylinders, with cuts and sizes that follow its width and counts"
+        onClick={() => {
+          useFurnitureUI.getState().openEditor(null);
+          onDone();
+        }}
+      >
+        <Icon name="furniture" size={size} /> Design furniture...
+      </button>
+      <button
+        className={cls}
+        onClick={() => {
+          onDone();
+          void importFurnitureFromFile();
+        }}
+      >
+        <Icon name="importFile" size={size} /> Import furniture...
       </button>
       <button
         className={cls}

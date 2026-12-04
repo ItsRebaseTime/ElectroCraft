@@ -117,3 +117,24 @@ export function formulaError(src: string, names: string[]): string | null {
     return e instanceof Error ? e.message : 'wrong formula';
   }
 }
+
+// ---------------------------------------------------------------- files of designed furniture (.ecf)
+
+export const FURNITURE_FORMAT = 'homecraft-furniture';
+
+export function serializeFurniture(defs: FurnitureDef[]): string {
+  return JSON.stringify({ format: FURNITURE_FORMAT, version: 1, furniture: defs.map(({ builtin: _b, ...d }) => (void _b, d)) }, null, 2);
+}
+
+export function parseFurniture(text: string): FurnitureDef[] {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new Error('This file is not valid JSON.');
+  }
+  if (!isObj(raw) || raw.format !== FURNITURE_FORMAT) throw new Error('This is not a HomeCraft furniture file.');
+  const defs = sanitizeFurnitureDefs(raw.furniture);
+  if (!defs.length) throw new Error('The file has no furniture in it.');
+  return defs;
+}

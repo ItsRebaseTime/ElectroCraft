@@ -270,6 +270,23 @@ not under the other heated zones or a no-go area. Electric zones get a **thermos
 the walls; it cannot be deleted on its own and goes with its zone). A water zone has a **supply (S) and a return (R)** that you can
 drag anywhere along its edge. Select a zone to drag its corners, the dot between two corners to add one, or the whole zone.
 
+### Furniture and appliances
+
+*Furniture and appliances* in the floor plan palette lists about thirty pieces with usual real sizes (beds, sofa, wardrobe, tables,
+kitchen cabinets, hob, oven, fridge, washing machine, sink, bath, shower, WC, basin, air conditioner, lamps, ceiling lights, spotlights,
+LED strips ...). Click one, then the plan: near a wall it stands with its **back against the wall** and keeps it when the wall moves.
+Select it to change its **width, depth and height** and the counts that make its shape: a sofa has sections that follow its width (2 m
+gives three, 3.5 m four) until you set the number yourself (*Auto* goes back). Turn it by the handle in front of it (15 degree steps,
+Alt for any angle) or in the properties. The 3D view builds each piece from its sizes, with cuts (sink bowl, bath tub) made as solid
+geometry.
+
+**Design your own** with *Modules > Design furniture...*: a piece is made of boxes and cylinders; each part can be added, cut out of
+the parts before it (a sink: the counter minus a bowl) or intersected; sizes and places are formulas in the settings and in earlier
+parts (`base.x2` is the right edge of the part `base`), and the *Snap to a part* buttons fill them in for you. Add settings with an
+*auto* formula for counts that follow the size, and the connections the piece needs (sockets, network, water, drain) for the planner.
+Pieces are saved in the project and can be exported and imported as `.ecf` files; *Edit the design* on a placed piece opens it (the
+ones that come with the program are copied).
+
 ### 3D
 
 The **2D / 3D** switch in the toolbar shows the current workspace in 3D. Drag to turn the view, wheel to zoom, right-drag to pan; the
