@@ -1,7 +1,7 @@
 // Dimensions from devices to walls: a device snaps to a wall when it is dragged close to it, and a dimension keeps its distance to
 // the face of a wall when the wall or the device moves.
 import type { FloorDimension, FloorPlan, FloorWall, Vec } from './types';
-import { mmToPx, pxToMm, wallsOf } from './walls';
+import { mmToPx, pxToMm, wallsOf, flatWalls } from './walls';
 
 const uid = () => `d${Math.random().toString(36).slice(2, 9)}`;
 
@@ -32,7 +32,7 @@ export const sideOf = (w: FloorWall, p: Vec): 1 | -1 => (relative(w, p).off >= 0
 /** A point dragged close to a wall lands flush on its face (the side it came from); null when no wall is near. */
 export function snapToWalls(plan: FloorPlan, p: Vec, tolerancePx: number): { x: number; y: number; wall: string } | null {
   let best: { x: number; y: number; wall: string; d: number } | null = null;
-  for (const w of wallsOf(plan)) {
+  for (const w of flatWalls(plan)) {
     const r = relative(w, p);
     const len = r.f.len;
     if (r.along < -tolerancePx || r.along > len + tolerancePx) continue;
@@ -52,7 +52,7 @@ export function snapToWalls(plan: FloorPlan, p: Vec, tolerancePx: number): { x: 
  */
 export function snapPanelToWall(plan: FloorPlan, p: Vec, tolerancePx: number, depthMm = 200): { x: number; y: number; rot: number; wall: string } | null {
   const s = snapToWalls(plan, p, tolerancePx);
-  const w = s && wallsOf(plan).find((q) => q.id === s.wall);
+  const w = s && flatWalls(plan).find((q) => q.id === s.wall);
   if (!s || !w) return null;
   const r = relative(w, s);
   const f = { x: r.f.n.x * (r.off >= 0 ? 1 : -1), y: r.f.n.y * (r.off >= 0 ? 1 : -1) }; // away from the wall

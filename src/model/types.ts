@@ -512,6 +512,30 @@ export interface Project {
 /** What a cable carries. */
 export type FloorMedium = 'power' | 'lighting' | 'network' | 'coax' | 'audio' | 'fiber' | 'phone' | 'other';
 
+/** A place on the floor with its own rules: floor heating (electric wire, electric film, water pipes) or a no-go area kept free for pipes and cables. */
+export interface FloorZone {
+  id: string;
+  /** heat-wire: heating cable; heat-film: heating film (pipes and cables may run under it); heat-water: water pipes in the floor; nogo: nothing heats here and nothing is routed through. */
+  kind: 'heat-wire' | 'heat-film' | 'heat-water' | 'nogo';
+  name: string;
+  /** Corners of the zone in plan pixels, in order round it. */
+  nodes: Vec[];
+  /** The zone this one lies in (zones can be inside zones: a no-go area in a heated floor, a film patch in a pipe heated floor). */
+  parent?: string;
+  /** Electric zones: heating power per square metre of heated floor; water zones: pipe spacing, mm. */
+  wattsPerM2?: number;
+  pitchMm?: number;
+  /** Electric zones: the thermostat (an outlet on a wall near the zone: it can be moved but not deleted). */
+  thermostat?: string;
+  /** Water zones: where the supply and return pipes come to the zone, along its edge (edge i is between node i and the next), draggable. */
+  ports?: { in: ZonePort; out: ZonePort };
+}
+export interface ZonePort {
+  /** Index of the edge, and how far along it (0 to 1). */
+  edge: number;
+  t: number;
+}
+
 /** Outlets in one frame on a wall: side by side (h), stacked (v) or in rows (grid), 71 mm apart. */
 export interface FloorGroup {
   id: string;
@@ -545,6 +569,8 @@ export interface FloorPoint {
   /** 3D: height above the floor in mm; missing = the height of its layer, else the usual one of its kind. */
   /** Combo socket: how many connections of each kind are in the one unit (power, network, fibre, coax); it can be in one circuit of each. */
   combo?: Partial<Record<'power' | 'network' | 'fiber' | 'coax', number>>;
+  /** A thermostat of a heating zone: moves along the walls but is not deleted on its own. */
+  zone?: string;
   heightMm?: number;
   note?: string;
 }
@@ -729,6 +755,8 @@ export interface FloorPlan {
   points: FloorPoint[];
   /** Sockets, switches and outlets built into one frame: a row, a column or a grid (the members are still wired one by one). */
   groups?: FloorGroup[];
+  /** Floor heating zones and no-go areas. */
+  zones?: FloorZone[];
   panels: FloorPanelMarker[];
   circuits: FloorCircuit[];
   /** 3D: walls and what is in them. */

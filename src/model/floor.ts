@@ -1,6 +1,7 @@
 // Floor plans: outlets, cable circuits and the places of the panels. Pure helpers on the project data; the part that
 // creates the matching items in the panels is floorSync.ts.
-import type { FloorCircuit, FloorDimension, FloorGroup, FloorStair, FloorLayer, FloorOpening, FloorRoomLabel, FloorWall, FloorShape, FloorShapeType, FloorMedium, FloorNode, FloorPanelMarker, FloorPlan, FloorPoint, Project, Vec } from './types';
+import { defaultPorts, outlinesCross, reparentZones, validPolygon } from './zones';
+import type { FloorCircuit, FloorDimension, FloorGroup, FloorZone, ZonePort, FloorStair, FloorLayer, FloorOpening, FloorRoomLabel, FloorWall, FloorShape, FloorShapeType, FloorMedium, FloorNode, FloorPanelMarker, FloorPlan, FloorPoint, Project, Vec } from './types';
 
 const rid = () => Math.random().toString(36).slice(2, 9);
 export const floorUid = (prefix: string) => prefix + rid();
@@ -316,7 +317,9 @@ export function attachHub(plan: FloorPlan, circuitId: string, pointId: string | 
   return null;
 }
 
-export function removeFloorPoint(plan: FloorPlan, pointId: string) {
+/** Remove an outlet. The thermostat of a heating zone stays (it goes with its zone) unless `force`. */
+export function removeFloorPoint(plan: FloorPlan, pointId: string, force = false) {
+  if (!force && plan.points.find((p) => p.id === pointId)?.zone) return;
   plan.points = plan.points.filter((p) => p.id !== pointId);
   if (plan.groups) {
     for (const g of plan.groups) g.members = g.members.filter((m) => m !== pointId);
@@ -879,6 +882,7 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
           point.layer = plan.layers.some((l) => l.id === pt.layer) && !legacyAppliance && !legacyAmp ? pt.layer : defaultLayerFor(plan, kind.id);
       if (legacyAmp) point.heightMm = 300;
       if (typeof pt.heightMm === 'number') point.heightMm = finite(pt.heightMm, -5000, 20_000, 0);
+      if (typeof pt.zone === 'string' && pt.zone) point.zone = pt.zone.slice(0, 40);
       if (typeof pt.note === 'string' && pt.note) point.note = pt.note.slice(0, 200);
       else if (legacyAppliance) point.note = 'Fixed appliance';
       plan.points.push(point);
@@ -999,6 +1003,30 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
       groups.push({ id: uniq(g.id, 'g'), layout, cols: Math.round(finite(g.cols, 1, 12, 2)), members, dir: { x: dx / l, y: dy / l } });
     }
     if (groups.length) plan.groups = groups;
+    // zones: simple polygons that do not cross each other; the thermostat is an outlet of the plan that belongs to the zone
+    const zones: FloorZone[] = [];
+    for (const z of (Array.isArray(o.zones) ? o.zones : []).slice(0, 400)) {
+      if (!z || typeof z !== 'object' || !Array.isArray(z.nodes)) continue;
+      const nodes = z.nodes.slice(0, 200).filter((n): n is Vec => !!n && typeof n.x === 'number' && typeof n.y === 'number').map((n) => ({ x: finite(n.x, -COORD, COORD, 0), y: finite(n.y, -COORD, COORD, 0) }));
+      const kind = ['heat-wire', 'heat-film', 'heat-water', 'nogo'].includes(z.kind as string) ? z.kind : null;
+      if (!kind || validPolygon(nodes) || zones.some((q) => outlinesCross(nodes, q.nodes))) continue;
+      const zone: FloorZone = { id: uniq(z.id, 'z'), kind, name: text(z.name, 60, 'Zone') || 'Zone', nodes };
+      if (typeof z.wattsPerM2 === 'number') zone.wattsPerM2 = finite(z.wattsPerM2, 0, 1000, 100);
+      if (typeof z.pitchMm === 'number') zone.pitchMm = finite(z.pitchMm, 50, 500, 150);
+      if (kind === 'heat-water') {
+        const port = (v: unknown, fb: ZonePort): ZonePort => (v && typeof v === 'object' ? { edge: Math.round(finite((v as ZonePort).edge, 0, nodes.length - 1, fb.edge)), t: finite((v as ZonePort).t, 0, 1, fb.t) } : fb);
+        const def = defaultPorts(nodes);
+        zone.ports = { in: port(z.ports?.in, def.in), out: port(z.ports?.out, def.out) };
+      }
+      if (typeof z.thermostat === 'string' && plan.points.some((p) => p.id === z.thermostat && !zones.some((q) => q.thermostat === p.id))) zone.thermostat = z.thermostat;
+      zones.push(zone);
+    }
+    if (zones.length) {
+      plan.zones = zones;
+      reparentZones(plan);
+      // an outlet is only a thermostat when its zone says so
+      for (const p of plan.points) if (p.zone && !zones.some((q) => q.thermostat === p.id)) delete p.zone;
+    } else for (const p of plan.points) delete p.zone;
     return [plan];
   });
 }
