@@ -4,14 +4,14 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { SAMPLE_HOUSE } from './fixtures.mjs';
 const URL = process.env.URL ?? 'http://localhost:4173/';
-const OUT = process.env.E2E_OUT ?? `${tmpdir()}/electrocraft-e2e/out`;
+const OUT = process.env.E2E_OUT ?? `${tmpdir()}/homecraft-e2e/out`;
 mkdirSync(OUT, { recursive: true });
 const opts = new firefox.Options().addArguments('-headless').windowSize({ width: 1600, height: 950 });
 const driver = await new Builder().forBrowser('firefox').setFirefoxOptions(opts).build();
 const results = [];
 const check = (n, ok, x = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${x ? '  - ' + x : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const state = async () => JSON.parse(await driver.executeScript("return localStorage.getItem('electrocraft.autosave')"));
+const state = async () => JSON.parse(await driver.executeScript("return localStorage.getItem('homecraft.autosave')"));
 const panel = async () => (await state()).panels[0];
 const settle = () => sleep(900);
 const css = (s) => driver.findElement(By.css(s));
@@ -22,7 +22,7 @@ const itemIds = async () => Promise.all((await all('.canvas g[data-hit^="i:"]'))
 const term = (id, t) => css(`circle[data-hit="t:${id}|${t}"]`);
 try {
   await driver.get(URL);
-  await driver.executeScript('localStorage.setItem("electrocraft.autosave", arguments[0])', SAMPLE_HOUSE);
+  await driver.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', SAMPLE_HOUSE);
   await driver.get(URL);
   await driver.wait(until.elementLocated(By.css('.canvas g[data-hit^="i:"]')), 10000);
   await sleep(500);

@@ -14,7 +14,7 @@ const o = new firefox.Options().addArguments('-headless').windowSize({ width: 16
 const d = await new Builder().forBrowser('firefox').setFirefoxOptions(o).build();
 try {
   await d.get(BASE);
-  await d.executeScript('localStorage.setItem("electrocraft.autosave", arguments[0])', SAMPLE_HOUSE);
+  await d.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', SAMPLE_HOUSE);
   await d.navigate().refresh();
   await d.wait(until.elementLocated(By.css('.canvas g[data-hit^="i:"]')), 15000);
   const buttons = await d.findElements(By.css('[aria-label="Dimension"] button'));

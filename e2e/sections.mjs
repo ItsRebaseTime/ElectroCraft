@@ -7,18 +7,18 @@ import { tmpdir } from 'node:os';
 import { SAMPLE_HOUSE } from './fixtures.mjs';
 
 const BASE = process.env.URL ?? 'http://localhost:4173/';
-const OUT = process.env.E2E_OUT ?? `${tmpdir()}/electrocraft-e2e/out`;
+const OUT = process.env.E2E_OUT ?? `${tmpdir()}/homecraft-e2e/out`;
 mkdirSync(OUT, { recursive: true });
 const results = [];
 const check = (n, ok, x = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${x ? '  - ' + x : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const state = async (d) => (await sleep(900), JSON.parse(await d.executeScript("return localStorage.getItem('electrocraft.autosave')")));
+const state = async (d) => (await sleep(900), JSON.parse(await d.executeScript("return localStorage.getItem('homecraft.autosave')")));
 
 const o = new firefox.Options().addArguments('-headless').windowSize({ width: 1600, height: 950 });
 const d = await new Builder().forBrowser('firefox').setFirefoxOptions(o).build();
 try {
   await d.get(BASE);
-  await d.executeScript('localStorage.setItem("electrocraft.autosave", arguments[0])', SAMPLE_HOUSE);
+  await d.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', SAMPLE_HOUSE);
   await d.get(BASE);
   await d.wait(until.elementLocated(By.css('.canvas g[data-hit^="i:"]')), 15000);
   await sleep(600);

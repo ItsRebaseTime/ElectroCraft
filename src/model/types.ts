@@ -488,9 +488,8 @@ export interface ProjectSettings {
 }
 
 export interface Project {
-  /** `homecraft` since the plumbing branch; `electrocraft` files (no plumbing) are read as they are. */
-  format: 'homecraft' | 'electrocraft';
-  version: 1;
+  format: 'homecraft';
+  version: 2;
   name: string;
   author: string;
   revision: string;

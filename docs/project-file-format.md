@@ -5,7 +5,7 @@ A project is one plain JSON document, so it diffs well in version control. Open 
 
 ```jsonc
 {
-  "format": "homecraft",                       // "electrocraft" files (before plumbing) open too
+  "format": "homecraft",                       // files of an older version are not opened
   "version": 1,
   "name": "Sample house",
   "author": "",
@@ -209,7 +209,7 @@ live in the app and are not stored):
 
 ### Module files (`.ecm`)
 
-`{ "format": "electrocraft-modules", "version": 3, "modules": [ CustomModule, ... ] }`. Importing also accepts a whole
+`{ "format": "homecraft-modules", "version": 3, "modules": [ CustomModule, ... ] }`. Importing also accepts a whole
 `.ec` project and takes its `modules`. Version 3 replaced the SVG artwork by outlines, faces and shapes; files of earlier versions are
 refused (the app is in beta, there is no migration).
 

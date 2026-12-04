@@ -1,6 +1,6 @@
 {
   "format": "homecraft",
-  "version": 1,
+  "version": 2,
   "name": "Apartment",
   "author": "HomeCraft examples",
   "revision": "A",

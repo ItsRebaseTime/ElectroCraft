@@ -21,7 +21,7 @@ const flip = async (n) => { // click the n-th item of the panel (0 supply, 1 swi
 };
 try {
   await d.get(BASE);
-  await d.executeScript('localStorage.setItem("electrocraft.autosave", arguments[0])', project);
+  await d.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', project);
   await d.get(BASE);
   await d.wait(until.elementLocated(By.css('.canvas g[data-hit^="i:"]')), 15000);
   await d.findElement(By.xpath("//button[contains(., 'Simulate')]")).click();

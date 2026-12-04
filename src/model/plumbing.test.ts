@@ -221,30 +221,19 @@ describe('devices and what is connected to them', () => {
     wcTrap.dn = 75;
     expect(fixtureDn(wcTrap)).toBe(75);
   });
-
-  it('are made from the fixtures of older files: a basin becomes a faucet and a siphon, and its waste pipe follows the siphon', () => {
-    const { project, marker } = house();
-    const plan = project.floorPlans[0];
-    const pl = plumbingOf(plan);
-    pl.fixtures = [];
-    pl.pipes = [];
-    const old = JSON.parse(serializeProject(project));
-    old.floorPlans[0].plumbing.fixtures = [{ id: 'f1', kind: 'basin', x: 400, y: 300, label: 'WB1' }, { id: 'f2', kind: 'wc', x: 500, y: 300, label: 'WC1' }];
-    old.floorPlans[0].plumbing.pipes = [
-      { id: 'p1', service: 'waste', material: 'pvc-waste', dn: 40, a: { fixture: 'f1', service: 'waste' }, b: { marker } },
-      { id: 'p2', service: 'cold', material: 'pex', dn: 16, a: { fixture: 'f2', service: 'cold' }, b: { marker } },
-    ];
-    const got = parseProject(JSON.stringify(old)).project.floorPlans[0].plumbing!;
-    expect(got.fixtures.map((f) => f.kind).sort()).toEqual(['faucet', 'siphon', 'siphon', 'valve']);
-    expect(got.pipes.length).toBe(2);
-    const waste = got.pipes.find((p) => p.service === 'waste')!;
-    expect(got.fixtures.find((f) => 'fixture' in waste.a && f.id === waste.a.fixture)?.kind).toBe('siphon');
-    const cold = got.pipes.find((p) => p.service === 'cold')!;
-    expect(got.fixtures.find((f) => 'fixture' in cold.a && f.id === cold.a.fixture)?.kind).toBe('valve');
-  });
 });
 
 describe('files', () => {
+  it('of an older version are not opened', () => {
+    const { project } = house();
+    const raw = JSON.parse(serializeProject(project));
+    raw.version = 1;
+    expect(() => parseProject(JSON.stringify(raw))).toThrow(/older version/);
+    raw.version = 2;
+    raw.format = 'electrocraft';
+    expect(() => parseProject(JSON.stringify(raw))).toThrow(/not a HomeCraft/);
+  });
+
   it('keep the plumbing through save and load', () => {
     const { project, shower, marker } = house();
     addPipe(project.floorPlans[0], 'cold', { fixture: shower, service: 'cold' }, { marker }, [{ x: 250, y: 100 }]);

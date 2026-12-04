@@ -7,8 +7,8 @@ import { tmpdir } from 'node:os';
 import { SAMPLE_HOUSE } from './fixtures.mjs';
 
 const BASE = process.env.URL ?? 'http://localhost:4173/';
-const OUT = process.env.E2E_OUT ?? `${tmpdir()}/electrocraft-e2e/out`;
-const DL = `${tmpdir()}/electrocraft-e2e/dl-us`;
+const OUT = process.env.E2E_OUT ?? `${tmpdir()}/homecraft-e2e/out`;
+const DL = `${tmpdir()}/homecraft-e2e/dl-us`;
 rmSync(DL, { recursive: true, force: true });
 mkdirSync(DL, { recursive: true });
 mkdirSync(OUT, { recursive: true });
@@ -21,14 +21,14 @@ o.setPreference('browser.download.dir', DL);
 o.setPreference('browser.helperApps.neverAsk.saveToDisk', 'application/pdf');
 o.setPreference('pdfjs.disabled', true);
 const d = await new Builder().forBrowser('firefox').setFirefoxOptions(o).build();
-const state = async () => JSON.parse(await d.executeScript("return localStorage.getItem('electrocraft.autosave')"));
+const state = async () => JSON.parse(await d.executeScript("return localStorage.getItem('homecraft.autosave')"));
 const all = (s) => d.findElements(By.css(s));
 const css = (s) => d.findElement(By.css(s));
 const energised = () => d.executeScript("return document.querySelectorAll('.canvas g[data-hit^=\"w:\"] path[stroke=\"#ffe08a\"]').length");
 
 try {
   await d.get(BASE);
-  await d.executeScript('localStorage.setItem("electrocraft.autosave", arguments[0])', SAMPLE_HOUSE);
+  await d.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', SAMPLE_HOUSE);
   await d.get(BASE);
   await d.wait(until.elementLocated(By.css('.canvas g[data-hit^="i:"]')), 15000);
 

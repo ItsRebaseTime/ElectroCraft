@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { SAMPLE_HOUSE } from './fixtures.mjs';
 
 const BASE = process.env.URL ?? 'http://localhost:4173/';
-const OUT = process.env.E2E_OUT ?? `${tmpdir()}/electrocraft-e2e/out`;
+const OUT = process.env.E2E_OUT ?? `${tmpdir()}/homecraft-e2e/out`;
 mkdirSync(OUT, { recursive: true });
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
 const results = [];
@@ -20,12 +20,12 @@ const build = async (w, h, ua) => {
 };
 const fresh = async (d, hash = '') => {
   await d.get(BASE);
-  await d.executeScript('localStorage.setItem("electrocraft.autosave", arguments[0])', SAMPLE_HOUSE);
+  await d.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', SAMPLE_HOUSE);
   await d.get(BASE + hash);
   await d.wait(until.elementLocated(By.css('.canvas g[data-hit^="i:"]')), 15000);
   await sleep(600);
 };
-const state = async (d) => JSON.parse(await d.executeScript("return localStorage.getItem('electrocraft.autosave')"));
+const state = async (d) => JSON.parse(await d.executeScript("return localStorage.getItem('homecraft.autosave')"));
 const gTransform = (d) => d.executeScript("return document.querySelector('.canvas > g').getAttribute('transform')");
 
 let d = await build(1600, 950);

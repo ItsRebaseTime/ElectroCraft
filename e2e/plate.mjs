@@ -7,9 +7,9 @@ const BASE = process.env.URL ?? 'http://localhost:4173/';
 const results = [];
 const check = (n, ok, x = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${x ? '  - ' + x : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const state = async (d) => (await sleep(900), JSON.parse(await d.executeScript("return localStorage.getItem('electrocraft.autosave')")));
+const state = async (d) => (await sleep(900), JSON.parse(await d.executeScript("return localStorage.getItem('homecraft.autosave')")));
 const it = (id, defId, railId, slot, extra = {}) => ({ id, defId, railId, slot, x: 0, y: 0, params: {}, poleConfig: '1P', description: '', manufacturer: '', model: '', on: true, ...extra });
-const proj = JSON.stringify({ format: 'electrocraft', version: 1, name: 'x', author: '', revision: 'A', created: '2026-01-01T00:00:00.000Z', modified: '2026-01-01T00:00:00.000Z',
+const proj = JSON.stringify({ format: 'homecraft', version: 2, name: 'x', author: '', revision: 'A', created: '2026-01-01T00:00:00.000Z', modified: '2026-01-01T00:00:00.000Z',
   settings: { markingStandard: 'iec81346', phaseColors: { L1: 'brown', L2: 'black', L3: 'grey' }, usPhaseColors: { L1: 'black', L2: 'red', L3: 'blue' } },
   panels: [{ id: 'p1', name: 'x', floor: 'G', room: '', code: 'X', notes: '', rails: [{ id: 'r1', modules: 40, kind: 'plate' }, { id: 'r2', modules: 40, kind: 'plate' }],
     items: [it('a', 'ubiquiti-usw-lite-8-poe', 'r1', 1, { plateY: 5 }), it('b', 'ubiquiti-usw-flex-mini', 'r1', 14, { plateY: 10 }), it('c', 'ubiquiti-usw-flex', 'r1', 14, { plateY: 10, stackOn: 'b' })], wires: [] }], modules: [], floorPlans: [] });
@@ -22,7 +22,7 @@ const click = async (sel) => {
 };
 try {
   await d.get(BASE);
-  await d.executeScript('localStorage.setItem("electrocraft.autosave", arguments[0])', proj);
+  await d.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', proj);
   await d.get(`${BASE}#z=2&x=0&y=0`);
   await d.navigate().refresh();
   await d.wait(until.elementLocated(By.css('.canvas g[data-hit^="i:"]')), 15000);

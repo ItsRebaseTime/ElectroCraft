@@ -8,8 +8,8 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { SAMPLE_HOUSE } from './fixtures.mjs';
 
 const URL = process.env.URL ?? 'http://localhost:4173/';
-const OUT = process.env.E2E_OUT ?? `${tmpdir()}/electrocraft-e2e/out`;
-const DL = process.env.E2E_OUT ? `${process.env.E2E_OUT}/downloads` : `${tmpdir()}/electrocraft-e2e/downloads`;
+const OUT = process.env.E2E_OUT ?? `${tmpdir()}/homecraft-e2e/out`;
+const DL = process.env.E2E_OUT ? `${process.env.E2E_OUT}/downloads` : `${tmpdir()}/homecraft-e2e/downloads`;
 rmSync(OUT, { recursive: true, force: true });
 rmSync(DL, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
@@ -30,7 +30,7 @@ const check = (name, ok, extra = '') => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const shot = async (name) => writeFileSync(`${OUT}/${name}.png`, await driver.takeScreenshot(), 'base64');
-const state = async () => JSON.parse(await driver.executeScript("return localStorage.getItem('electrocraft.autosave')"));
+const state = async () => JSON.parse(await driver.executeScript("return localStorage.getItem('homecraft.autosave')"));
 const panel = async (n = 0) => (await state()).panels[n];
 const settle = () => sleep(900); // autosave debounce is 600 ms
 
@@ -54,7 +54,7 @@ async function dragTo(from, to) {
 
 try {
   await driver.get(URL);
-  await driver.executeScript('localStorage.setItem("electrocraft.autosave", arguments[0])', SAMPLE_HOUSE);
+  await driver.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', SAMPLE_HOUSE);
   await driver.get(URL); // fresh: sample project
   await driver.wait(until.elementLocated(By.css('.canvas g[data-hit^="i:"]')), 10000);
   await sleep(600);

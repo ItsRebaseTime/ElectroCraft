@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { SAMPLE_HOUSE } from './fixtures.mjs';
 
 const BASE = process.env.URL ?? 'http://localhost:4173/';
-const OUT = process.env.E2E_OUT ?? `${tmpdir()}/electrocraft-e2e/out`;
+const OUT = process.env.E2E_OUT ?? `${tmpdir()}/homecraft-e2e/out`;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PICTURE = join(ROOT, 'docs/examples/floorplan-sample.png');
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
@@ -17,7 +17,7 @@ mkdirSync(OUT, { recursive: true });
 const results = [];
 const check = (n, ok, x = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${x ? '  - ' + x : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const state = async (d) => (await sleep(900), JSON.parse(await d.executeScript("return localStorage.getItem('electrocraft.autosave')")));
+const state = async (d) => (await sleep(900), JSON.parse(await d.executeScript("return localStorage.getItem('homecraft.autosave')")));
 const click = async (d, xp) => { await (await d.findElement(By.xpath(xp))).click(); await sleep(350); };
 
 /** Click at a place of the plan (in drawing pixels), whatever the zoom and pan. */
@@ -35,7 +35,7 @@ const o = new firefox.Options().addArguments('-headless').windowSize({ width: 16
 const d = await new Builder().forBrowser('firefox').setFirefoxOptions(o).build();
 try {
   await d.get(BASE);
-  await d.executeScript('localStorage.setItem("electrocraft.autosave", arguments[0])', SAMPLE_HOUSE);
+  await d.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', SAMPLE_HOUSE);
   await d.get(BASE);
   await d.wait(until.elementLocated(By.css('.canvas g[data-hit^="i:"]')), 15000);
   await sleep(500);
@@ -419,7 +419,7 @@ mo.setPreference('general.useragent.override', IPHONE);
 const m = await new Builder().forBrowser('firefox').setFirefoxOptions(mo).build();
 try {
   await m.get(BASE);
-  await m.executeScript('localStorage.setItem("electrocraft.autosave", arguments[0])', readFileSync(join(ROOT, 'src/assets/examples/house-floorplan.ec'), 'utf8'));
+  await m.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', readFileSync(join(ROOT, 'src/assets/examples/house-floorplan.ec'), 'utf8'));
   await m.get(BASE);
   await m.navigate().refresh();
   await m.wait(until.elementLocated(By.css('.m-app')), 15000);

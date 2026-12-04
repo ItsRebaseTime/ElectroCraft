@@ -1,6 +1,6 @@
 {
-  "format": "electrocraft",
-  "version": 1,
+  "format": "homecraft",
+  "version": 2,
   "name": "Relay with indicator light",
   "author": "",
   "revision": "A",

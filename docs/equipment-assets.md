@@ -11,7 +11,7 @@ To change or add a built-in device: design it in the app, **Export** it, and put
 the device appears in the palette. The art is generic and original; replace it with your own to match a specific manufacturer.
 
 ```jsonc
-{ "format": "electrocraft-modules", "version": 3, "modules": [ {
+{ "format": "homecraft-modules", "version": 3, "modules": [ {
   "id": "mcb", "name": "Circuit breaker (MCB)", "description": "...", "designation": "F",
   "device": { /* the definition (below) */ "art": { /* the art (below) */ } }
 } ] }

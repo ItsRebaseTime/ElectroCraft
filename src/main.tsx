@@ -8,7 +8,7 @@ import { useFloorUI } from './ui/floor/floorState';
 import { offerImport } from './ui/modules/moduleState';
 import './styles.css';
 
-const KEY = 'electrocraft.autosave';
+const KEY = 'homecraft.autosave';
 
 // Restore the last session (autosaved in this browser / webview); on a first start open the default example project
 // (src/assets/examples). `?example=<name>` opens that example instead, which is handy for links.

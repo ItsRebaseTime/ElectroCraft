@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 
 export type LayoutMode = 'auto' | 'mobile' | 'desktop';
-const KEY = 'electrocraft.layout';
+const KEY = 'homecraft.layout';
 
 /** True for phones. Tablets keep the desktop layout (it has enough room and the canvas supports touch). */
 export function isMobileUserAgent(ua: string, uaDataMobile?: boolean): boolean {

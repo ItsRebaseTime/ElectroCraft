@@ -63,11 +63,14 @@ export function createPanel(name = 'Panel', init: Partial<Panel> = {}): Panel {
   };
 }
 
+/** The file format of a project. Version 2 is the redesign (stage-based planning): files of older versions are not read. */
+export const PROJECT_VERSION = 2;
+
 export function createProject(name = 'New project'): Project {
   const now = new Date().toISOString();
   return {
     format: 'homecraft',
-    version: 1,
+    version: PROJECT_VERSION,
     name,
     author: '',
     revision: 'A',
@@ -120,8 +123,9 @@ export function parseProject(text: string): ParseResult {
     throw new Error('This file is not valid JSON.');
   }
   const o = raw as Partial<Project> | null;
-  if (!o || typeof o !== 'object' || (o.format !== 'homecraft' && o.format !== 'electrocraft')) throw new Error('This is not a HomeCraft project file.');
-  if (typeof o.version === 'number' && o.version > 1) throw new Error(`This project was saved by a newer version (file format ${o.version}).`);
+  if (!o || typeof o !== 'object' || o.format !== 'homecraft') throw new Error('This is not a HomeCraft project file.');
+  if (typeof o.version !== 'number' || o.version < PROJECT_VERSION) throw new Error('This project was made by an older version of HomeCraft and cannot be opened: the program was redesigned and its files changed.');
+  if (o.version > PROJECT_VERSION) throw new Error(`This project was saved by a newer version (file format ${o.version}).`);
   if (!Array.isArray(o.panels)) throw new Error('The project file has no panels.');
 
   const warnings: string[] = [];

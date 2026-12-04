@@ -13,7 +13,7 @@ const SHOT = process.env.SHOT;
 const results = [];
 const check = (n, ok, x = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${x ? '  - ' + x : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const state = async (d) => (await sleep(900), JSON.parse(await d.executeScript("return localStorage.getItem('electrocraft.autosave')")));
+const state = async (d) => (await sleep(900), JSON.parse(await d.executeScript("return localStorage.getItem('homecraft.autosave')")));
 const setNum = async (el, v) => { await el.sendKeys(Key.END, ...Array(8).fill(Key.BACK_SPACE), String(v), Key.ENTER); await sleep(300); };
 const click = async (d, xp) => { await (await d.findElement(By.xpath(xp))).click(); await sleep(350); };
 
@@ -31,7 +31,7 @@ const o = new firefox.Options().addArguments('-headless').windowSize({ width: 16
 const d = await new Builder().forBrowser('firefox').setFirefoxOptions(o).build();
 try {
   await d.get(BASE);
-  await d.executeScript('localStorage.setItem("electrocraft.autosave", arguments[0])', SAMPLE_HOUSE);
+  await d.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', SAMPLE_HOUSE);
   await d.get(BASE);
   await d.wait(until.elementLocated(By.css('.canvas g[data-hit^="i:"]')), 15000);
   await click(d, "//span[contains(@class,'view-switch')]//button[contains(., 'Floor plan')]");

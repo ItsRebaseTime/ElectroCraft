@@ -3,7 +3,7 @@
 import { boxArt, newShape, sanitizeArt, terminalsOf } from './deviceArt';
 import type { Category, CustomModule, EquipmentDef, InputMode, Item, ModuleDevice, ModuleInput, ModuleLogic, ModuleSwitch, NetworkBack, NetworkInfo, NetworkPort, NetworkPower, ParamDef, ParamValue, Role } from './types';
 
-export const MODULE_FORMAT = 'electrocraft-modules';
+export const MODULE_FORMAT = 'homecraft-modules';
 export const MODULE_VERSION = 3;
 
 export const POLE_CONFIG_KEYS = ['1P', '1P+N', '2P', '3P', '3P+N', '4P', '2P+N', '4P+N'];
@@ -322,7 +322,7 @@ export function parseModules(text: string): ModuleFile {
     throw new Error('This file is not valid JSON.');
   }
   const o = raw as { format?: string; version?: number; modules?: unknown } | null;
-  if (!o || typeof o !== 'object' || (o.format !== MODULE_FORMAT && o.format !== 'electrocraft' && o.format !== 'homecraft')) throw new Error('This is not a HomeCraft module or project file.');
+  if (!o || typeof o !== 'object' || (o.format !== MODULE_FORMAT && o.format !== 'homecraft')) throw new Error('This is not a HomeCraft module or project file.');
   if (o.format === MODULE_FORMAT && typeof o.version === 'number' && o.version > MODULE_VERSION) throw new Error(`This file was saved by a newer version (format ${o.version}).`);
   if (o.format === MODULE_FORMAT && typeof o.version === 'number' && o.version < MODULE_VERSION) throw new Error(`This module file is from an older version (format ${o.version}) that is no longer supported.`);
   const list = Array.isArray(o.modules) ? o.modules : [];

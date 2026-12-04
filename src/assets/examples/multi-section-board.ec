@@ -1,6 +1,6 @@
 {
-  "format": "electrocraft",
-  "version": 1,
+  "format": "homecraft",
+  "version": 2,
   "name": "Two-section board",
   "author": "HomeCraft examples",
   "revision": "A",

@@ -105,7 +105,7 @@ describe('custom modules', () => {
   });
 
   it('refuses module files of an older version', () => {
-    const text = JSON.stringify({ format: 'electrocraft-modules', version: 2, modules: [] });
+    const text = JSON.stringify({ format: 'homecraft-modules', version: 2, modules: [] });
     expect(() => parseModules(text)).toThrow();
   });
 

@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'docs/images');
 const BASE = process.env.APP_URL ?? 'http://localhost:4173/';
-const DL = join(tmpdir(), 'electrocraft-shots');
+const DL = join(tmpdir(), 'homecraft-shots');
 rmSync(DL, { recursive: true, force: true });
 mkdirSync(DL, { recursive: true });
 mkdirSync(OUT, { recursive: true });
@@ -33,7 +33,7 @@ const railBoard = (name, devs, rail = 18) => {
     slot += mm / 18;
     return it;
   });
-  return JSON.stringify({ format: 'electrocraft', version: 1, name, author: '', revision: 'A', created: '2026-01-01T00:00:00.000Z', modified: '2026-01-01T00:00:00.000Z',
+  return JSON.stringify({ format: 'homecraft', version: 2, name, author: '', revision: 'A', created: '2026-01-01T00:00:00.000Z', modified: '2026-01-01T00:00:00.000Z',
     settings: { markingStandard: 'iec81346', phaseColors: { L1: 'brown', L2: 'black', L3: 'grey' }, usPhaseColors: { L1: 'black', L2: 'red', L3: 'blue' } },
     panels: [{ id: 'p1', name, floor: 'Ground floor', room: 'Utility room', code: 'DB1', notes: '', rails: [{ id: 'r1', modules: rail }], items, wires: [] }], modules: [], floorPlans: [] });
 };
@@ -56,7 +56,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function open(project, hash) {
   await driver.get(BASE);
-  await driver.executeScript('localStorage.setItem("electrocraft.autosave", arguments[0])', project);
+  await driver.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', project);
   await driver.get(BASE + hash);
   await driver.navigate().refresh();
   await driver.wait(until.elementLocated(By.css('.canvas g[data-hit^="i:"]')), 15000);
@@ -100,7 +100,7 @@ try {
   await shot('schneider-modules');
   // a three phase comb bar across neighbouring breakers
   await open(sample, '#z=3&x=351&y=-737');
-  const mcbIds = await driver.executeScript("const st = JSON.parse(localStorage.getItem('electrocraft.autosave')); const p = st.panels[0]; const r = p.items.find((i) => i.defId === 'mcb').railId; return p.items.filter((i) => i.defId === 'mcb' && i.railId === r).map((i) => i.id);");
+  const mcbIds = await driver.executeScript("const st = JSON.parse(localStorage.getItem('homecraft.autosave')); const p = st.panels[0]; const r = p.items.find((i) => i.defId === 'mcb').railId; return p.items.filter((i) => i.defId === 'mcb' && i.railId === r).map((i) => i.id);");
   const press = (id, shift) => driver.executeScript(`const el = document.querySelector('.canvas g[data-hit="i:${id}"]'); const r = el.getBoundingClientRect(); const init = { bubbles: true, cancelable: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, pointerId: 7, button: 0, shiftKey: ${shift}, pointerType: 'mouse' }; el.dispatchEvent(new PointerEvent('pointerdown', init)); el.dispatchEvent(new PointerEvent('pointerup', init));`);
   await press(mcbIds[0], false);
   for (const id of mcbIds.slice(1)) await press(id, true);
@@ -111,7 +111,7 @@ try {
   await shot('comb-bar');
   // a row connector between the residual current device and the breakers below it
   await open(sample, '#z=2.6&x=339&y=-428');
-  const rcdId = await driver.executeScript("const st = JSON.parse(localStorage.getItem('electrocraft.autosave')); return st.panels[0].items.find((i) => i.defId === 'rcd').id;");
+  const rcdId = await driver.executeScript("const st = JSON.parse(localStorage.getItem('homecraft.autosave')); return st.panels[0].items.find((i) => i.defId === 'rcd').id;");
   await press(rcdId, false);
   await sleep(400);
   await driver.findElement(part('Row connector 3P')).click();
@@ -146,7 +146,7 @@ try {
   await shot('indicator-light');
   // floor plan: the whole house, a selected circuit, and the panel planner it feeds
   await driver.get(BASE);
-  await driver.executeScript('localStorage.setItem("electrocraft.autosave", arguments[0])', floorExample);
+  await driver.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', floorExample);
   await driver.get(BASE + '#floor');
   await driver.navigate().refresh();
   await driver.wait(until.elementLocated(By.css('svg.floor-canvas image')), 15000);
@@ -303,7 +303,7 @@ try {
   const phone = await new Builder().forBrowser('firefox').setFirefoxOptions(o).build();
   try {
     await phone.get(BASE);
-    await phone.executeScript('localStorage.setItem("electrocraft.autosave", arguments[0])', sample);
+    await phone.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', sample);
     await phone.get(BASE + '#sim&select=item:5&z=1.1&x=120&y=-10');
     await phone.navigate().refresh();
     await phone.wait(until.elementLocated(By.css('.canvas g[data-hit^="i:"]')), 15000);
@@ -314,7 +314,7 @@ try {
     writeFileSync(join(OUT, 'mobile-properties.png'), await phone.takeScreenshot(), 'base64');
     console.log('wrote mobile');
     await phone.get(BASE);
-    await phone.executeScript('localStorage.setItem("electrocraft.autosave", arguments[0])', sectionsExample);
+    await phone.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', sectionsExample);
     await phone.get(BASE + '#z=0.5&x=20&y=300');
     await phone.navigate().refresh();
     await phone.wait(until.elementLocated(By.css('.canvas g[data-hit^="i:"], .m-canvas g[data-hit^="i:"]')), 15000);
@@ -326,7 +326,7 @@ try {
     writeFileSync(join(OUT, 'mobile-sections.png'), await phone.takeScreenshot(), 'base64');
     console.log('wrote mobile-sections');
     await phone.get(BASE);
-    await phone.executeScript('localStorage.setItem("electrocraft.autosave", arguments[0])', floorExample);
+    await phone.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', floorExample);
     await phone.get(BASE + '#floor');
     await phone.navigate().refresh();
     await phone.wait(until.elementLocated(By.css('svg.floor-canvas image')), 15000);
