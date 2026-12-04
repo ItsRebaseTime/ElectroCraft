@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { loadFloorImage } from '../../io/floorImage';
 import { removeDimension } from '../../model/dimensions';
+import { defaultPorts, ensureThermostat, removeZone, ZONE_KINDS, zoneAreaM2, zoneChildren, zoneKind } from '../../model/zones';
 import { createGroup, groupOf, setGroupLayout, ungroup } from '../../model/floorGroups';
 import {
   FLOOR_KINDS, COMBO_MEDIA, DEFAULT_COMBO, comboCount, isPowerMedium, MAX_POINT_COUNT, circuitEntry, circuitPhases, pointPhases, attachHub, attachPanel, circuitHub, circuitCables, circuitFeed, circuitLayer, pointLayer, circuitMetres, circuitOf, circuitPoints, circuitTopology, circuitWatts, floorKind, mediumInfo, movePointInCircuit, planSummary, pointCount, pointWatts, removeFloorCircuit, removeFloorMarker,
@@ -339,6 +340,10 @@ function PointProps({ plan, pointId }: { plan: FloorPlan; pointId: string }) {
       )}
       {groupOf(plan, p.id) && <GroupControls plan={plan} ids={[p.id]} />}
       <div className="row gap">
+        {p.zone ? (
+          <span className="meta">Thermostat of a heating zone: move it along the walls; it goes when the zone is deleted.</span>
+        ) : (
+          <>
         <button
           className="danger"
           onClick={() => {
@@ -348,6 +353,8 @@ function PointProps({ plan, pointId }: { plan: FloorPlan; pointId: string }) {
         >
           <Icon name="trash" size={16} /> Delete
         </button>
+          </>
+        )}
       </div>
     </div>
   );
@@ -773,6 +780,88 @@ function MultiShapeProps({ plan, ids }: { plan: FloorPlan; ids: string[] }) {
   );
 }
 
+/** A heating zone or a no-go area: its kind, power or pipe spacing, the zone around it, thermostat or supply and return. */
+function ZoneProps({ plan, id }: { plan: FloorPlan; id: string }) {
+  const ui = useFloorUI();
+  const z = plan.zones?.find((q) => q.id === id);
+  if (!z) return null;
+  const info = zoneKind(z.kind);
+  const parent = plan.zones?.find((q) => q.id === z.parent);
+  const children = zoneChildren(plan, z.id);
+  const area = zoneAreaM2(plan, z);
+  const set = (patch: Partial<typeof z>) => edit(plan.id, (p) => void Object.assign(p.zones!.find((q) => q.id === id)!, patch));
+  const th = z.thermostat ? plan.points.find((p) => p.id === z.thermostat) : undefined;
+  return (
+    <div className="props">
+      <h3 style={{ color: info.color }}>
+        <Icon name="zone" /> {z.name}
+      </h3>
+      <Field label="Name">
+        <TextField value={z.name} onCommit={(v) => set({ name: v.slice(0, 60) || z.name })} />
+      </Field>
+      <Field label="Kind">
+        <select
+          value={z.kind}
+          onChange={(e) =>
+            edit(plan.id, (p) => {
+              const q = p.zones!.find((x) => x.id === id)!;
+              const next = zoneKind(e.target.value);
+              q.kind = next.id;
+              if (next.watts) q.wattsPerM2 = q.wattsPerM2 ?? next.watts;
+              else delete q.wattsPerM2;
+              if (next.pitch) q.pitchMm = q.pitchMm ?? next.pitch;
+              else delete q.pitchMm;
+              if (next.water) q.ports = q.ports ?? defaultPorts(q.nodes);
+              else delete q.ports;
+              if (!next.thermostat && q.thermostat) {
+                removeFloorPoint(p, q.thermostat, true);
+                delete q.thermostat;
+              }
+              ensureThermostat(p, q);
+            })
+          }
+        >
+          {ZONE_KINDS.map((k) => (
+            <option key={k.id} value={k.id}>
+              {k.label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <p className="meta">
+        {area.toFixed(2)} m² {info.heated ? 'heated' : 'kept free'}
+        {children.length ? `, with ${children.length} zone${children.length === 1 ? '' : 's'} inside it taken out` : ''}
+        {parent ? `. Inside "${parent.name}".` : '.'}
+        {info.crossable ? ' Pipes and cables may run under it.' : z.kind === 'nogo' || info.heated ? ' Pipes and cables are not routed through it.' : ''}
+      </p>
+      {z.kind === 'heat-wire' || z.kind === 'heat-film' ? (
+        <Field label="Heating power" hint={`${Math.round((z.wattsPerM2 ?? 0) * area)} W in all`}>
+          <NumberField value={z.wattsPerM2 ?? 0} min={0} max={1000} step={10} unit="W/m²" onCommit={(v) => set({ wattsPerM2: v })} />
+        </Field>
+      ) : null}
+      {z.kind === 'heat-water' && (
+        <>
+          <Field label="Pipe spacing" hint="mm between the pipes in the floor">
+            <NumberField value={z.pitchMm ?? 150} min={50} max={500} step={25} unit="mm" onCommit={(v) => set({ pitchMm: v })} />
+          </Field>
+          <p className="meta">The red S (supply) and blue R (return) on the edge are where the pipes to the plumbing panel come in: select the zone and drag them anywhere along its edge.</p>
+        </>
+      )}
+      {info.thermostat && <p className="meta">Thermostat: {th ? `${th.label}, on a wall near the zone (select it to move it along the walls; it is removed with the zone)` : 'none yet'}.</p>}
+      <p className="meta">Drag a corner to move it, the small dot between two corners to add one, the zone itself to move it. Delete removes the zone.</p>
+      <button
+        className="danger"
+        onClick={() => {
+          edit(plan.id, (p) => removeZone(p, id));
+          ui.select(NONE);
+        }}
+      >
+        <Icon name="trash" size={16} /> Delete zone
+      </button>
+    </div>
+  );
+}
+
 /** Put the selected sockets and switches in one frame (a row, a column or a grid), or change or take apart the frame they are in. */
 function GroupControls({ plan, ids }: { plan: FloorPlan; ids: string[] }) {
   const notify = useStore((s) => s.notify);
@@ -867,6 +956,7 @@ export function FloorProperties() {
   if (s.kind === 'circuit' && s.id && plan.circuits.some((c) => c.id === s.id)) return <CircuitProps plan={plan} circuitId={s.id} />;
   if (s.kind === 'marker' && s.id && plan.panels.some((m) => m.id === s.id)) return <MarkerProps plan={plan} markerId={s.id} />;
   if (s.kind === 'wall' && selectedIds(s).some((id) => (plan.walls ?? []).some((w) => w.id === id))) return <WallProps plan={plan} ids={selectedIds(s)} />;
+  if (s.kind === 'zone' && s.id && (plan.zones ?? []).some((q) => q.id === s.id)) return <ZoneProps plan={plan} id={s.id} />;
   if (s.kind === 'stair' && s.id && (plan.stairs ?? []).some((q) => q.id === s.id)) return <StairProps plan={plan} id={s.id} />;
   if (s.kind === 'opening' && s.id && (plan.openings ?? []).some((o) => o.id === s.id)) return <OpeningProps plan={plan} id={s.id} />;
   return <PlanProps plan={plan} />;

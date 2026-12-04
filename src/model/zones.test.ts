@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createFloorPlan, removeFloorPoint, sanitizeFloorPlans } from './floor';
+import { addFloors, createFloorPlan, removeFloorPoint, sanitizeFloorPlans } from './floor';
 import { addWall, nearestWall } from './walls';
 import { addZone, floorBlockedAt, insertZoneNode, moveZone, moveZoneNode, moveZonePort, polygonArea, portPosition, removeZone, zoneAreaM2, zoneAt, zoneChildren, zoneDepth } from './zones';
 import type { FloorPlan, FloorZone } from './types';
@@ -111,5 +111,17 @@ describe('zones', () => {
     expect(back.zones!.find((z) => z.id === wire.id)!.thermostat).toBe(wire.thermostat);
     expect(back.points.find((q) => q.id === wire.thermostat)!.zone).toBe(wire.id);
     expect(polygonArea(back.zones![0].nodes)).toBe(500 * 400);
+  });
+});
+
+describe('floors of a building', () => {
+  it('are made from the ground up and stack one above the other', () => {
+    const project = { floorPlans: [] as FloorPlan[] };
+    const made = addFloors(project, 3, 2600, 300);
+    expect(made.map((p) => p.name)).toEqual(['Ground floor', 'First floor', 'Second floor']);
+    expect(made.map((p) => p.elevationMm ?? 0)).toEqual([0, 2900, 5800]);
+    // more floors go on top of the ones there are
+    expect(addFloors(project, 1, 2600, 300)[0].elevationMm).toBe(8700);
+    expect(project.floorPlans).toHaveLength(4);
   });
 });

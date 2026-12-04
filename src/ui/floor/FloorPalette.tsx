@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { loadFloorImage } from '../../io/floorImage';
+import { ZONE_KINDS } from '../../model/zones';
 import { FLOOR_KINDS, FLOOR_MEDIA, FLOOR_SHAPES, createFloorPlan, mediumInfo, planSummary } from '../../model/floor';
 import { addPanel } from '../../store/actions';
 import { selectActivePanel, useStore } from '../../store/store';
@@ -211,6 +212,33 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
                 </div>
               ))}
               <p className="meta">{plan.shapes.length ? 'Drag on the plan to draw; select a shape to move or resize it.' : 'Draw walls, rooms and notes over the picture, in the layer of your choice.'}</p>
+            </div>
+
+            <div className="group">
+              <div className="group-head static">
+                <Icon name="zone" size={16} /> Floor heating and no-go areas <span className="meta count">{(plan.zones?.length ?? 0) || ''}</span>
+                <VisCycle label="Zones" value={objVisibility(ui, plan.id, 'zones')} onChange={(v) => ui.setObjVis(plan.id, 'zones', v)} />
+              </div>
+              {ZONE_KINDS.map((k) => (
+                <div key={k.id} className="kind-row">
+                  <button
+                    className={`entry kind ${ui.tool === 'zone' && ui.zoneKind === k.id ? 'sel' : ''}`}
+                    title="Click the corners of the zone round it; Enter or the first corner closes it. A zone can be drawn inside another (a no-go area in a heated floor)."
+                    onClick={() => {
+                      ui.setZoneKind(k.id);
+                      onPicked?.();
+                    }}
+                  >
+                    <span className="kind-glyph shape" aria-hidden style={{ background: k.color }}>
+                      <Icon name="zone" size={18} />
+                    </span>
+                    <span className="entry-text">
+                      <span className="entry-name">{k.label}</span>
+                    </span>
+                    <Icon name="plus" size={16} />
+                  </button>
+                </div>
+              ))}
             </div>
 
             <div className="group">

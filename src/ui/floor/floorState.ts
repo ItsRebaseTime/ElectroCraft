@@ -1,10 +1,11 @@
 import { create } from 'zustand';
 import { circuitLayer, pointLayer, planOf, shapeLayer, type FloorClip } from '../../model/floor';
+import type { ZoneKind } from '../../model/zones';
 import type { FloorCircuit, FloorPanelMarker, FloorPlan, FloorPoint, FloorShape, FloorShapeType, Project, Vec } from '../../model/types';
 
-export type FloorTool = 'select' | 'point' | 'shape' | 'circuit' | 'panel' | 'scale' | 'pan' | 'wall' | 'door' | 'window' | 'stair';
+export type FloorTool = 'select' | 'point' | 'shape' | 'circuit' | 'panel' | 'scale' | 'pan' | 'wall' | 'door' | 'window' | 'stair' | 'zone';
 export interface FloorSelection {
-  kind: 'point' | 'shape' | 'circuit' | 'marker' | 'wall' | 'opening' | 'stair' | null;
+  kind: 'point' | 'shape' | 'circuit' | 'marker' | 'wall' | 'opening' | 'stair' | 'zone' | null;
   id: string | null;
   /** Several outlets (or several shapes) selected at once (Ctrl+click, or a box for outlets); `id` is one of them. */
   ids?: string[];
@@ -52,6 +53,11 @@ interface FloorUI {
   activeLayer: Record<string, string | undefined>;
   /** Wall tool: the end of the last wall drawn, where the next one starts (null = nothing started). */
   wallDraft: Vec | null;
+  /** The zone tool: the kind of zone drawn, and the corners clicked so far. */
+  zoneKind: ZoneKind;
+  zoneDraft: Vec[];
+  setZoneKind: (k: ZoneKind) => void;
+  setZoneDraft: (d: Vec[]) => void;
   /** The door / window preset (OPENING_PRESETS) the opening tools place. */
   openingPreset: string;
   /** The kind of stair the stair tool places. */
@@ -107,11 +113,15 @@ export const useFloorUI = create<FloorUI>((set) => ({
   activeLayer: {},
   scaleDraft: null,
   wallDraft: null,
+  zoneKind: 'heat-wire',
+  zoneDraft: [],
+  setZoneKind: (zoneKind) => set({ zoneKind, tool: 'zone', circuitId: null, wallDraft: null, zoneDraft: [] }),
+  setZoneDraft: (zoneDraft) => set({ zoneDraft }),
   openingPreset: 'door',
   stairKind: 'straight',
   setView: (view) => set({ view }),
   setPlan: (planId) => set({ planId, selection: NONE, circuitId: null, scaleDraft: null }),
-  setTool: (tool) => set({ tool, circuitId: null, scaleDraft: null, wallDraft: null }),
+  setTool: (tool) => set({ tool, circuitId: null, scaleDraft: null, wallDraft: null, zoneDraft: [] }),
   setKind: (kind) => set({ kind, tool: 'point', circuitId: null }),
   setShapeType: (shapeType) => set({ shapeType, tool: 'shape', circuitId: null }),
   setPlaceCount: (n) => set({ placeCount: Math.min(12, Math.max(1, Math.round(n))) }),

@@ -4,6 +4,28 @@ import { defaultPorts, outlinesCross, reparentZones, validPolygon } from './zone
 import type { FloorCircuit, FloorDimension, FloorGroup, FloorZone, ZonePort, FloorStair, FloorLayer, FloorOpening, FloorRoomLabel, FloorWall, FloorShape, FloorShapeType, FloorMedium, FloorNode, FloorPanelMarker, FloorPlan, FloorPoint, Project, Vec } from './types';
 
 const rid = () => Math.random().toString(36).slice(2, 9);
+/** Names of the floors of a building, from the ground up. */
+export const floorName = (i: number): string => (i === 0 ? 'Ground floor' : i === 1 ? 'First floor' : i === 2 ? 'Second floor' : i === 3 ? 'Third floor' : `Floor ${i}`);
+
+/**
+ * Make `count` floor plans (named from the ground up) that stack in the 3D building: each floor sits on the one below, one ceiling
+ * height and `slabMm` of floor above it. Existing plans stay; the new ones start above the highest. Returns the new plans.
+ */
+export function addFloors(project: Pick<Project, 'floorPlans'>, count: number, ceilingMm = 2500, slabMm = 300): FloorPlan[] {
+  const out: FloorPlan[] = [];
+  const have = project.floorPlans.length;
+  let elevation = project.floorPlans.reduce((m, p) => Math.max(m, (p.elevationMm ?? 0) + (p.ceilingHeightMm ?? ceilingMm) + slabMm), 0);
+  for (let i = 0; i < Math.max(0, Math.min(20, Math.round(count))); i++) {
+    const p = createFloorPlan(floorName(have + i));
+    p.ceilingHeightMm = ceilingMm;
+    if (elevation > 0) p.elevationMm = elevation;
+    elevation += ceilingMm + slabMm;
+    project.floorPlans.push(p);
+    out.push(p);
+  }
+  return out;
+}
+
 export const floorUid = (prefix: string) => prefix + rid();
 
 export const FLOOR_DEFAULT_W = 1600;

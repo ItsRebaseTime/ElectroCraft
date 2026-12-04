@@ -10,7 +10,7 @@ import {
   mdiLayersOutline, mdiMonitor, mdiCellphone, mdiExport, mdiImport,
   mdiPowerSocketEu as mdiSocket, mdiCeilingLight, mdiLightSwitch, mdiEthernet, mdiWifi, mdiCctv, mdiTelevision, mdiPhoneClassic, mdiDotsHorizontal,
   mdiEyeOffOutline, mdiEyeMinusOutline, mdiEllipseOutline, mdiSlashForward, mdiShapeOutline, mdiImageOutline, mdiSpeaker,
-  mdiFloorPlan, mdiCubeOutline, mdiWall, mdiDoor, mdiWindowClosedVariant, mdiRuler, mdiImagePlus, mdiMapMarkerPlusOutline, mdiViewGridPlusOutline, mdiImageRemoveOutline, mdiVectorLine, mdiStairs, mdiAutoFix, mdiPipe,
+  mdiFloorPlan, mdiCubeOutline, mdiWall, mdiDoor, mdiWindowClosedVariant, mdiRuler, mdiImagePlus, mdiMapMarkerPlusOutline, mdiViewGridPlusOutline, mdiImageRemoveOutline, mdiVectorLine, mdiStairs, mdiAutoFix, mdiPipe, mdiRadiator,
 } from '@mdi/js';
 
 /** Material Design Icons (Apache-2.0, pictogrammers.com/library/mdi). Only the paths in use are bundled. */
@@ -32,7 +32,7 @@ Object.assign(PATHS, {
   text: mdiFormatText, move: mdiCursorMove, layers: mdiLayersOutline, desktop: mdiMonitor, phone: mdiCellphone, exportFile: mdiExport, importFile: mdiImport,
   ellipse: mdiEllipseOutline, lineShape: mdiSlashForward, shapes: mdiShapeOutline, picture: mdiImageOutline,
   eyeOff: mdiEyeOffOutline, eyeFade: mdiEyeMinusOutline,
-  floor: mdiFloorPlan, cube: mdiCubeOutline, wall: mdiWall, door: mdiDoor, window: mdiWindowClosedVariant, ruler: mdiRuler, addImage: mdiImagePlus, addPoint: mdiMapMarkerPlusOutline, placePanel: mdiViewGridPlusOutline, removeImage: mdiImageRemoveOutline, cable: mdiVectorLine, stairs: mdiStairs, optimize: mdiAutoFix, pipe: mdiPipe,
+  floor: mdiFloorPlan, cube: mdiCubeOutline, wall: mdiWall, door: mdiDoor, window: mdiWindowClosedVariant, ruler: mdiRuler, addImage: mdiImagePlus, addPoint: mdiMapMarkerPlusOutline, placePanel: mdiViewGridPlusOutline, removeImage: mdiImageRemoveOutline, cable: mdiVectorLine, stairs: mdiStairs, optimize: mdiAutoFix, pipe: mdiPipe, zone: mdiRadiator,
 });
 
 // outlet kinds of the floor plan (FloorKind.icon). The fibre glyph is a cut fibre: core, cladding and coating.

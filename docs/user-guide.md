@@ -260,6 +260,16 @@ snaps, in this order, to the end of a wall, the middle of a wall, the middle lin
 a multiple of 15 degrees from the previous point, and the grid (Alt moves the end alone). Rooms, walking, cables and pipes follow the
 curve (it is treated as a chain of short straight pieces). Dimension lines to curved walls are not supported.
 
+### Floor heating zones and no-go areas
+
+In the floor plan palette, *Floor heating and no-go areas* draws a zone: click its corners in order and press Enter (or click the first
+corner) to close it. Kinds: electric heating **cable**, electric heating **film**, **water** heated floor, and a **no-go area** that
+nothing heats and no pipe or cable is routed through. Zones can be drawn inside zones: a no-go area in a heated floor (its area is
+taken out), a film patch in a floor with pipes. Zones cannot cross each other's edges. Pipes and cables may run under a film zone, but
+not under the other heated zones or a no-go area. Electric zones get a **thermostat** on a wall near them (select it to move it along
+the walls; it cannot be deleted on its own and goes with its zone). A water zone has a **supply (S) and a return (R)** that you can
+drag anywhere along its edge. Select a zone to drag its corners, the dot between two corners to add one, or the whole zone.
+
 ### 3D
 
 The **2D / 3D** switch in the toolbar shows the current workspace in 3D. Drag to turn the view, wheel to zoom, right-drag to pan; the

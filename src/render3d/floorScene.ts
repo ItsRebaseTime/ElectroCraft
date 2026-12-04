@@ -13,6 +13,7 @@ import { fixtureHeight } from '../model/plumbing';
 import { nodePoint3D, pipeColor, pipeRoute3D, pipeSolids, planMid, hoppedPipeRoute, stackRoute3D, stackInfo } from '../model/plumbRoute3d';
 import type { FloorCircuit, FloorPlan, FloorPoint, Project } from '../model/types';
 import { inPolygon, slabOpenings, stairRise, stairSteps } from '../model/stairs';
+import { zoneKind } from '../model/zones';
 import { ceilingHeight, detectRooms, flatWalls, parentWallId } from '../model/walls';
 
 export type Vis = 'show' | 'fade' | 'hide';
@@ -164,6 +165,27 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
       sg.add(pole);
     }
     g.add(sg);
+  }
+
+  // heating zones and no-go areas: a thin coloured slab on the floor, with what lies inside a zone taken out of it
+  if (o.objVis(plan, 'zones') !== 'hide') {
+    const zs = plan.zones ?? [];
+    zs.forEach((z) => {
+      const info = zoneKind(z.kind);
+      const sh = new THREE.Shape(z.nodes.map((p) => { const w = toWorld(plan, p); return new THREE.Vector2(w.x, -w.z); }));
+      sh.holes = zs.filter((c) => c.parent === z.id).map((c) => new THREE.Path(c.nodes.map((p) => { const w = toWorld(plan, p); return new THREE.Vector2(w.x, -w.z); })));
+      const mesh = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: info.color, transparent: true, opacity: z.kind === 'nogo' ? 0.4 : 0.32, side: THREE.DoubleSide, depthWrite: false }));
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.y = layerY(plan.layers[0]?.id) + 3;
+      mesh.raycast = () => {};
+      g.add(mesh);
+      if (o.roomLabels) {
+        const c = toWorld(plan, z.nodes.reduce((a, p) => ({ x: a.x + p.x / z.nodes.length, y: a.y + p.y / z.nodes.length }), { x: 0, y: 0 }));
+        const s = label(z.name, null, 1400);
+        s.position.set(c.x, layerY(plan.layers[0]?.id) + 120, c.z);
+        g.add(s);
+      }
+    });
   }
 
   // walls
