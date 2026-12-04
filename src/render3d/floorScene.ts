@@ -8,8 +8,9 @@ import { buildPanelScene } from './panelScene';
 import { DEFAULT_RENDER_OPTIONS } from '../model/types';
 import { circuitRoutes3D, faceFrame, facePoint, nearestFace, pointHeightMm } from '../model/route3d';
 import { layoutCables3D } from '../model/cableLayout3d';
+import { hopOver } from '../model/crossings3d';
 import { fixtureHeight } from '../model/plumbing';
-import { nodePoint3D, pipeColor, pipeRoute3D, stackRoute3D, stackInfo } from '../model/plumbRoute3d';
+import { nodePoint3D, pipeColor, pipeRoute3D, pipeSolids, planMid, hoppedPipeRoute, stackRoute3D, stackInfo } from '../model/plumbRoute3d';
 import type { FloorCircuit, FloorPlan, FloorPoint, Project } from '../model/types';
 import { inPolygon, slabOpenings, stairRise, stairSteps } from '../model/stairs';
 import { ceilingHeight, detectRooms, wallsOf } from '../model/walls';
@@ -266,7 +267,10 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
   if (o.cables) {
     const shown = plan.circuits.filter((c) => o.circuitVis(plan, c) !== 'hide');
     const items = shown.flatMap((c) => circuitRoutes3D(plan, o.project, c, true).map((route, i) => ({ c, group: `${c.id}:${i}`, pts: route.pts })));
-    const laid = layoutCables3D(plan, items.map((x) => ({ group: x.group, pts: x.pts })));
+    const laid0 = layoutCables3D(plan, items.map((x) => ({ group: x.group, pts: x.pts })));
+    // a cable never goes through a pipe: it goes over it
+    const pipesHere = o.pipes && plan.plumbing?.pipes.length ? pipeSolids(plan, o.project) : [];
+    const laid = pipesHere.length ? laid0.map((pts, n) => (items[n].c.routed === false ? pts : hopOver({ id: items[n].group, pts, r: items[n].c.medium === 'power' ? 6 : 3.5 }, pipesHere, ceilingHeight(plan), planMid(plan)))) : laid0;
     const black = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide });
     shown.forEach((c) => {
       const vis = o.circuitVis(plan, c);
@@ -443,8 +447,10 @@ function addPlumbing(g: THREE.Group, plan: FloorPlan, o: FloorSceneOptions) {
       }
     }
   }
+  // where pipes cross they go over each other (a drain never goes over)
+  const solids = pipeSolids(plan, o.project);
   for (const p of pl.pipes) {
-    const pts = pipeRoute3D(plan, o.project, p);
+    const pts = hoppedPipeRoute(plan, solids, p.id) ?? pipeRoute3D(plan, o.project, p);
     if (!pts) continue;
     const selected = o.selectedPipe === p.id;
     const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(pipeColor(p.service)), roughness: 0.45, emissive: selected ? SEL : 0x000000, emissiveIntensity: 0.6 });

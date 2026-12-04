@@ -9,6 +9,8 @@ import { addDimension, dimensionLine, snapPanelToWall, snapToWalls } from '../..
 import { addOpening, addWall, mmToPx, moveOpening, moveWallEnd, moveWalls, OPENING_PRESETS, removeOpenings, removeWalls, snapPoint, nearestWall, wallsOf, openingsOf } from '../../model/walls';
 import { WallsLayer } from './WallsLayer';
 import { hopPaths, layoutCables } from '../../model/cableLayout';
+import { layoutPipes } from '../../model/plumbHops';
+import { serviceInfo } from '../../model/plumbing';
 import { StairsLayer } from './StairsLayer';
 import { addStair, removeStairs } from '../../model/stairs';
 import { Icon, iconPath } from '../Icon';
@@ -1040,7 +1042,9 @@ export function FloorEditor() {
           {/* cables: black outline; cables of different chains side by side, and a hop where one crosses another */}
           {(() => {
             const items = shownCircuits.flatMap((c) => circuitPaths(plan, c).map((pts, i) => ({ c, i, line: { group: `${c.id}:${i}`, pts } })));
-            const laid = layoutCables(items.map((x) => x.line));
+            // the pipes of the plan (when it has any) are laid out too: a cable hops over a pipe it crosses, and the pipes are drawn faintly
+            const pipeLaid = plan.plumbing?.pipes.length ? layoutPipes(plan) : null;
+            const laid = layoutCables(items.map((x) => x.line), undefined, undefined, pipeLaid ? [...pipeLaid.values()].map((l) => l.pts) : []);
             const laidOf = (c: FloorCircuit) => items.flatMap((x, n) => (x.c.id === c.id ? [{ i: x.i, laid: laid[n] }] : []));
             const body = shownCircuits.map((c) => {
               const info = mediumInfo(c.medium);
@@ -1099,8 +1103,24 @@ export function FloorEditor() {
                 </g>
               );
             });
+            const pipesFaint = pipeLaid
+              ? plan.plumbing!.pipes.map((p) => {
+                  const l = pipeLaid.get(p.id);
+                  if (!l) return null;
+                  const info = serviceInfo(p.service);
+                  return (
+                    <g key={`pp${p.id}`} pointerEvents="none" opacity={0.35}>
+                      <path d={hopPaths(l, 6).base} fill="none" stroke={info.color} strokeWidth={Math.max(2, Math.min(6, p.dn / 12)) * k * 1.2} strokeDasharray={p.service === 'waste' ? `${8 * k} ${3 * k}` : undefined} strokeLinejoin="round" />
+                      {hopPaths(l, 6).arches.map((d, i) => (
+                        <path key={i} d={d} fill="none" stroke={info.color} strokeWidth={Math.max(2, Math.min(6, p.dn / 12)) * k * 1.2} />
+                      ))}
+                    </g>
+                  );
+                })
+              : null;
             return (
               <>
+                {pipesFaint}
                 {body}
                 {arches}
               </>

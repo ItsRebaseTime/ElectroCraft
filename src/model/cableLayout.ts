@@ -16,7 +16,10 @@ export interface Hop {
   seg: number;
   x: number;
   y: number;
+  /** The way it goes along the stretch: +1 towards larger x (or larger y on a vertical stretch). */
   dir: 1 | -1;
+  /** A hop on a vertical stretch (over a horizontal pipe that cannot move): the arch bulges to the right. */
+  vertical?: boolean;
 }
 
 export interface LaidCable {
@@ -74,7 +77,7 @@ function segmentsOf(lines: Vec[][]): Seg[] {
 const apart = (a: { line: number; i: number }, b: { line: number; i: number }) => a.line !== b.line || Math.abs(a.i - b.i) > 1;
 
 /** Give overlapping stretches of different groups lanes side by side. */
-export function layoutCables(cables: CableLine[], gap = LANE_GAP, hopRadius = HOP_RADIUS): LaidCable[] {
+export function layoutCables(cables: CableLine[], gap = LANE_GAP, hopRadius = HOP_RADIUS, fixed: Vec[][] = []): LaidCable[] {
   const lines = cables.map((c) => simplify(c.pts));
   const segs = segmentsOf(lines);
   const shift = lines.map((pts) => pts.slice(0, -1).map(() => 0)); // per stretch: how far it moves across itself
@@ -153,10 +156,25 @@ export function layoutCables(cables: CableLine[], gap = LANE_GAP, hopRadius = HO
       }
     }
   }
+  // things that cannot move (pipes) are crossed by hopping over them, on a horizontal or a vertical stretch
+  if (fixed.length) {
+    const solid = segmentsOf(fixed.map((p) => simplify(p)));
+    for (const s of after) {
+      for (const f of solid) {
+        if (s.horizontal === f.horizontal) continue;
+        if (f.c > s.lo + margin && f.c < s.hi - margin && s.c > f.lo + margin && s.c < f.hi - margin) {
+          const pts = shifted[s.line];
+          if (s.horizontal) hops[s.line].push({ seg: s.i, x: f.c, y: s.c, dir: pts[s.i + 1].x >= pts[s.i].x ? 1 : -1 });
+          else hops[s.line].push({ seg: s.i, x: s.c, y: f.c, dir: pts[s.i + 1].y >= pts[s.i].y ? 1 : -1, vertical: true });
+        }
+      }
+    }
+  }
   // two hops too close together on a stretch would overlap: keep the first
+  const along = (h: Hop) => (h.vertical ? h.y : h.x);
   for (const list of hops) {
-    list.sort((a, b) => a.seg - b.seg || a.dir * (a.x - b.x));
-    for (let i = list.length - 1; i > 0; i--) if (list[i].seg === list[i - 1].seg && Math.abs(list[i].x - list[i - 1].x) < 2 * hopRadius + 1) list.splice(i, 1);
+    list.sort((a, b) => a.seg - b.seg || a.dir * (along(a) - along(b)));
+    for (let i = list.length - 1; i > 0; i--) if (list[i].seg === list[i - 1].seg && Math.abs(along(list[i]) - along(list[i - 1])) < 2 * hopRadius + 1) list.splice(i, 1);
   }
   return shifted.map((pts, i) => ({ pts, hops: hops[i] }));
 }
@@ -172,8 +190,16 @@ export function hopPaths(laid: LaidCable, hopRadius = HOP_RADIUS): { base: strin
   let base = `M${f(pts[0].x)},${f(pts[0].y)}`;
   const arches: string[] = [];
   for (let i = 1; i < pts.length; i++) {
-    const here = hops.filter((h) => h.seg === i - 1).sort((a, b) => a.dir * (a.x - b.x));
+    const here = hops.filter((h) => h.seg === i - 1).sort((a, b) => a.dir * ((a.vertical ? a.y : a.x) - (b.vertical ? b.y : b.x)));
     for (const h of here) {
+      if (h.vertical) {
+        // on a vertical stretch the arch bulges to the right
+        const a = h.y - h.dir * hopRadius;
+        const b = h.y + h.dir * hopRadius;
+        base += ` L${f(h.x)},${f(a)} M${f(h.x)},${f(b)}`;
+        arches.push(`M${f(h.x)},${f(a)} A${hopRadius},${hopRadius} 0 0 ${h.dir === 1 ? 1 : 0} ${f(h.x)},${f(b)}`);
+        continue;
+      }
       const a = h.x - h.dir * hopRadius;
       const b = h.x + h.dir * hopRadius;
       base += ` L${f(a)},${f(h.y)} M${f(b)},${f(h.y)}`;

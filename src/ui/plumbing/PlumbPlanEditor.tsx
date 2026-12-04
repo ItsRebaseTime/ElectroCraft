@@ -1,6 +1,6 @@
 // The plumbing of a floor plan: fixtures, pipes (drawn from connection to connection, split by junctions), inline valves and meters,
 // and the places of the plumbing panels.
-import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { planSize } from '../../model/floor';
 import { addFixture, addNode, addPipe, addPlumbMarker, connectionOffset, endPosition, fixtureConnections, fixtureDn, fixtureName, markerOffset, pipePath, plumbingOf, removeFixture, removeNode, removePipe, removePlumbMarker, serviceInfo, splitPipe, SYMBOL_R, pipeMaterial, connectionFree } from '../../model/plumbing';
 import { mainPlumbMarker } from '../../model/plumbRiser';
@@ -10,6 +10,9 @@ import { StairsLayer } from '../floor/StairsLayer';
 import { activePlan, useFloorUI } from '../floor/floorState';
 import { useStore } from '../../store/store';
 import { FixtureSymbol } from './PlumbGlyphs';
+import { hopPaths, layoutCables, type LaidCable } from '../../model/cableLayout';
+import { layoutPipes } from '../../model/plumbHops';
+import { circuitPaths } from '../../model/floor';
 import { NO_SEL, usePlumbUI } from './plumbState';
 import { useCanvasView } from './useCanvasView';
 
@@ -79,6 +82,8 @@ export function PlumbPlanEditor() {
   const k = 1 / vp.z;
   const r = SYMBOL_R;
   const sel = ui.selection;
+  // where pipes cross, one goes over the other; only recomputed when the plumbing of the plan changes
+  const laidPipes = useMemo(() => (plan ? layoutPipes(plan) : new Map<string, LaidCable>()), [plan]);
 
   function removeSelected() {
     const s = uiRef.current.selection;
@@ -346,10 +351,31 @@ export function PlumbPlanEditor() {
             <StairsLayer plan={plan} plans={project.floorPlans} k={k} selected={null} />
           </g>
 
-          {/* pipes: wide transparent line to click, the pipe itself, its diameter */}
+          {/* the cables of the plan, faint, so that the crossings can be seen: a cable hops over a pipe */}
+          {(() => {
+            if (!plan.circuits.length) return null;
+            const items = plan.circuits.flatMap((c) => circuitPaths(plan, c).map((pts, i) => ({ c, line: { group: `${c.id}:${i}`, pts } })));
+            const laid = layoutCables(items.map((x) => x.line), undefined, undefined, [...laidPipes.values()].map((l) => l.pts));
+            return (
+              <g pointerEvents="none" opacity={0.55}>
+                {laid.map((l, n) => (
+                  <g key={n}>
+                    <path d={hopPaths(l).base} fill="none" stroke="#6b7280" strokeWidth={1.6 * k} strokeLinejoin="round" strokeDasharray={items[n].c.routed === false ? `${3 * k} ${3 * k}` : undefined} />
+                    {hopPaths(l).arches.map((d, i) => (
+                      <path key={i} d={d} fill="none" stroke="#6b7280" strokeWidth={1.6 * k} />
+                    ))}
+                  </g>
+                ))}
+              </g>
+            );
+          })()}
+
+          {/* pipes: wide transparent line to click, the pipe itself, its diameter; where pipes cross, one goes over the other (a drain never does) */}
           {(pl?.pipes ?? []).map((p) => {
             const path = pipePath(plan, p);
             if (!path) return null;
+            const laidP = laidPipes.get(p.id);
+            const hopD = laidP?.hops.length ? hopPaths(laidP, 6).base : null;
             const info = serviceInfo(p.service);
             const selected = sel.kind === 'pipe' && sel.id === p.id;
             const pts = path.map((q) => `${q.x},${q.y}`).join(' ');
@@ -359,12 +385,30 @@ export function PlumbPlanEditor() {
             return (
               <g key={p.id} data-hit={`p:${p.id}`}>
                 <polyline points={pts} fill="none" stroke="transparent" strokeWidth={Math.max(w + 8 * k, 12 * k)} strokeLinejoin="round" pointerEvents="stroke" />
-                <polyline points={pts} fill="none" stroke={selected ? '#1d4ed8' : info.color} strokeWidth={w + (selected ? 2 * k : 0)} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={p.routed === false ? `${5 * k} ${5 * k}` : p.service === 'waste' ? `${10 * k} ${4 * k}` : undefined} opacity={0.92} pointerEvents="none" />
+                {hopD ? (
+                  <path d={hopD} fill="none" stroke={selected ? '#1d4ed8' : info.color} strokeWidth={w + (selected ? 2 * k : 0)} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={p.service === 'waste' ? `${10 * k} ${4 * k}` : undefined} opacity={0.92} pointerEvents="none" />
+                ) : (
+                  <polyline points={pts} fill="none" stroke={selected ? '#1d4ed8' : info.color} strokeWidth={w + (selected ? 2 * k : 0)} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={p.routed === false ? `${5 * k} ${5 * k}` : p.service === 'waste' ? `${10 * k} ${4 * k}` : undefined} opacity={0.92} pointerEvents="none" />
+                )}
                 {(selected || vp.z > 1.3) && next && (
                   <text x={(mid.x + next.x) / 2} y={(mid.y + next.y) / 2 - 5 * k} fontSize={11 * k} textAnchor="middle" fill={info.color} stroke="#ffffff" strokeWidth={3 * k} paintOrder="stroke" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
                     {pipeMaterial(p.material).short} Ø{p.dn}
                   </text>
                 )}
+              </g>
+            );
+          })}
+
+          {(pl?.pipes ?? []).map((p) => {
+            const l = laidPipes.get(p.id);
+            if (!l?.hops.length) return null;
+            const info = serviceInfo(p.service);
+            const w = Math.max(2.4, Math.min(8, p.dn / 9)) * Math.max(0.6, Math.min(2, k * 1.4));
+            return (
+              <g key={`h${p.id}`} pointerEvents="none">
+                {hopPaths(l, 6).arches.map((d, i) => (
+                  <path key={i} d={d} fill="none" stroke={info.color} strokeWidth={w} strokeLinecap="round" opacity={0.92} />
+                ))}
               </g>
             );
           })}

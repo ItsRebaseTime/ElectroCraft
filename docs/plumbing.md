@@ -6,18 +6,25 @@ toolbar; the left list switches between **Plan pipes** and **Plumbing panel**.
 
 ## On the plan
 
-* **Fixtures:** wash basin, kitchen sink, shower, bath, WC, bidet, urinal, washing machine, dishwasher, utility sink, outdoor tap and
-  floor drain. Each has its connections, drawn as small coloured dots: cold (blue, left), hot (red, right) and waste (brown, bottom).
-  Every fixture has a peak flow in L/min (editable).
+* **Devices:** the plan has only three kinds, the points where pipes end: a **valve** (one supply, cold or hot), a **faucet** (cold and
+  hot, or cold only) and a **siphon** (the trap, for the waste). Their connections are drawn as small coloured dots: cold (blue, left),
+  hot (red, right) and waste (brown, bottom). Say what is **connected to** a device (wash basin, kitchen sink, shower, bath, WC, bidet,
+  urinal, washing machine, dishwasher, utility sink, outdoor tap, floor drain, or *Other*): the usual pipe diameter, valve (or trap)
+  type, flow and height follow, new pipes to the device take that diameter, and the pipes already there are resized when the appliance
+  is changed. Each of them can be set by hand in the properties for an unusual appliance. The valves, taps and traps are in the parts
+  list. A basin is a faucet and a siphon placed under it; files from before this are converted that way.
 * **Pipes: link first, route afterwards.** Choose the service (cold, hot, waste), the material and the diameter, pick the **Pipe**
   tool, click a free connection and then the connection, junction, plumbing panel or **pipe** it goes to. This only *links*: a thin
   dashed straight line, in 2D and in 3D. A pipe that is started or ended on a pipe splits it with a **junction**, so a pipe can branch as
   many times as needed: that is how one trunk feeds a whole bathroom. The button **Route N linked pipes** then designs the paths: right
   angles, few bends, walls crossed as rarely as possible, and branches running along the pipes of the same service that are already
-  there (the pipes at a panel are routed first). Select a pipe to drag its bends (a middle dot adds one); in 3D, select it and drag
+  there. The **drains are routed first** (fed by gravity, they take the straight ways), and a drain never crosses a drain. Select a pipe to drag its bends (a middle dot adds one); in 3D, select it and drag
   the white balls on its bends.
 * **Junction, valve, meter, check valve, clean-out:** click a pipe with one of these tools to put it in the line. A valve opens
   and closes with a double-click. Meters exist for cold water, hot water and for waste (a flow meter in a drain).
+* **Crossings:** pipes (and the cables) never pass through each other: where two cross they **loop over**, as the wires do, in 2D and
+  in 3D (the plumbing view shows the cables faintly and the electrical view the pipes). A drain never goes over: it cannot go up and
+  over, so the thinner pipe or the cable goes over it.
 * **Waste exit:** where the waste leaves the building (the sewer, a septic tank, a soakaway). It is its own point on the plan and needs
   no plumbing panel: pipe the drains straight to it. A plumbing panel may also take waste, as an option: a waste pipe from the panel to
   the exit (or to a junction on another drain) is the waste leaving the panel, and the water simulation treats its connection in the

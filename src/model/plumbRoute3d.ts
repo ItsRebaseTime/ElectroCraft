@@ -6,6 +6,8 @@ import { toWorld } from './floor3d';
 import { fixtureHeight, markerOffset, pipePath, serviceInfo } from './plumbing';
 import { CLEARANCE, facePoint, nearestFace, routeCable3D } from './route3d';
 import { ceilingHeight } from './walls';
+import { hopOver, type Solid } from './crossings3d';
+import { planBounds } from './floor3d';
 import { mainPlumbMarker } from './plumbRiser';
 import type { FloorPlan, PlumbEnd, PlumbNode, PlumbPipe, PlumbService, Project } from './types';
 import type { Vec3 } from './route3d';
@@ -152,4 +154,27 @@ export function stackInfo(project: Pick<Project, 'floorPlans'>, plan: FloorPlan,
   const touching = (plan.plumbing?.pipes ?? []).filter((p) => ('node' in p.a && p.a.node === n.id) || ('node' in p.b && p.b.node === n.id));
   const big = touching.reduce<PlumbPipe | null>((m, p) => (!m || p.dn > m.dn ? p : m), null);
   return { metres: len / 1000, material: big?.material ?? 'pvc-waste', dn: big?.dn ?? 110 };
+}
+
+/** The routed pipes of a plan as things with a thickness, for the crossings: where one goes over another. */
+export function pipeSolids(plan: FloorPlan, project: Pick<Project, 'floorPlans'>): Solid[] {
+  const out: Solid[] = [];
+  for (const p of plan.plumbing?.pipes ?? []) {
+    if (p.routed === false) continue;
+    const pts = pipeRoute3D(plan, project, p);
+    if (pts && pts.length > 1) out.push({ id: p.id, pts, r: p.dn / 2, waste: p.service === 'waste' });
+  }
+  return out;
+}
+
+/** The middle of the plan in 3D (the side of a wall the room is on). */
+export function planMid(plan: FloorPlan): Vec3 {
+  const b = planBounds(plan);
+  return { x: (b.x0 + b.x1) / 2, y: 0, z: (b.z0 + b.z1) / 2 };
+}
+
+/** The route of a pipe with its arches over the pipes it crosses (a drain keeps its line; the others go over it). */
+export function hoppedPipeRoute(plan: FloorPlan, solids: Solid[], id: string): Vec3[] | null {
+  const me = solids.find((x) => x.id === id);
+  return me ? hopOver(me, solids, ceilingHeight(plan), planMid(plan)) : null;
 }

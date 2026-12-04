@@ -286,4 +286,35 @@ describe('linked pipes and the router', () => {
     const back = parseProject(serializeProject(project));
     expect(back.project.floorPlans[0].plumbing!.pipes.find((x) => x.id === q.id)?.routed).toBe(false);
   });
+
+  it('route the drains first and never let a drain cross a drain (gravity: no going over), while supply pipes may cross a drain', async () => {
+    const { routePlanPipes } = await import('./plumbRouter');
+    const project = createProject('t');
+    const plan = createFloorPlan('G');
+    plan.pxPerM = 100;
+    plan.w = 800;
+    plan.h = 800;
+    project.floorPlans.push(plan);
+    const ex1 = addNode(plan, 'exit', 'waste', 600, 300);
+    const ex2 = addNode(plan, 'exit', 'waste', 300, 600);
+    const t1 = addFixture(plan, 'siphon', 100, 300 - 40, 'basin');
+    const t2 = addFixture(plan, 'siphon', 300, 100 - 40, 'basin');
+    // drain A runs along y = 300 to x = 600, drain B down x = 300 to y = 600: a straight B would cross A at (300, 300)
+    const A = addPipe(plan, 'waste', { fixture: t1.id, service: 'waste' }, { node: ex1.id }, [], { dn: 50 }, true) as PlumbPipe;
+    const B = addPipe(plan, 'waste', { fixture: t2.id, service: 'waste' }, { node: ex2.id }, [], { dn: 50 }, true) as PlumbPipe;
+    const water = addFixture(plan, 'valve', 450, 100, 'wc');
+    const wv = addFixture(plan, 'valve', 450, 700, 'wc');
+    const C = addPipe(plan, 'cold', { fixture: water.id, service: 'cold' }, { fixture: wv.id, service: 'cold' }, [], { dn: 16 }, true) as PlumbPipe;
+    expect(routePlanPipes(plan)).toBe(3);
+    const segs = (p: PlumbPipe) => {
+      const path = pipePath(plan, p)!;
+      return path.slice(1).map((q, i) => [path[i], q] as const);
+    };
+    const crosses = (p: PlumbPipe, q: PlumbPipe) => {
+      const o = (a: { x: number; y: number }, b: { x: number; y: number }, c: { x: number; y: number }) => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+      return segs(p).some(([a, b]) => segs(q).some(([c, d]) => o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0));
+    };
+    expect(crosses(A, B)).toBe(false);
+    void C;
+  });
 });
