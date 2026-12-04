@@ -1,5 +1,6 @@
 // Floor plans: outlets, cable circuits and the places of the panels. Pure helpers on the project data; the part that
 // creates the matching items in the panels is floorSync.ts.
+import { sanitizeObjects } from './furnitureSanitize';
 import { defaultPorts, outlinesCross, reparentZones, validPolygon } from './zones';
 import type { FloorCircuit, FloorDimension, FloorGroup, FloorZone, ZonePort, FloorStair, FloorLayer, FloorOpening, FloorRoomLabel, FloorWall, FloorShape, FloorShapeType, FloorMedium, FloorNode, FloorPanelMarker, FloorPlan, FloorPoint, Project, Vec } from './types';
 
@@ -1043,6 +1044,8 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
       if (typeof z.thermostat === 'string' && plan.points.some((p) => p.id === z.thermostat && !zones.some((q) => q.thermostat === p.id))) zone.thermostat = z.thermostat;
       zones.push(zone);
     }
+    const objs = sanitizeObjects(o.objects, uniq, new Set((plan.walls ?? []).map((w) => w.id)));
+    if (objs.length) plan.objects = objs;
     if (zones.length) {
       plan.zones = zones;
       reparentZones(plan);

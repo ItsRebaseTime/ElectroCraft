@@ -1,0 +1,168 @@
+// The furniture and appliances that come with the program: about thirty pieces with usual real-world sizes (mm), built of boxes and
+// cylinders whose sizes follow width, depth, height and the counts (sections of a sofa, doors of a wardrobe, shelves ...). Every
+// number can be changed on the plan, and the pieces can be copied and changed in the designer.
+import { registerBuiltinFurniture } from './furniture';
+import type { FurnNeed, FurnParam, FurnPart, FurnitureDef, NeedKind } from './types';
+
+const WOOD = '#b08968';
+const WHITE = '#f1f1ee';
+const FABRIC = '#8d99ae';
+const METAL = '#a3abb3';
+const DARK = '#2b2d31';
+const GLASS = '#cfe8f3';
+const CERAMIC = '#f7f7f4';
+const STEEL = '#c9ced3';
+
+const dim = (key: 'width' | 'depth' | 'height', def: number, min: number, max: number, step = 10, auto?: string): FurnParam => ({ key, label: key[0].toUpperCase() + key.slice(1), type: 'number', unit: 'mm', default: def, min, max, step, ...(auto ? { auto } : {}) });
+const count = (key: string, label: string, def: number, min: number, max: number, auto?: string): FurnParam => ({ key, label, type: 'number', default: def, min, max, step: 1, ...(auto ? { auto } : {}) });
+const num = (key: string, label: string, def: number, min: number, max: number, step = 10): FurnParam => ({ key, label, type: 'number', unit: 'mm', default: def, min, max, step });
+const flag = (key: string, label: string, def: boolean): FurnParam => ({ key, label, type: 'boolean', default: def });
+
+type Extra = Partial<Pick<FurnPart, 'op' | 'show' | 'repeat'>>;
+const box = (id: string, x: string | number, y: string | number, z: string | number, w: string | number, h: string | number, d: string | number, color: string, extra: Extra = {}): FurnPart => ({ id, shape: 'box', x: String(x), y: String(y), z: String(z), w: String(w), h: String(h), d: String(d), op: 'add', color, ...extra });
+const cyl = (id: string, x: string | number, y: string | number, z: string | number, dia: string | number, h: string | number, color: string, extra: Extra = {}): FurnPart => ({ id, shape: 'cylinder', x: String(x), y: String(y), z: String(z), w: String(dia), h: String(h), d: String(dia), op: 'add', color, ...extra });
+const cut = (p: FurnPart): FurnPart => ({ ...p, op: 'subtract' });
+const need = (id: string, kind: NeedKind, x: string | number, y: string | number, extra: Partial<FurnNeed> = {}): FurnNeed => ({ id, kind, x: String(x), y: String(y), side: 'back', ...extra });
+const def = (id: string, name: string, category: string, params: FurnParam[], parts: FurnPart[], needs: FurnNeed[] = [], extra: Partial<FurnitureDef> = {}): FurnitureDef => ({ id, name, category, params, parts, needs, ...extra });
+
+/** Four legs at the corners of a box (size `t`). */
+const legs = (h: string | number, t: number, color: string, w = 'width', d = 'depth'): FurnPart[] => [
+  box('leg1', 0, 0, 0, t, h, t, color),
+  box('leg2', `${w}-${t}`, 0, 0, t, h, t, color),
+  box('leg3', 0, 0, `${d}-${t}`, t, h, t, color),
+  box('leg4', `${w}-${t}`, 0, `${d}-${t}`, t, h, t, color),
+];
+
+export const FURNITURE: FurnitureDef[] = [
+  // ---------------------------------------------------------------- bedroom
+  def(
+    'bed', 'Bed', 'Bedroom',
+    [dim('width', 1600, 800, 2200, 100), dim('depth', 2000, 1900, 2200), dim('height', 1000, 300, 1500), num('frame', 'Frame height', 350, 150, 600), count('pillows', 'Pillows', 2, 0, 6, 'max(1, round(width / 800))'), flag('headboard', 'Headboard', true)],
+    [
+      box('frame', 0, 0, 0, 'width', 'frame', 'depth', WOOD),
+      box('mattress', 20, 'frame', 70, 'width-40', 240, 'depth-90', WHITE),
+      box('headboard', 0, 'frame', 0, 'width', 'height-frame', 70, WOOD, { show: 'headboard' }),
+      box('pillow', 60, 'frame+240', 100, '(width-120)/pillows-40', 120, 380, '#e9e4dc', { show: 'pillows > 0', repeat: { n: 'pillows', dx: '(width-120)/pillows' } }),
+      box('blanket', 20, 'frame+240', 'depth*0.45', 'width-40', 30, 'depth*0.55-20', FABRIC),
+    ],
+    [],
+  ),
+  def(
+    'nightstand', 'Nightstand', 'Bedroom',
+    [dim('width', 450, 300, 700), dim('depth', 400, 300, 550), dim('height', 500, 350, 700), count('drawers', 'Drawers', 2, 1, 4)],
+    [
+      box('body', 0, 40, 0, 'width', 'height-40', 'depth', WOOD),
+      box('plinth', 20, 0, 20, 'width-40', 40, 'depth-40', DARK),
+      box('drawer', 15, '60', 'depth', 'width-30', '(height-100)/drawers-8', 18, '#c9a883', { repeat: { n: 'drawers', dy: '(height-100)/drawers' } }),
+    ],
+    [need('sockets', 'power', 'width/2', 650, { count: 2, note: 'bedside sockets' }), need('switch', 'switch', 'width/2', 1100, { note: 'light switch within reach of the bed' }), need('usb', 'network', 'width/2', 650, { note: 'optional data point for a bedside hub', count: 1 })],
+  ),
+  def(
+    'wardrobe', 'Wardrobe', 'Bedroom',
+    [dim('width', 1800, 600, 3600, 100), dim('depth', 600, 400, 700), dim('height', 2300, 1800, 2700), count('doors', 'Doors', 3, 1, 8, 'ceil(width / 600)')],
+    [box('body', 0, 0, 0, 'width', 'height', 'depth-20', WHITE), box('door', 3, 20, 'depth-20', 'width/doors-6', 'height-40', 20, '#e3e0d8', { repeat: { n: 'doors', dx: 'width/doors' } }), box('handle', 'width/doors-40', 'height*0.5', 'depth', 12, 120, 12, METAL, { repeat: { n: 'doors', dx: 'width/doors' } })],
+    [],
+  ),
+  def('dresser', 'Chest of drawers', 'Bedroom', [dim('width', 1000, 600, 1600), dim('depth', 450, 350, 600), dim('height', 850, 600, 1200), count('drawers', 'Drawers', 3, 1, 6)], [box('body', 0, 60, 0, 'width', 'height-60', 'depth', WOOD), box('plinth', 20, 0, 20, 'width-40', 60, 'depth-40', DARK), box('drawer', 15, 80, 'depth', 'width-30', '(height-120)/drawers-10', 18, '#c9a883', { repeat: { n: 'drawers', dy: '(height-120)/drawers' } })], [need('sockets', 'power', 'width/2', 1000, { note: 'above the chest of drawers (lamp, charger)' })]),
+
+  // ---------------------------------------------------------------- living room
+  def(
+    'sofa', 'Sofa', 'Living room',
+    [dim('width', 2000, 1200, 4500, 100), dim('depth', 900, 700, 1100), dim('height', 850, 700, 1000), num('seat', 'Seat height', 450, 350, 550), count('sections', 'Sections', 3, 1, 8, 'ceil(width / 900)')],
+    [
+      box('base', 0, 80, 0, 'width', 'seat-80', 'depth', DARK),
+      box('arm1', 0, 80, 0, 150, 'height-280', 'depth', FABRIC),
+      box('arm2', 'width-150', 80, 0, 150, 'height-280', 'depth', FABRIC),
+      box('seat', 150, 'seat', 200, '(width-300)/sections-6', 130, 'depth-200', '#9aa5bb', { repeat: { n: 'sections', dx: '(width-300)/sections' } }),
+      box('back', 150, 'seat', 0, '(width-300)/sections-6', 'height-seat-60', 220, '#9aa5bb', { repeat: { n: 'sections', dx: '(width-300)/sections' } }),
+      box('foot1', 20, 0, 20, 40, 80, 40, WOOD),
+      box('foot2', 'width-60', 0, 20, 40, 80, 40, WOOD),
+      box('foot3', 20, 0, 'depth-60', 40, 80, 40, WOOD),
+      box('foot4', 'width-60', 0, 'depth-60', 40, 80, 40, WOOD),
+    ],
+    [need('sockets', 'power', 'width+300', 300, { note: 'beside the sofa', count: 2 })],
+  ),
+  def('armchair', 'Armchair', 'Living room', [dim('width', 850, 650, 1100), dim('depth', 850, 700, 1000), dim('height', 850, 700, 1000)], [box('base', 0, 80, 0, 'width', 370, 'depth', DARK), box('arm1', 0, 80, 0, 120, 'height-250', 'depth', FABRIC), box('arm2', 'width-120', 80, 0, 120, 'height-250', 'depth', FABRIC), box('seat', 120, 450, 180, 'width-240', 130, 'depth-180', '#9aa5bb'), box('back', 120, 450, 0, 'width-240', 'height-510', 200, '#9aa5bb'), ...legs(80, 40, WOOD)], [need('sockets', 'power', 'width+250', 300, { note: 'beside the armchair' })]),
+  def('coffee-table', 'Coffee table', 'Living room', [dim('width', 1100, 600, 1600), dim('depth', 600, 400, 900), dim('height', 400, 250, 550)], [box('top', 0, 'height-40', 0, 'width', 40, 'depth', WOOD), ...legs('height-40', 50, DARK)]),
+  def(
+    'tv-unit', 'TV unit', 'Living room',
+    [dim('width', 1600, 800, 2800, 100), dim('depth', 400, 300, 550), dim('height', 500, 300, 700), count('doors', 'Doors', 2, 1, 6, 'ceil(width / 600)')],
+    [box('body', 0, 60, 0, 'width', 'height-60', 'depth', WOOD), box('plinth', 20, 0, 20, 'width-40', 60, 'depth-40', DARK), box('door', 4, 70, 'depth', 'width/doors-8', 'height-80', 18, '#c9a883', { repeat: { n: 'doors', dx: 'width/doors' } })],
+    [need('tv-power', 'power', 'width/2', 1000, { count: 3, note: 'behind the TV' }), need('tv-net', 'network', 'width/2-150', 1000, { note: 'TV / media network' }), need('tv-coax', 'coax', 'width/2+150', 1000, { note: 'aerial' }), need('unit-power', 'power', 'width-200', 300, { note: 'for the media devices in the unit' })],
+  ),
+  def('bookshelf', 'Bookshelf', 'Living room', [dim('width', 800, 400, 1600, 50), dim('depth', 300, 200, 450), dim('height', 1900, 600, 2400), count('shelves', 'Shelves', 5, 1, 12, 'round(height / 380)')], [box('side1', 0, 0, 0, 22, 'height', 'depth', WOOD), box('side2', 'width-22', 0, 0, 22, 'height', 'depth', WOOD), box('shelf', 22, 0, 0, 'width-44', 22, 'depth', WOOD, { repeat: { n: 'shelves + 1', dy: '(height-22)/shelves' } }), box('back', 22, 0, 0, 'width-44', 'height', 8, '#8f6f52')]),
+
+  // ---------------------------------------------------------------- dining and office
+  def('dining-table', 'Dining table', 'Dining and office', [dim('width', 1600, 800, 3000, 100), dim('depth', 900, 700, 1200), dim('height', 750, 700, 800)], [box('top', 0, 'height-40', 0, 'width', 40, 'depth', WOOD), box('leg1', 50, 0, 50, 70, 'height-40', 70, DARK), box('leg2', 'width-120', 0, 50, 70, 'height-40', 70, DARK), box('leg3', 50, 0, 'depth-120', 70, 'height-40', 70, DARK), box('leg4', 'width-120', 0, 'depth-120', 70, 'height-40', 70, DARK)], [need('table-power', 'power', 'width/2', 300, { note: 'floor or wall point for the table' })]),
+  def('chair', 'Chair', 'Dining and office', [dim('width', 450, 380, 600), dim('depth', 450, 380, 600), dim('height', 900, 800, 1100), num('seat', 'Seat height', 450, 380, 520)], [box('seat', 0, 'seat-40', 0, 'width', 40, 'depth', '#c9a883'), box('back', 0, 'seat', 0, 'width', 'height-seat', 30, '#c9a883'), ...legs('seat-40', 40, DARK)]),
+  def(
+    'desk', 'Desk', 'Dining and office',
+    [dim('width', 1400, 800, 2400, 100), dim('depth', 700, 500, 900), dim('height', 750, 650, 800)],
+    [box('top', 0, 'height-30', 0, 'width', 30, 'depth', WOOD), box('side1', 0, 0, 40, 30, 'height-30', 'depth-80', '#8f6f52'), box('side2', 'width-30', 0, 40, 30, 'height-30', 'depth-80', '#8f6f52'), box('modesty', 30, 300, 'depth-70', 'width-60', 'height-330', 20, '#8f6f52')],
+    [need('desk-power', 'power', 'width/2', 1000, { count: 3, note: 'above the desk' }), need('desk-net', 'network', 'width/2+150', 1000, { count: 2, note: 'computer and phone' })],
+  ),
+
+  // ---------------------------------------------------------------- kitchen
+  def('base-cabinet', 'Base cabinet', 'Kitchen', [dim('width', 600, 300, 1200, 50), dim('depth', 600, 500, 700), dim('height', 850, 800, 900), count('doors', 'Doors', 1, 1, 4, 'ceil(width / 600)')], [box('plinth', 0, 0, 40, 'width', 100, 'depth-60', DARK), box('body', 0, 100, 0, 'width', 'height-140', 'depth-20', WHITE), box('door', 3, 105, 'depth-20', 'width/doors-6', 'height-150', 18, '#e6e2d6', { repeat: { n: 'doors', dx: 'width/doors' } }), box('top', 0, 'height-40', 0, 'width', 40, 'depth', '#6b6f73')]),
+  def('wall-cabinet', 'Wall cabinet', 'Kitchen', [dim('width', 600, 300, 1200, 50), dim('depth', 320, 250, 400), dim('height', 720, 400, 1000), count('doors', 'Doors', 1, 1, 4, 'ceil(width / 600)')], [box('body', 0, 0, 0, 'width', 'height', 'depth-18', WHITE), box('door', 3, 3, 'depth-18', 'width/doors-6', 'height-6', 18, '#e6e2d6', { repeat: { n: 'doors', dx: 'width/doors' } })], [], { mount: 'wall', mountY: '1450' }),
+  def('tall-cabinet', 'Tall cabinet', 'Kitchen', [dim('width', 600, 400, 900, 50), dim('depth', 600, 500, 700), dim('height', 2100, 1800, 2400)], [box('plinth', 0, 0, 40, 'width', 100, 'depth-60', DARK), box('body', 0, 100, 0, 'width', 'height-100', 'depth-20', WHITE), box('door1', 3, 105, 'depth-20', 'width-6', '(height-110)/2-3', 18, '#e6e2d6'), box('door2', 3, '105+(height-110)/2+3', 'depth-20', 'width-6', '(height-110)/2-3', 18, '#e6e2d6')]),
+  def('hob', 'Hob', 'Kitchen', [dim('width', 600, 300, 900), dim('depth', 520, 450, 560), dim('height', 50, 30, 80), count('zones', 'Zones', 4, 2, 5)], [box('glass', 0, 0, 0, 'width', 'height', 'depth', DARK), cyl('zone', 'width*0.12', 'height', 'depth*0.1', 160, 2, '#555a60', { repeat: { n: 'zones', dx: 'width*0.8/zones' } })], [need('hob-power', 'power', 'width/2', 600, { note: 'cooker connection (three phase hobs: 5 x 2.5 mm²), behind the hob' })], { mount: 'wall', mountY: '890' }),
+  def('oven', 'Oven (built in)', 'Kitchen', [dim('width', 595, 450, 600), dim('depth', 550, 450, 600), dim('height', 595, 450, 600)], [box('body', 0, 0, 0, 'width', 'height', 'depth', STEEL), box('door', 20, 60, 'depth', 'width-40', 'height-120', 8, DARK), box('knobs', 'width*0.1', 'height-45', 'depth', 'width*0.8', 20, 10, '#444')], [need('oven-power', 'power', 'width/2', 700, { note: 'socket or fused connection unit for the oven' })], { mount: 'wall', mountY: '700' }),
+  def('fridge', 'Fridge-freezer', 'Kitchen', [dim('width', 600, 500, 920, 10), dim('depth', 650, 550, 750), dim('height', 1850, 800, 2000)], [box('body', 0, 0, 0, 'width', 'height', 'depth-20', WHITE), box('door1', 2, 20, 'depth-20', 'width-4', 'height*0.6-22', 20, '#ecebe7'), box('door2', 2, 'height*0.6', 'depth-20', 'width-4', 'height*0.4-22', 20, '#ecebe7'), box('handle', 'width-45', 'height*0.2', 'depth', 12, 350, 18, METAL)], [need('fridge-power', 'power', 'width-150', 400, { note: 'fridge socket (never switched off)' })]),
+  def('dishwasher', 'Dishwasher', 'Kitchen', [dim('width', 600, 450, 600), dim('depth', 600, 550, 650), dim('height', 820, 800, 870)], [box('body', 0, 0, 0, 'width', 'height', 'depth-20', STEEL), box('door', 2, 20, 'depth-20', 'width-4', 'height-40', 20, '#d2d6da'), box('panel', 20, 'height-110', 'depth', 'width-40', 60, 6, DARK)], [need('dw-power', 'power', 'width+80', 300, { note: 'beside the dishwasher' }), need('dw-cold', 'cold', 'width+80', 300, { note: 'water inlet' }), need('dw-waste', 'waste', 'width+80', 300, { note: 'drain hose connection' })], { appliance: 'dishwasher' }),
+  def('washer', 'Washing machine', 'Kitchen', [dim('width', 600, 500, 700), dim('depth', 600, 450, 700), dim('height', 850, 800, 900)], [box('body', 0, 0, 0, 'width', 'height', 'depth-20', WHITE), box('window', 'width/2-170', 200, 'depth-20', 340, 340, 12, GLASS), box('panel', 20, 'height-110', 'depth-20', 'width-40', 70, 8, DARK)], [need('wm-power', 'power', 'width+80', 300, { note: 'beside the washing machine' }), need('wm-cold', 'cold', 'width+80', 600, { note: 'water inlet tap' }), need('wm-waste', 'waste', 'width+80', 600, { note: 'standpipe / drain' })], { appliance: 'washer' }),
+  def(
+    'kitchen-sink', 'Kitchen sink unit', 'Kitchen',
+    [dim('width', 1200, 600, 2000, 100), dim('depth', 600, 500, 700), dim('height', 850, 800, 900), num('bowl', 'Bowl width', 450, 300, 700)],
+    [
+      box('cabinet', 0, 100, 0, 'width', 'height-140', 'depth-20', WHITE),
+      box('plinth', 0, 0, 40, 'width', 100, 'depth-60', DARK),
+      box('top', 0, 'height-40', 0, 'width', 40, 'depth', '#6b6f73'),
+      cut(box('bowl', 'width*0.15', 'height-40-180', 'depth*0.15', 'bowl', 220, 'depth*0.65', STEEL)),
+      box('tap', 'width*0.15+bowl/2-15', 'height', 'depth*0.07', 30, 280, 30, METAL),
+    ],
+    [need('sink-cold', 'cold', 'width*0.15+bowl/2-60', 550, { note: 'tap, cold' }), need('sink-hot', 'hot', 'width*0.15+bowl/2+60', 550, { note: 'tap, hot' }), need('sink-waste', 'waste', 'width*0.15+bowl/2', 450, { note: 'trap' }), need('counter-power', 'power', 'width*0.8', 1100, { count: 2, note: 'worktop sockets' })],
+    { appliance: 'kitchen-sink' },
+  ),
+
+  // ---------------------------------------------------------------- bathroom
+  def(
+    'bath', 'Bath', 'Bathroom',
+    [dim('width', 1700, 1400, 1900, 100), dim('depth', 750, 700, 900), dim('height', 560, 450, 650)],
+    [box('shell', 0, 0, 0, 'width', 'height', 'depth', CERAMIC), cut(box('tub', 70, 120, 70, 'width-140', 'height', 'depth-140', '#dfe9ee')), cyl('tapbase', 'width-90', 'height', 'depth/2-20', 40, 120, METAL)],
+    [need('bath-cold', 'cold', 'width-200', 650, { note: 'bath tap, cold' }), need('bath-hot', 'hot', 'width-100', 650, { note: 'bath tap, hot' }), need('bath-waste', 'waste', 'width-150', 120, { note: 'waste and overflow' })],
+    { appliance: 'bath' },
+  ),
+  def(
+    'shower', 'Shower cabin', 'Bathroom',
+    [dim('width', 900, 700, 1800, 100), dim('depth', 900, 700, 1200, 100), dim('height', 2100, 1900, 2300)],
+    [box('tray', 0, 0, 0, 'width', 80, 'depth', CERAMIC), box('glassfront', 0, 80, 'depth-8', 'width', 'height-80', 8, GLASS), box('glassside', 'width-8', 80, 0, 8, 'height-80', 'depth', GLASS), cyl('head', 'width/2-100', 'height-100', 150, 200, 20, METAL)],
+    [need('sh-cold', 'cold', 'width/2-90', 1000, { note: 'thermostatic mixer' }), need('sh-hot', 'hot', 'width/2+90', 1000, { note: 'thermostatic mixer' }), need('sh-waste', 'waste', 'width/2', 100, { note: 'shower trap' })],
+    { appliance: 'shower' },
+  ),
+  def(
+    'wc', 'WC', 'Bathroom',
+    [dim('width', 370, 340, 420), dim('depth', 650, 550, 750), dim('height', 800, 750, 900)],
+    [box('tank', 0, 400, 0, 'width', 'height-400', 200, CERAMIC), box('pedestal', 'width*0.2', 0, 40, 'width*0.6', 400, 360, CERAMIC), cyl('bowl', 0, 280, 120, 'width', 140, CERAMIC), cut(cyl('hole', 'width*0.15', 330, 'width*0.15+120', 'width*0.7', 120, '#e5ecef')), box('flush', 'width/2-25', 'height', 80, 50, 10, 40, METAL)],
+    [need('wc-cold', 'cold', 'width/2', 250, { note: 'angle valve for the cistern' }), need('wc-waste', 'waste', 'width/2', 180, { note: '110 mm outlet to the wall or floor' })],
+    { appliance: 'wc' },
+  ),
+  def(
+    'basin', 'Wash basin with vanity', 'Bathroom',
+    [dim('width', 600, 400, 1500, 50), dim('depth', 460, 350, 560), dim('height', 850, 750, 900)],
+    [box('cabinet', 0, 0, 0, 'width', 'height-150', 'depth', WHITE), box('top', 0, 'height-150', 0, 'width', 150, 'depth', CERAMIC), cut(cyl('bowl', 'width/2-200', 'height-150+30', 'depth/2-200', 400, 130, '#e5ecef')), box('tap', 'width/2-15', 'height', 30, 30, 160, 30, METAL)],
+    [need('wb-cold', 'cold', 'width/2-60', 550, { note: 'basin tap, cold' }), need('wb-hot', 'hot', 'width/2+60', 550, { note: 'basin tap, hot' }), need('wb-waste', 'waste', 'width/2', 500, { note: 'trap' }), need('wb-power', 'power', 'width+250', 1100, { note: 'shaver / hair dryer socket (not within 0.6 m of the basin)' }), need('wb-light', 'light', 'width/2', 1900, { note: 'mirror light' })],
+    { appliance: 'basin' },
+  ),
+
+  // ---------------------------------------------------------------- climate and lighting
+  def('ac-split', 'Air conditioner (wall unit)', 'Climate', [dim('width', 900, 700, 1200, 10), dim('depth', 210, 180, 260), dim('height', 290, 250, 350)], [box('body', 0, 0, 0, 'width', 'height', 'depth', WHITE), box('vent', 20, 20, 'depth-30', 'width-40', 60, 30, '#e1e4e6')], [need('ac-power', 'power', 'width+200', 2000, { note: 'supply to the unit' }), need('ac-drain', 'waste', 'width+200', 1900, { note: 'condensate drain, falls away from the unit' })], { mount: 'wall', mountY: '2000' }),
+  def('lamp-floor', 'Floor lamp', 'Lighting', [dim('width', 350, 200, 600), dim('depth', 350, 200, 600), dim('height', 1600, 1000, 2000)], [cyl('base', 'width/2-120', 0, 'depth/2-120', 240, 30, DARK), cyl('pole', 'width/2-12', 30, 'depth/2-12', 24, 'height-330', METAL), cyl('shade', 0, 'height-330', 0, 'width', 330, '#efe6cc')], [need('lamp-power', 'power', 'width/2', 300, { note: 'beside the lamp' })]),
+  def('lamp-table', 'Table lamp', 'Lighting', [dim('width', 250, 150, 450), dim('depth', 250, 150, 450), dim('height', 500, 250, 700)], [cyl('base', 'width/2-60', 0, 'depth/2-60', 120, 'height*0.6', '#9aa3ab'), cyl('shade', 0, 'height*0.45', 0, 'width', 'height*0.55', '#efe6cc')], []),
+  def('ceiling-light', 'Ceiling light', 'Lighting', [dim('width', 400, 150, 800), dim('depth', 400, 150, 800), dim('height', 60, 20, 150)], [cyl('disc', 0, 0, 0, 'width', 'height', '#f6f1e2'), cyl('lamp', 'width*0.25', 0, 'width*0.25', 'width*0.5', 4, '#fff6c6')], [need('ceiling-point', 'light', 'width/2', 'height', { side: 'top', note: 'ceiling light point' })], { mount: 'ceiling' }),
+  def('spots', 'Spotlights (row)', 'Lighting', [dim('width', 1890, 90, 8000, 10, '(count-1) * spacing + 90'), dim('depth', 90, 60, 150), dim('height', 40, 20, 100), count('count', 'Spots', 4, 1, 20), num('spacing', 'Spacing', 600, 300, 2000, 50)], [cyl('spot', 0, 0, 0, 90, 'height', '#f0f0f0', { repeat: { n: 'count', dx: 'spacing' } }), cyl('lens', 20, 0, 20, 50, 3, '#fff6c6', { repeat: { n: 'count', dx: 'spacing' } })], [need('spot-points', 'light', 45, 'height', { side: 'top', count: 6, note: 'one light point feeds the row' })], { mount: 'ceiling' }),
+  def('led-strip', 'LED strip in a profile', 'Lighting', [dim('width', 3000, 300, 10000, 100), dim('depth', 30, 15, 60, 5), dim('height', 17, 8, 40, 1)], [box('profile', 0, 0, 0, 'width', 'height', 'depth', METAL), box('diffuser', 2, 'height*0.45', 2, 'width-4', 'height*0.55', 'depth-4', '#fff8dc')], [need('led-driver', 'power', 0, 2200, { side: 'back', note: 'driver (transformer) for the strip, at its start' }), need('led-switch', 'switch', 0, 1100, { note: 'switch or dimmer' })], { mount: 'ceiling' }),
+  def('pendant', 'Pendant lamp', 'Lighting', [dim('width', 400, 200, 800), dim('depth', 400, 200, 800), dim('height', 900, 400, 2000), num('shade', 'Shade height', 250, 100, 500)], [cyl('cord', 'width/2-3', 'shade', 'depth/2-3', 6, 'height-shade', DARK), cyl('shade', 0, 0, 0, 'width', 'shade', '#efe6cc')], [need('pendant-point', 'light', 'width/2', 'height', { side: 'top', note: 'ceiling light point' })], { mount: 'ceiling' }),
+];
+
+registerBuiltinFurniture(FURNITURE);

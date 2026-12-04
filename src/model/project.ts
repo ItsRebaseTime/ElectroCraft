@@ -3,6 +3,7 @@ import { sanitizeModule } from './customModule';
 import { DEFAULT_PHASE_COLORS, DEFAULT_US_PHASE_COLORS } from './colors';
 import { sanitizeFloorPlans } from './floor';
 import { sanitizeConnector } from './connectors';
+import { sanitizeFurnitureDefs } from './furnitureSanitize';
 import { sanitizePlanPlumbing, sanitizePlumbPanels } from './plumbSanitize';
 import type { CombBar, ConnectorDef, RowLink, Item, Panel, Project, Rail, Section, Wire } from './types';
 
@@ -211,6 +212,7 @@ export function parseProject(text: string): ParseResult {
     connectors: (Array.isArray((o as Partial<Project>).connectors) ? ((o as Partial<Project>).connectors as unknown[]) : []).map(sanitizeConnector).filter((c): c is ConnectorDef => !!c),
     floorPlans: sanitizeFloorPlans((o as Partial<Project>).floorPlans),
     plumbingPanels: sanitizePlumbPanels((o as Partial<Project>).plumbingPanels),
+    furnitureDefs: sanitizeFurnitureDefs((o as Partial<Project>).furnitureDefs),
   };
   // the pipes and fixtures of each plan (the floor plan reader leaves them alone)
   const rawPlans = Array.isArray((o as Partial<Project>).floorPlans) ? ((o as Partial<Project>).floorPlans as { id?: unknown; plumbing?: unknown }[]) : [];

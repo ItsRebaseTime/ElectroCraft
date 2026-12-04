@@ -505,12 +505,95 @@ export interface Project {
   floorPlans: FloorPlan[];
   /** Plumbing panels (manifold boards): valves, collectors, filters, meters ... between the supply, the waste and the pipes of the floor plans. */
   plumbingPanels?: PlumbPanel[];
+  /** Pieces of furniture the user designed (the ones that come with the program are not saved). */
+  furnitureDefs?: FurnitureDef[];
 }
 
 // ---------------------------------------------------------------- floor plans
 
 /** What a cable carries. */
 export type FloorMedium = 'power' | 'lighting' | 'network' | 'coax' | 'audio' | 'fiber' | 'phone' | 'other';
+
+// ---------------------------------------------------------------- furniture and appliances
+
+/** A parameter of a piece of furniture. `auto` is a formula for the value while the user has not set one (a sofa has `ceil(width / 900)` sections). */
+export interface FurnParam extends ParamDef {
+  auto?: string;
+}
+
+/**
+ * A solid of a piece of furniture. Sizes and places are formulas (mm) in the parameters and in the parts before it (`base.x2` is the
+ * right edge of the part called base). Frame of the piece: x to the right (0 to width), y up from its bottom (0 to height), z from its
+ * back (0, the side that goes against a wall) to its front (depth). `x`, `y`, `z` are the corner of the part with the smallest values.
+ */
+export interface FurnPart {
+  id: string;
+  /** box; cylinder stands upright, its diameter is `w` (and `d`). */
+  shape: 'box' | 'cylinder';
+  x: string;
+  y: string;
+  z: string;
+  w: string;
+  h: string;
+  d: string;
+  /** add: a new solid; subtract: cut out of the solids before it; intersect: keep only what is inside it. */
+  op: 'add' | 'subtract' | 'intersect';
+  color: string;
+  /** Only while the formula is not 0, e.g. `sections > 2`. */
+  show?: string;
+  /** Copies: `n` of them, each moved by (dx, dy, dz) from the one before (a row of seats, of drawers). */
+  repeat?: { n: string; dx?: string; dy?: string; dz?: string };
+}
+
+export type NeedKind = 'power' | 'network' | 'coax' | 'fiber' | 'light' | 'switch' | 'cold' | 'hot' | 'waste';
+
+/** A connection the piece needs: where the device for it goes on the wall behind or beside it. */
+export interface FurnNeed {
+  id: string;
+  kind: NeedKind;
+  /** Along the width from the left edge, and the height above the floor: formulas, mm. */
+  x: string;
+  y: string;
+  /** Which side of the piece the device is on: its back is against the wall, so `back` is the wall behind it. */
+  side: 'back' | 'left' | 'right' | 'front' | 'top';
+  count?: number;
+  note?: string;
+}
+
+export interface FurnitureDef {
+  id: string;
+  name: string;
+  category: string;
+  /** Always has width, depth and height (mm). */
+  params: FurnParam[];
+  parts: FurnPart[];
+  needs: FurnNeed[];
+  /** floor: stands on the floor; wall: hangs on a wall at `mountY`; ceiling: hangs from the ceiling. */
+  mount?: 'floor' | 'wall' | 'ceiling';
+  /** Height of its bottom above the floor for a wall mounted piece (formula). */
+  mountY?: string;
+  /** Plumbing appliance (a key of APPLIANCES) that is connected to it. */
+  appliance?: string;
+  /** Comes with the program (not saved in the project). */
+  builtin?: boolean;
+}
+
+/** A piece of furniture or an appliance on a floor plan. */
+export interface FloorObject {
+  id: string;
+  def: string;
+  /** Centre of its footprint on the plan, px; `rot` turns it clockwise on the screen (0: the back is to the north). */
+  x: number;
+  y: number;
+  rot: number;
+  params?: Record<string, ParamValue>;
+  label: string;
+  /** Height of its bottom above the floor, mm (default: the usual one of its kind). */
+  elevationMm?: number;
+  layer?: string;
+  /** The wall its back is against (the wall and the side of it). Moves with the wall. */
+  attach?: { wall: string; side: 1 | -1 };
+}
 
 /** A place on the floor with its own rules: floor heating (electric wire, electric film, water pipes) or a no-go area kept free for pipes and cables. */
 export interface FloorZone {
@@ -757,6 +840,8 @@ export interface FloorPlan {
   groups?: FloorGroup[];
   /** Floor heating zones and no-go areas. */
   zones?: FloorZone[];
+  /** Furniture and appliances. */
+  objects?: FloorObject[];
   panels: FloorPanelMarker[];
   circuits: FloorCircuit[];
   /** 3D: walls and what is in them. */
