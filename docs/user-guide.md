@@ -287,6 +287,21 @@ parts (`base.x2` is the right edge of the part `base`), and the *Snap to a part*
 Pieces are saved in the project and can be exported and imported as `.ecf` files; *Edit the design* on a placed piece opens it (the
 ones that come with the program are copied).
 
+### Suggested devices
+
+*Suggested devices* in the floor plan palette looks at every piece of furniture and, with *Also the usual things of each room* ticked,
+at every room, and **outlines on the walls** where devices belong, in the colour of what they are (orange socket, yellow light and
+switch, blue network, purple TV, green fibre, blue / red / brown cold, hot and waste). Each piece says what it needs: bedside sockets
+and a switch beside the bed, sockets and an aerial behind the TV, taps and a drain behind a sink, a basin or a bath, the cooker
+connection behind the hob. A lamp in the middle of a room gets its socket on the nearest wall. Each room gets a ceiling light (one per 12 m²,
+unless the furniture has its own), a light switch at each door on the latch side at 1.1 m, and sockets about every 4 m, away from doors.
+Devices keep clear of doors and windows.
+
+Nothing is built until you accept: click an outline and press **Accept** (or **Reject**; Delete rejects too), or use **Accept all**.
+Cold and hot of one piece become one faucet, a drain a siphon, sized for the appliance of the piece. Run it again after moving furniture:
+suggestions follow, accepted devices move with their furniture, rejected ones stay out (*Bring back the rejected*), and suggestions nobody
+asks for any more go. You still place the waste exit and the cold and hot supply yourself.
+
 ### 3D
 
 The **2D / 3D** switch in the toolbar shows the current workspace in 3D. Drag to turn the view, wheel to zoom, right-drag to pan; the

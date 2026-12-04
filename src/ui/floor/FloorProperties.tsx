@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { loadFloorImage } from '../../io/floorImage';
 import { removeDimension } from '../../model/dimensions';
+import { acceptSuggestion, rejectSuggestion, restoreRejected, SUGGESTION_COLORS, SUGGESTION_LABELS } from '../../model/placement';
 import { useFurnitureUI } from '../furniture/furnitureState';
 import { furnitureDef, paramValues, removeObject, resolveFurniture } from '../../model/furniture';
 import { defaultPorts, ensureThermostat, removeZone, ZONE_KINDS, zoneAreaM2, zoneChildren, zoneKind } from '../../model/zones';
@@ -782,6 +783,57 @@ function MultiShapeProps({ plan, ids }: { plan: FloorPlan; ids: string[] }) {
   );
 }
 
+/** A suggested device: what it is for, where it goes; accept it (it is built) or reject it. */
+function SuggestionProps({ plan, id }: { plan: FloorPlan; id: string }) {
+  const ui = useFloorUI();
+  const notify = useStore((s) => s.notify);
+  const s = plan.suggestions?.find((q) => q.id === id);
+  if (!s) return null;
+  const set = (patch: Partial<typeof s>) => edit(plan.id, (p) => void Object.assign(p.suggestions!.find((q) => q.id === id)!, patch));
+  const obj = plan.objects?.find((o) => o.id === s.object);
+  return (
+    <div className="props">
+      <h3 style={{ color: SUGGESTION_COLORS[s.kind] }}>
+        <Icon name="addPoint" /> {SUGGESTION_LABELS[s.kind]} <span className="badge">{s.status === 'suggested' ? 'suggestion' : s.status}</span>
+      </h3>
+      <p className="meta">
+        {s.label}
+        {s.note ? `: ${s.note}` : ''}.{obj ? ` For ${obj.label}.` : ' For the room.'}
+      </p>
+      {s.status === 'suggested' && typeof s.heightMm === 'number' && (
+        <Field label="Height" hint="mm above the floor">
+          <NumberField value={s.heightMm} min={0} max={3500} step={50} unit="mm" onCommit={(v) => set({ heightMm: v })} />
+        </Field>
+      )}
+      {s.status === 'suggested' && ['power', 'network', 'coax', 'fiber'].includes(s.kind) && (
+        <Field label="How many" hint="in a row">
+          <NumberField value={s.count} min={1} max={12} step={1} onCommit={(v) => set({ count: v })} />
+        </Field>
+      )}
+      <div className="row gap">
+        {s.status === 'suggested' && (
+          <>
+            <button
+              className="primary"
+              onClick={() =>
+                edit(plan.id, (p) => {
+                  const msg = acceptSuggestion(useStore.getState().project, p, id);
+                  if (msg) notify(msg, 'error');
+                })
+              }
+            >
+              <Icon name="check" size={16} /> Accept
+            </button>
+            <button onClick={() => { edit(plan.id, (p) => rejectSuggestion(p, id)); ui.select(NONE); }}>Reject</button>
+          </>
+        )}
+        {s.status === 'rejected' && <button onClick={() => edit(plan.id, (p) => restoreRejected(p))}>Bring back the rejected</button>}
+      </div>
+      {s.status === 'accepted' && <p className="meta">Built: it is on the plan as {s.kind === 'cold' || s.kind === 'hot' || s.kind === 'waste' ? 'a plumbing device' : 'an outlet'}; it moves with its furniture.</p>}
+    </div>
+  );
+}
+
 /** A piece of furniture or an appliance: its settings (the size and the counts that make its shape), turn, height and what it stands against. */
 function ObjectProps({ plan, id }: { plan: FloorPlan; id: string }) {
   const ui = useFloorUI();
@@ -1050,6 +1102,7 @@ export function FloorProperties() {
   if (s.kind === 'circuit' && s.id && plan.circuits.some((c) => c.id === s.id)) return <CircuitProps plan={plan} circuitId={s.id} />;
   if (s.kind === 'marker' && s.id && plan.panels.some((m) => m.id === s.id)) return <MarkerProps plan={plan} markerId={s.id} />;
   if (s.kind === 'wall' && selectedIds(s).some((id) => (plan.walls ?? []).some((w) => w.id === id))) return <WallProps plan={plan} ids={selectedIds(s)} />;
+  if (s.kind === 'suggestion' && s.id && (plan.suggestions ?? []).some((q) => q.id === s.id)) return <SuggestionProps plan={plan} id={s.id} />;
   if (s.kind === 'object' && s.id && (plan.objects ?? []).some((q) => q.id === s.id)) return <ObjectProps plan={plan} id={s.id} />;
   if (s.kind === 'zone' && s.id && (plan.zones ?? []).some((q) => q.id === s.id)) return <ZoneProps plan={plan} id={s.id} />;
   if (s.kind === 'stair' && s.id && (plan.stairs ?? []).some((q) => q.id === s.id)) return <StairProps plan={plan} id={s.id} />;

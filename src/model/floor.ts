@@ -1,6 +1,6 @@
 // Floor plans: outlets, cable circuits and the places of the panels. Pure helpers on the project data; the part that
 // creates the matching items in the panels is floorSync.ts.
-import { sanitizeObjects } from './furnitureSanitize';
+import { sanitizeObjects, sanitizeSuggestions } from './furnitureSanitize';
 import { defaultPorts, outlinesCross, reparentZones, validPolygon } from './zones';
 import type { FloorCircuit, FloorDimension, FloorGroup, FloorZone, ZonePort, FloorStair, FloorLayer, FloorOpening, FloorRoomLabel, FloorWall, FloorShape, FloorShapeType, FloorMedium, FloorNode, FloorPanelMarker, FloorPlan, FloorPoint, Project, Vec } from './types';
 
@@ -906,6 +906,7 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
       if (legacyAmp) point.heightMm = 300;
       if (typeof pt.heightMm === 'number') point.heightMm = finite(pt.heightMm, -5000, 20_000, 0);
       if (typeof pt.zone === 'string' && pt.zone) point.zone = pt.zone.slice(0, 40);
+      if (pt.source && typeof pt.source === 'object' && typeof (pt.source as { object?: unknown }).object === 'string') point.source = { object: String((pt.source as { object: string }).object).slice(0, 40), need: typeof (pt.source as { need?: unknown }).need === 'string' ? String((pt.source as { need: string }).need).slice(0, 24) : undefined };
       if (typeof pt.note === 'string' && pt.note) point.note = pt.note.slice(0, 200);
       else if (legacyAppliance) point.note = 'Fixed appliance';
       plan.points.push(point);
@@ -1046,6 +1047,8 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
     }
     const objs = sanitizeObjects(o.objects, uniq, new Set((plan.walls ?? []).map((w) => w.id)));
     if (objs.length) plan.objects = objs;
+    const sugg = sanitizeSuggestions(o.suggestions, uniq, new Set(plan.points.map((p) => p.id)), new Set(objs.map((q) => q.id)));
+    if (sugg.length) plan.suggestions = sugg;
     if (zones.length) {
       plan.zones = zones;
       reparentZones(plan);

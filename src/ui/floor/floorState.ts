@@ -5,7 +5,7 @@ import type { FloorCircuit, FloorPanelMarker, FloorPlan, FloorPoint, FloorShape,
 
 export type FloorTool = 'select' | 'point' | 'shape' | 'circuit' | 'panel' | 'scale' | 'pan' | 'wall' | 'door' | 'window' | 'stair' | 'zone' | 'object';
 export interface FloorSelection {
-  kind: 'point' | 'shape' | 'circuit' | 'marker' | 'wall' | 'opening' | 'stair' | 'zone' | 'object' | null;
+  kind: 'point' | 'shape' | 'circuit' | 'marker' | 'wall' | 'opening' | 'stair' | 'zone' | 'object' | 'suggestion' | null;
   id: string | null;
   /** Several outlets (or several shapes) selected at once (Ctrl+click, or a box for outlets); `id` is one of them. */
   ids?: string[];
@@ -56,6 +56,9 @@ interface FloorUI {
   /** The zone tool: the kind of zone drawn, and the corners clicked so far. */
   zoneKind: ZoneKind;
   zoneDraft: Vec[];
+  /** Stage 3: also the usual things of every room when suggesting devices. */
+  suggestRooms: boolean;
+  setSuggestRooms: (v: boolean) => void;
   /** The furniture the object tool places. */
   objectDef: string;
   setObjectDef: (id: string) => void;
@@ -118,6 +121,8 @@ export const useFloorUI = create<FloorUI>((set) => ({
   wallDraft: null,
   zoneKind: 'heat-wire',
   zoneDraft: [],
+  suggestRooms: true,
+  setSuggestRooms: (suggestRooms) => set({ suggestRooms }),
   objectDef: 'sofa',
   setObjectDef: (objectDef) => set({ objectDef, tool: 'object', circuitId: null, wallDraft: null, zoneDraft: [] }),
   setZoneKind: (zoneKind) => set({ zoneKind, tool: 'zone', circuitId: null, wallDraft: null, zoneDraft: [] }),

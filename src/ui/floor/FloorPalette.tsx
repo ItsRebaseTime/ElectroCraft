@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { loadFloorImage } from '../../io/floorImage';
 import { ZONE_KINDS } from '../../model/zones';
+import { acceptAllSuggestions, clearSuggestions, placeDevices, restoreRejected, SUGGESTION_COLORS, SUGGESTION_LABELS } from '../../model/placement';
 import { allFurniture, FURNITURE_CATEGORIES } from '../../model/furniture';
 import '../../model/furnitureLibrary';
 import { FLOOR_KINDS, FLOOR_MEDIA, FLOOR_SHAPES, createFloorPlan, mediumInfo, planSummary } from '../../model/floor';
@@ -257,6 +258,62 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
                   </details>
                 );
               })}
+            </div>
+
+            <div className="group">
+              <div className="group-head static">
+                <Icon name="addPoint" size={16} /> Suggested devices <span className="meta count">{plan.suggestions?.filter((s) => s.status === 'suggested').length || ''}</span>
+                <VisCycle label="Suggestions" value={objVisibility(ui, plan.id, 'suggestions')} onChange={(v) => ui.setObjVis(plan.id, 'suggestions', v)} />
+              </div>
+              <p className="meta" style={{ margin: '2px 8px' }}>
+                The planner looks at the furniture and the rooms and outlines on the walls where sockets, switches, lights and water and drain connections belong. Nothing is built until you accept.
+              </p>
+              <label className="check" style={{ margin: '2px 8px' }} title="A ceiling light in every room, a switch at each door and sockets along the walls">
+                <input type="checkbox" checked={ui.suggestRooms} onChange={(e) => ui.setSuggestRooms(e.target.checked)} /> Also the usual things of each room
+              </label>
+              <div className="row gap-s" style={{ margin: '4px 8px', flexWrap: 'wrap' }}>
+                <button
+                  className="small primary"
+                  onClick={() => {
+                    let r = { added: 0, moved: 0, removed: 0 };
+                    useStore.getState().mutate((d) => {
+                      const p = d.floorPlans.find((q) => q.id === plan.id);
+                      if (p) r = placeDevices(d, p, { rooms: ui.suggestRooms });
+                    });
+                    useStore.getState().notify(r.added || r.moved || r.removed ? `${r.added} new, ${r.moved} moved, ${r.removed} taken away.` : 'Everything is already suggested.', 'info');
+                  }}
+                >
+                  <Icon name="optimize" size={14} /> Suggest devices
+                </button>
+                <button
+                  className="small"
+                  disabled={!plan.suggestions?.some((s) => s.status === 'suggested')}
+                  onClick={() =>
+                    useStore.getState().mutate((d) => {
+                      const p = d.floorPlans.find((q) => q.id === plan.id);
+                      if (p) acceptAllSuggestions(d, p);
+                    })
+                  }
+                >
+                  Accept all ({plan.suggestions?.filter((s) => s.status === 'suggested').length ?? 0})
+                </button>
+                <button className="small" disabled={!plan.suggestions?.some((s) => s.status !== 'accepted')} onClick={() => useStore.getState().mutate((d) => { const p = d.floorPlans.find((q) => q.id === plan.id); if (p) clearSuggestions(p); })}>
+                  Clear
+                </button>
+                <button className="small" disabled={!plan.suggestions?.some((s) => s.status === 'rejected')} onClick={() => useStore.getState().mutate((d) => { const p = d.floorPlans.find((q) => q.id === plan.id); if (p) restoreRejected(p); })}>
+                  Bring back the rejected
+                </button>
+              </div>
+              <ul className="meta" style={{ margin: '0 8px 4px 24px' }}>
+                {(['power', 'light', 'switch', 'network', 'coax', 'fiber', 'cold', 'hot', 'waste'] as const).map((k) => {
+                  const n = (plan.suggestions ?? []).filter((s) => s.kind === k && s.status === 'suggested').length;
+                  return n ? (
+                    <li key={k}>
+                      <span className="swatch" style={{ background: SUGGESTION_COLORS[k] }} aria-hidden /> {SUGGESTION_LABELS[k]}: {n}
+                    </li>
+                  ) : null;
+                })}
+              </ul>
             </div>
 
             <div className="group">

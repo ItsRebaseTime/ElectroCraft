@@ -14,6 +14,7 @@ import { nodePoint3D, pipeColor, pipeRoute3D, pipeSolids, planMid, hoppedPipeRou
 import type { FloorCircuit, FloorPlan, FloorPoint, Project } from '../model/types';
 import { inPolygon, slabOpenings, stairRise, stairSteps } from '../model/stairs';
 import { zoneKind } from '../model/zones';
+import { SUGGESTION_COLORS } from '../model/placement';
 import { furnitureDef, resolveFurniture } from '../model/furniture';
 import { buildFurnitureGroup } from './furnitureModel';
 import { ceilingHeight, detectRooms, flatWalls, parentWallId } from '../model/walls';
@@ -44,7 +45,7 @@ export interface FloorSceneOptions {
   circuitVis: (plan: FloorPlan, c: FloorCircuit) => Vis;
   layerVis: (plan: FloorPlan, layerId: string) => Vis;
   objVis: (plan: FloorPlan, key: string) => Vis;
-  selected: { walls: string[]; openings: string[]; markers: string[]; points: string[]; circuits: string[]; objects?: string[] };
+  selected: { walls: string[]; openings: string[]; markers: string[]; points: string[]; circuits: string[]; objects?: string[]; suggestions?: string[] };
   onChange?: () => void;
 }
 
@@ -201,6 +202,51 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
       const y0 = layerY(plan.layers[0]?.id) + (d.mount === 'ceiling' ? ceil - r.height : d.mount === 'wall' ? ob.elevationMm ?? r.mountY : ob.elevationMm ?? 0);
       grp.position.set(w.x, y0, w.z);
       grp.rotation.y = (-ob.rot * Math.PI) / 180;
+      g.add(grp);
+    }
+  }
+
+  // suggested devices: a rounded outline on the wall face (a ring on the ceiling) in the colour of what it is
+  if (o.objVis(plan, 'suggestions') !== 'hide') {
+    for (const s of plan.suggestions ?? []) {
+      if (s.status !== 'suggested') continue;
+      const w = toWorld(plan, { x: s.x, y: s.y });
+      const color = new THREE.Color(SUGGESTION_COLORS[s.kind]);
+      const sel = (o.selected.suggestions ?? []).includes(s.id);
+      const ceiling = s.heightMm === 'ceiling';
+      const shape = new THREE.Shape();
+      if (ceiling) shape.absarc(0, 0, 150, 0, Math.PI * 2, false);
+      else {
+        const hw = (45 + (Math.min(s.count, 4) - 1) * 36) * 1.0;
+        const hh = 45;
+        const r = 18;
+        shape.moveTo(-hw + r, -hh);
+        shape.lineTo(hw - r, -hh);
+        shape.quadraticCurveTo(hw, -hh, hw, -hh + r);
+        shape.lineTo(hw, hh - r);
+        shape.quadraticCurveTo(hw, hh, hw - r, hh);
+        shape.lineTo(-hw + r, hh);
+        shape.quadraticCurveTo(-hw, hh, -hw, hh - r);
+        shape.lineTo(-hw, -hh + r);
+        shape.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+      }
+      const pts = shape.getPoints(24);
+      const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(p.x, p.y, 0))), new THREE.LineBasicMaterial({ color: sel ? 0x1d4ed8 : color, depthTest: false }));
+      const fill = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: sel ? 0.45 : 0.25, side: THREE.DoubleSide, depthTest: false }));
+      const grp = new THREE.Group();
+      grp.add(fill, line);
+      grp.renderOrder = 12;
+      line.renderOrder = 12;
+      fill.renderOrder = 11;
+      if (ceiling) {
+        grp.rotation.x = Math.PI / 2;
+        grp.position.set(w.x, ceil - 6, w.z);
+      } else {
+        grp.rotation.y = Math.atan2(s.nx, s.ny);
+        grp.position.set(w.x + s.nx * 8, layerY(plan.layers[0]?.id) + (s.heightMm as number), w.z + s.ny * 8);
+      }
+      grp.userData = { suggestionId: s.id };
+      fill.userData = { suggestionId: s.id };
       g.add(grp);
     }
   }

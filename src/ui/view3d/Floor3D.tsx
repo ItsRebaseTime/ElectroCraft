@@ -48,7 +48,7 @@ export default function Floor3D() {
         circuitVis: (p, q) => circuitVisibility(ui, p, q),
         layerVis: (p, l) => layerVisibility(ui, p.id, l),
         objVis: (p, k) => objVisibility(ui, p.id, k),
-        selected: { walls: sel.kind === 'wall' ? ids : [], openings: sel.kind === 'opening' ? ids : [], markers: sel.kind === 'marker' ? ids : [], points: sel.kind === 'point' ? ids : [], circuits: sel.kind === 'circuit' ? ids : [], objects: sel.kind === 'object' ? ids : [] },
+        selected: { walls: sel.kind === 'wall' ? ids : [], openings: sel.kind === 'opening' ? ids : [], markers: sel.kind === 'marker' ? ids : [], points: sel.kind === 'point' ? ids : [], circuits: sel.kind === 'circuit' ? ids : [], objects: sel.kind === 'object' ? ids : [], suggestions: sel.kind === 'suggestion' ? ids : [] },
         onChange: redraw,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -80,6 +80,7 @@ export default function Floor3D() {
     else if (data?.plumbMarkerId) usePlumbUI.getState().select({ kind: 'marker', id: String(data.plumbMarkerId) });
     else if (data?.openingId) fl.select({ kind: 'opening', id: String(data.openingId), ids: [String(data.openingId)] });
     else if (data?.wallId) fl.select({ kind: 'wall', id: String(data.wallId), ids: [String(data.wallId)] });
+    else if (data?.suggestionId) fl.select({ kind: 'suggestion', id: String(data.suggestionId), ids: [String(data.suggestionId)] });
     else if (data?.objectId) fl.select({ kind: 'object', id: String(data.objectId), ids: [String(data.objectId)] });
     else if (data?.markerId) fl.select({ kind: 'marker', id: String(data.markerId) });
     else if (data?.pointId) fl.select({ kind: 'point', id: String(data.pointId), ids: [String(data.pointId)] });
@@ -109,7 +110,7 @@ export default function Floor3D() {
   const cableTitle = `Cables follow the walls and go around doors and windows: ${total.toFixed(1)} m in all`;
   return (
     <div className="view3d-wrap">
-      <Viewport3D build={build} preset={preset} onPick={onPick} onHandleDrag={onHandleDrag} walk={walkMode} clip={clip} measure={v.measure} onMeasured={(mm) => useView3D.getState().set({ measured: mm })} shotName={`${plan.name} 3D`} pickKeys={['wallId', 'openingId', 'markerId', 'pointId', 'circuitId', 'objectId']} />
+      <Viewport3D build={build} preset={preset} onPick={onPick} onHandleDrag={onHandleDrag} walk={walkMode} clip={clip} measure={v.measure} onMeasured={(mm) => useView3D.getState().set({ measured: mm })} shotName={`${plan.name} 3D`} pickKeys={['wallId', 'openingId', 'markerId', 'pointId', 'circuitId', 'objectId', 'suggestionId']} />
       {walking && <div className="floor-hint">Walk with W A S D or the arrow keys (Shift runs), look by dragging. Esc to leave.</div>}
       <View3DBar preset={preset} onPreset={setPreset}>
         <button className={`small ${walking ? 'on' : ''}`} aria-pressed={walking} title="Walk through the rooms at eye height" onClick={() => setWalking(!walking)}>

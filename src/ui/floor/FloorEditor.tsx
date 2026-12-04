@@ -12,6 +12,8 @@ import { addOpening, clampOpening, addWall, mmToPx, moveOpening, moveWallEnd, mo
 import { WallsLayer } from './WallsLayer';
 import { ZonesLayer } from './ZonesLayer';
 import { ObjectsLayer } from './ObjectsLayer';
+import { SuggestionsLayer } from './SuggestionsLayer';
+import { rejectSuggestion } from '../../model/placement';
 import { addObject, furnitureDef, removeObject, resolveFurniture, snapObjectToWall } from '../../model/furniture';
 import { addZone, insertZoneNode, moveZone, moveZoneNode, moveZonePort, removeZone, zoneKind } from '../../model/zones';
 import { hopPaths, layoutCables } from '../../model/cableLayout';
@@ -429,6 +431,7 @@ export function FloorEditor() {
       else if (s.kind === 'stair') removeStairs(p, ids);
       else if (s.kind === 'zone') for (const id of ids) removeZone(p, id);
       else if (s.kind === 'object') for (const id of ids) removeObject(p, id);
+      else if (s.kind === 'suggestion') for (const id of ids) rejectSuggestion(p, id);
     });
     useFloorUI.getState().select(NONE);
     useFloorUI.getState().setCircuit(null);
@@ -933,6 +936,7 @@ export function FloorEditor() {
       else if (hit?.kind === 'p') u.select({ kind: 'point', id: hit.id, ids: [hit.id] });
       else if (hit?.kind === 'm') u.select({ kind: 'marker', id: hit.id });
       else if (hit?.kind === 'st') u.select({ kind: 'stair', id: hit.id, ids: [hit.id] });
+      else if (hit?.kind === 'sg') u.select({ kind: 'suggestion', id: hit.id, ids: [hit.id] });
       else if (hit?.kind === 'ob') u.select({ kind: 'object', id: hit.id, ids: [hit.id] });
       else if (hit?.kind === 'z') u.select({ kind: 'zone', id: hit.id, ids: [hit.id] });
       else u.select(NONE);
@@ -1373,6 +1377,9 @@ export function FloorEditor() {
               )}
             </g>
           ))}
+
+          {/* suggested devices: outlines on the walls */}
+          {objVisibility(ui, plan.id, 'suggestions') !== 'hide' && <SuggestionsLayer plan={plan} k={k} selected={sel.kind === 'suggestion' ? sel.id : null} labels={vp.z >= 0.9} />}
 
           {/* the handles of the selected shape: corners of a rectangle or ellipse, ends of a line */}
           {sel.kind === 'shape' && selShapes.size === 1 && ui.tool === 'select' &&

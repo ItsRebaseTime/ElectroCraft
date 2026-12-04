@@ -1,6 +1,6 @@
 // Reads the furniture of a loaded file: what is wrong or unknown is dropped, text and counts are limited.
 import { calc } from './calc';
-import type { FloorObject, FurnitureDef, FurnNeed, FurnParam, FurnPart, NeedKind, ParamValue } from './types';
+import type { DeviceSuggestion, FloorObject, FurnitureDef, FurnNeed, FurnParam, FurnPart, NeedKind, ParamValue } from './types';
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const str = (v: unknown, max: number, fb = '') => (typeof v === 'string' ? v.slice(0, max) : fb);
@@ -137,4 +137,42 @@ export function parseFurniture(text: string): FurnitureDef[] {
   const defs = sanitizeFurnitureDefs(raw.furniture);
   if (!defs.length) throw new Error('The file has no furniture in it.');
   return defs;
+}
+
+const NEED_SET = new Set<string>(NEED_KINDS);
+
+export function sanitizeSuggestions(raw: unknown, uniq: (v: unknown, prefix: string) => string, pointIds: Set<string>, objectIds: Set<string>): DeviceSuggestion[] {
+  const out: DeviceSuggestion[] = [];
+  const keys = new Set<string>();
+  for (const r of (Array.isArray(raw) ? raw : []).slice(0, 8000)) {
+    if (!isObj(r) || typeof r.key !== 'string' || keys.has(r.key) || !NEED_SET.has(r.kind as string)) continue;
+    keys.add(r.key);
+    const s: DeviceSuggestion = {
+      id: uniq(r.id, 's'),
+      key: r.key.slice(0, 80),
+      kind: r.kind as NeedKind,
+      x: finite(r.x, -40_000, 40_000, 0),
+      y: finite(r.y, -40_000, 40_000, 0),
+      nx: finite(r.nx, -1, 1, 0),
+      ny: finite(r.ny, -1, 1, 0),
+      heightMm: r.heightMm === 'ceiling' ? 'ceiling' : finite(r.heightMm, 0, 20_000, 300),
+      count: Math.round(finite(r.count, 1, 12, 1)),
+      label: str(r.label, 80, 'Device'),
+      status: r.status === 'accepted' || r.status === 'rejected' ? r.status : 'suggested',
+    };
+    if (typeof r.note === 'string' && r.note) s.note = r.note.slice(0, 120);
+    if (typeof r.object === 'string' && objectIds.has(r.object)) {
+      s.object = r.object;
+      if (typeof r.need === 'string') s.need = r.need.slice(0, 24);
+    }
+    if (typeof r.wall === 'string') s.wall = r.wall.slice(0, 40);
+    if (s.status === 'accepted' && isObj(r.made)) {
+      const made: NonNullable<DeviceSuggestion['made']> = {};
+      if (typeof r.made.point === 'string' && pointIds.has(r.made.point)) made.point = r.made.point;
+      if (Array.isArray(r.made.fixtures)) made.fixtures = r.made.fixtures.filter((f): f is string => typeof f === 'string').slice(0, 4);
+      if (made.point || made.fixtures?.length) s.made = made;
+    }
+    out.push(s);
+  }
+  return out;
 }

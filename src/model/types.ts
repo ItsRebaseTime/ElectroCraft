@@ -578,6 +578,30 @@ export interface FurnitureDef {
   builtin?: boolean;
 }
 
+/** A device the planner suggests on a wall (an outline in the colour of its kind) until the user accepts it. */
+export interface DeviceSuggestion {
+  id: string;
+  /** What it is made from: `object:need` or `room:...`. A new run keeps the suggestion with the same key (and moves it). */
+  key: string;
+  kind: NeedKind;
+  /** On the wall face (plan px), and the direction away from the wall into the room (unit vector); both 0 on a ceiling. */
+  x: number;
+  y: number;
+  nx: number;
+  ny: number;
+  /** Height above the floor, mm; `ceiling` for a light in the ceiling. */
+  heightMm: number | 'ceiling';
+  count: number;
+  label: string;
+  note?: string;
+  object?: string;
+  need?: string;
+  wall?: string;
+  status: 'suggested' | 'accepted' | 'rejected';
+  /** What accepting it made (so a new run can move it): the outlet, or the plumbing devices. */
+  made?: { point?: string; fixtures?: string[] };
+}
+
 /** A piece of furniture or an appliance on a floor plan. */
 export interface FloorObject {
   id: string;
@@ -654,6 +678,8 @@ export interface FloorPoint {
   combo?: Partial<Record<'power' | 'network' | 'fiber' | 'coax', number>>;
   /** A thermostat of a heating zone: moves along the walls but is not deleted on its own. */
   zone?: string;
+  /** Made from a suggestion: the furniture and its need. */
+  source?: { object?: string; need?: string };
   heightMm?: number;
   note?: string;
 }
@@ -842,6 +868,8 @@ export interface FloorPlan {
   zones?: FloorZone[];
   /** Furniture and appliances. */
   objects?: FloorObject[];
+  /** Suggested devices (sockets, switches, lights, water and drain connections) from the furniture and the rooms. */
+  suggestions?: DeviceSuggestion[];
   panels: FloorPanelMarker[];
   circuits: FloorCircuit[];
   /** 3D: walls and what is in them. */
@@ -896,6 +924,8 @@ export interface PlumbFixture {
   /** Peak water use in litres per minute (a siphon: what runs out); missing = the usual one of the appliance. */
   flowLpm?: number;
   note?: string;
+  /** Made from a suggestion: the furniture and its need. */
+  source?: { object?: string; need?: string };
 }
 
 /** One end of a pipe: a connection of a fixture, a junction / inline device, or a plumbing panel. */
