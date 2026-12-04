@@ -39,6 +39,8 @@ export interface FloorSceneOptions {
   /** Plumbing: fixtures, pipes and the plumbing panels. */
   pipes?: boolean;
   selectedPipe?: string | null;
+  /** The walls are see-through (when something is routed in them). */
+  ghostWalls?: boolean;
   /** Draw the real panel (devices, rails) at each marker instead of a box. */
   panelDetail: boolean;
   pointVis: (plan: FloorPlan, p: FloorPoint) => Vis;
@@ -256,7 +258,7 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
   for (const w of flatWalls(plan)) {
     const lv = o.layerVis(plan, layerOf(w.layer).id);
     if (wallVis === 'hide' || lv === 'hide') continue;
-    const fade = wallVis === 'fade' || lv === 'fade';
+    const fade = wallVis === 'fade' || lv === 'fade' || (!!o.ghostWalls && (plan.circuits.some((c) => c.legs) || (plan.plumbing?.pipes.some((p) => p.route) ?? false)));
     const a = toWorld(plan, { x: w.x1, y: w.y1 });
     const b = toWorld(plan, { x: w.x2, y: w.y2 });
     const wg = new THREE.Group();
@@ -354,10 +356,12 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
   if (o.cables) {
     const shown = plan.circuits.filter((c) => o.circuitVis(plan, c) !== 'hide');
     const items = shown.flatMap((c) => circuitRoutes3D(plan, o.project, c, true).map((route, i) => ({ c, group: `${c.id}:${i}`, pts: route.pts })));
-    const laid0 = layoutCables3D(plan, items.map((x) => ({ group: x.group, pts: x.pts })));
+    // cables routed inside the building are drawn as they run; the others are laid out side by side on their surfaces
+    const laid00 = layoutCables3D(plan, items.map((x) => ({ group: x.group, pts: x.pts })));
+    const laid0 = laid00.map((pts, n) => (items[n].c.legs && items[n].c.routed !== false ? items[n].pts : pts));
     // a cable never goes through a pipe: it goes over it
     const pipesHere = o.pipes && plan.plumbing?.pipes.length ? pipeSolids(plan, o.project) : [];
-    const laid = pipesHere.length ? laid0.map((pts, n) => (items[n].c.routed === false ? pts : hopOver({ id: items[n].group, pts, r: isPowerMedium(items[n].c.medium) ? 6 : 3.5 }, pipesHere, ceilingHeight(plan), planMid(plan)))) : laid0;
+    const laid = pipesHere.length ? laid0.map((pts, n) => (items[n].c.routed === false || items[n].c.legs ? pts : hopOver({ id: items[n].group, pts, r: isPowerMedium(items[n].c.medium) ? 6 : 3.5 }, pipesHere, ceilingHeight(plan), planMid(plan)))) : laid0;
     const black = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide });
     shown.forEach((c) => {
       const vis = o.circuitVis(plan, c);
@@ -404,7 +408,7 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
       });
       g.add(cg);
       // the bends of the selected cable can be dragged: a ball on each, at the height the cable passes it
-      if (selected && c.routed !== false) {
+      if (selected && c.routed !== false && !c.legs) {
         const all = items.flatMap((it) => (it.c.id === c.id ? [it.pts] : []));
         circuitRoutes(plan, c).forEach((route, pi) =>
           route.forEach((a, ai) => {
@@ -571,7 +575,7 @@ function addPlumbing(g: THREE.Group, plan: FloorPlan, o: FloorSceneOptions) {
       pg.add(ball);
     }
     // the bends of the selected pipe can be dragged
-    if (selected && p.routed !== false) {
+    if (selected && p.routed !== false && !p.route) {
       (p.bends ?? []).forEach((v, index) => {
         const w = toWorld(plan, v);
         let y = RUN;

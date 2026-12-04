@@ -1,5 +1,5 @@
 import { addPlumbPanel } from './plumbActions';
-import { routePlanPipes } from '../../model/plumbRouter';
+import { autoRoutePlan } from '../floor/routeAction';
 import { paletteDevices, DEVICE_GROUPS } from '../../model/plumbDevices';
 import { APPLIANCES, PLUMB_DEVICE_KINDS, PLUMB_SERVICES, materialsFor, pipeMaterial } from '../../model/plumbing';
 import type { PlumbService } from '../../model/types';
@@ -69,14 +69,7 @@ export function PlumbPalette({ onPicked }: { onPicked?: () => void }) {
   const plan = activePlan(project, floorUI.planId);
   const panels = project.plumbingPanels ?? [];
   const linked = plan?.plumbing?.pipes.filter((p) => p.routed === false).length ?? 0;
-  const route = (planId: string) => {
-    let n = 0;
-    useStore.getState().mutate((d) => {
-      const pl = d.floorPlans.find((f) => f.id === planId);
-      if (pl) n = routePlanPipes(pl);
-    });
-    useStore.getState().notify(`Routed ${n} pipe${n === 1 ? '' : 's'}. Undo brings the links back.`);
-  };
+  const route = (planId: string) => autoRoutePlan(planId, ['waste', 'cold', 'hot']);
   const pick = <T,>(fn: (v: T) => void) => (v: T) => {
     fn(v);
     onPicked?.();

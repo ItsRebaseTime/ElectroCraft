@@ -5,7 +5,8 @@
 import { circuitEntry, circuitLayer, circuitPaths, mainMarkerOf, markerPort, circuitPoints, circuitTopology, floorKind, mediumInfo, pointCountFor } from './floor';
 import { layerElevation, toWorld } from './floor3d';
 import { enclosureRect } from './geometry';
-import type { FloorCircuit, FloorPlan, FloorWall, Project, Vec } from './types';
+import { segsTo3D } from './routing/autoroute';
+import type { FloorCircuit, FloorPlan, FloorWall, Project, RouteSeg, Vec } from './types';
 import { inPolygon, slabOpenings } from './stairs';
 import { ceilingHeight, flatOpenings, wallLengthMm, flatWalls } from './walls';
 
@@ -585,6 +586,19 @@ export function riserMetres(plan: FloorPlan, project: RouteProject, c: FloorCirc
 
 /** Every cable of a circuit in 3D, on this plan; with `riser` the ones to a riser to the panel on another floor: straight down or up, then across. */
 export function circuitRoutes3D(plan: FloorPlan, project: RouteProject, c: FloorCircuit, riser = false): CableRoute3D[] {
+  // routed inside the building: the route is what it is (in the walls, under the floor, above the ceiling)
+  if (c.legs?.length && c.routed !== false) {
+    const flat = new Map(flatWalls(plan).map((w) => [w.id, w]));
+    const mk = (segs: RouteSeg[][]): CableRoute3D => {
+      const pts = segs.flatMap((s) => segsTo3D(plan, flat, s, c.medium));
+      let length = 0;
+      for (let i = 1; i < pts.length; i++) length += dist3(pts[i - 1], pts[i]);
+      return { pts, length, crossings: 0 };
+    };
+    // a chain is one cable through its outlets, its panel cable another; a star has one cable per outlet
+    if (circuitTopology(c) === 'star') return c.legs.map((s) => mk([s]));
+    return c.legs.length > 1 ? [mk(c.legs.slice(0, -1)), mk([c.legs[c.legs.length - 1]])] : [mk(c.legs)];
+  }
   const trunkY = trunkHeight(plan, c);
   const outlets = [...circuitPoints(plan, c).map((p) => p.id), ...(c.hub ? [c.hub] : [])];
   const markers = c.panel ? [c.panel] : [];

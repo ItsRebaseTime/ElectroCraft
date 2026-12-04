@@ -3,9 +3,10 @@
 // to the connection of a fixture and of the plumbing panel. The pipes of an upper floor go on, down or up, to the panel, and the
 // waste of a waste exit on an upper floor goes down in a stack to an exit of a lower floor.
 import { toWorld } from './floor3d';
-import { fixtureHeight, markerOffset, pipePath, serviceInfo } from './plumbing';
+import { endPosition, fixtureHeight, markerOffset, pipePath, serviceInfo } from './plumbing';
 import { CLEARANCE, facePoint, nearestFace, routeCable3D } from './route3d';
-import { ceilingHeight } from './walls';
+import { ceilingHeight, flatWalls } from './walls';
+import { segsTo3D } from './routing/autoroute';
 import { hopOver, type Solid } from './crossings3d';
 import { planBounds } from './floor3d';
 import { mainPlumbMarker } from './plumbRiser';
@@ -60,6 +61,15 @@ export function nodePoint3D(plan: FloorPlan, n: Pick<PlumbNode, 'x' | 'y' | 'hei
 export function pipeRoute3D(plan: FloorPlan, project: Pick<Project, 'floorPlans'>, p: PlumbPipe): Vec3[] | null {
   const path = pipePath(plan, p);
   if (!path) return null;
+  // routed inside the building: in the wall, under the floor
+  if (p.route?.length && p.routed !== false) {
+    const pts = segsTo3D(plan, new Map(flatWalls(plan).map((w) => [w.id, w])), p.route, p.service);
+    const a = endPosition(plan, p.a, p.service);
+    const b = endPosition(plan, p.b, p.service);
+    void a;
+    void b;
+    return pts.length > 1 ? pts : null;
+  }
   const { run } = runOf(plan, p.service, p.heightMm);
   const w = path.map((q) => toWorld(plan, q));
   const out: Vec3[] = [];
@@ -160,7 +170,7 @@ export function stackInfo(project: Pick<Project, 'floorPlans'>, plan: FloorPlan,
 export function pipeSolids(plan: FloorPlan, project: Pick<Project, 'floorPlans'>): Solid[] {
   const out: Solid[] = [];
   for (const p of plan.plumbing?.pipes ?? []) {
-    if (p.routed === false) continue;
+    if (p.routed === false || p.route) continue; // a route inside the walls does not go over or under other pipes
     const pts = pipeRoute3D(plan, project, p);
     if (pts && pts.length > 1) out.push({ id: p.id, pts, r: p.dn / 2, waste: p.service === 'waste' });
   }

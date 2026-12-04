@@ -621,6 +621,16 @@ export interface FloorObject {
   attach?: { wall: string; side: 1 | -1 };
 }
 
+/**
+ * A piece of a route inside the building: in a wall (`w`: `wall` is the wall, points are [along the wall from its start in plan px, height
+ * above the floor in mm]), under the floor (`f`) or above the ceiling (`c`) (points are plan px).
+ */
+export interface RouteSeg {
+  k: 'w' | 'f' | 'c';
+  wall?: string;
+  p: [number, number][];
+}
+
 /** A place on the floor with its own rules: floor heating (electric wire, electric film, water pipes) or a no-go area kept free for pipes and cables. */
 export interface FloorZone {
   id: string;
@@ -738,6 +748,8 @@ export interface FloorCircuit {
   routed?: false;
   /** Made by "arrange connections" and not changed since: a new run replaces it while it is only a link. */
   auto?: true;
+  /** The routes inside the building, one per stretch of cable (chain: between neighbouring outlets, then from the feeding outlet to the panel; star: one per outlet). */
+  legs?: RouteSeg[][];
   /** Power circuits: connected load in watts; missing = the sum of the outlets. */
   watts?: number;
   /** Power circuits: the number of phases; missing = the most of its outlets. */
@@ -968,6 +980,8 @@ export interface PlumbPipe {
   routed?: false;
   /** Made by "arrange connections" and not changed since: a new run replaces it while it is only a link. */
   auto?: true;
+  /** The route inside the building (in the wall, under the floor, above the ceiling); the bends are its projection on the plan. */
+  route?: RouteSeg[];
   /** 3D: height of the run above the floor, mm; missing = the usual one of its service. */
   heightMm?: number;
   /** Waste: fall in percent (1 to 5), for the notes and the 3D view. */

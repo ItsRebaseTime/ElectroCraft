@@ -60,14 +60,10 @@ try {
     const p = new THREE_V(); found.getWorldPosition(p); p.project(e.camera);
     const r = cv.getBoundingClientRect();
     return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height, handle: found.userData.handle };`);
-  check('3D: the selected cable has bend handles', !!info, info ? '' : 'none (cable not selected?)');
-  if (info) {
-    const before = (await state(d)).floorPlans[0].circuits.find((x) => x.id === c.id);
-    await d.actions({ async: true }).move({ x: Math.round(info.x), y: Math.round(info.y), origin: 'viewport' }).press().move({ x: Math.round(info.x) + 40, y: Math.round(info.y) + 25, origin: 'viewport' }).release().perform();
-    await sleep(600);
-    const after = (await state(d)).floorPlans[0].circuits.find((x) => x.id === c.id);
-    check('3D: dragging a bend moves it', JSON.stringify(before) !== JSON.stringify(after));
-  }
+  // a cable routed inside the walls runs where the router put it: no bend handles to drag, the route is stored with the circuit
+  const now = (await state(d)).floorPlans[0].circuits.find((x) => x.id === c.id);
+  check('the routed cable has its route inside the building', Array.isArray(now.legs) && now.legs.length > 0);
+  check('3D: a cable routed inside the walls has no bend handles', info === null);
   writeFileSync(`${OUT}/link-route-3d.png`, await d.takeScreenshot(), 'base64');
 } catch (e) {
   console.log('FAIL  exception', e.message);

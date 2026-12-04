@@ -4,6 +4,8 @@ import { plumbDef } from './plumbDevices';
 import { JOINTS, applianceOf, fixtureDn, fixtureName, fixtureValve, markerEnd, pipeMaterial, pipePath, pipesAt, polyLength, serviceInfo } from './plumbing';
 import { mainPlumbMarker, riserMm } from './plumbRiser';
 import { stackInfo } from './plumbRoute3d';
+import { routeLengthMm } from './routing/autoroute';
+import { flatWalls } from './walls';
 import type { FloorPlan, PlumbPipe, PlumbService, Project } from './types';
 
 export interface BomLine {
@@ -32,6 +34,8 @@ const part = (material: string, dn: number, name: string) => {
   return `${m.short} Ø${dn} ${name} (${JOINTS[m.joints[0]]})`;
 };
 
+const flatWallMap = (plan: FloorPlan) => new Map(flatWalls(plan).map((w) => [w.id, w]));
+
 export function plumbingBom(project: Project): BomLine[] {
   const lines = new Map<string, BomLine>();
   const add = (group: BomLine['group'], text: string, qty: number, unit: BomLine['unit'], service?: PlumbService) => {
@@ -49,7 +53,7 @@ export function plumbingBom(project: Project): BomLine[] {
       const path = pipePath(plan, p);
       if (!path) continue;
       const m = pipeMaterial(p.material);
-      let metres = plan.pxPerM > 0 ? polyLength(path) / plan.pxPerM : 0;
+      let metres = p.route && p.routed !== false ? routeLengthMm(plan, flatWallMap(plan), p.route) / 1000 : plan.pxPerM > 0 ? polyLength(path) / plan.pxPerM : 0;
       const me = markerEnd(p);
       const marker = me && pl.markers.find((x) => x.id === me.marker);
       const main = marker ? mainPlumbMarker(project.floorPlans, plan, marker) : null;

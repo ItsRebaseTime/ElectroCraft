@@ -17,6 +17,8 @@ interface View3D {
   cables: boolean;
   /** Plumbing: show the fixtures and pipes. */
   pipes: boolean;
+  /** Make the walls see-through so the routes inside them show. */
+  inWalls: boolean;
   panelDetail: boolean;
   image: boolean;
   imageOpacity: number;
@@ -49,6 +51,7 @@ export const useView3D = create<View3D>((set) => ({
   outlets: true,
   cables: true,
   pipes: true,
+  inWalls: true,
   panelDetail: true,
   image: true,
   imageOpacity: 0.6,

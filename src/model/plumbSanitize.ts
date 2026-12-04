@@ -1,5 +1,6 @@
 // Reads the plumbing of a loaded project file: whatever is wrong or unknown is dropped, numbers are limited.
 import { createPlumbPanel, defaultDeviceParams, devicePorts, plumbDef } from './plumbDevices';
+import { sanitizeSegs } from './routing/sanitize';
 import { applianceKind, fixtureConnections, isDeviceKind, nextFixtureLabel, pipeSpec, plumbUid } from './plumbing';
 import type { PlanPlumbing, PlumbDevice, PlumbEnd, PlumbFixture, PlumbMarker, PlumbNode, PlumbPanel, PlumbPanelPipe, PlumbPipe, PlumbService, ParamValue, Vec } from './types';
 
@@ -71,6 +72,11 @@ export function sanitizePlanPlumbing(raw: unknown): PlanPlumbing | undefined {
     const bends = (Array.isArray(p.bends) ? p.bends : []).slice(0, 200).filter((v): v is Vec => isObj(v) && typeof v.x === 'number' && typeof v.y === 'number').map((v) => ({ x: num(v.x, -COORD, COORD, 0), y: num(v.y, -COORD, COORD, 0) }));
     if (p.routed === false) pipe.routed = false;
     if (p.auto === true && pipe.routed === false) pipe.auto = true;
+    if (pipe.routed !== false && Array.isArray(p.route)) {
+      const route = sanitizeSegs(p.route);
+      if (route) pipe.route = route;
+      else pipe.routed = false;
+    }
     else if (bends.length) pipe.bends = bends;
     if (typeof p.heightMm === 'number') pipe.heightMm = num(p.heightMm, -5000, 20_000, 0);
     if (typeof p.slopePct === 'number') pipe.slopePct = num(p.slopePct, 0, 20, 2);

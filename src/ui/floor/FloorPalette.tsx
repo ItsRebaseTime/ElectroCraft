@@ -2,6 +2,8 @@ import { useRef } from 'react';
 import { loadFloorImage } from '../../io/floorImage';
 import { ZONE_KINDS } from '../../model/zones';
 import { arrangePlanConnections, clearPlanConnections } from './connectAction';
+import { autoRouteAll, autoRoutePlan, unrouteAll, unroutePlan } from './routeAction';
+import { ROUTE_TYPE_LABEL, routeSummary } from '../../model/routing/autoroute';
 import { acceptAllSuggestions, clearSuggestions, placeDevices, restoreRejected, SUGGESTION_COLORS, SUGGESTION_LABELS } from '../../model/placement';
 import { allFurniture, FURNITURE_CATEGORIES } from '../../model/furniture';
 import '../../model/furnitureLibrary';
@@ -336,6 +338,36 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
 
             <div className="group">
               <div className="group-head static">
+                <Icon name="cable" size={16} /> Route inside the building
+              </div>
+              <p className="meta" style={{ margin: '2px 8px' }}>
+                Auto-route puts the linked cables and pipes inside the walls, under the floor and above the ceiling (a drain only falls and bends at 45°, water pipes bend as little as they can, cables thick to thin). What is routed stays; only the links are routed. Unroute takes a route back to a link.
+              </p>
+              {routeSummary(plan).map((t) => (
+                <div key={t.type} className="row gap-s" style={{ margin: '2px 8px', alignItems: 'center' }}>
+                  <span style={{ flex: 1 }}>
+                    {ROUTE_TYPE_LABEL[t.type]} <span className="meta">{t.routed}/{t.total} routed</span>
+                  </span>
+                  <button className="small" disabled={t.routed === t.total} onClick={() => autoRoutePlan(plan.id, [t.type])}>
+                    Auto-route
+                  </button>
+                  <button className="small" disabled={!t.routed} onClick={() => unroutePlan(plan.id, [t.type])}>
+                    Unroute
+                  </button>
+                </div>
+              ))}
+              <div className="row gap-s" style={{ margin: '6px 8px', flexWrap: 'wrap' }}>
+                <button className="small primary" onClick={() => void autoRouteAll(plan.id)}>
+                  <Icon name="optimize" size={14} /> Auto-route all
+                </button>
+                <button className="small" onClick={() => void unrouteAll(plan.id)}>
+                  Unroute all
+                </button>
+              </div>
+            </div>
+
+            <div className="group">
+              <div className="group-head static">
                 <Icon name="zone" size={16} /> Floor heating and no-go areas <span className="meta count">{(plan.zones?.length ?? 0) || ''}</span>
                 <VisCycle label="Zones" value={objVisibility(ui, plan.id, 'zones')} onChange={(v) => ui.setObjVis(plan.id, 'zones', v)} />
               </div>
@@ -463,8 +495,8 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
               ))}
               {!plan.circuits.length && <p className="meta">Cables you draw with the cable tool are listed here.</p>}
               {plan.circuits.length > 0 && (
-                <button className="small" title="Linked outlets (dashed lines) get their route: the best path in 3D. Re-routes all cables for the least cable: the chains stay as they are; where the panel cable joins a chain, the corners and the way round doors, windows and stairs are chosen" onClick={() => optimizeCables(plan.id)}>
-                  <Icon name="optimize" size={16} /> {plan.circuits.some((c) => c.routed === false) ? `Route ${plan.circuits.filter((c) => c.routed === false).length} linked cable${plan.circuits.filter((c) => c.routed === false).length === 1 ? '' : 's'} (and optimize)` : 'Optimize all cables'}
+                <button className="small" title="Linked outlets (dashed lines) get their route: the best path in 3D. Re-routes all cables for the least cable: the chains stay as they are; where the panel cable joins a chain, the corners and the way round doors, windows and stairs are chosen" onClick={() => (plan.circuits.some((c) => c.routed === false) ? autoRoutePlan(plan.id, ['power', 'lighting', 'network', 'coax', 'fiber', 'phone', 'audio', 'other']) : optimizeCables(plan.id))}>
+                  <Icon name="optimize" size={16} /> {plan.circuits.some((c) => c.routed === false) ? `Route ${plan.circuits.filter((c) => c.routed === false).length} linked cable${plan.circuits.filter((c) => c.routed === false).length === 1 ? '' : 's'} inside the walls` : 'Optimize all cables'}
                 </button>
               )}
             </div>

@@ -138,7 +138,7 @@ URL scaled down to at most about 2000 px) and three lists, all in drawing pixels
 `medium` is `power`, `network`, `coax`, `audio`, `fiber`, `phone` or `other`; `topology` is `chain` (outlet to outlet) or `star` (one cable per
 outlet to the panel). Only `power` and `other` can be chains: network, coax, audio, fibre and telephone circuits are always stars with one
 cable per port (a file that says otherwise is read as a star). An outlet belongs to at most one circuit and a circuit carries one
-medium. Older files with a `socket2` (double socket) kind load as a socket with a count of 2. Files from before layers get the three default layers, with each outlet on the usual layer of its kind. A plan can have any number of panel
+medium. Older files with a `socket2` (double socket) kind load as a socket with a count of 2. Files from before layers get the three default layers, with each outlet on the usual layer of its kind. **Routes inside the building** (`route` of a pipe, `legs` of a circuit: one route per stretch of cable) are lists of pieces: `k: "w"` in a wall (`wall` is a wall id, or `id~n` for the n-th chord of a curved wall; points are [distance along the wall from its start in plan px, height above the floor in mm]), `k: "f"` under the floor and `k: "c"` above the ceiling (points are plan px). An item without `routed: false` and with a route is routed; `routed: false` means only a link (a route in the file is then ignored). A route with a missing wall or a damaged piece makes the item a link again on load. A plan can have any number of panel
 markers; each circuit's `panel` names one of them. Cables are drawn and measured
 orthogonally (horizontal, then vertical, between consecutive nodes).
 
@@ -178,7 +178,8 @@ A floor plan may have a `plumbing` object:
   "nodes":    [ { "id": "n1", "kind": "junction", "service": "cold", "x": 840, "y": 745 } ],   // junction | valve | meter | check | cleanout | exit (waste exit, waste only)
   "pipes":    [ { "id": "pp1", "service": "cold", "material": "pex-al", "dn": 26,                // dn = outer diameter in mm
                   "a": { "marker": "pm1" }, "b": { "fixture": "x1", "service": "cold" },        // ends: fixture + service, node, or marker
-                  "bends": [ { "x": 938, "y": 745 } ] } ],
+                  "bends": [ { "x": 938, "y": 745 } ],                                       // the route seen from above (derived from `route` when there is one)
+                  "route": [ { "k": "w", "wall": "w3", "p": [[120, 1400], [120, 100]] }, { "k": "f", "p": [[210, 300], [650, 300]] } ] } ],  // a route inside the building
   "markers":  [ { "id": "pm1", "panelId": "wp1", "x": 960, "y": 790 } ]                        // a plumbing panel on this plan
 }
 ```

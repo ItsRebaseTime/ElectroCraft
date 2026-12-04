@@ -316,6 +316,25 @@ Look the links over. To correct one: select the wrong line and press Delete (or 
 cable or pipe tool and click the two devices. Running it again replaces only the links it made that are still links and that you have not
 changed; routed cables and pipes, and circuits you edited, stay. *Clear automatic links* removes them.
 
+### Route inside the building
+
+*Route inside the building* turns the dashed links into real routes: **in the walls, under the floor and above the ceiling**, not on the
+surface. The router works on a grid of places 100 mm apart in every wall (along it and up it), under the floor and above the ceiling; walls
+join where they meet, a wall to the floor along its base and to the ceiling along its top; doors and windows (with 15 cm round them), stair
+holes and no-go or heated zones are closed. It goes in stages, from what can least bend to what can most:
+
+1. **Drains first.** A drain only falls: it goes down a wall and along the floor, never up, never into the ceiling, never from the floor
+   into a wall. It bends at 45° where it can and takes a 90° bend only when there is no other way (wall to floor is two 45° bends).
+2. **Water pipes** (cold and hot) with as few bends as possible, under the floor and in the walls, never in the ceiling void.
+3. **Cables from the thickest to the thinnest** (5 x 2.5 mm² before 3 x 1.5 mm², data last), in the walls and above the ceiling; the floor
+   costs more. Routes keep off each other (a route that is there costs to cross).
+
+*Auto-route* and *Unroute* are there for each kind (waste, cold, hot, power, lighting, network ...) and *Auto-route all* / *Unroute all*
+ask first. Auto-route only routes what is still a link; routes that exist stay, like in a PCB router, and are in the way of the next ones.
+Unroute takes a route back to a link. In 3D the walls turn see-through (*In the walls*) so the routes in them show. A cable or pipe
+whose bend you move by hand in the plan is no longer a route inside the building. Heating pipes in water floor zones and speaker cables
+are not routed yet.
+
 ### 3D
 
 The **2D / 3D** switch in the toolbar shows the current workspace in 3D. Drag to turn the view, wheel to zoom, right-drag to pan; the

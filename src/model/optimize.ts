@@ -399,7 +399,7 @@ export function optimizePlan(plan: FloorPlan, project: RouteProject, ids?: strin
   // linked circuits get their route now
   let routedNow = 0;
   for (const c of plan.circuits) {
-    if (c.routed === false && (!ids || ids.includes(c.id))) {
+    if (c.routed === false && !c.legs && (!ids || ids.includes(c.id))) {
       delete c.routed;
       routedNow++;
     }
@@ -407,7 +407,7 @@ export function optimizePlan(plan: FloorPlan, project: RouteProject, ids?: strin
   // twice round: what a circuit crosses depends on how the others run
   for (let pass = 0; pass < 2; pass++) {
     for (const c of plan.circuits) {
-      if (ids && !ids.includes(c.id)) continue;
+      if ((ids && !ids.includes(c.id)) || c.legs || c.routed === false) continue; // routed inside the building: not moved; a link waits for its route
       const ch = pass === 0 ? chooseEntry(plan, project, c) : null;
       if (ch?.changed) entries++;
       const r = ch ? ch.result : optimizeCircuit(plan, project, c);

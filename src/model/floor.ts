@@ -1,8 +1,9 @@
 // Floor plans: outlets, cable circuits and the places of the panels. Pure helpers on the project data; the part that
 // creates the matching items in the panels is floorSync.ts.
+import { sanitizeSegs } from './routing/sanitize';
 import { sanitizeObjects, sanitizeSuggestions } from './furnitureSanitize';
 import { defaultPorts, outlinesCross, reparentZones, validPolygon } from './zones';
-import type { FloorCircuit, FloorDimension, FloorGroup, FloorZone, ZonePort, FloorStair, FloorLayer, FloorOpening, FloorRoomLabel, FloorWall, FloorShape, FloorShapeType, FloorMedium, FloorNode, FloorPanelMarker, FloorPlan, FloorPoint, Project, Vec } from './types';
+import type { FloorCircuit, FloorDimension, FloorGroup, FloorZone, RouteSeg, ZonePort, FloorStair, FloorLayer, FloorOpening, FloorRoomLabel, FloorWall, FloorShape, FloorShapeType, FloorMedium, FloorNode, FloorPanelMarker, FloorPlan, FloorPoint, Project, Vec } from './types';
 
 const rid = () => Math.random().toString(36).slice(2, 9);
 /** Names of the floors of a building, from the ground up. */
@@ -672,6 +673,7 @@ const tidy = (c: FloorCircuit) => {
 export function moveRouteBend(plan: FloorPlan, circuitId: string, ref: BendRef, x: number, y: number) {
   const c = plan.circuits.find((k) => k.id === circuitId);
   if (!c) return;
+  delete c.legs; // moved by hand: no longer the route inside the building
   const list = bendList(c, ref);
   const cur = list[ref.index];
   if (!cur || (ref.list === 'nodes' && 'point' in cur)) return;
@@ -682,6 +684,7 @@ export function moveRouteBend(plan: FloorPlan, circuitId: string, ref: BendRef, 
 export function removeRouteBend(plan: FloorPlan, circuitId: string, ref: BendRef) {
   const c = plan.circuits.find((k) => k.id === circuitId);
   if (!c) return;
+  delete c.legs;
   const list = bendList(c, ref);
   const cur = list[ref.index];
   if (!cur || (ref.list === 'nodes' && 'point' in cur)) return;
@@ -693,6 +696,7 @@ export function removeRouteBend(plan: FloorPlan, circuitId: string, ref: BendRef
 export function insertRouteBend(plan: FloorPlan, circuitId: string, a: RouteAnchor, b: RouteAnchor, x: number, y: number): BendRef | null {
   const c = plan.circuits.find((k) => k.id === circuitId);
   if (!c) return null;
+  delete c.legs;
   const bend: Vec = { x: Math.round(x), y: Math.round(y) };
   // along the run to the panel (or an outlet's own cable) an outlet counts as before the first bend
   const run = a.list === 'run' || b.list === 'run';
@@ -1005,6 +1009,13 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
       }
       if (ci.routed === false) circuit.routed = false;
       if (ci.auto === true && circuit.routed === false) circuit.auto = true;
+      if (circuit.routed !== false && Array.isArray(ci.legs)) {
+        const wallIds = new Set((plan.walls ?? []).map((w) => w.id));
+        const legs = ci.legs.slice(0, 200).map((l) => sanitizeSegs(l, wallIds));
+        // a route with a wall that is gone, or a damaged piece, is no route: the circuit is a link again
+        if (legs.length && legs.every((l): l is RouteSeg[] => !!l)) circuit.legs = legs;
+        else circuit.routed = false;
+      }
       if (typeof ci.feed === 'string' && circuit.topology === 'chain' && circuit.nodes.some((n) => 'point' in n && n.point === ci.feed)) circuit.feed = ci.feed;
       if (typeof ci.hub === 'string' && circuit.medium === 'audio' && plan.points.some((q) => q.id === ci.hub && q.kind === 'speaker')) {
         circuit.hub = ci.hub;

@@ -191,6 +191,7 @@ export function PlumbPlanEditor() {
             const bends = [...(pp.bends ?? [])];
             bends.splice(index, 0, { x: start.x, y: start.y });
             pp.bends = bends;
+            delete pp.route;
           });
           hit.kind = 'b';
         } else {
@@ -301,7 +302,7 @@ export function PlumbPlanEditor() {
       const pt = { x: Math.round(nx), y: Math.round(ny) };
       edit((p) => {
         const pp = p.plumbing!.pipes.find((x) => x.id === d.hit!.id);
-        if (pp?.bends?.[idx]) pp.bends[idx] = pt;
+        if (pp?.bends?.[idx]) (pp.bends[idx] = pt), delete pp.route;
       }, false);
     }
   };
@@ -315,7 +316,7 @@ export function PlumbPlanEditor() {
     if (hit?.kind === 'b') {
       edit((p) => {
         const pp = p.plumbing?.pipes.find((x) => x.id === hit.id);
-        if (pp?.bends) pp.bends.splice(Number(hit.extra), 1);
+        if (pp?.bends) (pp.bends.splice(Number(hit.extra), 1), delete pp.route);
         if (pp && !pp.bends?.length) delete pp.bends;
       });
     } else if (hit?.kind === 'n') {

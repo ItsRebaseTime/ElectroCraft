@@ -42,6 +42,7 @@ export default function Floor3D() {
         outlets: v.outlets,
         cables: v.cables,
         pipes: v.pipes,
+        ghostWalls: v.inWalls,
         selectedPipe: usePlumbUI.getState().selection.kind === 'pipe' ? usePlumbUI.getState().selection.id : null,
         panelDetail: v.panelDetail,
         pointVis: (p, q) => pointVisibility(ui, p, q),
@@ -52,7 +53,7 @@ export default function Floor3D() {
         onChange: redraw,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [project, plan?.id, v.building, v.ceilings, v.floors, v.image, v.imageOpacity, v.roomLabels, v.spread, v.cutAt, v.outlets, v.cables, v.pipes, v.panelDetail, plumbSel.id, ui.layerVis, ui.objVis, sel.kind, sel.id, sel.ids],
+    [project, plan?.id, v.building, v.ceilings, v.floors, v.image, v.imageOpacity, v.roomLabels, v.spread, v.cutAt, v.outlets, v.cables, v.pipes, v.inWalls, v.panelDetail, plumbSel.id, ui.layerVis, ui.objVis, sel.kind, sel.id, sel.ids],
   );
   const onHandleDrag = useCallback((h: Record<string, unknown>, x: number, z: number, phase: 'start' | 'move' | 'end') => {
     if (phase === 'start') return void useStore.getState().checkpoint();
@@ -68,7 +69,7 @@ export default function Floor3D() {
       const p = d.floorPlans.find((f) => f.id === h.plan);
       if (p && h.pipe) {
         const pipe = p.plumbing?.pipes.find((q) => q.id === h.pipe);
-        if (pipe?.bends?.[Number(h.index)]) pipe.bends[Number(h.index)] = { x: nx, y: ny };
+        if (pipe?.bends?.[Number(h.index)]) (pipe.bends[Number(h.index)] = { x: nx, y: ny }), delete pipe.route;
       } else if (p) moveRouteBend(p, String(h.circuit), { list: h.list as 'nodes' | 'run' | 'bends', key: h.key as string | undefined, index: Number(h.index) }, nx, ny);
     }, false);
   }, []);
@@ -131,6 +132,11 @@ export default function Floor3D() {
         {(plan.plumbing?.pipes.length ?? 0) > 0 && (
           <label className="check" title="Show the plumbing: fixtures, pipes and plumbing panels">
             <input type="checkbox" checked={v.pipes} onChange={(e) => set({ pipes: e.target.checked })} /> Pipes
+          </label>
+        )}
+        {(plan.circuits.some((c) => c.legs) || plan.plumbing?.pipes.some((p) => p.route)) && (
+          <label className="check" title="See through the walls: the cables and pipes routed inside them show">
+            <input type="checkbox" checked={v.inWalls} onChange={(e) => set({ inWalls: e.target.checked })} /> In the walls
           </label>
         )}
         {plan.panels.length > 0 && (
