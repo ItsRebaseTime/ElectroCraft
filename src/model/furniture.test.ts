@@ -164,3 +164,25 @@ describe('built-in appliances in kitchen cabinets', () => {
     expect(resolveFurniture(tall, { built: 1 }).parts.map((p) => p.id)).not.toContain('door2');
   });
 });
+
+describe('kitchen pieces snap together', () => {
+  it('puts a cabinet flush against the side of its neighbour, backs in line, and leaves other pieces alone', async () => {
+    const { addObject, furnitureDef, snapObjectToNeighbour } = await import('./furniture');
+    const { createFloorPlan } = await import('./floor');
+    await import('./furnitureLibrary');
+    const project = { furnitureDefs: [] };
+    const plan = createFloorPlan('F');
+    plan.pxPerM = 100;
+    const base = furnitureDef(project, 'base-cabinet')!;
+    const a = addObject(plan, base, 200, 100); // 60 cm wide, 60 cm deep: 60 px
+    // a second one dropped 5 px off the right side and 4 px forward
+    const s = snapObjectToNeighbour(project, plan, { def: base }, { x: 200 + 65, y: 104, rot: 0 }, 10)!;
+    expect(s.x).toBeCloseTo(260, 1);
+    expect(s.y).toBeCloseTo(100, 1);
+    expect(s.rot).toBe(a.rot);
+    // far away: nothing
+    expect(snapObjectToNeighbour(project, plan, { def: base }, { x: 400, y: 100, rot: 0 }, 10)).toBeNull();
+    // a sofa is not a kitchen piece
+    expect(snapObjectToNeighbour(project, plan, { def: furnitureDef(project, 'sofa')! }, { x: 265, y: 104, rot: 0 }, 10)).toBeNull();
+  });
+});

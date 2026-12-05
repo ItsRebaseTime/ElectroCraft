@@ -14,7 +14,7 @@ import { ZonesLayer } from './ZonesLayer';
 import { ObjectsLayer } from './ObjectsLayer';
 import { SuggestionsLayer } from './SuggestionsLayer';
 import { rejectSuggestion } from '../../model/placement';
-import { addObject, furnitureDef, removeObject, resolveFurniture, snapObjectToWall } from '../../model/furniture';
+import { addObject, furnitureDef, removeObject, resolveFurniture, snapObjectToNeighbour, snapObjectToWall } from '../../model/furniture';
 import { addZone, insertZoneNode, moveZone, moveZoneNode, moveZonePort, removeZone, removeZoneNode, zoneKind } from '../../model/zones';
 import { hopPaths, layoutCables } from '../../model/cableLayout';
 import { layoutPipes } from '../../model/plumbHops';
@@ -739,7 +739,14 @@ export function FloorEditor() {
         const target = { x: at.x + d.dx, y: at.y + d.dy };
         // flush against a wall it is dragged to (Alt: free)
         const sn = !e.altKey && def.mount !== 'ceiling' ? snapObjectToWall(p, r.depth, target, 14 / z + 6) : null;
-        if (sn) {
+        // kitchen pieces snap to the side of the one beside them (Alt: free)
+        const pose = sn ?? { x: target.x, y: target.y, rot: ob.rot };
+        const nb = !e.altKey ? snapObjectToNeighbour(proj, p, { id: ob.id, def, params: ob.params }, pose, 12 / z + 4) : null;
+        if (nb) {
+          Object.assign(ob, { x: nb.x, y: nb.y, rot: nb.rot });
+          if (nb.attach) ob.attach = nb.attach;
+          else delete ob.attach;
+        } else if (sn) {
           Object.assign(ob, { x: sn.x, y: sn.y, rot: sn.rot, attach: { wall: sn.wall, side: sn.side } });
         } else {
           ob.x = Math.round(target.x * 100) / 100;
@@ -967,6 +974,13 @@ export function FloorEditor() {
         const sn = def.mount !== 'ceiling' ? snapObjectToWall(pl, r.depth, at, 20 / vpRef.current.z + 6) : null;
         const ob = addObject(pl, def, sn?.x ?? at.x, sn?.y ?? at.y);
         if (sn) Object.assign(ob, { rot: sn.rot, attach: { wall: sn.wall, side: sn.side } });
+        // a kitchen piece snaps to the side of the one beside it
+        const nb = snapObjectToNeighbour(useStore.getState().project, pl, { id: ob.id, def }, { x: ob.x, y: ob.y, rot: ob.rot }, 12 / vpRef.current.z + 4);
+        if (nb) {
+          Object.assign(ob, { x: nb.x, y: nb.y, rot: nb.rot });
+          if (nb.attach) ob.attach = nb.attach;
+          else delete ob.attach;
+        }
         id = ob.id;
       });
       u.select({ kind: 'object', id, ids: [id] });

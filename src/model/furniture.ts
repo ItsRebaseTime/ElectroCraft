@@ -217,6 +217,59 @@ export function snapObjectToWall(plan: FloorPlan, depthMm: number, p: Vec, toler
   return best ? { x: Math.round(best.x * 100) / 100, y: Math.round(best.y * 100) / 100, rot: Math.round(best.rot * 10) / 10, wall: best.wall, side: best.side } : null;
 }
 
+/** Kitchen pieces that stand in a run (cabinets, sink unit, appliances) snap together. */
+const inRun = (def: FurnitureDef | undefined) => def?.category === 'Kitchen';
+
+/**
+ * Snap a kitchen piece to the side of another one of the same kind of mount (floor or wall) that is near: side by side, backs flush,
+ * turned the way the neighbour is. `pose` is where the piece would be (centre, rotation); returns the new pose (and the wall the
+ * neighbour stands against, so the run stays against it), or null when no neighbour is near enough (`tolerancePx`).
+ */
+export function snapObjectToNeighbour(
+  project: Pick<Project, 'furnitureDefs'>,
+  plan: FloorPlan,
+  self: { id?: string; def: FurnitureDef; params?: Record<string, ParamValue> },
+  pose: { x: number; y: number; rot: number },
+  tolerancePx: number,
+): { x: number; y: number; rot: number; attach?: { wall: string; side: 1 | -1 } } | null {
+  if (!inRun(self.def)) return null;
+  const mine = resolveFurniture(self.def, self.params);
+  const Wc = mmToPx(plan, mine.width);
+  const Dc = mmToPx(plan, mine.depth);
+  let best: { x: number; y: number; rot: number; attach?: { wall: string; side: 1 | -1 }; d: number } | null = null;
+  for (const o of objectsOf(plan)) {
+    if (o.id === self.id) continue;
+    const def = furnitureDef(project, o.def);
+    if (!def || !inRun(def) || (def.mount ?? 'floor') !== (self.def.mount ?? 'floor')) continue;
+    const r = resolveFurniture(def, o.params);
+    const Wn = mmToPx(plan, r.width);
+    const Dn = mmToPx(plan, r.depth);
+    const a = (o.rot * Math.PI) / 180;
+    const right = { x: Math.cos(a), y: Math.sin(a) };
+    const front = objectFront(o);
+    // turned about the same way as the neighbour (a quarter turn off is another run)
+    const dr = Math.abs(((pose.rot - o.rot + 540) % 360) - 180);
+    if (dr > 20 && Math.abs(dr - 180) > 20) continue;
+    const dx = pose.x - o.x;
+    const dy = pose.y - o.y;
+    const lx = dx * right.x + dy * right.y;
+    const lz = dx * front.x + dy * front.y;
+    const gap = (Wn + Wc) / 2;
+    const side = lx >= 0 ? 1 : -1;
+    const dSide = Math.abs(Math.abs(lx) - gap);
+    const dBack = Math.abs(lz - (Dc - Dn) / 2);
+    // near enough along the run, and its back roughly in line (a piece that stands off the wall is not snapped)
+    if (dSide > tolerancePx || dBack > tolerancePx + Math.max(Dn, Dc) / 2) continue;
+    const d = dSide + dBack;
+    if (best && d >= best.d) continue;
+    const tx = side * gap;
+    const tz = (Dc - Dn) / 2;
+    best = { x: o.x + right.x * tx + front.x * tz, y: o.y + right.y * tx + front.y * tz, rot: o.rot, attach: o.attach ? { ...o.attach } : undefined, d };
+  }
+  if (!best) return null;
+  return { x: Math.round(best.x * 100) / 100, y: Math.round(best.y * 100) / 100, rot: best.rot, ...(best.attach ? { attach: best.attach } : {}) };
+}
+
 const normalizeAngle = (a: number): number => ((a % 360) + 360) % 360;
 
 /** Keep objects that stand against a wall against it when the wall moves or turns: they slide along it to the nearest place. */
