@@ -17,6 +17,7 @@ import { zoneKind, zoneLayout } from '../model/zones';
 import { SUGGESTION_COLORS } from '../model/placement';
 import { furnitureDef, resolveFurniture } from '../model/furniture';
 import { THING_STAGE, isGhost, linkStage } from '../model/stageGhost';
+import { isLight, lightWatts } from '../model/lights';
 import { buildFurnitureGroup } from './furnitureModel';
 import { ceilingHeight, detectRooms, flatWalls, parentWallId } from '../model/walls';
 
@@ -42,6 +43,8 @@ export interface FloorSceneOptions {
   selectedPipe?: string | null;
   /** The walls are see-through (when something is routed in them). */
   ghostWalls?: boolean;
+  /** Lights (outlets of kind light) that are on: they light the room, with shadows. */
+  lit?: ReadonlySet<string>;
   /** Draw the real panel (devices, rails) at each marker instead of a box. */
   panelDetail: boolean;
   pointVis: (plan: FloorPlan, p: FloorPoint) => Vis;
@@ -462,9 +465,40 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
     });
   }
   if (o.pipes) addPlumbing(g, plan, o);
+  addLitLights(g, plan, o);
   ghostLaterStages(g, plan, o.project);
   return g;
 }
+
+/** The lights that are switched on: a point light with a shadow map at the lamp, and a glowing lamp. */
+function addLitLights(g: THREE.Group, plan: FloorPlan, o: FloorSceneOptions) {
+  if (!o.lit?.size) return;
+  const ceil = ceilingHeight(plan);
+  const mine = plan.points.filter((p) => isLight(p) && o.lit!.has(p.id));
+  for (const p of mine) {
+    const w = toWorld(plan, p);
+    const onCeiling = floorKind(p.kind).height === 'ceiling' && p.heightMm === undefined;
+    const y = onCeiling ? ceil - 70 : Math.min(ceil - 70, pointHeightMm(plan, p));
+    const light = new THREE.PointLight(0xffe6bd, (lightWatts(p) / 60) * LIGHT_CANDELA, 9000, 2);
+    light.position.set(w.x, y - (onCeiling ? 40 : 0), w.z);
+    light.castShadow = true;
+    light.shadow.mapSize.set(512, 512);
+    light.shadow.camera.near = 30;
+    light.shadow.camera.far = 9000;
+    light.shadow.bias = -0.0008;
+    light.shadow.normalBias = 6;
+    light.userData = { pointId: p.id, lamp: true };
+    g.add(light);
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(onCeiling ? 90 : 50, 16, 10), new THREE.MeshBasicMaterial({ color: 0xfff6d8 }));
+    glow.position.set(w.x, y, w.z);
+    glow.userData = { pointId: p.id, lamp: true };
+    glow.raycast = () => {};
+    g.add(glow);
+  }
+}
+
+/** Luminous intensity of a 60 W light, in candela (the scene is in millimetres, so it is big). Tuned by eye. */
+const LIGHT_CANDELA = 1.1e7;
 
 /** Going back to an earlier stage: what is made in a later stage is not shown and cannot be picked. */
 function ghostLaterStages(g: THREE.Group, plan: FloorPlan, project: Project) {

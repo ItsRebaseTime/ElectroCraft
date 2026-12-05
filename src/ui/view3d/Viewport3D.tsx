@@ -20,7 +20,7 @@ export interface WalkMode {
   onExit: () => void;
 }
 
-export function Viewport3D({ build, preset, onPick, onHandleDrag, pickKeys = ['itemId', 'wireId'], walk = null, clip = null, measure = false, onMeasured, shotName = '3d view' }: { build: (redraw: () => void) => THREE.Object3D; preset: ViewPreset; onPick?: PickHandler; onHandleDrag?: HandleDrag; pickKeys?: string[]; walk?: WalkMode | null; /** Planes that cut the scene away (keeps what is on the positive side of each). */ clip?: THREE.Plane[] | null; /** Clicks measure the distance between two points of the scene. */ measure?: boolean; onMeasured?: (mm: number | null) => void; shotName?: string }) {
+export function Viewport3D({ build, preset, onPick, onHandleDrag, pickKeys = ['itemId', 'wireId'], walk = null, clip = null, measure = false, onMeasured, shotName = '3d view', ambient = 1 }: { build: (redraw: () => void) => THREE.Object3D; preset: ViewPreset; onPick?: PickHandler; onHandleDrag?: HandleDrag; pickKeys?: string[]; walk?: WalkMode | null; /** Planes that cut the scene away (keeps what is on the positive side of each). */ clip?: THREE.Plane[] | null; /** Clicks measure the distance between two points of the scene. */ measure?: boolean; onMeasured?: (mm: number | null) => void; shotName?: string; /** How much of the general light stays, 0 to 1 (low: only the lights that are on light the rooms). */ ambient?: number }) {
   const measuring = useRef({ on: measure, cb: onMeasured });
   measuring.current = { on: measure, cb: onMeasured };
   const points = useRef<THREE.Vector3[]>([]);
@@ -33,7 +33,7 @@ export function Viewport3D({ build, preset, onPick, onHandleDrag, pickKeys = ['i
   const dragCb = useRef(onHandleDrag);
   dragCb.current = onHandleDrag;
   const host = useRef<HTMLDivElement>(null);
-  const ctx = useRef<{ renderer: THREE.WebGLRenderer; overlay: THREE.Group; scene: THREE.Scene; camera: THREE.PerspectiveCamera; controls: OrbitControls; content: THREE.Object3D | null; render: () => void } | null>(null);
+  const ctx = useRef<{ renderer: THREE.WebGLRenderer; overlay: THREE.Group; scene: THREE.Scene; camera: THREE.PerspectiveCamera; controls: OrbitControls; content: THREE.Object3D | null; render: () => void; ambient: THREE.AmbientLight; sun: THREE.DirectionalLight } | null>(null);
   const [failed, setFailed] = useState(false);
 
   // renderer, camera and controls live as long as the component
@@ -48,12 +48,16 @@ export function Viewport3D({ build, preset, onPick, onHandleDrag, pickKeys = ['i
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // the lights that are on throw shadows
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     const overlay = new THREE.Group();
     scene.add(overlay);
     // mostly flat light, so no side is dark, plus a weak directional one that only gives the edges a little definition
-    scene.add(new THREE.AmbientLight(0xffffff, 2.6));
+    const ambientLight = new THREE.AmbientLight(0xffffff, 2.6);
+    scene.add(ambientLight);
     const sun = new THREE.DirectionalLight(0xffffff, 0.5);
     sun.position.set(-300, 500, 800);
     scene.add(sun);
@@ -136,7 +140,7 @@ export function Viewport3D({ build, preset, onPick, onHandleDrag, pickKeys = ['i
     });
     canvas.addEventListener('pointerdown', (e) => (down = { x: e.clientX, y: e.clientY }));
     canvas.addEventListener('pointerup', (e) => {
-      if (walkRef.current || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4 || !pick.current) return;
+      if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4 || !pick.current) return;
       const r = canvas.getBoundingClientRect();
       const ray = new THREE.Raycaster();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
@@ -166,6 +170,12 @@ export function Viewport3D({ build, preset, onPick, onHandleDrag, pickKeys = ['i
         break;
       }
       hit = hit ?? firstSee;
+      if (walkRef.current) {
+        // walking: a click presses a light switch (the owner decides what a click means)
+        const w = hit ? ownerOf(hit) : null;
+        if (w) pick.current(w.userData);
+        return;
+      }
       if (measuring.current.on) {
         const m = hits.find((h) => !seeThrough(h)) ?? hits[0];
         if (m) addMeasurePoint(m.point);
@@ -186,7 +196,7 @@ export function Viewport3D({ build, preset, onPick, onHandleDrag, pickKeys = ['i
     };
     const ro = new ResizeObserver(resize);
     ro.observe(el);
-    ctx.current = { renderer, overlay, scene, camera, controls, content: null, render };
+    ctx.current = { renderer, overlay, scene, camera, controls, content: null, render, ambient: ambientLight, sun };
     (renderer.domElement as HTMLCanvasElement & { __ec3d?: unknown }).__ec3d = { scene, camera, controls, render };
     resize();
     return () => {
@@ -207,12 +217,31 @@ export function Viewport3D({ build, preset, onPick, onHandleDrag, pickKeys = ['i
     const content = build(() => ctx.current?.render());
     c.content = content;
     c.scene.add(content);
+    // solid things throw and catch shadows (the see-through ones do not, except walls)
+    content.traverse((n) => {
+      const m = n as THREE.Mesh;
+      if (!m.isMesh) return;
+      const mat = Array.isArray(m.material) ? m.material[0] : m.material;
+      let inWall = false;
+      for (let q: THREE.Object3D | null = n; q; q = q.parent) if (q.userData.wallId) inWall = true;
+      m.castShadow = !!mat && (!mat.transparent || inWall) && mat.type !== 'MeshBasicMaterial';
+      m.receiveShadow = !!mat && mat.type !== 'MeshBasicMaterial';
+    });
     if (first.current) {
       first.current = false;
       frame(c.camera, c.controls, content, preset);
     }
     c.render();
   }, [build, preset]);
+
+  // the general light (low while walking, to test the lights)
+  useEffect(() => {
+    const c = ctx.current;
+    if (!c) return;
+    c.ambient.intensity = 2.6 * ambient;
+    c.sun.intensity = 0.5 * ambient;
+    c.render();
+  }, [ambient, build]);
 
   // walking: eyes at a person's height, the orbit controls off
   useEffect(() => {

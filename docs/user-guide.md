@@ -700,6 +700,10 @@ Units are not all a whole number of modules wide (a Shelly Pro 1 is 19 mm); such
 [examples/relay-circuits.ec](../src/assets/examples/relay-circuits.ec) wires up a control relay and an impulse relay, and
 [examples/relay-indicator.ec](../src/assets/examples/relay-indicator.ec) has a relay whose lamp changes colour while its coil is energised.
 
+## Lights in 3D
+
+In the 3D view of a floor with lights, **Lights off / on** switches all its lights on (and off again): each lit light is a warm point light at its lamp with shadows, so walls and furniture shade the rooms realistically, and the lamp glows. In **walk mode** the general light drops to 12% (the *Ambient* slider changes it; the orbit view has its own setting), so only the lights that are on light the rooms and you can test their coverage, and **clicking a light switch** with the mouse turns the lights it controls on or off: the lights of its room and those of the lighting circuit it is wired to. At most 10 lights can be on at once (every one throws shadows). Lights that are part of furniture (a floor lamp, a pendant) are not lit yet.
+
 ## Zones
 
 Choose a zone kind, click to put the first corner (a ring), click the next corners (lines are drawn between them), and click the first corner again to close the zone (Enter closes it too, Esc cancels). Double-click a corner of a zone to remove it.

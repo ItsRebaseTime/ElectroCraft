@@ -35,6 +35,10 @@ interface View3D {
   measured: number | null;
   /** Show every floor plan stacked into a building, not just the one being edited. */
   building: boolean;
+  /** The lights that are on (ids of outlets of kind light), and how much of the general light stays: walking in the dark tests the light coverage. */
+  lit: string[];
+  ambient: number;
+  walkAmbient: number;
   set: (patch: Partial<Omit<View3D, 'set' | 'setOn' | 'setWires' | 'setDoor'>>) => void;
   setOn: (on: boolean) => void;
   setWires: (v: boolean) => void;
@@ -63,6 +67,9 @@ export const useView3D = create<View3D>((set) => ({
   measure: false,
   measured: null,
   building: false,
+  lit: [],
+  ambient: 1,
+  walkAmbient: 0.12,
   set: (patch) => set(patch),
   setOn: (on) => set({ on }),
   setWires: (wires) => set({ wires }),

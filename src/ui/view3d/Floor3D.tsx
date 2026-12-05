@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { planBounds } from '../../model/floor3d';
 import { buildFloorScene } from '../../render3d/floorScene';
@@ -12,6 +12,8 @@ import { Viewport3D, type ViewPreset, type WalkMode } from './Viewport3D';
 import { EYE, startPosition, walk as walkStep } from '../../model/walk';
 import { View3DBar } from './View3DBar';
 import { useView3D } from './view3dState';
+import { isLight, isSwitch, lightsOfSwitch, MAX_LIT } from '../../model/lights';
+import type { FloorPlan, FloorPoint } from '../../model/types';
 
 /** The active floor plan (or the whole building) in 3D. */
 export default function Floor3D() {
@@ -43,6 +45,7 @@ export default function Floor3D() {
         cables: v.cables,
         pipes: v.pipes,
         ghostWalls: v.inWalls && !walking, // walking: the walls are solid
+        lit: new Set(v.lit),
         selectedPipe: usePlumbUI.getState().selection.kind === 'pipe' ? usePlumbUI.getState().selection.id : null,
         panelDetail: v.panelDetail,
         pointVis: (p, q) => pointVisibility(ui, p, q),
@@ -53,7 +56,7 @@ export default function Floor3D() {
         onChange: redraw,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [project, plan?.id, v.building, v.ceilings, v.floors, v.image, v.imageOpacity, v.roomLabels, v.spread, v.cutAt, v.outlets, v.cables, v.pipes, v.inWalls, walking, v.panelDetail, plumbSel.id, ui.layerVis, ui.objVis, sel.kind, sel.id, sel.ids],
+    [project, plan?.id, v.building, v.ceilings, v.floors, v.image, v.imageOpacity, v.roomLabels, v.spread, v.cutAt, v.outlets, v.cables, v.pipes, v.inWalls, walking, v.lit, v.panelDetail, plumbSel.id, ui.layerVis, ui.objVis, sel.kind, sel.id, sel.ids],
   );
   const onHandleDrag = useCallback((h: Record<string, unknown>, x: number, z: number, phase: 'start' | 'move' | 'end') => {
     if (phase === 'start') return void useStore.getState().checkpoint();
@@ -73,8 +76,16 @@ export default function Floor3D() {
       } else if (p) moveRouteBend(p, String(h.circuit), { list: h.list as 'nodes' | 'run' | 'bends', key: h.key as string | undefined, index: Number(h.index) }, nx, ny);
     }, false);
   }, []);
+  const walkingRef = useRef(false);
+  walkingRef.current = walking;
   const onPick = useCallback((data: Record<string, unknown> | null) => {
     const fl = useFloorUI.getState();
+    if (walkingRef.current) {
+      // walking: a click presses a light switch
+      const sw = data?.pointId ? useStore.getState().project.floorPlans.flatMap((pl) => pl.points.map((p) => ({ pl, p }))).find((x) => x.p.id === data.pointId && isSwitch(x.p)) : undefined;
+      if (sw) toggleSwitch(sw.pl, sw.p);
+      return;
+    }
     if (data?.pipeId) usePlumbUI.getState().select({ kind: 'pipe', id: String(data.pipeId) });
     else if (data?.plumbNodeId) usePlumbUI.getState().select({ kind: 'node', id: String(data.plumbNodeId) });
     else if (data?.fixtureId) usePlumbUI.getState().select({ kind: 'fixture', id: String(data.fixtureId) });
@@ -111,12 +122,24 @@ export default function Floor3D() {
   const cableTitle = `Cables follow the walls and go around doors and windows: ${total.toFixed(1)} m in all`;
   return (
     <div className="view3d-wrap">
-      <Viewport3D build={build} preset={preset} onPick={onPick} onHandleDrag={onHandleDrag} walk={walkMode} clip={clip} measure={v.measure} onMeasured={(mm) => useView3D.getState().set({ measured: mm })} shotName={`${plan.name} 3D`} pickKeys={['wallId', 'openingId', 'markerId', 'pointId', 'circuitId', 'objectId', 'suggestionId']} />
+      <Viewport3D ambient={walking ? v.walkAmbient : v.ambient} build={build} preset={preset} onPick={onPick} onHandleDrag={onHandleDrag} walk={walkMode} clip={clip} measure={v.measure} onMeasured={(mm) => useView3D.getState().set({ measured: mm })} shotName={`${plan.name} 3D`} pickKeys={['wallId', 'openingId', 'markerId', 'pointId', 'circuitId', 'objectId', 'suggestionId']} />
       {walking && <div className="floor-hint">Walk with W A S D or the arrow keys (Shift runs), look by dragging. Esc to leave.</div>}
       <View3DBar preset={preset} onPreset={setPreset}>
         <button className={`small ${walking ? 'on' : ''}`} aria-pressed={walking} title="Walk through the rooms at eye height" onClick={() => setWalking(!walking)}>
           Walk
         </button>
+        {lightsOf(plan).length > 0 && (
+          <>
+            <button className={`small ${v.lit.length ? 'on' : ''}`} aria-pressed={v.lit.length > 0} title="Switch all the lights of this floor on or off (in walk mode click a light switch)" onClick={() => toggleAll(plan)}>
+              Lights {v.lit.length ? 'on' : 'off'}
+            </button>
+            <label className="slider" title={walking ? 'The general light while walking: low, so only the lights that are on light the rooms' : 'The general light: turn it down to see what the lights that are on light'}>
+              Ambient
+              <input type="range" min={0} max={100} step={2} value={Math.round((walking ? v.walkAmbient : v.ambient) * 100)} onChange={(e) => set(walking ? { walkAmbient: Number(e.target.value) / 100 } : { ambient: Number(e.target.value) / 100 })} />
+              <span className="meta">{Math.round((walking ? v.walkAmbient : v.ambient) * 100)}%</span>
+            </label>
+          </>
+        )}
         <label className="check" title="Show or hide the walls (Fade is in the View menu)">
           <input type="checkbox" checked={objVisibility(ui, plan.id, 'walls') !== 'hide'} onChange={(e) => ui.setObjVis(plan.id, 'walls', e.target.checked ? 'show' : 'hide')} /> Walls
         </label>
@@ -174,4 +197,28 @@ export default function Floor3D() {
       </View3DBar>
     </div>
   );
+}
+
+// ---------------------------------------------------------------- lights
+
+const lightsOf = (plan: FloorPlan) => plan.points.filter(isLight);
+
+/** All the lights of a plan on, or off when some are on. At most MAX_LIT can be on at once (each throws shadows). */
+function toggleAll(plan: FloorPlan) {
+  const v = useView3D.getState();
+  if (v.lit.length) return v.set({ lit: [] });
+  const all = lightsOf(plan);
+  if (all.length > MAX_LIT) useStore.getState().notify(`${all.length} lights: only ${MAX_LIT} can be on at once (each one throws shadows); use the light switches to choose which.`, 'info');
+  v.set({ lit: all.slice(0, MAX_LIT).map((p) => p.id) });
+}
+
+/** A light switch pressed (in walk mode): the lights it controls go on, or off when some of them are on. */
+function toggleSwitch(plan: FloorPlan, sw: FloorPoint) {
+  const v = useView3D.getState();
+  const ids = lightsOfSwitch(plan, sw).map((p) => p.id);
+  if (!ids.length) return void useStore.getState().notify(`${sw.label} controls no light: put a light in the same room or wire it to a lighting circuit.`, 'info');
+  if (ids.some((id) => v.lit.includes(id))) return v.set({ lit: v.lit.filter((id) => !ids.includes(id)) });
+  const next = [...v.lit, ...ids.filter((id) => !v.lit.includes(id))];
+  if (next.length > MAX_LIT) useStore.getState().notify(`Only ${MAX_LIT} lights can be on at once: switch another room off first.`, 'info');
+  v.set({ lit: next.slice(0, MAX_LIT) });
 }

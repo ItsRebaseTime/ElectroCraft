@@ -45,6 +45,20 @@ try {
   await sleep(800);
   const after = await d.takeScreenshot();
   check('the middle button moves the 3D scene', before !== after);
+  // walking: the general light is low, and a click on a light switch puts the lights of its room on
+  await (await d.findElement(By.xpath("//button[normalize-space()='Walk']"))).click();
+  await sleep(1500);
+  const cv = await d.findElement(By.css('canvas'));
+  const rc = await cv.getRect();
+  const lightsBtn = async () => (await (await d.findElement(By.xpath("//button[contains(., 'Lights o')]"))).getText());
+  check('the lights start off', (await lightsBtn()) === 'Lights off');
+  const amb = await d.executeScript("return document.querySelector('label.slider input[type=range]').value");
+  check('the general light is low in walk mode', Number(amb) <= 15, String(amb));
+  await d.actions({ async: true }).move({ origin: cv, x: 937 - Math.round(rc.x + rc.width / 2), y: 603 - Math.round(rc.y + rc.height / 2) }).click().perform();
+  await sleep(1500);
+  check('clicking a light switch in walk mode puts the lights on', (await lightsBtn()) === 'Lights on', await lightsBtn());
+  await (await d.findElement(By.xpath("//button[normalize-space()='Walk']"))).click();
+  await sleep(500);
   check('the 3D view shows it', (await d.findElements(By.css('canvas'))).length > 0);
 } finally {
   await d.quit();
