@@ -240,6 +240,18 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
       grp.position.set(w.x, y0, w.z);
       grp.rotation.y = (-ob.rot * Math.PI) / 180;
       g.add(grp);
+      // a lamp that is on: its light is in the piece (the piece itself throws no shadow, so the light is not shut in by its shade)
+      if (r.light && o.lit?.has(ob.id)) {
+        const l = pointLight(r.light.watts);
+        l.position.set(r.light.x - r.width / 2, r.light.y, r.light.z - r.depth / 2);
+        l.userData = { objectId: ob.id, lamp: true };
+        grp.add(l);
+        const glow = new THREE.Mesh(new THREE.SphereGeometry(45, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff6d8 }));
+        glow.position.copy(l.position);
+        glow.raycast = () => {};
+        grp.add(glow);
+        grp.userData = { ...grp.userData, noShadow: true };
+      }
     }
   }
 
@@ -479,14 +491,8 @@ function addLitLights(g: THREE.Group, plan: FloorPlan, o: FloorSceneOptions) {
     const w = toWorld(plan, p);
     const onCeiling = floorKind(p.kind).height === 'ceiling' && p.heightMm === undefined;
     const y = onCeiling ? ceil - 70 : Math.min(ceil - 70, pointHeightMm(plan, p));
-    const light = new THREE.PointLight(0xffe6bd, (lightWatts(p) / 60) * LIGHT_CANDELA, 9000, 2);
+    const light = pointLight(lightWatts(p));
     light.position.set(w.x, y - (onCeiling ? 40 : 0), w.z);
-    light.castShadow = true;
-    light.shadow.mapSize.set(512, 512);
-    light.shadow.camera.near = 30;
-    light.shadow.camera.far = 9000;
-    light.shadow.bias = -0.0008;
-    light.shadow.normalBias = 6;
     light.userData = { pointId: p.id, lamp: true };
     g.add(light);
     const glow = new THREE.Mesh(new THREE.SphereGeometry(onCeiling ? 90 : 50, 16, 10), new THREE.MeshBasicMaterial({ color: 0xfff6d8 }));
@@ -495,6 +501,18 @@ function addLitLights(g: THREE.Group, plan: FloorPlan, o: FloorSceneOptions) {
     glow.raycast = () => {};
     g.add(glow);
   }
+}
+
+/** A point light with a shadow map of the given power in watts. */
+function pointLight(watts: number): THREE.PointLight {
+  const light = new THREE.PointLight(0xffe6bd, (watts / 60) * LIGHT_CANDELA, 9000, 2);
+  light.castShadow = true;
+  light.shadow.mapSize.set(512, 512);
+  light.shadow.camera.near = 30;
+  light.shadow.camera.far = 9000;
+  light.shadow.bias = -0.0008;
+  light.shadow.normalBias = 6;
+  return light;
 }
 
 /** Luminous intensity of a 60 W light, in candela (the scene is in millimetres, so it is big). Tuned by eye. */

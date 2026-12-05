@@ -231,4 +231,4 @@ Plumbing: `service` can also be `heat` (floor heating, supply and return pipes o
 
 Zones: `filmWidthMm`, `filmCutMm` and `filmEdge` (film zones: the roll width, the length film is cut in, and the index of the edge the film is connected at) are optional; the loop of pipe or cable and the strips of film are worked out from the zone, not stored.
 
-Furniture: `fixed` on a definition or on an object (optional): built in, floor heating is not laid under it. An object's value wins over its definition's.
+Furniture: `light` on a definition (`{watts, y, x?, z?}`, formulas in mm from the left, bottom and back of the piece) makes it a lamp. `fixed` on a definition or on an object (optional): built in, floor heating is not laid under it. An object's value wins over its definition's.

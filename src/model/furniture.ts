@@ -41,6 +41,8 @@ export interface ResolvedFurniture {
   height: number;
   /** Height of its bottom above the floor, mm. */
   mountY: number;
+  /** Where the light of a lamp is (mm from the left, the bottom and the back of the piece) and its power. */
+  light?: { x: number; y: number; z: number; watts: number };
   /** What was wrong in formulas (the part or need and the message); the parts with an error are left out. */
   errors: string[];
 }
@@ -124,7 +126,15 @@ export function resolveFurniture(def: FurnitureDef, overrides?: Record<string, P
   } catch {
     errors.push(`mount height: wrong formula in "${def.mountY}"`);
   }
-  return { params, parts, needs, width, depth, height, mountY, errors };
+  let light: ResolvedFurniture['light'];
+  if (def.light) {
+    try {
+      light = { watts: def.light.watts, x: ev(def.light.x, width / 2, 'light x'), y: ev(def.light.y, height / 2, 'light y'), z: ev(def.light.z, depth / 2, 'light z') };
+    } catch {
+      /* no light */
+    }
+  }
+  return { params, parts, needs, width, depth, height, mountY, light, errors };
 }
 
 // ---------------------------------------------------------------- the library and the project's own

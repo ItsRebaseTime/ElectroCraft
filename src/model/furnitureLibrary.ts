@@ -166,6 +166,16 @@ export const FURNITURE: FurnitureDef[] = [
 ];
 
 // built in: kitchen units, appliances in them, bath, shower and WC do not move, and nothing is laid in the floor under them
+// lamps: where the light is and how strong
+const LIGHTS: Record<string, NonNullable<FurnitureDef['light']>> = {
+  'lamp-floor': { watts: 40, y: 'height-200' },
+  'lamp-table': { watts: 25, y: 'height*0.5' },
+  'ceiling-light': { watts: 40, y: '0' },
+  pendant: { watts: 40, y: 'shade/2' },
+  spots: { watts: 24, y: '0' },
+  'led-strip': { watts: 30, y: '0' },
+};
+for (const d of FURNITURE) if (LIGHTS[d.id]) d.light = { ...LIGHTS[d.id] };
 for (const d of FURNITURE) if (['base-cabinet', 'tall-cabinet', 'kitchen-sink', 'hob', 'oven', 'dishwasher', 'fridge', 'bath', 'shower', 'wc'].includes(d.id)) d.fixed = true;
 
 registerBuiltinFurniture(FURNITURE);

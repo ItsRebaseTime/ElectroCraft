@@ -348,6 +348,17 @@ function Editor({ editingId, project, close }: { editingId: string | null; proje
                 <label className="check" title="Floor heating is not laid under it (kitchen units, a bath, a shower ...)">
                   <input type="checkbox" checked={!!def.fixed} onChange={(e) => patch((d) => void (e.target.checked ? (d.fixed = true) : delete d.fixed))} /> Built in: no floor heating under it
                 </label>
+                <label className="check" title="A lamp: it lights the room in the 3D view when it is on">
+                  <input type="checkbox" checked={!!def.light} onChange={(e) => patch((d) => void (e.target.checked ? (d.light = { watts: 40, y: 'height/2' }) : delete d.light))} /> Gives light (a lamp)
+                </label>
+                {def.light && (
+                  <>
+                    {fx('Light height', def.light.y, (v) => patch((d) => void (d.light && (d.light.y = v))), 'mm above its bottom')}
+                    <Field label="Power">
+                      <NumberField value={def.light.watts} min={1} max={5000} step={5} unit="W" onCommit={(v) => patch((d) => void (d.light && (d.light.watts = v)))} />
+                    </Field>
+                  </>
+                )}
                 {def.mount === 'wall' && fx('Height of its bottom', def.mountY ?? '1000', (v) => patch((d) => void (d.mountY = v)), 'mm above the floor')}
                 <Field label="Plumbing appliance" hint="what the pipes of this piece are sized for (a basin, a WC ...)">
                   <select value={def.appliance ?? ''} onChange={(e) => patch((d) => void (e.target.value ? (d.appliance = e.target.value) : delete d.appliance))}>

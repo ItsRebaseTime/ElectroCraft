@@ -223,8 +223,12 @@ export function Viewport3D({ build, preset, onPick, onHandleDrag, pickKeys = ['i
       if (!m.isMesh) return;
       const mat = Array.isArray(m.material) ? m.material[0] : m.material;
       let inWall = false;
-      for (let q: THREE.Object3D | null = n; q; q = q.parent) if (q.userData.wallId) inWall = true;
-      m.castShadow = !!mat && (!mat.transparent || inWall) && mat.type !== 'MeshBasicMaterial';
+      let lamp = false;
+      for (let q: THREE.Object3D | null = n; q; q = q.parent) {
+        if (q.userData.wallId) inWall = true;
+        if (q.userData.noShadow) lamp = true; // a lamp that is on does not shade its own light
+      }
+      m.castShadow = !!mat && !lamp && (!mat.transparent || inWall) && mat.type !== 'MeshBasicMaterial';
       m.receiveShadow = !!mat && mat.type !== 'MeshBasicMaterial';
     });
     if (first.current) {

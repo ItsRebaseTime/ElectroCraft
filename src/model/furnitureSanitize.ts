@@ -76,6 +76,7 @@ export function sanitizeFurnitureDef(r: unknown): FurnitureDef | null {
   if (typeof r.mountY === 'string') def.mountY = formula(r.mountY);
   if (typeof r.appliance === 'string') def.appliance = r.appliance.slice(0, 30);
   if (r.fixed === true) def.fixed = true;
+  if (isObj(r.light) && typeof r.light.y === 'string') def.light = { watts: finite(r.light.watts, 1, 5000, 40), y: formula(r.light.y), ...(typeof r.light.x === 'string' ? { x: formula(r.light.x) } : {}), ...(typeof r.light.z === 'string' ? { z: formula(r.light.z) } : {}) };
   return def;
 }
 

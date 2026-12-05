@@ -578,6 +578,8 @@ export interface FurnitureDef {
   mountY?: string;
   /** Plumbing appliance (a key of APPLIANCES) that is connected to it. */
   appliance?: string;
+  /** The piece gives light (a lamp): where the light is in the piece (formulas, mm from the left, bottom and back; the middle of the footprint by default) and its power. */
+  light?: { watts: number; y: string; x?: string; z?: string };
   /** Built in: it does not move and nothing is laid in the floor under it (floor heating keeps out). */
   fixed?: boolean;
   /** Comes with the program (not saved in the project). */

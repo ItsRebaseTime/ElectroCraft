@@ -12,8 +12,8 @@ import { Viewport3D, type ViewPreset, type WalkMode } from './Viewport3D';
 import { EYE, startPosition, walk as walkStep } from '../../model/walk';
 import { View3DBar } from './View3DBar';
 import { useView3D } from './view3dState';
-import { isLight, isSwitch, lightsOfSwitch, MAX_LIT } from '../../model/lights';
-import type { FloorPlan, FloorPoint } from '../../model/types';
+import { allLightIds, isCeilingLamp, isSwitch, lightIdsOfSwitch, lampObjects, MAX_LIT } from '../../model/lights';
+import type { FloorPlan, FloorPoint, Project } from '../../model/types';
 
 /** The active floor plan (or the whole building) in 3D. */
 export default function Floor3D() {
@@ -82,8 +82,12 @@ export default function Floor3D() {
     const fl = useFloorUI.getState();
     if (walkingRef.current) {
       // walking: a click presses a light switch
-      const sw = data?.pointId ? useStore.getState().project.floorPlans.flatMap((pl) => pl.points.map((p) => ({ pl, p }))).find((x) => x.p.id === data.pointId && isSwitch(x.p)) : undefined;
-      if (sw) toggleSwitch(sw.pl, sw.p);
+      const project = useStore.getState().project;
+      const sw = data?.pointId ? project.floorPlans.flatMap((pl) => pl.points.map((p) => ({ pl, p }))).find((x) => x.p.id === data.pointId && isSwitch(x.p)) : undefined;
+      if (sw) toggleSwitch(project, sw.pl, sw.p);
+      // a floor lamp or a table lamp has its own switch: click it
+      const lamp = data?.objectId ? project.floorPlans.flatMap((pl) => lampObjects(project, pl)).find((o) => o.id === data.objectId && !isCeilingLamp(project, o)) : undefined;
+      if (lamp) toggleIds([lamp.id]);
       return;
     }
     if (data?.pipeId) usePlumbUI.getState().select({ kind: 'pipe', id: String(data.pipeId) });
@@ -128,9 +132,9 @@ export default function Floor3D() {
         <button className={`small ${walking ? 'on' : ''}`} aria-pressed={walking} title="Walk through the rooms at eye height" onClick={() => setWalking(!walking)}>
           Walk
         </button>
-        {lightsOf(plan).length > 0 && (
+        {allLightIds(project, plan).length > 0 && (
           <>
-            <button className={`small ${v.lit.length ? 'on' : ''}`} aria-pressed={v.lit.length > 0} title="Switch all the lights of this floor on or off (in walk mode click a light switch)" onClick={() => toggleAll(plan)}>
+            <button className={`small ${v.lit.length ? 'on' : ''}`} aria-pressed={v.lit.length > 0} title="Switch all the lights of this floor on or off (in walk mode click a light switch)" onClick={() => toggleAll(project, plan)}>
               Lights {v.lit.length ? 'on' : 'off'}
             </button>
             <label className="slider" title={walking ? 'The general light while walking: low, so only the lights that are on light the rooms' : 'The general light: turn it down to see what the lights that are on light'}>
@@ -201,24 +205,27 @@ export default function Floor3D() {
 
 // ---------------------------------------------------------------- lights
 
-const lightsOf = (plan: FloorPlan) => plan.points.filter(isLight);
-
 /** All the lights of a plan on, or off when some are on. At most MAX_LIT can be on at once (each throws shadows). */
-function toggleAll(plan: FloorPlan) {
+function toggleAll(project: Project, plan: FloorPlan) {
   const v = useView3D.getState();
   if (v.lit.length) return v.set({ lit: [] });
-  const all = lightsOf(plan);
+  const all = allLightIds(project, plan);
   if (all.length > MAX_LIT) useStore.getState().notify(`${all.length} lights: only ${MAX_LIT} can be on at once (each one throws shadows); use the light switches to choose which.`, 'info');
-  v.set({ lit: all.slice(0, MAX_LIT).map((p) => p.id) });
+  v.set({ lit: all.slice(0, MAX_LIT) });
 }
 
-/** A light switch pressed (in walk mode): the lights it controls go on, or off when some of them are on. */
-function toggleSwitch(plan: FloorPlan, sw: FloorPoint) {
+/** These lights go on, or off when some of them are on. */
+function toggleIds(ids: string[]) {
   const v = useView3D.getState();
-  const ids = lightsOfSwitch(plan, sw).map((p) => p.id);
-  if (!ids.length) return void useStore.getState().notify(`${sw.label} controls no light: put a light in the same room or wire it to a lighting circuit.`, 'info');
   if (ids.some((id) => v.lit.includes(id))) return v.set({ lit: v.lit.filter((id) => !ids.includes(id)) });
   const next = [...v.lit, ...ids.filter((id) => !v.lit.includes(id))];
   if (next.length > MAX_LIT) useStore.getState().notify(`Only ${MAX_LIT} lights can be on at once: switch another room off first.`, 'info');
   v.set({ lit: next.slice(0, MAX_LIT) });
+}
+
+/** A light switch pressed (in walk mode): the lights it controls (its room's lights and ceiling lamps, its circuit's lights). */
+function toggleSwitch(project: Project, plan: FloorPlan, sw: FloorPoint) {
+  const ids = lightIdsOfSwitch(project, plan, sw);
+  if (!ids.length) return void useStore.getState().notify(`${sw.label} controls no light: put a light in the same room or wire it to a lighting circuit.`, 'info');
+  toggleIds(ids);
 }
