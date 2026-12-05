@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { snapPanelToWall, addDimension, applyDimensions, distanceToFaceMm, dimensionLine, removeDimension, snapToWalls } from './dimensions';
 import { addFloorPoint, createFloorPlan, removeFloorPoint, sanitizeFloorPlans } from './floor';
 import { addWall, moveWallEnd, removeWalls } from './walls';
+import { nearestOnWall } from './wallGeom';
 
 /** A plan at 50 px per metre with a horizontal wall (150 mm thick) from (0, 100) to (400, 100). */
 function plan() {
@@ -68,5 +69,22 @@ describe('dimensions to walls', () => {
     expect(above.rot).toBe(180);
     expect(above.y).toBeLessThan(100 - 3.75);
     expect(snapPanelToWall(p, { x: 120, y: 200 }, 14)).toBeNull();
+  });
+
+  it('keeps the distance of a device to a curved wall when the wall bends more', () => {
+    const plan = createFloorPlan('F');
+    plan.pxPerM = 100;
+    const w = addWall(plan, 0, 0, 400, 0);
+    w.bulge = 0.2;
+    const p = addFloorPoint(plan, 'socket', 200, -60); // on the outside of the bulge (it bulges to -y or +y), found by trying both
+    const m = nearestOnWall(w, p);
+    const d = addDimension(plan, p.id, w.id)!;
+    expect(d.mm).toBeGreaterThan(0);
+    const before = Math.hypot(p.x - nearestOnWall(w, p).point.x, p.y - nearestOnWall(w, p).point.y);
+    w.bulge = 0.35;
+    applyDimensions(plan);
+    const after = Math.hypot(p.x - nearestOnWall(w, p).point.x, p.y - nearestOnWall(w, p).point.y);
+    expect(after).toBeCloseTo(before, 0);
+    expect(m.dist).toBeGreaterThan(0);
   });
 });

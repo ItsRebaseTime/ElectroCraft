@@ -217,6 +217,7 @@ export function modernize(project: Project): Record<string, unknown> {
   syncPlumbingLinks(project);
   for (const panel of project.plumbingPanels ?? []) addHeatingToPanel(project, panel);
   syncPlumbingLinks(project);
-  project.stage = 6;
+  // no stage: these open in free editing, on the panel, like before
+  delete project.stage;
   return report;
 }

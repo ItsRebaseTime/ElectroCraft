@@ -7,7 +7,12 @@ import { tmpdir } from 'node:os';
 
 const BASE = process.env.URL ?? 'http://localhost:4173/';
 const OUT = process.env.E2E_OUT ?? `${tmpdir()}/homecraft-e2e/out`;
-const HOUSE = readFileSync(new URL('../src/assets/examples/house-floorplan.ec', import.meta.url), 'utf8');
+// the house without the furniture, zones and devices of its stages: the test draws its own
+const HOUSE = (() => {
+  const p = JSON.parse(readFileSync(new URL('../src/assets/examples/house-floorplan.ec', import.meta.url), 'utf8'));
+  for (const pl of p.floorPlans) { delete pl.zones; delete pl.objects; delete pl.suggestions; pl.circuits = []; pl.points = []; delete pl.plumbing; }
+  return JSON.stringify(p);
+})();
 const results = [];
 const check = (n, ok, x = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${x ? '  - ' + x : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

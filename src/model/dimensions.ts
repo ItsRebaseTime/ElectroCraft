@@ -2,6 +2,7 @@
 // the face of a wall when the wall or the device moves.
 import type { FloorDimension, FloorPlan, FloorWall, Vec } from './types';
 import { mmToPx, pxToMm, wallsOf, flatWalls } from './walls';
+import { nearestOnWall, wallTangentAt } from './wallGeom';
 
 const uid = () => `d${Math.random().toString(36).slice(2, 9)}`;
 
@@ -12,12 +13,21 @@ export function wallFrame(w: Pick<FloorWall, 'x1' | 'y1' | 'x2' | 'y2'>) {
   return { len, u, n: { x: -u.y, y: u.x } };
 }
 
-/** Signed distance of a point from the middle line of a wall (px, positive on the side of the left normal) and where along it. */
+/**
+ * Signed distance of a point from the middle line of a wall (px, positive on the side of the left normal) and where along it. For a curved
+ * wall the frame is the one at the nearest point of the arc (`origin`); a straight wall's frame starts at its first end.
+ */
 function relative(w: FloorWall, p: Vec) {
+  if (w.bulge) {
+    const n = nearestOnWall(w, p);
+    const t = wallTangentAt(w, n.t);
+    const f = { len: 0, u: t, n: { x: -t.y, y: t.x } };
+    return { along: 0, off: (p.x - n.point.x) * f.n.x + (p.y - n.point.y) * f.n.y, f, origin: n.point };
+  }
   const f = wallFrame(w);
   const dx = p.x - w.x1;
   const dy = p.y - w.y1;
-  return { along: dx * f.u.x + dy * f.u.y, off: dx * f.n.x + dy * f.n.y, f };
+  return { along: dx * f.u.x + dy * f.u.y, off: dx * f.n.x + dy * f.n.y, f, origin: { x: w.x1, y: w.y1 } };
 }
 
 /** Distance from the face of a wall (the side the point is on) to a point, mm; 0 on the face, negative inside the wall. */
@@ -99,8 +109,8 @@ export function applyDimensions(plan: FloorPlan) {
     const r = relative(w, p);
     const target = d.side * (mmToPx(plan, w.thicknessMm / 2) + mmToPx(plan, d.mm));
     if (Math.abs(r.off - target) < 0.005) continue;
-    p.x = Math.round((w.x1 + r.f.u.x * r.along + r.f.n.x * target) * 100) / 100;
-    p.y = Math.round((w.y1 + r.f.u.y * r.along + r.f.n.y * target) * 100) / 100;
+    p.x = Math.round((r.origin.x + r.f.u.x * r.along + r.f.n.x * target) * 100) / 100;
+    p.y = Math.round((r.origin.y + r.f.u.y * r.along + r.f.n.y * target) * 100) / 100;
   }
 }
 
@@ -111,6 +121,6 @@ export function dimensionLine(plan: FloorPlan, d: FloorDimension): { a: Vec; b: 
   if (!p || !w) return null;
   const r = relative(w, p);
   const half = mmToPx(plan, w.thicknessMm / 2);
-  const foot = { x: w.x1 + r.f.u.x * r.along + r.f.n.x * d.side * half, y: w.y1 + r.f.u.y * r.along + r.f.n.y * d.side * half };
+  const foot = { x: r.origin.x + r.f.u.x * r.along + r.f.n.x * d.side * half, y: r.origin.y + r.f.u.y * r.along + r.f.n.y * d.side * half };
   return { a: { x: p.x, y: p.y }, b: foot, mm: d.mm };
 }
