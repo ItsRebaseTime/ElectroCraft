@@ -25,7 +25,7 @@ const against = (plan: FloorPlan, id: string, at: { x: number; y: number }, para
   const d = def(id);
   const o = addObject(plan, d, at.x, at.y, params);
   const depth = params?.depth ?? Number(d.params.find((p) => p.key === 'depth')!.default);
-  const s = snapObjectToWall(plan, depth, at, 40)!;
+  const s = snapObjectToWall(plan, depth, at, 40 + (depth * plan.pxPerM) / 2000)!;
   Object.assign(o, { x: s.x, y: s.y, rot: s.rot, attach: { wall: s.wall, side: s.side } });
   return o;
 };

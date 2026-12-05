@@ -26,7 +26,7 @@ function against(plan: FloorPlan, id: string, at: Vec, params?: Record<string, n
   const d = def(id);
   const o = addObject(plan, d, at.x, at.y, params);
   const depth = params?.depth ?? Number(d.params.find((p) => p.key === 'depth')?.default ?? 600);
-  const s = snapObjectToWall(plan, depth, at, 60);
+  const s = snapObjectToWall(plan, depth, at, 60 + (depth * plan.pxPerM) / 2000);
   if (s) Object.assign(o, { x: s.x, y: s.y, rot: s.rot, attach: { wall: s.wall, side: s.side } });
   return o;
 }
@@ -161,7 +161,7 @@ export function furnishRooms(plan: FloorPlan): number {
           const inward = { x: room.centre.x - mid.x, y: room.centre.y - mid.y };
           const il = Math.hypot(inward.x, inward.y) || 1;
           const at = { x: mid.x + (inward.x / il) * radius, y: mid.y + (inward.y / il) * radius };
-          const snap = snapObjectToWall(plan, r.depth, at, 40);
+          const snap = snapObjectToWall(plan, r.depth, at, 40 + (r.depth * plan.pxPerM) / 2000);
           if (!snap || doorAt(snap) || placed.some((q) => Math.hypot(q.x - snap.x, q.y - snap.y) < (q.r + radius) * 0.85)) continue;
           const o = addObject(plan, d, snap.x, snap.y);
           Object.assign(o, { x: snap.x, y: snap.y, rot: snap.rot, attach: { wall: snap.wall, side: snap.side } });

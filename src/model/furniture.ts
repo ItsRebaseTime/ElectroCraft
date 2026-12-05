@@ -206,7 +206,7 @@ export function snapObjectToWall(plan: FloorPlan, depthMm: number, p: Vec, toler
     const wallHalf = mmToPx(plan, w.thicknessMm) / 2;
     // the centre of the piece is `half` off the face; how far is it from there?
     const d = Math.abs(Math.abs(off) - (wallHalf + half));
-    if (d > tolerancePx + half || (best && d >= best.d)) continue;
+    if (d > tolerancePx || (best && d >= best.d)) continue;
     const fx = side * nx;
     const fy = side * ny;
     best = { x: n.point.x + fx * (wallHalf + half), y: n.point.y + fy * (wallHalf + half), rot: normalizeAngle((Math.atan2(-fx, fy) * 180) / Math.PI), wall: w.id.split('~')[0], side, d };
