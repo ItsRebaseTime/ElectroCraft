@@ -206,7 +206,9 @@ export function snapObjectToWall(plan: FloorPlan, depthMm: number, p: Vec, toler
     const wallHalf = mmToPx(plan, w.thicknessMm) / 2;
     // the centre of the piece is `half` off the face; how far is it from there?
     const d = Math.abs(Math.abs(off) - (wallHalf + half));
-    if (d > tolerancePx || (best && d >= best.d)) continue;
+    // only the perpendicular offset was checked: beside the end of a wall (or of a wall in another room along the same line) it looked near
+    const along = Math.hypot(p.x - n.point.x, p.y - n.point.y);
+    if (d > tolerancePx || along > wallHalf + half + tolerancePx || (best && d >= best.d)) continue;
     const fx = side * nx;
     const fy = side * ny;
     best = { x: n.point.x + fx * (wallHalf + half), y: n.point.y + fy * (wallHalf + half), rot: normalizeAngle((Math.atan2(-fx, fy) * 180) / Math.PI), wall: w.id.split('~')[0], side, d };
