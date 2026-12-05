@@ -700,6 +700,12 @@ Units are not all a whole number of modules wide (a Shelly Pro 1 is 19 mm); such
 [examples/relay-circuits.ec](../src/assets/examples/relay-circuits.ec) wires up a control relay and an impulse relay, and
 [examples/relay-indicator.ec](../src/assets/examples/relay-indicator.ec) has a relay whose lamp changes colour while its coil is energised.
 
+## Review and export
+
+The **Review** group of the floor plan palette lists what is still open on the floor plan, each with the stage it belongs to: no walls yet, a heating zone without thermostat, suggested devices not accepted or rejected, outlets not connected to a cable, cables that end at no panel, fixtures without a pipe, drains that reach no waste exit, and links that are not routed yet. Click an entry to select the thing in the plan. The list shrinks as you work; it does not stop you from exporting.
+
+**Export parts list (CSV)** saves one table of the whole project: outlets by kind, cables by type with their metres as routed, pipes and fittings, furniture and appliances, and heating zones with their area. The **View** menu has Show / Fade / Hide for walls, heating zones, furniture and suggested devices next to the layers, outlet kinds and cable kinds.
+
 ## Wiring tools
 
 The properties of a panel (nothing selected) have a **Wiring** section:

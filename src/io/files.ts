@@ -105,3 +105,4 @@ export async function openTextFile(kind: FileKind, alsoAccept: string[] = []): P
     input.click();
   });
 }
+export const CSV_FILE: FileKind = { name: 'CSV table', extension: 'csv', mime: 'text/csv' };

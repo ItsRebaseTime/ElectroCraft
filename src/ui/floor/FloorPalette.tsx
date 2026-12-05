@@ -17,6 +17,7 @@ import { OPENING_PRESETS, wallsFromShapes } from '../../model/walls';
 import { activePlan, objVisibility, selectedIds, useFloorUI, type FloorTool } from './floorState';
 import { FloorLayers } from './FloorLayers';
 import { VisCycle } from './FloorVisibility';
+import { ReviewGroup } from './ReviewGroup';
 import { optimizeCables } from './optimizeAction';
 
 /** The tools of the floor plan; shared by the toolbar and the phone layout. */
@@ -392,6 +393,8 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
                 </div>
               ))}
             </div>
+
+            <ReviewGroup plan={plan} />
 
             <div className="group">
               <div className="group-head static">

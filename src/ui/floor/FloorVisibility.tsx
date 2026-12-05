@@ -63,6 +63,13 @@ export function FloorVisibility({ plan }: { plan: FloorPlan }) {
       <div className="wirevis">{kinds.map((k) => row(`kind:${k.id}`, k.label, `${plan.points.filter((p) => p.kind === k.id).length}`))}</div>
       {media.length > 0 && <div className="menu-heading">Cables</div>}
       <div className="wirevis">{media.map((m) => row(`medium:${m.id}`, `${m.label} cables`, `${plan.circuits.filter((c) => c.medium === m.id).length}`))}</div>
+      <div className="menu-heading">Building</div>
+      <div className="wirevis">
+        {row('walls', 'Walls, doors and windows', `${(plan.walls ?? []).length}`)}
+        {row('zones', 'Heating zones and no-go areas', `${(plan.zones ?? []).length}`)}
+        {row('objects', 'Furniture and appliances', `${(plan.objects ?? []).length}`)}
+        {row('suggestions', 'Suggested devices', `${(plan.suggestions ?? []).length}`)}
+      </div>
       <div className="menu-heading">Panels and shapes</div>
       <div className="wirevis">
         {row('panels', 'Panels')}
