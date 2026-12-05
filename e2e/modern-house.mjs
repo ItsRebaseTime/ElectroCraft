@@ -18,6 +18,15 @@ try {
   check('the review has nothing open', (await d.findElements(By.css('[data-testid="review"] .check-row'))).length === 0);
   const p = await d.executeScript("return document.querySelectorAll('svg.floor-canvas path, svg.floor-canvas polyline').length");
   check('the plan is drawn', p > 50, String(p));
+  // going back to the furniture stage: devices and cables of later stages are faint and cannot be clicked
+  await (await d.findElement(By.xpath("//nav[@class='stagebar']//button[contains(., 'Furniture')]"))).click();
+  await sleep(700);
+  const faint = await d.executeScript("const e = document.querySelector('svg.floor-canvas [data-hit^=\"p:\"]'); return e ? [e.getAttribute('opacity'), e.getAttribute('pointer-events')] : null");
+  check('devices of later stages are faint and untouchable', !!faint && faint[0] === '0.14' && faint[1] === 'none', JSON.stringify(faint));
+  const solid = await d.executeScript("const e = document.querySelector('svg.floor-canvas [data-hit^=\"ob:\"]'); return e ? e.getAttribute('opacity') : 'none'");
+  check('the furniture of this stage is solid', solid === null, String(solid));
+  await (await d.findElement(By.xpath("//nav[@class='stagebar']//button[contains(., 'Review')]"))).click();
+  await sleep(500);
   await (await d.findElement(By.xpath("//span[@aria-label='Dimension']//button[contains(., '3D')]"))).click();
   await d.wait(until.elementLocated(By.css('canvas')), 15000);
   await sleep(2500);

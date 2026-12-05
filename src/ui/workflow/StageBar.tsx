@@ -12,6 +12,8 @@ export function goToStage(stage: Stage | null) {
     else delete d.stage;
   }, false);
   if (stage) useFloorUI.getState().setView('floor');
+  // what was selected may belong to a later stage now
+  useFloorUI.getState().select({ kind: null, id: null });
 }
 
 /** The six stages across the top, with what the current one asks for, and Back / Continue. */

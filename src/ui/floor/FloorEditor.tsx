@@ -23,6 +23,7 @@ import { StairsLayer } from './StairsLayer';
 import { addStair, removeStairs } from '../../model/stairs';
 import { Icon, iconPath } from '../Icon';
 import { copySelectedOutlets, pasteOutlets } from './floorClipboard';
+import { GHOST_OPACITY, THING_STAGE, isGhost, linkStage } from '../../model/stageGhost';
 import { activePlan, objVisibility, circuitVisibility, imageVisibility, markerVisibility, NONE, pointVisibility, selectedIds, shapeVisibility, useFloorUI, type FloorViewport } from './floorState';
 
 const MIN_Z = 0.05;
@@ -55,9 +56,12 @@ type Drag =
   // a stair moved
   | { type: 'stairmove'; id: string; ox: number; oy: number; sx: number; sy: number; started: boolean };
 
+/** What belongs to a later stage than the project's own (`kind:id`): faint, and not hit. Set while drawing. */
+let ghostHits = new Set<string>();
+
 function hitOf(target: EventTarget | null): { kind: string; id: string } | null {
   const v = (target as Element | null)?.closest?.('[data-hit]')?.getAttribute('data-hit');
-  if (!v) return null;
+  if (!v || ghostHits.has(v)) return null;
   const i = v.indexOf(':');
   return { kind: v.slice(0, i), id: v.slice(i + 1) };
 }
@@ -1103,6 +1107,14 @@ export function FloorEditor() {
   const r = (size.w < 600 ? 10 : 13) * k;
   // names and labels only when there is room for them (or for the selected object)
   const showLabels = vp.z >= 0.45;
+  // things of later stages: faint and untouchable
+  const gOf = (made: number) => (isGhost(project, made) ? { opacity: GHOST_OPACITY, pointerEvents: 'none' as const } : {});
+  ghostHits = new Set([
+    ...(isGhost(project, THING_STAGE.object) ? (plan.objects ?? []).flatMap((o) => [`ob:${o.id}`, `or:${o.id}`]) : []),
+    ...(isGhost(project, THING_STAGE.suggestion) ? (plan.suggestions ?? []).map((q) => `sg:${q.id}`) : []),
+    ...(isGhost(project, THING_STAGE.point) ? [...plan.points.map((q) => `p:${q.id}`), ...plan.panels.map((m) => `m:${m.id}`)] : []),
+    ...plan.circuits.filter((c) => isGhost(project, linkStage(c))).map((c) => `c:${c.id}`),
+  ]);
   const sel = ui.selection;
   const selSet = new Set(sel.kind === 'point' ? selectedIds(sel) : []);
   const selShapes = new Set(sel.kind === 'shape' ? selectedIds(sel) : []);
@@ -1191,7 +1203,7 @@ export function FloorEditor() {
 
           {/* furniture and appliances */}
           {objVisibility(ui, plan.id, 'objects') !== 'hide' && (
-            <ObjectsLayer plan={plan} project={project} k={k} selected={sel.kind === 'object' ? sel.id : null} faded={objVisibility(ui, plan.id, 'objects') === 'fade'} handles={ui.tool === 'select'} hidden={(id) => objVisibility(ui, plan.id, `obj:${id}`) === 'hide'} />
+            <g {...gOf(THING_STAGE.object)}><ObjectsLayer plan={plan} project={project} k={k} selected={sel.kind === 'object' ? sel.id : null} faded={objVisibility(ui, plan.id, 'objects') === 'fade'} handles={ui.tool === 'select'} hidden={(id) => objVisibility(ui, plan.id, `obj:${id}`) === 'hide'} /></g>
           )}
 
           {/* walls with their doors and windows */}
@@ -1265,7 +1277,7 @@ export function FloorEditor() {
               }
               const dash = c.routed === false ? `${4 * k} ${5 * k}` : c.panel || c.hub ? undefined : `${8 * k} ${5 * k}`; // linked only: dashed, until the router runs
               return (
-                <g key={c.id} {...{ 'data-hit': `c:${c.id}` }} opacity={circuitVisibility(ui, plan, c) === 'fade' && !selected ? 0.22 : undefined}>
+                <g key={c.id} {...{ 'data-hit': `c:${c.id}` }} opacity={isGhost(project, linkStage(c)) ? GHOST_OPACITY : circuitVisibility(ui, plan, c) === 'fade' && !selected ? 0.22 : undefined} pointerEvents={isGhost(project, linkStage(c)) ? 'none' : undefined}>
                   {paths.map(({ laid: l }, i) => {
                     const d = hopPaths(l).base;
                     const whole = l.pts.map((q) => `${q.x},${q.y}`).join(' ');
@@ -1294,7 +1306,7 @@ export function FloorEditor() {
               const list = laidOf(c).flatMap(({ laid: l }) => hopPaths(l).arches);
               if (!list.length) return null;
               return (
-                <g key={`h${c.id}`} {...{ 'data-hit': `c:${c.id}` }} opacity={circuitVisibility(ui, plan, c) === 'fade' && !selected ? 0.22 : undefined}>
+                <g key={`h${c.id}`} {...{ 'data-hit': `c:${c.id}` }} opacity={isGhost(project, linkStage(c)) ? GHOST_OPACITY : circuitVisibility(ui, plan, c) === 'fade' && !selected ? 0.22 : undefined} pointerEvents={isGhost(project, linkStage(c)) ? 'none' : undefined}>
                   {list.map((d, i) => (
                     <g key={i}>
                       <path d={d} fill="none" stroke="#000000" strokeWidth={5.2 * k} strokeLinecap="round" />
@@ -1310,7 +1322,7 @@ export function FloorEditor() {
                   if (!l) return null;
                   const info = serviceInfo(p.service);
                   return (
-                    <g key={`pp${p.id}`} pointerEvents="none" opacity={0.35}>
+                    <g key={`pp${p.id}`} pointerEvents="none" opacity={isGhost(project, linkStage(p)) ? GHOST_OPACITY * 0.6 : 0.35}>
                       <path d={hopPaths(l, 6).base} fill="none" stroke={info.color} strokeWidth={Math.max(2, Math.min(6, p.dn / 12)) * k * 1.2} strokeDasharray={p.service === 'waste' ? `${8 * k} ${3 * k}` : undefined} strokeLinejoin="round" />
                       {hopPaths(l, 6).arches.map((d, i) => (
                         <path key={i} d={d} fill="none" stroke={info.color} strokeWidth={Math.max(2, Math.min(6, p.dn / 12)) * k * 1.2} />
@@ -1364,7 +1376,7 @@ export function FloorEditor() {
 
           {/* outlets */}
           {shownPoints.map((p) => (
-            <g key={p.id} transform={`translate(${p.x} ${p.y})`} opacity={pointVisibility(ui, plan, p) === 'fade' && !selSet.has(p.id) ? 0.28 : undefined} {...{ 'data-hit': `p:${p.id}` }} style={{ cursor: ui.tool === 'select' ? 'move' : undefined }}>
+            <g key={p.id} transform={`translate(${p.x} ${p.y})`} opacity={isGhost(project, THING_STAGE.point) ? GHOST_OPACITY : pointVisibility(ui, plan, p) === 'fade' && !selSet.has(p.id) ? 0.28 : undefined} pointerEvents={isGhost(project, THING_STAGE.point) ? 'none' : undefined} {...{ 'data-hit': `p:${p.id}` }} style={{ cursor: ui.tool === 'select' ? 'move' : undefined }}>
               <rect x={-symbolBounds(pointCount(p), r).halfW} y={-symbolBounds(pointCount(p), r).halfH} width={2 * symbolBounds(pointCount(p), r).halfW} height={2 * symbolBounds(pointCount(p), r).halfH} fill="transparent" />
               <Symbol point={p} r={r} selected={selSet.has(p.id)} drawing={!!drawing && drawing.nodes.some((n) => 'point' in n && n.point === p.id)} />
               {(showLabels || selSet.has(p.id)) && (
@@ -1379,7 +1391,7 @@ export function FloorEditor() {
           ))}
 
           {/* suggested devices: outlines on the walls */}
-          {objVisibility(ui, plan.id, 'suggestions') !== 'hide' && <SuggestionsLayer plan={plan} k={k} selected={sel.kind === 'suggestion' ? sel.id : null} labels={vp.z >= 0.9} />}
+          {objVisibility(ui, plan.id, 'suggestions') !== 'hide' && <g {...gOf(THING_STAGE.suggestion)}><SuggestionsLayer plan={plan} k={k} selected={sel.kind === 'suggestion' ? sel.id : null} labels={vp.z >= 0.9} /></g>}
 
           {/* the handles of the selected shape: corners of a rectangle or ellipse, ends of a line */}
           {sel.kind === 'shape' && selShapes.size === 1 && ui.tool === 'select' &&
@@ -1436,7 +1448,7 @@ export function FloorEditor() {
 
           {/* panels */}
           {plan.panels.filter((m) => markerVisibility(ui, plan, m) !== 'hide').map((m) => (
-            <g key={m.id} transform={`translate(${m.x} ${m.y})`} opacity={markerVisibility(ui, plan, m) === 'fade' && !(sel.kind === 'marker' && sel.id === m.id) ? 0.3 : undefined} {...{ 'data-hit': `m:${m.id}` }} style={{ cursor: ui.tool === 'select' ? 'move' : undefined }}>
+            <g key={m.id} transform={`translate(${m.x} ${m.y})`} opacity={isGhost(project, THING_STAGE.marker) ? GHOST_OPACITY : markerVisibility(ui, plan, m) === 'fade' && !(sel.kind === 'marker' && sel.id === m.id) ? 0.3 : undefined} pointerEvents={isGhost(project, THING_STAGE.marker) ? 'none' : undefined} {...{ 'data-hit': `m:${m.id}` }} style={{ cursor: ui.tool === 'select' ? 'move' : undefined }}>
               <rect x={-r * 1.6} y={-r * 1.2} width={r * 3.2} height={r * 4} fill="transparent" />
               <PanelMarker marker={m} riser={!!mainMarkerOf(project.floorPlans, plan, m)} name={panelName(project, m.panelId)} r={r * 1.1} selected={sel.kind === 'marker' && sel.id === m.id} port={{ x: markerPort(plan, m, 'bottom').x - m.x, y: markerPort(plan, m, 'bottom').y - m.y }} />
             </g>

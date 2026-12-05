@@ -16,6 +16,7 @@ import { inPolygon, slabOpenings, stairRise, stairSteps } from '../model/stairs'
 import { zoneKind } from '../model/zones';
 import { SUGGESTION_COLORS } from '../model/placement';
 import { furnitureDef, resolveFurniture } from '../model/furniture';
+import { GHOST_OPACITY, THING_STAGE, isGhost, linkStage } from '../model/stageGhost';
 import { buildFurnitureGroup } from './furnitureModel';
 import { ceilingHeight, detectRooms, flatWalls, parentWallId } from '../model/walls';
 
@@ -430,7 +431,47 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
     });
   }
   if (o.pipes) addPlumbing(g, plan, o);
+  ghostLaterStages(g, plan, o.project);
   return g;
+}
+
+/** Going back to an earlier stage: what is made in a later stage is faint and cannot be picked. */
+function ghostLaterStages(g: THREE.Group, plan: FloorPlan, project: Project) {
+  if (!project.stage) return;
+  const stageOf = (u: Record<string, unknown>): number | null => {
+    if (u.objectId) return THING_STAGE.object;
+    if (u.suggestionId) return THING_STAGE.suggestion;
+    if (u.pointId || u.markerId || u.fixtureId || u.plumbMarkerId || u.plumbNodeId) return THING_STAGE.point;
+    if (u.circuitId) return linkStage(plan.circuits.find((c) => c.id === u.circuitId) ?? {});
+    if (u.pipeId) return linkStage(plan.plumbing?.pipes.find((p) => p.id === u.pipeId) ?? {});
+    const h = u.handle as { circuit?: string; pipe?: string } | undefined;
+    if (h?.circuit) return linkStage(plan.circuits.find((c) => c.id === h.circuit) ?? {});
+    if (h?.pipe) return linkStage(plan.plumbing?.pipes.find((p) => p.id === h.pipe) ?? {});
+    return null;
+  };
+  const fade = (n: THREE.Object3D) =>
+    n.traverse((m) => {
+      m.raycast = () => {};
+      const mesh = m as THREE.Mesh;
+      if (!mesh.material) return;
+      const ghost = (mat: THREE.Material) => {
+        const c = mat.clone();
+        c.transparent = true;
+        c.opacity = Math.min(c.opacity, GHOST_OPACITY);
+        c.depthWrite = false;
+        return c;
+      };
+      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(ghost) : ghost(mesh.material);
+    });
+  const done = new Set<THREE.Object3D>();
+  g.traverse((n) => {
+    if (done.has(n)) return;
+    const st = stageOf(n.userData);
+    if (st !== null && isGhost(project, st)) {
+      fade(n);
+      n.traverse((m) => done.add(m));
+    }
+  });
 }
 
 /** Fixtures as boxes, pipes as tubes (the width of their diameter), junctions as balls, plumbing panels as boxes. */
