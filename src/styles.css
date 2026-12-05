@@ -2319,3 +2319,7 @@ label.button-like {
 .m-app .stagebar ol { flex-wrap: nowrap; overflow-x: auto; }
 .m-app .stagebar .stage { white-space: nowrap; }
 .m-app .stage-hint, .m-app .stage-items { display: none; }
+
+/* what belongs to a later stage is not there for the pointer: it never blocks what is under it */
+svg.floor-canvas [data-ghost],
+svg.floor-canvas [data-ghost] * { pointer-events: none !important; }

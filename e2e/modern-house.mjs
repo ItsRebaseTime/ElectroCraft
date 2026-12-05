@@ -25,6 +25,24 @@ try {
   check('devices of later stages are faint and untouchable', !!faint && faint[0] === '0.14' && faint[1] === 'none', JSON.stringify(faint));
   const solid = await d.executeScript("const e = document.querySelector('svg.floor-canvas [data-hit^=\"ob:\"]'); return e ? e.getAttribute('opacity') : 'none'");
   check('the furniture of this stage is solid', solid === null, String(solid));
+  // in the first stage the cables are ghosts: nothing the pointer meets is one of them, so they never block a zone corner
+  await (await d.findElement(By.xpath("//nav[@class='stagebar']//button[contains(., 'Floor plan')]"))).click();
+  await sleep(700);
+  const blocked = await d.executeScript(`
+    let n = 0, tested = 0;
+    for (const g of document.querySelectorAll('svg.floor-canvas [data-ghost]')) {
+      for (const el of g.querySelectorAll('path, line, polyline, circle')) {
+        const r = el.getBoundingClientRect();
+        if (!r.width && !r.height) continue;
+        const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        tested++;
+        if (e && e.closest('[data-ghost]')) n++;
+        if (tested > 400) break;
+      }
+      if (tested > 400) break;
+    }
+    return [n, tested];`);
+  check('ghosts never receive the pointer', blocked[1] > 20 && blocked[0] === 0, JSON.stringify(blocked));
   await (await d.findElement(By.xpath("//nav[@class='stagebar']//button[contains(., 'Review')]"))).click();
   await sleep(500);
   await (await d.findElement(By.xpath("//span[@aria-label='Dimension']//button[contains(., '3D')]"))).click();
