@@ -345,6 +345,9 @@ function Editor({ editingId, project, close }: { editingId: string | null; proje
                     <option value="ceiling">Hangs from the ceiling</option>
                   </select>
                 </Field>
+                <label className="check" title="Floor heating is not laid under it (kitchen units, a bath, a shower ...)">
+                  <input type="checkbox" checked={!!def.fixed} onChange={(e) => patch((d) => void (e.target.checked ? (d.fixed = true) : delete d.fixed))} /> Built in: no floor heating under it
+                </label>
                 {def.mount === 'wall' && fx('Height of its bottom', def.mountY ?? '1000', (v) => patch((d) => void (d.mountY = v)), 'mm above the floor')}
                 <Field label="Plumbing appliance" hint="what the pipes of this piece are sized for (a basin, a WC ...)">
                   <select value={def.appliance ?? ''} onChange={(e) => patch((d) => void (e.target.value ? (d.appliance = e.target.value) : delete d.appliance))}>

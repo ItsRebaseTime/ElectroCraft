@@ -578,6 +578,8 @@ export interface FurnitureDef {
   mountY?: string;
   /** Plumbing appliance (a key of APPLIANCES) that is connected to it. */
   appliance?: string;
+  /** Built in: it does not move and nothing is laid in the floor under it (floor heating keeps out). */
+  fixed?: boolean;
   /** Comes with the program (not saved in the project). */
   builtin?: boolean;
 }
@@ -621,6 +623,8 @@ export interface FloorObject {
   layer?: string;
   /** The wall its back is against (the wall and the side of it). Moves with the wall. */
   attach?: { wall: string; side: 1 | -1 };
+  /** Overrides `fixed` of its definition: built in (floor heating keeps out) or not. */
+  fixed?: boolean;
 }
 
 /**

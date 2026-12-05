@@ -86,9 +86,9 @@ export function partsList(project: Project): PartRow[] {
     for (const o of objectsOf(plan)) add('Furniture and appliances', furnitureDef(project, o.def)?.name ?? o.def, 1, 'pcs', plan.name);
     for (const z of zonesOf(plan)) {
       add('Heating zones', z.name || zoneKind(z.kind).label, zoneAreaM2(plan, z), 'm2', plan.name);
-      if (z.kind === 'heat-water') add('Heating zones', `${z.name || 'Water zone'}: heating loop pipe`, zoneLoopMetres(plan, z), 'm', plan.name);
-      else if (z.kind === 'heat-film') add('Heating zones', `${z.name || 'Film zone'}: film strips, ${z.filmWidthMm ?? 500} mm wide in ${z.filmCutMm ?? 300} mm steps`, zoneLoopMetres(plan, z), 'm', plan.name);
-      else if (z.kind === 'heat-wire') add('Heating zones', `${z.name || 'Cable zone'}: heating cable`, zoneLoopMetres(plan, z), 'm', plan.name);
+      if (z.kind === 'heat-water') add('Heating zones', `${z.name || 'Water zone'}: heating loop pipe`, zoneLoopMetres(plan, z, project), 'm', plan.name);
+      else if (z.kind === 'heat-film') add('Heating zones', `${z.name || 'Film zone'}: film strips, ${z.filmWidthMm ?? 500} mm wide in ${z.filmCutMm ?? 300} mm steps`, zoneLoopMetres(plan, z, project), 'm', plan.name);
+      else if (z.kind === 'heat-wire') add('Heating zones', `${z.name || 'Cable zone'}: heating cable`, zoneLoopMetres(plan, z, project), 'm', plan.name);
     }
   }
   for (const l of plumbingBom(project)) rows.push({ section: `Plumbing: ${l.group}`, item: l.text, qty: Math.round(l.qty * 100) / 100, unit: l.unit, floor: 'all' });

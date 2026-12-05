@@ -1,10 +1,10 @@
-import type { FloorPlan, FloorZone, Vec } from '../../model/types';
+import type { FloorPlan, FloorZone, Project, Vec } from '../../model/types';
 import { portPosition, zoneDepth, zoneLayout, zoneKind, zonesOf } from '../../model/zones';
 
 const path = (nodes: Vec[]) => `M${nodes.map((p) => `${p.x},${p.y}`).join(' L')} Z`;
 
 /** Heating zones and no-go areas on the floor of the plan: the outer ones first, the ones inside them on top. */
-export function ZonesLayer({ plan, k, selected, handles, faded }: { plan: FloorPlan; k: number; selected: string | null; handles: boolean; faded: boolean }) {
+export function ZonesLayer({ plan, project, k, selected, handles, faded }: { plan: FloorPlan; project: Project; k: number; selected: string | null; handles: boolean; faded: boolean }) {
   const zones = [...zonesOf(plan)].sort((a, b) => zoneDepth(plan, a) - zoneDepth(plan, b));
   return (
     <g opacity={faded ? 0.3 : undefined}>
@@ -22,7 +22,7 @@ export function ZonesLayer({ plan, k, selected, handles, faded }: { plan: FloorP
         return (
           <g key={z.id} data-hit={`z:${z.id}`}>
             <path d={path(z.nodes)} fill={fill} fillOpacity={z.kind === 'nogo' ? 1 : 0.16} stroke={sel ? '#1d4ed8' : info.color} strokeWidth={(sel ? 2.4 : 1.6) * k} strokeDasharray={z.kind === 'heat-film' ? `${6 * k} ${3 * k}` : undefined} strokeLinejoin="round" />
-            <ZoneFill plan={plan} z={z} k={k} color={info.color} />
+            <ZoneFill plan={plan} project={project} z={z} k={k} color={info.color} />
             <text x={mid.x} y={mid.y} fontSize={11 * k} textAnchor="middle" fill={info.color} stroke="#ffffff" strokeWidth={3 * k} paintOrder="stroke" fontWeight="bold" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
               {z.name}
             </text>
@@ -58,8 +58,8 @@ export function ZonesLayer({ plan, k, selected, handles, faded }: { plan: FloorP
 }
 
 /** What is laid in the floor: the loop of pipe or cable (opened at its connection), or the strips of film with their lengths. */
-function ZoneFill({ plan, z, k, color }: { plan: FloorPlan; z: FloorZone; k: number; color: string }) {
-  const l = zoneLayout(plan, z);
+function ZoneFill({ plan, project, z, k, color }: { plan: FloorPlan; project: Project; z: FloorZone; k: number; color: string }) {
+  const l = zoneLayout(plan, z, project);
   const d = (pts: Vec[]) => `M${pts.map((q) => `${q.x},${q.y}`).join(' L')}`;
   if (l.kind === 'loop' && l.path.length > 1)
     return (

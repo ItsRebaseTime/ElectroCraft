@@ -75,6 +75,7 @@ export function sanitizeFurnitureDef(r: unknown): FurnitureDef | null {
   if (r.mount === 'wall' || r.mount === 'ceiling') def.mount = r.mount;
   if (typeof r.mountY === 'string') def.mountY = formula(r.mountY);
   if (typeof r.appliance === 'string') def.appliance = r.appliance.slice(0, 30);
+  if (r.fixed === true) def.fixed = true;
   return def;
 }
 
@@ -103,6 +104,7 @@ export function sanitizeObjects(raw: unknown, uniq: (v: unknown, prefix: string)
     }
     if (typeof r.elevationMm === 'number') o.elevationMm = finite(r.elevationMm, -5000, 20_000, 0);
     if (typeof r.layer === 'string') o.layer = r.layer.slice(0, 40);
+    if (typeof r.fixed === 'boolean') o.fixed = r.fixed;
     if (isObj(r.attach) && typeof r.attach.wall === 'string' && wallIds.has(r.attach.wall)) o.attach = { wall: r.attach.wall, side: r.attach.side === -1 ? -1 : 1 };
     out.push(o);
   }

@@ -4,10 +4,12 @@
 // connection that can sit anywhere along their edge.
 import { addFloorPoint, floorUid, removeFloorPoint } from './floor';
 import { snapToWalls } from './dimensions';
-import { flatWalls, pointInPolygon } from './walls';
+import { flatWalls, mmToPx, pointInPolygon } from './walls';
+import { furnitureDef, objectFootprint, resolveFurniture } from './furniture';
+import { openingOutline, slabOpenings } from './stairs';
 import { nearestOnWall } from './wallGeom';
 import { plumbingOf, plumbUid, removePipe } from './plumbing';
-import type { FloorPlan, FloorZone, ZonePort, Vec } from './types';
+import type { FloorPlan, FloorZone, Project, ZonePort, Vec } from './types';
 
 export type ZoneKind = FloorZone['kind'];
 
@@ -306,6 +308,7 @@ export function syncZonePorts(plan: FloorPlan): boolean {
 
 // ---------------------------------------------------------------- what is laid in the floor of a zone
 
+type LayoutProject = Pick<Project, 'floorPlans' | 'furnitureDefs'>;
 export interface FilmRoll {
   /** Corners of the strip on the plan (px), the connection side first. */
   corners: Vec[];
@@ -344,8 +347,24 @@ const distToEdges = (poly: Vec[], p: Vec): number => {
   return best;
 };
 
-/** The zones inside a zone: where nothing is laid (no-go areas, and a film patch in a pipe heated floor). */
-const holesOf = (plan: FloorPlan, z: FloorZone): Vec[][] => zonesOf(plan).filter((q) => q.parent === z.id).map((q) => q.nodes);
+/**
+ * Where nothing is laid in the floor of a zone: the zones inside it (no-go areas, a film patch in a pipe heated floor), the stairs and
+ * stairwells, and what is built in (kitchen units, a bath, a shower: pieces of furniture that are `fixed`).
+ */
+export function keepOutsOf(plan: FloorPlan, z: FloorZone, project?: Pick<Project, 'floorPlans' | 'furnitureDefs'>): Vec[][] {
+  const out: Vec[][] = zonesOf(plan).filter((q) => q.parent === z.id).map((q) => q.nodes);
+  const px = (pts: { x: number; z: number }[]): Vec[] => pts.map((q) => ({ x: mmToPx(plan, q.x), y: mmToPx(plan, q.z) }));
+  for (const s of plan.stairs ?? []) out.push(px(openingOutline(plan, s)));
+  if (project) for (const o of slabOpenings(project.floorPlans, plan)) if (o.through === 'floor') out.push(px(o.outline));
+  for (const o of plan.objects ?? []) {
+    const d = furnitureDef(project ?? {}, o.def);
+    if (!d || !(o.fixed ?? d.fixed) || (d.mount && d.mount !== 'floor')) continue;
+    const r = resolveFurniture(d, o.params);
+    out.push(objectFootprint(plan, o, r).corners);
+  }
+  // only what touches the zone matters
+  return out.filter((poly) => poly.length >= 3 && (poly.some((q) => pointInPolygon(z.nodes, q)) || z.nodes.some((q) => pointInPolygon(poly, q))));
+}
 
 const crossesSeg = (a: Vec, b: Vec, c: Vec, d: Vec): boolean => {
   const o = (p: Vec, q: Vec, r: Vec) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
@@ -362,11 +381,11 @@ const crossesSeg = (a: Vec, b: Vec, c: Vec, d: Vec): boolean => {
  * side by side. The zones inside the zone (no-go areas, patches) are kept free. Straight runs are easier to lay than bends: several trees
  * are tried (long rows or long columns joined along one side, and a winding one) and the loop with the fewest bends wins.
  */
-function loopLayout(plan: FloorPlan, z: FloorZone, anchor: Vec, anchor2: Vec): ZoneLayout {
+function loopLayout(plan: FloorPlan, z: FloorZone, anchor: Vec, anchor2: Vec, project?: LayoutProject): ZoneLayout {
   const pitchMm = z.pitchMm ?? DEFAULT_PITCH[z.kind] ?? 150;
   const p = (plan.pxPerM * pitchMm) / 1000;
   if (!(p > 1)) return NONE_LAYOUT;
-  const holes = holesOf(plan, z);
+  const holes = keepOutsOf(plan, z, project);
   const xs = z.nodes.map((q) => q.x);
   const ys = z.nodes.map((q) => q.y);
   const x0 = Math.min(...xs);
@@ -548,7 +567,7 @@ function loopLayout(plan: FloorPlan, z: FloorZone, anchor: Vec, anchor2: Vec): Z
  * Film heating: strips of the roll width unrolled from the side of the zone where the electrical connection is, each cut to a
  * multiple of the cut length (film is cut only at marked lines), as long as it fits in the zone without touching what is inside it.
  */
-function rollLayout(plan: FloorPlan, z: FloorZone): ZoneLayout {
+function rollLayout(plan: FloorPlan, z: FloorZone, project?: LayoutProject): ZoneLayout {
   if (plan.pxPerM <= 0) return NONE_LAYOUT;
   const mm = (v: number) => (plan.pxPerM * v) / 1000;
   const W = mm(z.filmWidthMm ?? DEFAULT_FILM_WIDTH);
@@ -570,7 +589,7 @@ function rollLayout(plan: FloorPlan, z: FloorZone): ZoneLayout {
   const uMax = Math.max(...pu);
   const vMin = Math.min(...pv);
   const vMax = Math.max(...pv);
-  const holes = holesOf(plan, z);
+  const holes = keepOutsOf(plan, z, project);
   const world = (uu: number, vv: number): Vec => ({ x: a.x + u.x * uu + v.x * vv, y: a.y + u.y * uu + v.y * vv });
   const ok = (uu: number, vv: number) => {
     const q = world(uu, vv);
@@ -613,9 +632,9 @@ export function connectionEdge(plan: FloorPlan, z: FloorZone): number {
 }
 
 /** What is laid in the floor of a heated zone: the loop of pipe or cable, or the strips of film. Nothing for a no-go area. */
-export function zoneLayout(plan: FloorPlan, z: FloorZone): ZoneLayout {
+export function zoneLayout(plan: FloorPlan, z: FloorZone, project?: LayoutProject): ZoneLayout {
   if (plan.pxPerM <= 0 || !zoneKind(z.kind).heated) return NONE_LAYOUT;
-  if (z.kind === 'heat-film') return rollLayout(plan, z);
+  if (z.kind === 'heat-film') return rollLayout(plan, z, project);
   let a: Vec;
   let b: Vec;
   if (z.kind === 'heat-water' && z.ports) {
@@ -626,7 +645,7 @@ export function zoneLayout(plan: FloorPlan, z: FloorZone): ZoneLayout {
     a = th ? { x: th.x, y: th.y } : z.nodes[0];
     b = a;
   }
-  const l = loopLayout(plan, z, a, b);
+  const l = loopLayout(plan, z, a, b, project);
   // the length is the loop and the way in and out
   const conn = l.connectors.reduce((s, c) => s + (c.length > 1 ? Math.hypot(c[1].x - c[0].x, c[1].y - c[0].y) : 0), 0);
   let len = 0;
@@ -635,4 +654,4 @@ export function zoneLayout(plan: FloorPlan, z: FloorZone): ZoneLayout {
 }
 
 /** Length of the heating pipe or cable (the loop and its way in and out), or of the film strips, in metres. */
-export const zoneLoopMetres = (plan: FloorPlan, z: FloorZone): number => zoneLayout(plan, z).lengthM;
+export const zoneLoopMetres = (plan: FloorPlan, z: FloorZone, project?: LayoutProject): number => zoneLayout(plan, z, project).lengthM;

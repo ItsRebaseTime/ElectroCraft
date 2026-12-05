@@ -165,4 +165,7 @@ export const FURNITURE: FurnitureDef[] = [
   def('pendant', 'Pendant lamp', 'Lighting', [dim('width', 400, 200, 800), dim('depth', 400, 200, 800), dim('height', 900, 400, 2000), num('shade', 'Shade height', 250, 100, 500)], [cyl('cord', 'width/2-3', 'shade', 'depth/2-3', 6, 'height-shade', DARK), cyl('shade', 0, 0, 0, 'width', 'shade', '#efe6cc')], [need('pendant-point', 'light', 'width/2', 'height', { side: 'top', note: 'ceiling light point' })], { mount: 'ceiling' }),
 ];
 
+// built in: kitchen units, appliances in them, bath, shower and WC do not move, and nothing is laid in the floor under them
+for (const d of FURNITURE) if (['base-cabinet', 'tall-cabinet', 'kitchen-sink', 'hob', 'oven', 'dishwasher', 'fridge', 'bath', 'shower', 'wc'].includes(d.id)) d.fixed = true;
+
 registerBuiltinFurniture(FURNITURE);

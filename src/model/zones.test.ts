@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { addObject, builtinFurniture } from './furniture';
+import './furnitureLibrary';
+import { addStair } from './stairs';
 import { addFloors, createFloorPlan, removeFloorPoint, sanitizeFloorPlans } from './floor';
 import { addWall, nearestWall } from './walls';
 import { addZone, floorBlockedAt, insertZoneNode, moveZone, moveZoneNode, moveZonePort, polygonArea, portPosition, removeZone, zoneAreaM2, zoneLayout, zoneAt, zoneChildren, zoneDepth } from './zones';
@@ -191,5 +194,43 @@ describe('floors of a building', () => {
       const short = l.path.slice(1).reduce((a, q, i) => a + (w > h ? Math.abs(q.y - l.path[i].y) : Math.abs(q.x - l.path[i].x)), 0);
       expect(long).toBeGreaterThan(short * 3);
     }
+  });
+
+  it('lays nothing under stairs and built-in furniture (kitchen units, a bath), but does under a sofa', () => {
+    const p = createFloorPlan('F');
+    p.pxPerM = 100;
+    const water = addZone(p, 'heat-water', box(0, 0, 600, 400)) as FloorZone;
+    water.pitchMm = 150;
+    // does the loop pass through the box? (the runs are sampled along their length)
+    const inside = (l: ReturnType<typeof zoneLayout>, x0: number, y0: number, x1: number, y1: number) =>
+      l.path.some((q, i) => {
+        if (!i) return false;
+        const a = l.path[i - 1];
+        const n = Math.max(1, Math.ceil(Math.hypot(q.x - a.x, q.y - a.y) / 2));
+        for (let k = 0; k <= n; k++) {
+          const x = a.x + ((q.x - a.x) * k) / n;
+          const y = a.y + ((q.y - a.y) * k) / n;
+          if (x > x0 && x < x1 && y > y0 && y < y1) return true;
+        }
+        return false;
+      });
+    const base = zoneLayout(p, water);
+    expect(inside(base, 100, 100, 200, 160)).toBe(true);
+    const def = (id: string) => builtinFurniture().find((d) => d.id === id)!;
+    addObject(p, def('base-cabinet'), 150, 130); // 600 x 600 mm: from 120,100 to 180,160 px
+    const bath = addObject(p, def('bath'), 450, 250);
+    const withKitchen = zoneLayout(p, water);
+    expect(inside(withKitchen, 125, 105, 175, 155)).toBe(false);
+    expect(inside(withKitchen, 400, 215, 500, 285)).toBe(false);
+    // a piece that is not built in does not matter, and a built-in one can be set free
+    addObject(p, def('sofa'), 300, 330);
+    bath.fixed = false;
+    expect(inside(zoneLayout(p, water), 400, 215, 500, 285)).toBe(true);
+    addStair(p, 'straight', { x: 300, y: 100 });
+    const st = p.stairs![0];
+    st.widthMm = 1000;
+    st.lengthMm = 2400;
+    st.angle = 90;
+    expect(inside(zoneLayout(p, water), 280, 0, 320, 150)).toBe(false);
   });
 });

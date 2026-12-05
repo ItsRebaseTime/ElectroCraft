@@ -859,6 +859,11 @@ function ObjectProps({ plan, id }: { plan: FloorPlan; id: string }) {
       <Field label="Label">
         <TextField value={o.label} onCommit={(v) => set((q) => void (q.label = v.slice(0, 30) || q.label))} />
       </Field>
+      {(!def.mount || def.mount === 'floor') && (
+        <label className="check" title="Floor heating is not laid under it">
+          <input type="checkbox" checked={o.fixed ?? !!def.fixed} onChange={(e) => set((q) => void (q.fixed = e.target.checked))} /> Built in: no floor heating under it
+        </label>
+      )}
       {def.params.map((p) => {
         const set1 = o.params?.[p.key] !== undefined;
         if (p.type === 'boolean') {
@@ -929,6 +934,7 @@ function ObjectProps({ plan, id }: { plan: FloorPlan; id: string }) {
 /** A heating zone or a no-go area: its kind, power or pipe spacing, the zone around it, thermostat or supply and return. */
 function ZoneProps({ plan, id }: { plan: FloorPlan; id: string }) {
   const ui = useFloorUI();
+  const project = useStore((st) => st.project);
   const z = plan.zones?.find((q) => q.id === id);
   if (!z) return null;
   const info = zoneKind(z.kind);
@@ -990,7 +996,7 @@ function ZoneProps({ plan, id }: { plan: FloorPlan; id: string }) {
           <Field label="Cable spacing" hint="mm between the runs of the cable">
             <NumberField value={z.pitchMm ?? 100} min={50} max={300} step={10} unit="mm" onCommit={(v) => set({ pitchMm: v })} />
           </Field>
-          <p className="meta">The cable is laid in one loop that does not cross itself, round what is inside the zone, and starts and ends at the thermostat. {zoneLayout(plan, z).lengthM.toFixed(1)} m of cable.</p>
+          <p className="meta">The cable is laid in one loop that does not cross itself, round what is inside the zone, and starts and ends at the thermostat. {zoneLayout(plan, z, project).lengthM.toFixed(1)} m of cable.</p>
         </>
       )}
       {z.kind === 'heat-film' && (
@@ -1004,7 +1010,7 @@ function ZoneProps({ plan, id }: { plan: FloorPlan; id: string }) {
           <button className="small" title="The film is connected at, and unrolled from, one side of the zone" onClick={() => set({ filmEdge: (((z.filmEdge ?? connectionEdge(plan, z)) + 1) % z.nodes.length) })}>
             Connect on the next side
           </button>
-          <p className="meta">{zoneLayout(plan, z).rolls.length} strips, {zoneLayout(plan, z).lengthM.toFixed(1)} m of film, unrolled from the thick line (the connection side).</p>
+          <p className="meta">{zoneLayout(plan, z, project).rolls.length} strips, {zoneLayout(plan, z, project).lengthM.toFixed(1)} m of film, unrolled from the thick line (the connection side).</p>
         </>
       )}
       {z.kind === 'heat-water' && (
@@ -1012,7 +1018,7 @@ function ZoneProps({ plan, id }: { plan: FloorPlan; id: string }) {
           <Field label="Pipe spacing" hint="mm between the pipes in the floor">
             <NumberField value={z.pitchMm ?? 150} min={50} max={500} step={25} unit="mm" onCommit={(v) => set({ pitchMm: v })} />
           </Field>
-          <p className="meta">The red S (supply) and blue R (return) on the edge are where the pipes to the plumbing panel come in: select the zone and drag them anywhere along its edge, best next to each other. The pipe is laid in one loop that does not cross itself and keeps out of what is inside the zone: {zoneLayout(plan, z).lengthM.toFixed(1)} m{zoneLayout(plan, z).crossing ? ' (the way to the return pipe crosses the loop: move the return next to the supply)' : ''}.</p>
+          <p className="meta">The red S (supply) and blue R (return) on the edge are where the pipes to the plumbing panel come in: select the zone and drag them anywhere along its edge, best next to each other. The pipe is laid in one loop that does not cross itself and keeps out of what is inside the zone: {zoneLayout(plan, z, project).lengthM.toFixed(1)} m{zoneLayout(plan, z, project).crossing ? ' (the way to the return pipe crosses the loop: move the return next to the supply)' : ''}.</p>
         </>
       )}
       {info.thermostat && <p className="meta">Thermostat: {th ? `${th.label}, on a wall near the zone (select it to move it along the walls; it is removed with the zone)` : 'none yet'}.</p>}

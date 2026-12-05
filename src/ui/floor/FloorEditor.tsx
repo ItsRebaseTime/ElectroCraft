@@ -1202,7 +1202,7 @@ export function FloorEditor() {
 
           {/* heating zones and no-go areas, on the floor under everything else */}
           {objVisibility(ui, plan.id, 'zones') !== 'hide' && (
-            <ZonesLayer plan={plan} k={k} selected={sel.kind === 'zone' ? sel.id : null} handles={ui.tool === 'select'} faded={objVisibility(ui, plan.id, 'zones') === 'fade'} />
+            <ZonesLayer plan={plan} project={project} k={k} selected={sel.kind === 'zone' ? sel.id : null} handles={ui.tool === 'select'} faded={objVisibility(ui, plan.id, 'zones') === 'fade'} />
           )}
           {ui.tool === 'zone' && ui.zoneDraft.length > 0 && (() => {
             const info = zoneKind(ui.zoneKind);
