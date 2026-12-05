@@ -4,7 +4,7 @@ import { dropDeadPipes, deviceTitle, plumbDef, removeDevice } from '../../model/
 import { plumbingBom, type BomLine } from '../../model/plumbBom';
 import { simulatePlumbing } from '../../model/plumbSim';
 import { APPLIANCES, applianceOf, deviceInfo, fixtureConnections, fixtureDn, fixtureHeight, fixtureValve, setAppliance, fixtureFlow, materialsFor, pipeMaterial, JOINTS, nearestSize, pipeMetres, serviceInfo, setPipeMaterial, removeFixture, removeNode, removePipe, removePlumbMarker, pipePath, wasteWithoutExit } from '../../model/plumbing';
-import type { FloorPlan, ParamDef, PlumbDevice, PlumbNode, PlumbPanel, Project } from '../../model/types';
+import type { FloorPlan, ParamDef, PlumbDevice, PlumbNode, PlumbPanel, PlumbService, Project } from '../../model/types';
 import { useStore } from '../../store/store';
 import { Field, NumberField, TextField } from '../fields';
 import { ask } from '../dialogs';
@@ -53,7 +53,7 @@ function Overview({ plan }: { plan?: FloorPlan }) {
   const project = useStore((s) => s.project);
   const bom = plumbingBom(project);
   const pl = plan?.plumbing;
-  const metres = { cold: 0, hot: 0, waste: 0 };
+  const metres = { cold: 0, hot: 0, waste: 0, heat: 0 };
   const stranded = pl ? (pl.pipes.length > 0 ? wasteWithoutExit(pl) : []) : [];
   for (const p of pl?.pipes ?? []) metres[p.service] += (plan && pipeMetres(plan, p)) || 0;
   return (
@@ -213,7 +213,7 @@ function FixtureProps({ plan, id }: { plan: FloorPlan; id: string }) {
   );
 }
 
-function PipeSpecFields({ service, material, dn, onChange }: { service: 'cold' | 'hot' | 'waste'; material: string; dn: number; onChange: (m: string, d: number) => void }) {
+function PipeSpecFields({ service, material, dn, onChange }: { service: PlumbService; material: string; dn: number; onChange: (m: string, d: number) => void }) {
   const m = pipeMaterial(material);
   return (
     <>
@@ -292,7 +292,7 @@ function NodeProps({ plan, id }: { plan: FloorPlan; id: string }) {
   const touching = plan.plumbing!.pipes.filter((p) => ('node' in p.a && p.a.node === id) || ('node' in p.b && p.b.node === id));
   return (
     <div className="props">
-      <h3 style={{ color: serviceInfo(n.service).color }}>{{ junction: 'Junction', valve: 'Valve', meter: n.service === 'waste' ? 'Waste flow meter' : 'Water meter', check: 'Check valve', cleanout: 'Clean-out', exit: 'Waste exit' }[n.kind]}</h3>
+      <h3 style={{ color: serviceInfo(n.service).color }}>{{ junction: 'Junction', valve: 'Valve', meter: n.service === 'waste' ? 'Waste flow meter' : 'Water meter', check: 'Check valve', cleanout: 'Clean-out', exit: 'Waste exit', port: n.port === 'out' ? 'Floor heating return' : 'Floor heating supply' }[n.kind]}</h3>
       <Field label="Label">
         <TextField value={n.label ?? ''} onCommit={(v) => set({ label: v.slice(0, 40) || undefined })} />
       </Field>

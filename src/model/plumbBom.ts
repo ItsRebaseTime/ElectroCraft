@@ -132,7 +132,7 @@ function junctionParts(service: PlumbService, touching: PlumbPipe[], add: (g: Bo
 
 /** Total length of the pipes of a plan in metres, by service. */
 export function pipeTotals(plan: FloorPlan): Record<PlumbService, number> {
-  const out: Record<PlumbService, number> = { cold: 0, hot: 0, waste: 0 };
+  const out: Record<PlumbService, number> = { cold: 0, hot: 0, waste: 0, heat: 0 };
   for (const p of plan.plumbing?.pipes ?? []) {
     const path = pipePath(plan, p);
     if (path && plan.pxPerM > 0) out[p.service] += polyLength(path) / plan.pxPerM;

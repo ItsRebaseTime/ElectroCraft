@@ -6,6 +6,7 @@ import { addFloorPoint, floorUid, removeFloorPoint } from './floor';
 import { snapToWalls } from './dimensions';
 import { flatWalls, pointInPolygon } from './walls';
 import { nearestOnWall } from './wallGeom';
+import { plumbingOf, plumbUid, removePipe } from './plumbing';
 import type { FloorPlan, FloorZone, ZonePort, Vec } from './types';
 
 export type ZoneKind = FloorZone['kind'];
@@ -264,4 +265,41 @@ export function removeZoneNode(plan: FloorPlan, id: string, index: number): bool
   if (z.ports) for (const k of ['in', 'out'] as const) z.ports[k] = nearestOnZoneEdge(z, portPosition({ ...z, nodes: z.nodes }, { edge: Math.min(z.ports[k].edge, z.nodes.length - 1), t: z.ports[k].t }));
   reparentZones(plan);
   return true;
+}
+
+// ---------------------------------------------------------------- floor heating connections as pipe ends
+
+/**
+ * Every water zone has two connections (supply and return) on its edge. They are nodes of the plumbing of the plan (kind port) so that
+ * pipes can end there; this keeps them one per port, on the zone's port, and removes those of zones that are gone (with their pipes).
+ * Returns true when something changed.
+ */
+export function syncZonePorts(plan: FloorPlan): boolean {
+  const water = zonesOf(plan).filter((z) => z.kind === 'heat-water' && z.ports);
+  if (!water.length && !plan.plumbing?.nodes.some((n) => n.kind === 'port')) return false;
+  const pl = plumbingOf(plan);
+  let changed = false;
+  const keep = new Set<string>();
+  for (const z of water) {
+    for (const which of ['in', 'out'] as const) {
+      const at = portPosition(z, z.ports![which]);
+      let n = pl.nodes.find((q) => q.kind === 'port' && q.zone === z.id && q.port === which);
+      if (!n) {
+        n = { id: plumbUid('n'), kind: 'port', service: 'heat', x: at.x, y: at.y, zone: z.id, port: which, label: `${z.name} ${which === 'in' ? 'supply' : 'return'}` };
+        pl.nodes.push(n);
+        changed = true;
+      } else if (Math.hypot(n.x - at.x, n.y - at.y) > 0.01) {
+        n.x = at.x;
+        n.y = at.y;
+        changed = true;
+      }
+      keep.add(n.id);
+    }
+  }
+  for (const n of pl.nodes.filter((q) => q.kind === 'port' && !keep.has(q.id))) {
+    for (const p of pl.pipes.filter((q) => ('node' in q.a && q.a.node === n.id) || ('node' in q.b && q.b.node === n.id))) removePipe(plan, p.id);
+    pl.nodes = pl.nodes.filter((q) => q.id !== n.id);
+    changed = true;
+  }
+  return changed;
 }

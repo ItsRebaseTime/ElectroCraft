@@ -6,17 +6,18 @@ import { markerBottomMm, markerTopMm, pointHeightMm, type Vec3 } from '../route3
 import { endPosition, fixtureHeight } from '../plumbing';
 import { endHeight, RUN_HEIGHT } from '../plumbRoute3d';
 import { wallNormalAt, wallPointAt } from '../wallGeom';
-import { mmToPx, pxToMm } from '../walls';
+import { flatWalls, mmToPx, pxToMm } from '../walls';
 import { buildLattice, ceilingTerminal, decode, floorTerminal, GRID, nodePos, wallTerminal, type Lattice } from './lattice';
 import { findPath, type SearchOptions } from './search';
 import type { FloorCircuit, FloorMedium, FloorPlan, FloorPoint, PlumbEnd, PlumbPipe, PlumbService, Project, RouteSeg, Vec } from '../types';
 
 export type RouteType = PlumbService | FloorMedium;
-export const ROUTE_TYPE_LABEL: Record<string, string> = { waste: 'Waste pipes', cold: 'Cold water pipes', hot: 'Hot water pipes', power: 'Power cables', lighting: 'Lighting cables', network: 'Network cables', coax: 'TV cables', fiber: 'Fibre cables', phone: 'Telephone cables', audio: 'Speaker cables', other: 'Other cables' };
+export const ROUTE_TYPE_LABEL: Record<string, string> = { waste: 'Waste pipes', heat: 'Floor heating pipes', cold: 'Cold water pipes', hot: 'Hot water pipes', power: 'Power cables', lighting: 'Lighting cables', network: 'Network cables', coax: 'TV cables', fiber: 'Fibre cables', phone: 'Telephone cables', audio: 'Speaker cables', other: 'Other cables' };
 const WATER: RouteType[] = ['cold', 'hot'];
 
 const PIPE_OPT: SearchOptions = { gravity: false, diag: false, noCeiling: true, bend90: 120, bend45: 60, mulF: 1, mulW: 1, mulC: 1 };
 const WASTE_OPT: SearchOptions = { gravity: true, diag: true, noCeiling: true, bend90: 700, bend45: 50, mulF: 1, mulW: 1.05, mulC: 1 };
+const HEAT_OPT: SearchOptions = { gravity: false, diag: false, noCeiling: true, bend90: 120, bend45: 60, mulF: 0.7, mulW: 1.8, mulC: 1 };
 const CABLE_OPT: SearchOptions = { gravity: false, diag: false, noCeiling: false, bend90: 100, bend45: 50, mulF: 1.4, mulW: 1, mulC: 1 };
 
 /** Where in the thickness of a wall each kind runs (mm from the middle), so routes of different kinds do not lie on each other. */
@@ -48,7 +49,7 @@ function endTerminal(L: Lattice, plan: FloorPlan, e: PlumbEnd, service: PlumbSer
   }
   if ('node' in e) {
     const n = pl.nodes.find((x) => x.id === e.node)!;
-    if (n.kind === 'exit') return floorTerminal(L, n);
+    if (n.kind === 'exit' || n.kind === 'port') return floorTerminal(L, n);
     return wallTerminal(L, n, n.heightMm ?? RUN_HEIGHT[service], tol(plan)) ?? floorTerminal(L, n);
   }
   const pos = endPosition(plan, e, service)!;
@@ -173,19 +174,20 @@ interface Link {
 
 /** The stretches of cable of a circuit: between neighbouring outlets of a chain and from the feeding outlet to the panel; one per outlet for a star. */
 function circuitLegs(L: Lattice, project: Project, plan: FloorPlan, c: FloorCircuit): { pts: FloorPoint[]; panel: boolean; links: Link[] } | null {
-  if (c.hub) return null; // speaker circuits end at a speaker, not at a panel: not routed here
   const pts = circuitPoints(plan, c);
   if (!pts.length) return null;
   const links: Link[] = [];
   const pt = (p: FloorPoint) => () => pointTerminal(L, plan, p);
-  const panel = () => panelTerminal(L, project, plan, c);
+  const hub = c.hub ? plan.points.find((p) => p.id === c.hub) : undefined;
+  // a speaker circuit ends at its speaker device, the others at a panel
+  const panel = hub ? () => pointTerminal(L, plan, hub) : () => panelTerminal(L, project, plan, c);
   if (circuitTopology(c) === 'star') pts.forEach((p) => links.push({ from: pt(p), to: panel }));
   else {
     for (let i = 0; i + 1 < pts.length; i++) links.push({ from: pt(pts[i]), to: pt(pts[i + 1]) });
     const feed = pts.find((p) => p.id === c.feed) ?? pts[pts.length - 1];
     links.push({ from: pt(feed), to: panel });
   }
-  return { pts, panel: !!c.panel, links };
+  return { pts, panel: !!c.panel || !!hub, links };
 }
 
 export interface RouteReport {
@@ -247,7 +249,7 @@ export function autoRoute(project: Project, plan: FloorPlan, types?: RouteType[]
   const routePipe = (p: PlumbPipe) => {
     const a = endTerminal(L, plan, p.a, p.service);
     const b = endTerminal(L, plan, p.b, p.service);
-    const opt: SearchOptions = { ...(p.service === 'waste' ? WASTE_OPT : PIPE_OPT), occupied: (n) => used(n, p.service) };
+    const opt: SearchOptions = { ...(p.service === 'waste' ? WASTE_OPT : p.service === 'heat' ? HEAT_OPT : PIPE_OPT), occupied: (n) => used(n, p.service) };
     // a drain is routed from its higher end to its lower end: it only falls
     const swap = p.service === 'waste' && nodePos(L, b).h > nodePos(L, a).h;
     const path = swap ? findPath(L, b, a, opt) : findPath(L, a, b, opt);
@@ -265,13 +267,13 @@ export function autoRoute(project: Project, plan: FloorPlan, types?: RouteType[]
     delete p.auto;
     report.routed++;
   };
-  for (const stage of [['waste'], WATER] as RouteType[][]) for (const p of pipes.filter((q) => stage.includes(q.service))) routePipe(p);
+  for (const stage of [['waste'], ['heat'], WATER] as RouteType[][]) for (const p of pipes.filter((q) => stage.includes(q.service))) routePipe(p);
 
   const circuits = plan.circuits.filter((c) => c.routed === false && want(c.medium)).sort((x, y) => cableSize(y) - cableSize(x));
   for (const c of circuits) {
     const info = circuitLegs(L, project, plan, c);
     if (!info) {
-      report.failed.push(`${c.name}: speaker circuits are not routed in the walls`);
+      report.failed.push(`${c.name}: nothing to route (no outlets)`);
       continue;
     }
     const opt: SearchOptions = { ...CABLE_OPT, occupied: (n) => used(n, c.medium) };
@@ -306,7 +308,8 @@ function writeCircuit(plan: FloorPlan, flat: Map<string, import('../types').Floo
   c.legs = legs;
   const interior = (segs: RouteSeg[], a: Vec, b: Vec): Vec[] =>
     corners([a, ...segsOnPlan(flat, segs), b]).slice(1, -1).map((v) => ({ x: Math.round(v.x * 100) / 100, y: Math.round(v.y * 100) / 100 }));
-  const panelPos = plan.panels.find((m) => m.id === c.panel) ? markerPort(plan, plan.panels.find((m) => m.id === c.panel)!, circuitEntry(plan, c)) : undefined;
+  const hubPoint = c.hub ? plan.points.find((p) => p.id === c.hub) : undefined;
+  const panelPos = hubPoint ? { x: hubPoint.x, y: hubPoint.y } : plan.panels.find((m) => m.id === c.panel) ? markerPort(plan, plan.panels.find((m) => m.id === c.panel)!, circuitEntry(plan, c)) : undefined;
   if (circuitTopology(c) === 'star') {
     c.bends = {};
     info.pts.forEach((p, i) => {
@@ -331,27 +334,69 @@ function writeCircuit(plan: FloorPlan, flat: Map<string, import('../types').Floo
   delete c.auto;
 }
 
+const unroutePipe = (p: PlumbPipe) => {
+  p.routed = false;
+  delete p.route;
+  delete p.bends;
+};
+const unrouteCircuit = (c: FloorCircuit) => {
+  c.routed = false;
+  delete c.legs;
+  c.nodes = c.nodes.filter((x) => 'point' in x);
+  c.run = undefined;
+  c.bends = undefined;
+};
+
 /** Take routes back to links (all of a type, or of every type). Returns how many. */
 export function unroute(plan: FloorPlan, types?: RouteType[]): number {
   let n = 0;
   const want = (t: RouteType) => !types || types.includes(t);
   for (const p of plan.plumbing?.pipes ?? []) {
     if (p.routed === false || !want(p.service)) continue;
-    p.routed = false;
-    delete p.route;
-    delete p.bends;
+    unroutePipe(p);
     n++;
   }
   for (const c of plan.circuits) {
     if (c.routed === false || !want(c.medium)) continue;
-    c.routed = false;
-    delete c.legs;
-    c.nodes = c.nodes.filter((x) => 'point' in x);
-    c.run = undefined;
-    c.bends = undefined;
+    unrouteCircuit(c);
     n++;
   }
   return n;
+}
+
+/**
+ * Routes whose ends are no longer where the outlets, devices or panels are (they were moved, or the wall they ran in is gone) are taken
+ * back to links, so that they are drawn dashed and routed again. Returns what was taken back (names).
+ */
+export function dropStaleRoutes(plan: FloorPlan): string[] {
+  const flat = new Map(flatWalls(plan).map((w) => [w.id, w]));
+  const tolPx = mmToPx(plan, 500);
+  const near = (a: Vec | undefined, b: Vec | undefined) => !a || !b || Math.hypot(a.x - b.x, a.y - b.y) <= tolPx;
+  const stale: string[] = [];
+  for (const p of plan.plumbing?.pipes ?? []) {
+    if (p.routed === false || !p.route?.length) continue;
+    const on = segsOnPlan(flat, p.route);
+    const ok = on.length > 0 && near(on[0], endPosition(plan, p.a, p.service) ?? undefined) && near(on[on.length - 1], endPosition(plan, p.b, p.service) ?? undefined);
+    if (!ok) (stale.push(p.label || `${p.service} pipe`), unroutePipe(p));
+  }
+  for (const c of plan.circuits) {
+    if (c.routed === false || !c.legs?.length) continue;
+    const pts = circuitPoints(plan, c);
+    const star = circuitTopology(c) === 'star';
+    const feed = pts.find((p) => p.id === c.feed) ?? pts[pts.length - 1];
+    let ok = true;
+    c.legs.forEach((leg, i) => {
+      const on = segsOnPlan(flat, leg);
+      if (!on.length) return void (ok = false);
+      // where the stretch starts and (between two outlets) where it ends
+      const pair = !star && i + 1 < pts.length;
+      const from = pair || star ? pts[i] : feed;
+      if (!near(on[0], from)) ok = false;
+      if (pair && !near(on[on.length - 1], pts[i + 1])) ok = false;
+    });
+    if (!ok) (stale.push(c.name), unrouteCircuit(c));
+  }
+  return stale;
 }
 
 /** For each kind on a plan: how many links and routes there are. */
@@ -364,7 +409,7 @@ export function routeSummary(plan: FloorPlan): { type: RouteType; total: number;
   };
   for (const p of plan.plumbing?.pipes ?? []) add(p.service, p.routed !== false);
   for (const c of plan.circuits) add(c.medium, c.routed !== false);
-  const order: RouteType[] = ['waste', 'cold', 'hot', 'power', 'lighting', 'network', 'coax', 'fiber', 'phone', 'audio', 'other'];
+  const order: RouteType[] = ['waste', 'heat', 'cold', 'hot', 'power', 'lighting', 'network', 'coax', 'fiber', 'phone', 'audio', 'other'];
   return order.filter((t) => out.has(t)).map((type) => ({ type, ...out.get(type)! }));
 }
 

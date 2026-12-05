@@ -64,7 +64,7 @@ export const usePlumbUI = create<PlumbUI>((set) => ({
   valveService: 'cold',
   deviceKind: 'ball',
   service: 'cold',
-  spec: { cold: { ...DEFAULT_PIPE.cold }, hot: { ...DEFAULT_PIPE.hot }, waste: { ...DEFAULT_PIPE.waste } },
+  spec: { cold: { ...DEFAULT_PIPE.cold }, hot: { ...DEFAULT_PIPE.hot }, waste: { ...DEFAULT_PIPE.waste }, heat: { ...DEFAULT_PIPE.heat } },
   markerPanel: null,
   panelId: null,
   selection: NO_SEL,

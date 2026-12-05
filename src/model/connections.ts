@@ -120,9 +120,32 @@ function deviceEnd(plan: FloorPlan, id: string, service: PlumbService) {
   return { end, at: endPosition(plan, end, service)! };
 }
 
+/** Floor heating: the supply and the return of every water zone go to the nearest plumbing panel. */
+function arrangeHeating(plan: FloorPlan, out: ConnectResult) {
+  const pl = plan.plumbing;
+  if (!pl) return;
+  const ports = pl.nodes.filter((n) => n.kind === 'port' && !pipesAtNode(pl.pipes, n.id));
+  if (!ports.length) return;
+  if (!pl.markers.length) {
+    out.warnings.push(`${plan.name}: no plumbing panel on the plan for the floor heating: place one and arrange again.`);
+    return;
+  }
+  for (const n of ports) {
+    const m = pl.markers.map((q) => ({ q, d: dist(endPosition(plan, { marker: q.id }, 'heat')!, n) })).sort((a, b) => a.d - b.d)[0].q;
+    const res = addPipe(plan, 'heat', { node: n.id }, { marker: m.id }, [], pipeSpec('heat', undefined, 16), true);
+    if (typeof res === 'string') continue;
+    res.auto = true;
+    res.label = n.port === 'out' ? 'Return' : 'Supply';
+    out.pipes++;
+  }
+}
+
+const pipesAtNode = (pipes: PlumbPipe[], id: string) => pipes.some((p) => endTouches(p.a, { node: id }) || endTouches(p.b, { node: id }));
+
 function arrangePipes(plan: FloorPlan, out: ConnectResult) {
   const pl = plan.plumbing;
   if (!pl) return;
+  arrangeHeating(plan, out);
   for (const service of ['waste', 'cold', 'hot'] as PlumbService[]) {
     const devices = pl.fixtures.filter((f) => fixtureConnections(f).some((c) => c.service === service) && !pipesAtDevice(pl.pipes, f.id, service));
     if (!devices.length) continue;

@@ -30,7 +30,7 @@ const hitOf = (t: EventTarget | null): Hit | null => {
   return null;
 };
 
-const NODE_LABEL: Record<PlumbNode['kind'], string> = { junction: 'Junction', valve: 'Valve', meter: 'Meter', check: 'Check valve', cleanout: 'Clean-out', exit: 'Waste exit' };
+const NODE_LABEL: Record<PlumbNode['kind'], string> = { junction: 'Junction', valve: 'Valve', meter: 'Meter', check: 'Check valve', cleanout: 'Clean-out', exit: 'Waste exit', port: 'Floor heating connection' };
 
 export function PlumbPlanEditor() {
   const project = useStore((s) => s.project);

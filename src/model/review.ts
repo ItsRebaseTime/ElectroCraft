@@ -6,6 +6,7 @@ import { routeSummary, ROUTE_TYPE_LABEL } from './routing/autoroute';
 import { plumbingBom } from './plumbBom';
 import { fixtureConnections, wasteWithoutExit, applianceOf } from './plumbing';
 import { allFurniture, furnitureDef, objectsOf } from './furniture';
+import './furnitureLibrary';
 import { zoneAreaM2, zoneKind, zonesOf } from './zones';
 import type { FloorPlan, Project } from './types';
 
@@ -50,6 +51,7 @@ export function reviewPlan(project: Project, plan: FloorPlan): Check[] {
       const piped = needs.filter((n) => pl.pipes.some((p) => [p.a, p.b].some((e) => 'fixture' in e && e.fixture === f.id && (!('service' in e) || e.service === n.service))));
       if (needs.length && !piped.length) add({ level: 'warn', stage: 4, text: `${applianceOf(f).label} ${f.label ?? ''} has no pipe connected${where}.`.replace('  ', ' ') });
     }
+    for (const n of pl.nodes.filter((q) => q.kind === 'port')) if (!pl.pipes.some((p) => ('node' in p.a && p.a.node === n.id) || ('node' in p.b && p.b.node === n.id))) add({ level: 'warn', stage: 4, text: `${n.label ?? 'Floor heating connection'} is not piped to a plumbing panel${where}.`, ...(n.zone ? { select: { kind: 'zone' as const, id: n.zone } } : {}) });
     if (pl.pipes.length) for (const f of wasteWithoutExit(pl)) add({ level: 'error', stage: 4, text: `${applianceOf(f).label} ${f.label ?? ''}: the drain reaches no waste exit${where}.`.replace('  ', ' ') });
   }
   for (const t of routeSummary(plan)) if (t.routed < t.total) add({ level: 'warn', stage: 5, text: `${t.total - t.routed} of ${t.total} ${ROUTE_TYPE_LABEL[t.type].toLowerCase()} are only links${where}.` });

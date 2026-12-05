@@ -1,0 +1,61 @@
+// The routes inside the building of the example projects: every item is routed, the routes stay in their walls and out of doors and
+// windows, drains only fall, heating pipes end at their zone, and nothing needs fixing in the review.
+import { readFileSync, readdirSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { parseProject } from './project';
+import { reviewProject } from './review';
+import { flatWalls, flatOpenings } from './walls';
+import { pipeRoute3D } from './plumbRoute3d';
+import { routeSummary } from './routing/autoroute';
+
+const DIR = 'src/assets/examples/';
+const files = readdirSync(DIR).filter((f) => f.endsWith('.ec') && parseProject(readFileSync(DIR + f, 'utf8')).project.floorPlans.some((p) => p.circuits.some((c) => c.legs) || p.plumbing?.pipes.some((q) => q.route)));
+
+describe('the examples made with the stages', () => {
+  it('include the modern house', () => expect(files).toContain('modern-house.ec'));
+  describe.each(files)('%s', (f) => {
+    const { project } = parseProject(readFileSync(DIR + f, 'utf8'));
+    for (const plan of project.floorPlans) {
+      it(`${plan.name}: everything is routed and the review has no problems`, () => {
+        for (const t of routeSummary(plan)) expect(t.routed, t.type).toBe(t.total);
+        expect(reviewProject(project).filter((c) => c.level === 'error')).toEqual([]);
+      });
+      it(`${plan.name}: routes stay in existing walls, inside their length and height, clear of doors and windows`, () => {
+        const walls = new Map(flatWalls(plan).map((w) => [w.id, w]));
+        const segs = [...plan.circuits.flatMap((c) => (c.legs ?? []).flat()), ...(plan.plumbing?.pipes ?? []).flatMap((p) => p.route ?? [])];
+        expect(segs.length).toBeGreaterThan(0);
+        const bad: string[] = [];
+        for (const s of segs) {
+          if (s.k !== 'w') continue;
+          const w = walls.get(s.wall!);
+          if (!w) {
+            bad.push(`no wall ${s.wall}`);
+            continue;
+          }
+          const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+          for (const [x, y] of s.p) {
+            if (x < -0.5 || x > len + 0.5 || y < (w.baseMm ?? 0) - 1 || y > (w.baseMm ?? 0) + w.heightMm + 1) bad.push(`${s.wall} ${x},${y}`);
+            for (const o of flatOpenings(plan).filter((q) => q.wallId === w.id)) {
+              const c = o.t * len;
+              const half = (o.widthMm / 1000) * plan.pxPerM / 2;
+              if (Math.abs(x - c) < half - 1 && y > o.sillMm + 1 && y < o.sillMm + o.heightMm - 1) bad.push(`${s.wall} in an opening ${x},${y}`);
+            }
+          }
+        }
+        expect(bad).toEqual([]);
+      });
+      it(`${plan.name}: drains only fall, heating pipes end at a zone`, () => {
+        for (const p of (plan.plumbing?.pipes ?? []).filter((q) => q.service === 'waste' && q.route)) {
+          const ys = pipeRoute3D(plan, project, p)!.map((q) => q.y);
+          const down = ys.every((y, i) => !i || y <= ys[i - 1] + 1);
+          const up = ys.every((y, i) => !i || y >= ys[i - 1] - 1);
+          expect(down || up, p.id).toBe(true);
+        }
+        for (const p of (plan.plumbing?.pipes ?? []).filter((q) => q.service === 'heat')) {
+          const ports = [p.a, p.b].map((e) => ('node' in e ? plan.plumbing!.nodes.find((n) => n.id === e.node) : undefined));
+          expect(ports.some((n) => n?.kind === 'port' && plan.zones?.some((z) => z.id === n.zone))).toBe(true);
+        }
+      });
+    }
+  });
+});

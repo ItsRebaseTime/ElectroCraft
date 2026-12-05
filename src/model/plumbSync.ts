@@ -4,6 +4,7 @@
 import { createItem } from './project';
 import { createDevice, deviceVolts, deviceWatts, isPowered, plumbDef } from './plumbDevices';
 import { applianceOf, markerEnd, serviceInfo } from './plumbing';
+import { syncZonePorts } from './zones';
 import { placeFloorItems } from './floorSync';
 import type { PlumbDevice, PlumbPanel, Project } from './types';
 
@@ -64,6 +65,7 @@ export function syncPlumbingLinks(project: Project): boolean {
   if (!project.plumbingPanels) project.plumbingPanels = [];
   const panelIds = new Set(project.plumbingPanels.map((p) => p.id));
   // markers of panels that no longer exist
+  for (const plan of project.floorPlans) if (syncZonePorts(plan)) changed = true;
   for (const plan of project.floorPlans) {
     const pl = plan.plumbing;
     if (!pl) continue;

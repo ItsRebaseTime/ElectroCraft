@@ -12,7 +12,7 @@ export interface PlanPlumbingSpec {
   /** The panel marker (the board): its place on this plan. */
   marker: Vec;
   /** The y of the trunk line of each service on this plan. */
-  trunks: Record<PlumbService, number>;
+  trunks: Record<'cold' | 'hot' | 'waste', number>;
   fixtures: [kind: string, x: number, y: number, label?: string][];
   /** Name of the waste exit that the drains of this plan lead to (default "Waste exit"). */
   exitLabel?: string;
@@ -21,7 +21,7 @@ export interface PlanPlumbingSpec {
 }
 
 const R = 14;
-const SPEC: Record<PlumbService, { trunk: { material: string; dn: number }; branch: { material: string; dn: number } }> = {
+const SPEC: Record<'cold' | 'hot' | 'waste', { trunk: { material: string; dn: number }; branch: { material: string; dn: number } }> = {
   cold: { trunk: { material: 'pex-al', dn: 26 }, branch: { material: 'pex-al', dn: 16 } },
   hot: { trunk: { material: 'copper', dn: 22 }, branch: { material: 'pex', dn: 16 } },
   waste: { trunk: { material: 'pvc-waste', dn: 110 }, branch: { material: 'pvc-waste', dn: 50 } },

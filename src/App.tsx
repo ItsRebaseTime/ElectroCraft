@@ -39,6 +39,12 @@ export default function App() {
   const is3D = useView3D((s) => s.on);
   const plumbMode = usePlumbUI((s) => s.mode);
   const furnitureOpen = useFurnitureUI((s) => s.open);
+  const stage = useStore((s) => s.project.stage);
+  const created = useStore((s) => s.project.created);
+  // a project in a stage opens on its floor plan (the panel and plumbing editors are opened from the stages 4 and 5)
+  useEffect(() => {
+    if (stage) useFloorUI.getState().setView('floor');
+  }, [stage, created]);
 
   useEffect(() => {
     document.title = `${name}${dirty ? ' *' : ''} - HomeCraft`;

@@ -2314,3 +2314,8 @@ label.button-like {
 .stage-item { opacity: 0.8; margin-right: 8px; }
 .stage-item.done { opacity: 0.5; }
 .stage-attn { color: #b45309; }
+
+.m-app .stagebar { padding: 2px 8px; }
+.m-app .stagebar ol { flex-wrap: nowrap; overflow-x: auto; }
+.m-app .stagebar .stage { white-space: nowrap; }
+.m-app .stage-hint, .m-app .stage-items { display: none; }

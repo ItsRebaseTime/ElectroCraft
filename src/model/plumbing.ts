@@ -18,6 +18,7 @@ export const PLUMB_SERVICES: ServiceInfo[] = [
   { id: 'cold', label: 'Cold water', color: '#1d6fd6', short: 'C' },
   { id: 'hot', label: 'Hot water', color: '#d93025', short: 'H' },
   { id: 'waste', label: 'Waste', color: '#8a5a2b', short: 'W' },
+  { id: 'heat', label: 'Floor heating', color: '#e8710a', short: 'F' },
 ];
 export const serviceInfo = (s: PlumbService): ServiceInfo => PLUMB_SERVICES.find((x) => x.id === s) ?? PLUMB_SERVICES[0];
 
@@ -58,9 +59,9 @@ export interface PipeMaterial {
 }
 
 export const PIPE_MATERIALS: PipeMaterial[] = [
-  { id: 'pex', name: 'PEX-a (cross-linked polyethylene)', short: 'PEX', services: ['cold', 'hot'], sizes: [16, 20, 25, 32, 40, 50, 63], joints: ['press', 'compression', 'crimp'], maxC: 95, tint: '#e8ecef', note: 'Flexible, few joints; the usual choice for manifold (home-run) systems.' },
-  { id: 'pex-al', name: 'PEX-Al-PEX (multilayer)', short: 'PEX-Al', services: ['cold', 'hot'], sizes: [16, 20, 26, 32, 40, 50, 63], joints: ['press', 'compression', 'pushfit'], maxC: 95, tint: '#c7ced6', note: 'Aluminium core: keeps its shape when bent, oxygen-tight.' },
-  { id: 'pert', name: 'PE-RT (raised temperature polyethylene)', short: 'PE-RT', services: ['cold', 'hot'], sizes: [16, 20, 25, 32], joints: ['press', 'compression'], maxC: 70, tint: '#f1c4a6', note: 'Like PEX, welds with fusion fittings too.' },
+  { id: 'pex', name: 'PEX-a (cross-linked polyethylene)', short: 'PEX', services: ['cold', 'hot', 'heat'], sizes: [16, 20, 25, 32, 40, 50, 63], joints: ['press', 'compression', 'crimp'], maxC: 95, tint: '#e8ecef', note: 'Flexible, few joints; the usual choice for manifold (home-run) systems.' },
+  { id: 'pex-al', name: 'PEX-Al-PEX (multilayer)', short: 'PEX-Al', services: ['cold', 'hot', 'heat'], sizes: [16, 20, 26, 32, 40, 50, 63], joints: ['press', 'compression', 'pushfit'], maxC: 95, tint: '#c7ced6', note: 'Aluminium core: keeps its shape when bent, oxygen-tight.' },
+  { id: 'pert', name: 'PE-RT (raised temperature polyethylene)', short: 'PE-RT', services: ['cold', 'hot', 'heat'], sizes: [16, 20, 25, 32], joints: ['press', 'compression'], maxC: 70, tint: '#f1c4a6', note: 'Like PEX, welds with fusion fittings too.' },
   { id: 'pprc', name: 'PP-R (polypropylene random)', short: 'PP-R', services: ['cold', 'hot'], sizes: [20, 25, 32, 40, 50, 63, 75, 90, 110], joints: ['fusion', 'threaded'], maxC: 70, tint: '#86b36b', note: 'Heat-fused joints are as strong as the pipe; common in risers and plant rooms.' },
   { id: 'copper', name: 'Copper (EN 1057)', short: 'Cu', services: ['cold', 'hot'], sizes: [12, 15, 18, 22, 28, 35, 42, 54, 64, 76, 88, 108], joints: ['solder', 'press', 'compression'], maxC: 110, tint: '#c8753a', note: 'Durable and hygienic; not for very soft or acidic water.' },
   { id: 'stainless', name: 'Stainless steel 316L', short: 'SS', services: ['cold', 'hot'], sizes: [15, 18, 22, 28, 35, 42, 54, 76, 88, 108], joints: ['press', 'compression'], maxC: 110, tint: '#b8c0c8', note: 'Thin-walled, press-fitted; very long lived.' },
@@ -81,6 +82,7 @@ export const DEFAULT_PIPE: Record<PlumbService, { material: string; dn: number }
   cold: { material: 'pex', dn: 20 },
   hot: { material: 'pex', dn: 20 },
   waste: { material: 'pvc-waste', dn: 50 },
+  heat: { material: 'pert', dn: 16 },
 };
 
 /** The nearest size a material comes in. */
@@ -205,7 +207,7 @@ export function connectionOffset(service: PlumbService, r = SYMBOL_R): Vec {
 }
 /** Where a pipe of a service meets a plumbing panel marker, relative to its centre. */
 export function markerOffset(service: PlumbService, r = SYMBOL_R * 1.2): Vec {
-  return service === 'cold' ? { x: -r * 1.3, y: 0 } : service === 'hot' ? { x: r * 1.3, y: 0 } : { x: 0, y: r };
+  return service === 'cold' ? { x: -r * 1.3, y: 0 } : service === 'hot' ? { x: r * 1.3, y: 0 } : service === 'heat' ? { x: 0, y: -r } : { x: 0, y: r };
 }
 
 export function nextFixtureLabel(pl: Pick<PlanPlumbing, 'fixtures'>, prefix: string): string {

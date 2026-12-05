@@ -6,7 +6,7 @@ import { addOpening, addWall, flatWalls } from '../walls';
 import { addZone } from '../zones';
 import { circuitRoutes3D } from '../route3d';
 import { pipeRoute3D } from '../plumbRoute3d';
-import { autoRoute, cableSize, routeLengthMm, routeSummary, segsTo3D, unroute } from './autoroute';
+import { autoRoute, cableSize, dropStaleRoutes, routeLengthMm, routeSummary, segsTo3D, unroute } from './autoroute';
 import type { FloorPlan, PlumbPipe, Project } from '../types';
 
 /** A 6 m x 4 m room (100 px per metre) with a door in the bottom wall and a second room to the right. */
@@ -161,5 +161,40 @@ describe('routing inside the building', () => {
     expect(parseProject(JSON.stringify(raw)).project.floorPlans[0].plumbing!.pipes[0].routed).toBe(false);
     void plumbingOf;
     void segsTo3D;
+  });
+
+  it('routes a speaker circuit to its speaker device', () => {
+    const { project, plan } = house();
+    const hub = addFloorPoint(plan, 'speaker', 400, 112);
+    const out = addFloorPoint(plan, 'socket', 112, 300);
+    const c = startFloorCircuit(plan, out.id, true);
+    if (typeof c === 'string') throw new Error(c);
+    c.hub = hub.id;
+    const r = autoRoute(project, plan);
+    expect(r.failed).toEqual([]);
+    expect(c.routed).toBeUndefined();
+    expect(c.legs!.length).toBe(1);
+  });
+
+  it('takes a route back to a link when what it connects is moved away', () => {
+    const { project, plan } = house();
+    const a = addFloorPoint(plan, 'socket', 112, 200);
+    const b = addFloorPoint(plan, 'socket', 112, 400);
+    const panel = createPanel('Main');
+    project.panels = [panel];
+    const marker = placeFloorPanel(plan, panel.id, 688, 300);
+    const c = startFloorCircuit(plan, a.id, true);
+    if (typeof c === 'string') throw new Error(c);
+    addPointToCircuit(plan, c.id, b.id);
+    attachPanel(plan, c.id, marker.id);
+    c.feed = a.id; // the panel cable leaves from the first outlet, not the last
+    autoRoute(project, plan);
+    expect(c.routed).toBeUndefined();
+    expect(dropStaleRoutes(plan)).toEqual([]);
+    b.y = 460;
+    b.x = 300;
+    expect(dropStaleRoutes(plan)).toEqual([c.name]);
+    expect(c.routed).toBe(false);
+    expect(c.legs).toBeUndefined();
   });
 });

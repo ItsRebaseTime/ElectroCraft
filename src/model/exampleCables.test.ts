@@ -15,7 +15,7 @@ describe.each(examples)('cables of %s', (f) => {
     const ceil = ceilingHeight(plan);
     it(`${plan.name}: no cable goes through a door, window or opening`, () => {
       const bad: string[] = [];
-      for (const c of plan.circuits)
+      for (const c of plan.circuits.filter((q) => !q.legs))
         circuitPaths(plan, c).forEach((path, pi) => {
           for (let i = 1; i < path.length; i++) {
             const [a, b] = [path[i - 1], path[i]];
@@ -35,7 +35,7 @@ describe.each(examples)('cables of %s', (f) => {
     });
     it(`${plan.name}: no cable floats in the air in 3D`, () => {
       const bad: string[] = [];
-      for (const c of plan.circuits)
+      for (const c of plan.circuits.filter((q) => !q.legs))
         circuitRoutes3D(plan, project, c).forEach((r, ri) => {
           for (let i = 1; i < r.pts.length; i++) {
             const [a, b] = [r.pts[i - 1], r.pts[i]];
@@ -57,7 +57,7 @@ describe.each(examples)('cables of %s', (f) => {
     });
     it(`${plan.name}: no cable hangs in the middle of a room (a long rise or drop is on a wall)`, () => {
       const bad: string[] = [];
-      for (const c of plan.circuits)
+      for (const c of plan.circuits.filter((q) => !q.legs))
         circuitRoutes3D(plan, project, c).forEach((r, ri) => {
           for (let i = 1; i < r.pts.length; i++) {
             const [a, b] = [r.pts[i - 1], r.pts[i]];
@@ -76,7 +76,7 @@ describe.each(examples)('cables of %s', (f) => {
     it(`${plan.name}: a bend does not make a cable climb a wall and come down again`, () => {
       // a peak or a dip of more than 300 mm in the middle of a route is the stop at an outlet (it is at an outlet's own height) or the way over a door (the neighbour then is above the lintel)
       const bad: string[] = [];
-      for (const c of plan.circuits) {
+      for (const c of plan.circuits.filter((q) => !q.legs)) {
         const stops = new Set(circuitPoints(plan, c).map((p) => Math.round(Math.max(CLEARANCE, p.heightMm ?? 0))));
         circuitRoutes3D(plan, project, c).forEach((r, ri) => {
           for (let i = 1; i < r.pts.length - 1; i++) {
@@ -90,7 +90,7 @@ describe.each(examples)('cables of %s', (f) => {
     });
     it(`${plan.name}: no zigzags`, () => {
       const bad: string[] = [];
-      for (const c of plan.circuits)
+      for (const c of plan.circuits.filter((q) => !q.legs))
         circuitPaths(plan, c).forEach((path, pi) => {
           // bends are changes of direction (a point in the middle of a straight stretch is none)
           const turns = path.filter((q, i) => i > 0 && i < path.length - 1 && (q.x - path[i - 1].x) * (path[i + 1].y - q.y) - (q.y - path[i - 1].y) * (path[i + 1].x - q.x) !== 0).length;

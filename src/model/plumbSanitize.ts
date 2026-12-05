@@ -4,7 +4,7 @@ import { sanitizeSegs } from './routing/sanitize';
 import { applianceKind, fixtureConnections, isDeviceKind, nextFixtureLabel, pipeSpec, plumbUid } from './plumbing';
 import type { PlanPlumbing, PlumbDevice, PlumbEnd, PlumbFixture, PlumbMarker, PlumbNode, PlumbPanel, PlumbPanelPipe, PlumbPipe, PlumbService, ParamValue, Vec } from './types';
 
-const SERVICES: PlumbService[] = ['cold', 'hot', 'waste'];
+const SERVICES: PlumbService[] = ['cold', 'hot', 'waste', 'heat'];
 const COORD = 40_000;
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v: unknown, lo: number, hi: number, fb: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fb);
@@ -36,11 +36,16 @@ export function sanitizePlanPlumbing(raw: unknown): PlanPlumbing | undefined {
   }
   for (const n of (Array.isArray(raw.nodes) ? raw.nodes : []).slice(0, 4000)) {
     const sv = isObj(n) ? service(n.service) : null;
-    if (!isObj(n) || !sv || !['junction', 'valve', 'meter', 'check', 'cleanout', 'exit'].includes(String(n.kind))) continue;
+    if (!isObj(n) || !sv || !['junction', 'valve', 'meter', 'check', 'cleanout', 'exit', 'port'].includes(String(n.kind))) continue;
     const node: PlumbNode = { id: uniq(n.id, 'n'), kind: n.kind as PlumbNode['kind'], service: n.kind === 'exit' ? 'waste' : sv, x: num(n.x, -COORD, COORD, 0), y: num(n.y, -COORD, COORD, 0) };
     if (typeof n.heightMm === 'number') node.heightMm = num(n.heightMm, -5000, 20_000, 0);
     if (typeof n.label === 'string' && n.label) node.label = n.label.slice(0, 40);
     if (n.open === false) node.open = false;
+    if (n.kind === 'port') {
+      node.service = 'heat';
+      if (typeof n.zone === 'string') node.zone = n.zone.slice(0, 40);
+      node.port = n.port === 'out' ? 'out' : 'in';
+    }
     if (n.kind === 'exit' && isObj(n.stack) && typeof n.stack.plan === 'string' && typeof n.stack.node === 'string') node.stack = { plan: n.stack.plan.slice(0, 80), node: n.stack.node.slice(0, 80) };
     out.nodes.push(node);
   }

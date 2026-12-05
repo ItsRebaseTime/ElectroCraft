@@ -2,7 +2,7 @@
 // carries edits of an earlier stage into the later ones (the suggestions follow moved furniture and walls).
 import { objectsOf } from './furniture';
 import { placeDevices } from './placement';
-import { routeSummary } from './routing/autoroute';
+import { dropStaleRoutes, routeSummary } from './routing/autoroute';
 import { reviewProject } from './review';
 import { zonesOf } from './zones';
 import type { FloorPlan, Project } from './types';
@@ -81,14 +81,17 @@ const basis = (p: FloorPlan): string =>
  * worked out again (moved ones follow, accepted outlets move with them). Returns the plans that were updated.
  */
 export function reconcile(before: Project, after: Project): string[] {
-  if (!after.stage) return [];
   const done: string[] = [];
-  for (const plan of after.floorPlans) {
-    if (!plan.suggestions?.length) continue;
-    const old = before.floorPlans.find((p) => p.id === plan.id);
-    if (old && basis(old) === basis(plan)) continue;
-    placeDevices(after, plan, { rooms: true });
-    done.push(plan.id);
+  if (after.stage) {
+    for (const plan of after.floorPlans) {
+      if (!plan.suggestions?.length) continue;
+      const old = before.floorPlans.find((p) => p.id === plan.id);
+      if (old && basis(old) === basis(plan)) continue;
+      placeDevices(after, plan, { rooms: true });
+      done.push(plan.id);
+    }
   }
+  // routes whose ends no longer meet what they connect go back to links
+  for (const plan of after.floorPlans) dropStaleRoutes(plan);
   return done;
 }

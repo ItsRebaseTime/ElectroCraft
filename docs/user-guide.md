@@ -700,6 +700,10 @@ Units are not all a whole number of modules wide (a Shelly Pro 1 is 19 mm); such
 [examples/relay-circuits.ec](../src/assets/examples/relay-circuits.ec) wires up a control relay and an impulse relay, and
 [examples/relay-indicator.ec](../src/assets/examples/relay-indicator.ec) has a relay whose lamp changes colour while its coil is energised.
 
+## Floor heating pipes, speakers and moved things
+
+A water heated zone has a supply and a return connection on its edge (drag them along the edge). They are connection points of the plumbing of the floor plan: **Arrange connections** pipes both to the nearest plumbing panel (orange *Floor heating* pipes), and **Auto-route** puts them under the floor after the drains and before the water pipes, keeping out of the zones. The loops inside a zone are not drawn: the zone's area and pipe spacing are used. Speaker circuits are routed to their speaker device like any other cable. When something is moved so that a route no longer reaches it (an outlet, a fixture, a panel) or the wall a route ran in is gone, the route goes back to a dashed link; auto-route it again.
+
 ## The six stages
 
 The bar under the toolbar guides a project from the empty plan to the export: **1 Floor plan, 2 Furniture, 3 Devices, 4 Connections, 5 Routing, 6 Review**. A new project starts in stage 1. Each stage shows only its own tools in the left palette, a short hint, and what it asks for (ticked when done). **Continue** goes on, and asks first if the stage is not done; **Back** or a click on any stage goes back at any time. Going back removes nothing: what you did in later stages stays, and when you change walls, openings or furniture the suggested devices follow (moved suggestions move, accepted outlets move with them). A badge counts what is still open from earlier stages and jumps to the first.

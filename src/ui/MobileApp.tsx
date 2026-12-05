@@ -1,3 +1,4 @@
+import { StageBar } from './workflow/StageBar';
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { getDef } from '../model/defs';
 import { markingOf } from '../model/marking';
@@ -127,6 +128,7 @@ export function MobileApp({ onExport }: { onExport: () => void }) {
 
   return (
     <div className="m-app">
+      <div className="m-head">
       <header className="m-top">
         <button className="icon-btn big" aria-label="Menu" onClick={() => setSheet('menu')}>
           <Icon name="menu" size={24} />
@@ -151,6 +153,8 @@ export function MobileApp({ onExport }: { onExport: () => void }) {
           <Icon name="power" size={24} />
         </button>
       </header>
+      {floor && <StageBar />}
+      </div>
 
       <div className="m-canvas">
         {is3D ? (

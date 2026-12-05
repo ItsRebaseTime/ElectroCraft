@@ -913,7 +913,7 @@ export interface FloorPlan {
 // ---------------------------------------------------------------- plumbing
 
 /** What a pipe carries: cold or hot water supply, or waste (drain). */
-export type PlumbService = 'cold' | 'hot' | 'waste';
+export type PlumbService = 'cold' | 'hot' | 'waste' | 'heat';
 
 /**
  * A device on a floor plan, a point where pipes end: a valve (one supply, cold or hot), a faucet (cold and hot, or cold only) or a
@@ -954,8 +954,11 @@ export interface PlumbNode {
   id: string;
   /** junction, valve (isolation), meter (water meter or a drain flow meter), check (check valve), cleanout (inspection / clean-out on a drain),
    *  exit (where the waste leaves the building: sewer, septic tank, soakaway; waste only, it stands alone and needs no plumbing panel). */
-  kind: 'junction' | 'valve' | 'meter' | 'check' | 'cleanout' | 'exit';
+  kind: 'junction' | 'valve' | 'meter' | 'check' | 'cleanout' | 'exit' | 'port';
   service: PlumbService;
+  /** Port: the water floor heating zone and which of its two connections (supply or return) this is; it sits on the edge of the zone and follows it. */
+  zone?: string;
+  port?: 'in' | 'out';
   x: number;
   y: number;
   heightMm?: number;
