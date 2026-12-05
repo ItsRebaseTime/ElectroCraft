@@ -23,6 +23,8 @@ export interface SearchOptions {
 
 const DIRS: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 const TRANS = 250;
+/** Cells (GRID each) of floor around a terminal that are free even in a keep-out zone. */
+const FREE_R = 5;
 const WALL_UNDER = 600;
 
 class Heap {
@@ -74,6 +76,19 @@ export function findPath(L: Lattice, start: number, goal: number, o: SearchOptio
     const p = nodePos(L, n);
     return Math.hypot(p.x - gp.x, p.y - gp.y, p.h - gp.h);
   };
+  // a terminal inside a keep-out zone (a socket on a heated floor, a panel in a no-go area) may leave it: the floor around the two ends is free
+  const free = new Set<number>([start, goal]);
+  for (const n of [start, goal]) {
+    const d = decode(L, n);
+    if (d.layer === 'w') continue;
+    const nodeAt = d.layer === 'f' ? floorNode : ceilingNode;
+    for (let dy = -FREE_R; dy <= FREE_R; dy++) for (let dx = -FREE_R; dx <= FREE_R; dx++) {
+      const x = d.ix + dx;
+      const y = d.iy + dy;
+      if (x >= 0 && y >= 0 && x < L.W && y < L.H) free.add(nodeAt(L, x, y));
+    }
+  }
+  const blocked = (n: number) => !!L.blocked[n] && !free.has(n);
   const heap = new Heap();
   const s0 = start * NS + 8;
   dist[s0] = 0;
@@ -121,7 +136,7 @@ export function findPath(L: Lattice, start: number, goal: number, o: SearchOptio
         const r = dec.row + dr;
         if (c < 0 || r < 0 || c >= g.cols || r >= g.rows) continue;
         const to = wallNode(g, c, r);
-        if (L.blocked[to]) continue;
+        if (blocked(to)) continue;
         const t = turn(d, nd);
         if (t < 0) continue;
         relax(node, to, nd, GRID * (dc && dr ? Math.SQRT2 : 1) * o.mulW + t + (o.occupied?.(to) ?? 0), state);
@@ -136,7 +151,7 @@ export function findPath(L: Lattice, start: number, goal: number, o: SearchOptio
         const y = dec.iy + dy;
         if (x < 0 || y < 0 || x >= W || y >= H) continue;
         const to = dec.layer === 'f' ? floorNode(L, x, y) : ceilingNode(L, x, y);
-        if (L.blocked[to]) continue;
+        if (blocked(to)) continue;
         const t = turn(d, nd);
         if (t < 0) continue;
         const under = L.underWall[y * W + x] ? WALL_UNDER : 0;
@@ -144,14 +159,15 @@ export function findPath(L: Lattice, start: number, goal: number, o: SearchOptio
       }
     }
     for (const l of L.links.get(node) ?? []) {
-      if (L.blocked[l.to]) continue;
+      if (blocked(l.to)) continue;
       const toF = l.to < nF;
       const toC = !toF && l.to < 2 * nF;
       const fromF = node < nF;
       const fromC = !fromF && node < 2 * nF;
       if (o.noCeiling && (toC || fromC)) continue;
       // a drain never goes up: not from the floor into a wall, not from a wall into the ceiling
-      if (o.gravity && ((fromF && !toF && !toC) || (!fromF && !fromC && toC))) continue;
+      // (a drain may come up out of the floor into a wall only at the very bottom of it: a connection at floor level)
+      if (o.gravity && ((fromF && !toF && !toC && nodePos(L, l.to).h > 150) || (!fromF && !fromC && toC))) continue;
       const layerChange = toF !== fromF || toC !== fromC;
       relax(node, l.to, 8, l.cost + (layerChange ? TRANS : 0) + (o.occupied?.(l.to) ?? 0), state);
     }

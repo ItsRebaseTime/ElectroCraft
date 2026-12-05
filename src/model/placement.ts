@@ -166,7 +166,23 @@ function objectWants(project: Project, plan: FloorPlan): Want[] {
 
 const polyBounds = (p: Vec[]) => ({ x0: Math.min(...p.map((q) => q.x)), x1: Math.max(...p.map((q) => q.x)), y0: Math.min(...p.map((q) => q.y)), y1: Math.max(...p.map((q) => q.y)) });
 
-/** The usual things of every room: a ceiling light, a switch at each door, sockets along the walls. */
+export type RoomType = 'living' | 'kitchen' | 'bedroom' | 'bathroom' | 'office' | 'other';
+export const ROOM_TYPE_LABEL: Record<RoomType, string> = { living: 'Living room', kitchen: 'Kitchen', bedroom: 'Bedroom', bathroom: 'Bathroom', office: 'Office', other: 'Room' };
+const TYPE_OF: [RoomType, string[]][] = [
+  ['bathroom', ['wc', 'bath', 'shower', 'basin']],
+  ['kitchen', ['kitchen-sink', 'hob', 'oven', 'dishwasher', 'fridge', 'base-cabinet']],
+  ['bedroom', ['bed']],
+  ['living', ['sofa', 'tv-unit', 'armchair']],
+  ['office', ['desk']],
+];
+/** What a room is, from the furniture in it (a bed makes a bedroom, a hob a kitchen); the first kind with something in the room wins. */
+export function roomTypeOf(plan: FloorPlan, room: { polygon: Vec[] }): RoomType {
+  const inside = (plan.objects ?? []).filter((o) => pointInPolygon(room.polygon, o));
+  for (const [t, ids] of TYPE_OF) if (inside.some((o) => ids.includes(o.def))) return t;
+  return 'other';
+}
+
+/** The usual things of every room: a ceiling light, a switch at each door, sockets along the walls (by the kind of room). */
 function roomWants(plan: FloorPlan, wants: Want[]): Want[] {
   const out: Want[] = [];
   const rooms = detectRooms(plan);
@@ -175,7 +191,10 @@ function roomWants(plan: FloorPlan, wants: Want[]): Want[] {
   const mm = (px: number) => pxToMm(plan, px);
   const px = (v: number) => mmToPx(plan, v);
   const wallAt = (p: Vec): FloorWall | undefined => flat.map((w) => ({ w, d: nearestOnWall(w, p).dist })).sort((a, b) => a.d - b.d)[0]?.w;
-  for (const room of rooms) {
+  for (const raw of rooms) {
+    const type = roomTypeOf(plan, raw);
+    // an unnamed room is called after what it is
+    const room = /^Room \d+$/.test(raw.name) && type !== 'other' ? { ...raw, name: ROOM_TYPE_LABEL[type] } : raw;
     const inRoom = (p: Vec) => pointInPolygon(room.polygon, p);
     // lights: unless the furniture brings its own
     const hasLight = wants.some((w) => w.kind === 'light' && inRoom(w)) || plan.points.some((p) => p.kind === 'light' && inRoom(p));
@@ -213,7 +232,9 @@ function roomWants(plan: FloorPlan, wants: Want[]): Want[] {
     const poly = room.polygon;
     let perimeter = 0;
     for (let i = 0; i < poly.length; i++) perimeter += Math.hypot(poly[(i + 1) % poly.length].x - poly[i].x, poly[(i + 1) % poly.length].y - poly[i].y);
-    const n = Math.max(1, Math.round(mm(perimeter) / 4000));
+    // a kitchen needs more sockets (worktops), a bathroom one at most
+    const n = type === 'bathroom' ? 1 : Math.max(1, Math.round(mm(perimeter) / (type === 'kitchen' ? 2500 : 4000)));
+    const socketHeight = type === 'bathroom' ? 1200 : type === 'kitchen' ? 1100 : 300;
     const near = (p: Vec, list: { x: number; y: number }[], mmd: number) => list.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < px(mmd));
     const power = [...wants, ...out].filter((w) => w.kind === 'power').map((w) => ({ x: w.x, y: w.y }));
     power.push(...plan.points.filter((p) => p.kind === 'socket').map((p) => ({ x: p.x, y: p.y })));
@@ -241,7 +262,7 @@ function roomWants(plan: FloorPlan, wants: Want[]): Want[] {
         return dw ? wallPointAt(dw, q.t) : null;
       }).filter((x): x is Vec => !!x);
       if (near(p, doors, 1100) || near(p, power, 1500)) continue;
-      out.push({ key: `room:${room.id}:socket:${k}`, kind: 'power', x: p.x, y: p.y, nx: nrm.x, ny: nrm.y, heightMm: 300, count: 2, label: `${room.name}: sockets`, note: 'general purpose', wall: w ? parentWallId(w.id) : undefined });
+      out.push({ key: `room:${room.id}:socket:${k}`, kind: 'power', x: p.x, y: p.y, nx: nrm.x, ny: nrm.y, heightMm: socketHeight, count: type === 'bathroom' ? 1 : 2, label: `${room.name}: sockets`, note: 'general purpose', wall: w ? parentWallId(w.id) : undefined });
       power.push(p);
     }
   }

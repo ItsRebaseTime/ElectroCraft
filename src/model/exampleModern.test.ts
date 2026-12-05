@@ -2,12 +2,13 @@
 // Run with WRITE_EXAMPLES=1 to rebuild src/assets/examples/modern-house.ec, then check the diff.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { addFloorPlan0 } from './exampleModern';
+import { addFloorPlan0, modernize } from './exampleModern';
 import { parseProject, serializeProject } from './project';
 import { reviewProject } from './review';
 import { routeSummary } from './routing/autoroute';
 
 const FILE = 'src/assets/examples/modern-house.ec';
+const REBUILT = ['house-floorplan.ec', 'apartment.ec'];
 
 if (process.env.WRITE_EXAMPLES) {
   describe('modern house example', () => {
@@ -15,6 +16,11 @@ if (process.env.WRITE_EXAMPLES) {
       const { project, report } = addFloorPlan0();
       console.log(JSON.stringify(report));
       writeFileSync(FILE, serializeProject(project) + '\n');
+    });
+    it.each(REBUILT)('brings %s into the new system', (f) => {
+      const { project } = parseProject(readFileSync('src/assets/examples/' + f, 'utf8'));
+      const rep = JSON.stringify(modernize(project)); writeFileSync('/tmp/modernize-' + f + '.json', rep);
+      writeFileSync('src/assets/examples/' + f, serializeProject(project) + '\n');
     });
   });
 } else {

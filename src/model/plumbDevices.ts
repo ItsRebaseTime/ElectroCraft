@@ -87,6 +87,11 @@ export const PLUMB_DEVICES: PlumbDeviceDef[] = [
     size: fixed(74, 46), ports: () => [{ id: 'in', label: 'In', side: 'l', at: 0.5, service: 'waste' }], through: () => [],
     params: [select('target', 'Goes to', ['Sewer', 'Septic tank', 'Pump pit', 'Soakaway'], 'Sewer'), numberParam('dn', 'Connection (outer diameter)', 110, 32, 315, 1, 'mm')], part: 'Waste connection',
   },
+  {
+    id: 'heatsrc', name: 'Heat source (floor heating)', description: 'Boiler, heat pump or district heat: the flow and return of the floor heating.', group: 'Supply and drain', glyph: 'heater',
+    size: fixed(84, 56), ports: () => [{ id: 'flow', label: 'Flow', side: 'r', at: 0.3, service: 'heat' }, { id: 'return', label: 'Return', side: 'r', at: 0.7, service: 'heat' }], through: () => [],
+    params: [numberParam('kw', 'Output', 6, 1, 60, 0.5, 'kW'), select('source', 'Source', ['Heat pump', 'Gas boiler', 'District heat', 'Electric boiler'], 'Heat pump')], part: 'Heat source',
+  },
   // ---- valves
   valveSimple('ball', 'Ball valve', 'Isolation valve; click it to open or close.', 'ball', [], 'Ball valve'),
   valveSimple('check', 'Check valve', 'Lets water pass one way only (a to b).', 'check', [], 'Check valve'),

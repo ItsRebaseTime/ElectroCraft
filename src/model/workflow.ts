@@ -45,8 +45,8 @@ export function checklist(project: Project, stage: Stage): ChecklistItem[] {
       return [{ text: 'Place the furniture and appliances', done: count(project, (p) => objectsOf(p).length) > 0 }];
     case 3:
       return [
-        { text: 'Suggest devices', done: count(project, (p) => (p.suggestions ?? []).length) > 0 },
-        { text: 'Accept or reject every suggestion', done: count(project, (p) => (p.suggestions ?? []).length) > 0 && count(project, (p) => (p.suggestions ?? []).filter((s) => s.status === 'suggested').length) === 0 },
+        { text: 'Suggest devices (or place them yourself)', done: count(project, (p) => (p.suggestions ?? []).length + p.points.length) > 0 },
+        { text: 'Accept or reject every suggestion', done: count(project, (p) => (p.suggestions ?? []).length + p.points.length) > 0 && count(project, (p) => (p.suggestions ?? []).filter((s) => s.status === 'suggested').length) === 0 },
         { text: 'Place the waste exit and the cold and hot water supply', done: count(project, (p) => p.plumbing?.nodes.filter((n) => n.kind === 'exit').length ?? 0) > 0 },
       ];
     case 4:

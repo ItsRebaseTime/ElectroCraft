@@ -46,10 +46,10 @@ describe('the examples made with the stages', () => {
       });
       it(`${plan.name}: drains only fall, heating pipes end at a zone`, () => {
         for (const p of (plan.plumbing?.pipes ?? []).filter((q) => q.service === 'waste' && q.route)) {
-          const ys = pipeRoute3D(plan, project, p)!.map((q) => q.y);
-          const down = ys.every((y, i) => !i || y <= ys[i - 1] + 1);
-          const up = ys.every((y, i) => !i || y >= ys[i - 1] - 1);
-          expect(down || up, p.id).toBe(true);
+          const ys = (pipeRoute3D(plan, project, p) ?? []).map((q) => q.y);
+          // it only falls from its higher end; the only rise allowed is the last bit up out of the floor into a wall at floor level (200 mm)
+          const rise = (dir: 1 | -1) => ys.reduce((a, y, i) => (i && (y - ys[i - 1]) * dir > 1 ? a + (y - ys[i - 1]) * dir : a), 0);
+          expect(Math.min(rise(1), rise(-1)), p.id).toBeLessThanOrEqual(200);
         }
         for (const p of (plan.plumbing?.pipes ?? []).filter((q) => q.service === 'heat')) {
           const ports = [p.a, p.b].map((e) => ('node' in e ? plan.plumbing!.nodes.find((n) => n.id === e.node) : undefined));

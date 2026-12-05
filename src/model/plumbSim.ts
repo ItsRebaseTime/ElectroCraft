@@ -58,7 +58,7 @@ export function simulatePlumbing(project: Project, panel: PlumbPanel): PlumbFlow
   for (const d of panel.devices) for (const [a, b] of devicePassages(d)) link(key(d.id, a), key(d.id, b), { device: d.id });
 
   // water from the supplies
-  const supplies = panel.devices.filter((d) => d.kind === 'inlet' && d.on).map((d) => key(d.id, 'out'));
+  const supplies = [...panel.devices.filter((d) => d.kind === 'inlet' && d.on).map((d) => key(d.id, 'out')), ...panel.devices.filter((d) => d.kind === 'heatsrc' && d.on).flatMap((d) => [key(d.id, 'flow'), key(d.id, 'return')])];
   // the waste leaves through an outlet device, or through a waste pipe of the plan that leaves the panel (to a waste exit or other pipes)
   const drains = [...panel.devices.filter((d) => d.kind === 'outlet').map((d) => key(d.id, 'in')), ...panel.devices.filter(leavesPanel).map((d) => key(d.id, 'p'))];
   const queue = [...supplies];

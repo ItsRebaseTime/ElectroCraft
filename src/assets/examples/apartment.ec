@@ -5,7 +5,7 @@
   "author": "HomeCraft examples",
   "revision": "A",
   "created": "2026-11-20T20:44:49.427Z",
-  "modified": "2026-12-04T17:35:26.718Z",
+  "modified": "2026-12-05T08:03:12.989Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -141,8 +141,8 @@
         {
           "id": "imqna7gz",
           "defId": "load",
-          "x": 52,
-          "y": 772,
+          "x": 50,
+          "y": 776,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -155,7 +155,7 @@
           "description": "Sockets living room",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 19.6 m, 3rd floor",
+          "note": "3x1.5 mm², 4 outlets, about 20.7 m, 3rd floor",
           "link": {
             "circuit": "cvx3c65i"
           }
@@ -163,8 +163,8 @@
         {
           "id": "iqc2fr26",
           "defId": "load",
-          "x": 206,
-          "y": 772,
+          "x": 208,
+          "y": 776,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -177,7 +177,7 @@
           "description": "Sockets bedroom and office",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 20.6 m, 3rd floor",
+          "note": "3x1.5 mm², 4 outlets, about 23.5 m, 3rd floor",
           "link": {
             "circuit": "c7wthf87"
           }
@@ -185,8 +185,8 @@
         {
           "id": "iz410zoy",
           "defId": "load",
-          "x": 52,
-          "y": 870,
+          "x": 50,
+          "y": 874,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -199,7 +199,7 @@
           "description": "Sockets kitchen",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 8.7 m, 3rd floor",
+          "note": "3x1.5 mm², 4 outlets, about 9.6 m, 3rd floor",
           "link": {
             "circuit": "c7dlt998"
           }
@@ -207,8 +207,8 @@
         {
           "id": "ijwi2gz3",
           "defId": "load",
-          "x": 206,
-          "y": 870,
+          "x": 208,
+          "y": 874,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -221,7 +221,7 @@
           "description": "Hob (2 phases)",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 3.7 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 5.5 m, 3rd floor",
           "link": {
             "circuit": "cfnz3390"
           }
@@ -229,8 +229,8 @@
         {
           "id": "iuyfd3gh",
           "defId": "load",
-          "x": 52,
-          "y": 968,
+          "x": 50,
+          "y": 972,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -243,7 +243,7 @@
           "description": "Oven",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 1.9 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 2.2 m, 3rd floor",
           "link": {
             "circuit": "crgrpp9y"
           }
@@ -251,8 +251,8 @@
         {
           "id": "ioyqeofc",
           "defId": "load",
-          "x": 206,
-          "y": 968,
+          "x": 208,
+          "y": 972,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -265,7 +265,7 @@
           "description": "Dishwasher",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 5.3 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 5.4 m, 3rd floor",
           "link": {
             "circuit": "cdndj005"
           }
@@ -273,8 +273,8 @@
         {
           "id": "inzaf1zx",
           "defId": "load",
-          "x": 52,
-          "y": 1066,
+          "x": 50,
+          "y": 1070,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -295,8 +295,8 @@
         {
           "id": "iq3zcg85",
           "defId": "load",
-          "x": 206,
-          "y": 1066,
+          "x": 208,
+          "y": 1070,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -309,7 +309,7 @@
           "description": "Bathroom socket",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 6.7 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 6.8 m, 3rd floor",
           "link": {
             "circuit": "c02crykq"
           }
@@ -317,8 +317,8 @@
         {
           "id": "is5x8iyh",
           "defId": "load",
-          "x": 52,
-          "y": 1164,
+          "x": 50,
+          "y": 1168,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -331,7 +331,7 @@
           "description": "Water heater",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 4.2 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 4.5 m, 3rd floor",
           "link": {
             "circuit": "cqmnavq3"
           }
@@ -339,8 +339,8 @@
         {
           "id": "i8fhbdw8",
           "defId": "load",
-          "x": 206,
-          "y": 1164,
+          "x": 208,
+          "y": 1168,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -353,7 +353,7 @@
           "description": "Utility sockets",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 2.5 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 2.8 m, 3rd floor",
           "link": {
             "circuit": "cpnl6p4o"
           }
@@ -641,7 +641,7 @@
           "description": "Lighting Bedroom 1",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 11.5 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 11.6 m, 3rd floor",
           "link": {
             "circuit": "ca139wsv"
           }
@@ -663,7 +663,7 @@
           "description": "Switch Bedroom 1",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 9.5 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 9.7 m, 3rd floor",
           "link": {
             "circuit": "cs6hkxn6"
           }
@@ -685,7 +685,7 @@
           "description": "Lighting Office",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 8.3 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 8.4 m, 3rd floor",
           "link": {
             "circuit": "c47urfwq"
           }
@@ -693,8 +693,8 @@
         {
           "id": "isruzxak",
           "defId": "load",
-          "x": 52,
-          "y": 1262,
+          "x": 50,
+          "y": 1266,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -707,7 +707,7 @@
           "description": "Switch Office",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 6.8 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 6.9 m, 3rd floor",
           "link": {
             "circuit": "crib913g"
           }
@@ -729,7 +729,7 @@
           "description": "Lighting Bathroom",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 6.9 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 6.0 m, 3rd floor",
           "link": {
             "circuit": "cyg7c3jt"
           }
@@ -737,8 +737,8 @@
         {
           "id": "inm0mc64",
           "defId": "load",
-          "x": 206,
-          "y": 1262,
+          "x": 208,
+          "y": 1266,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -773,7 +773,7 @@
           "description": "Lighting Kitchen",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 2.9 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 3.0 m, 3rd floor",
           "link": {
             "circuit": "cmz9611i"
           }
@@ -781,8 +781,8 @@
         {
           "id": "icq7d1zt",
           "defId": "load",
-          "x": 52,
-          "y": 1360,
+          "x": 50,
+          "y": 1364,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -795,7 +795,7 @@
           "description": "Switch Kitchen",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 2.2 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 2.3 m, 3rd floor",
           "link": {
             "circuit": "cugroldw"
           }
@@ -817,7 +817,7 @@
           "description": "Lighting Living room",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 2 outlets, about 11.0 m, 3rd floor",
+          "note": "3x1.5 mm², 2 outlets, about 11.4 m, 3rd floor",
           "link": {
             "circuit": "c44q07mj"
           }
@@ -825,8 +825,8 @@
         {
           "id": "igu9kcsi",
           "defId": "load",
-          "x": 206,
-          "y": 1360,
+          "x": 208,
+          "y": 1364,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -839,7 +839,7 @@
           "description": "Switch Living room",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 7.8 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 8.1 m, 3rd floor",
           "link": {
             "circuit": "c5iqtdwp"
           }
@@ -847,8 +847,8 @@
         {
           "id": "i77ttn1d",
           "defId": "load",
-          "x": 52,
-          "y": 1458,
+          "x": 50,
+          "y": 1462,
           "poleConfig": "1P",
           "params": {
             "kind": "lamp",
@@ -861,7 +861,7 @@
           "description": "Lighting Utility room",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 4.1 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 4.4 m, 3rd floor",
           "link": {
             "circuit": "c9agw6tp"
           }
@@ -869,8 +869,8 @@
         {
           "id": "igjgwrlb",
           "defId": "load",
-          "x": 206,
-          "y": 1458,
+          "x": 208,
+          "y": 1462,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -883,7 +883,7 @@
           "description": "Switch Utility room",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 3.0 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 3.5 m, 3rd floor",
           "link": {
             "circuit": "c8io8q6z"
           }
@@ -905,7 +905,7 @@
           "description": "Lighting Hall",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 4 outlets, about 10.6 m, 3rd floor",
+          "note": "3x1.5 mm², 4 outlets, about 11.0 m, 3rd floor",
           "link": {
             "circuit": "c3zsdthx"
           }
@@ -913,8 +913,8 @@
         {
           "id": "ie98fi79",
           "defId": "load",
-          "x": 52,
-          "y": 1556,
+          "x": 50,
+          "y": 1560,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -927,7 +927,7 @@
           "description": "Switch Hall",
           "manufacturer": "",
           "model": "",
-          "note": "3x1.5 mm², 1 outlet, about 2.4 m, 3rd floor",
+          "note": "3x1.5 mm², 1 outlet, about 2.5 m, 3rd floor",
           "link": {
             "circuit": "clwqnc2a"
           }
@@ -1054,8 +1054,8 @@
         {
           "id": "i9s3cktw",
           "defId": "load",
-          "x": 206,
-          "y": 1556,
+          "x": 208,
+          "y": 1560,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1076,8 +1076,8 @@
         {
           "id": "ipuj76y5",
           "defId": "load",
-          "x": 52,
-          "y": 1654,
+          "x": 50,
+          "y": 1658,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1098,8 +1098,8 @@
         {
           "id": "i3hirb5j",
           "defId": "load",
-          "x": 206,
-          "y": 1654,
+          "x": 208,
+          "y": 1658,
           "poleConfig": "1P",
           "params": {
             "kind": "heater",
@@ -1115,6 +1115,28 @@
           "note": "Plumbing: Water heater, 230 V",
           "link": {
             "circuit": "plumb:dt1bgma6"
+          }
+        },
+        {
+          "id": "ifuk3cfk",
+          "defId": "load",
+          "x": 50,
+          "y": 1756,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "generic",
+            "phases": 1,
+            "P": 5,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Thermostat: TH1",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 1 outlet, about 8.5 m, 3rd floor",
+          "link": {
+            "circuit": "c5shds9h"
           }
         }
       ],
@@ -3483,6 +3505,21 @@
           "layer": "walls",
           "heightMm": 300,
           "note": "Speaker cable to SP4"
+        },
+        {
+          "id": "pgt9p8t2",
+          "kind": "combo",
+          "x": 715,
+          "y": 91,
+          "label": "TH1",
+          "layer": "walls",
+          "watts": 5,
+          "combo": {
+            "power": 1,
+            "network": 0
+          },
+          "heightMm": 1500,
+          "zone": "zwz8sk85"
         }
       ],
       "panels": [
@@ -3513,17 +3550,41 @@
               "point": "ppiq5tsa"
             },
             {
+              "x": 60,
+              "y": 550
+            },
+            {
+              "x": 60,
+              "y": 740
+            },
+            {
               "point": "paqbnsed"
             },
             {
-              "x": 70,
-              "y": 830
+              "x": 60,
+              "y": 740
+            },
+            {
+              "x": 60,
+              "y": 840
+            },
+            {
+              "x": 900,
+              "y": 840
             },
             {
               "point": "p4qk05sk"
             },
             {
               "x": 900,
+              "y": 840
+            },
+            {
+              "x": 860,
+              "y": 840
+            },
+            {
+              "x": 860,
               "y": 690
             },
             {
@@ -3533,13 +3594,160 @@
           "layer": "walls",
           "run": [
             {
-              "x": 1241,
+              "x": 860,
               "y": 690
+            },
+            {
+              "x": 860,
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w4",
+                "p": [
+                  [
+                    290,
+                    300
+                  ],
+                  [
+                    100,
+                    300
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "w",
+                "wall": "w4",
+                "p": [
+                  [
+                    100,
+                    300
+                  ],
+                  [
+                    0,
+                    300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w3",
+                "p": [
+                  [
+                    1280,
+                    300
+                  ],
+                  [
+                    440,
+                    300
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "w",
+                "wall": "w3",
+                "p": [
+                  [
+                    440,
+                    300
+                  ],
+                  [
+                    480,
+                    300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w10",
+                "p": [
+                  [
+                    320,
+                    300
+                  ],
+                  [
+                    170,
+                    300
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "w",
+                "wall": "w10",
+                "p": [
+                  [
+                    170,
+                    300
+                  ],
+                  [
+                    0,
+                    300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    800,
+                    300
+                  ],
+                  [
+                    800,
+                    2500
+                  ]
+                ]
+              },
+              {
+                "k": "c",
+                "p": [
+                  [
+                    860,
+                    520
+                  ],
+                  [
+                    860,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    800,
+                    2500
+                  ],
+                  [
+                    1180,
+                    2500
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "c7wthf87",
@@ -3553,22 +3761,46 @@
               "point": "pbdnveyn"
             },
             {
-              "x": 240,
+              "x": 60,
               "y": 180
+            },
+            {
+              "x": 60,
+              "y": 400
+            },
+            {
+              "x": 240,
+              "y": 400
             },
             {
               "point": "pi7qc5k0"
             },
             {
               "x": 240,
+              "y": 400
+            },
+            {
+              "x": 420,
+              "y": 400
+            },
+            {
+              "x": 420,
               "y": 180
             },
             {
               "point": "pxl36nr5"
             },
             {
-              "x": 486,
+              "x": 420,
               "y": 180
+            },
+            {
+              "x": 420,
+              "y": 60
+            },
+            {
+              "x": 490,
+              "y": 60
             },
             {
               "point": "p6rmp010"
@@ -3577,13 +3809,248 @@
           "layer": "walls",
           "run": [
             {
-              "x": 1241,
-              "y": 70
+              "x": 490,
+              "y": 60
+            },
+            {
+              "x": 1340,
+              "y": 60
+            },
+            {
+              "x": 1340,
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w4",
+                "p": [
+                  [
+                    660,
+                    300
+                  ],
+                  [
+                    440,
+                    300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    0,
+                    300
+                  ],
+                  [
+                    180,
+                    300
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    180,
+                    300
+                  ],
+                  [
+                    220,
+                    300
+                  ],
+                  [
+                    220,
+                    0
+                  ]
+                ]
+              },
+              {
+                "k": "f",
+                "p": [
+                  [
+                    280,
+                    400
+                  ],
+                  [
+                    400,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    340,
+                    0
+                  ],
+                  [
+                    360,
+                    0
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w7",
+                "p": [
+                  [
+                    340,
+                    0
+                  ],
+                  [
+                    340,
+                    200
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    360,
+                    200
+                  ],
+                  [
+                    360,
+                    300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w7",
+                "p": [
+                  [
+                    340,
+                    300
+                  ],
+                  [
+                    120,
+                    300
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "w",
+                "wall": "w7",
+                "p": [
+                  [
+                    120,
+                    300
+                  ],
+                  [
+                    0,
+                    300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w1",
+                "p": [
+                  [
+                    360,
+                    300
+                  ],
+                  [
+                    430,
+                    300
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "w",
+                "wall": "w1",
+                "p": [
+                  [
+                    430,
+                    300
+                  ],
+                  [
+                    1280,
+                    300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    0,
+                    300
+                  ],
+                  [
+                    340,
+                    300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1280,
+                    300
+                  ],
+                  [
+                    1280,
+                    900
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    340,
+                    900
+                  ],
+                  [
+                    340,
+                    1000
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1280,
+                    1000
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "c7dlt998",
@@ -3597,18 +4064,42 @@
               "point": "pjqaxs41"
             },
             {
+              "x": 1000,
+              "y": 60
+            },
+            {
+              "x": 1030,
+              "y": 60
+            },
+            {
               "point": "pd26pvo3"
             },
             {
-              "x": 1330,
-              "y": 70
+              "x": 1030,
+              "y": 60
+            },
+            {
+              "x": 1340,
+              "y": 60
+            },
+            {
+              "x": 1340,
+              "y": 140
             },
             {
               "point": "pdzgq7f9"
             },
             {
+              "x": 1340,
+              "y": 140
+            },
+            {
+              "x": 1340,
+              "y": 400
+            },
+            {
               "x": 1190,
-              "y": 136
+              "y": 400
             },
             {
               "point": "pn7xr4yb"
@@ -3618,12 +4109,114 @@
           "run": [
             {
               "x": 1190,
-              "y": 415
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w1",
+                "p": [
+                  [
+                    940,
+                    300
+                  ],
+                  [
+                    970,
+                    300
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "w",
+                "wall": "w1",
+                "p": [
+                  [
+                    970,
+                    300
+                  ],
+                  [
+                    1280,
+                    300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    0,
+                    300
+                  ],
+                  [
+                    80,
+                    300
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    80,
+                    300
+                  ],
+                  [
+                    340,
+                    300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1280,
+                    300
+                  ],
+                  [
+                    1130,
+                    300
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1130,
+                    300
+                  ],
+                  [
+                    1130,
+                    1000
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "cfnz3390",
@@ -3640,13 +4233,95 @@
           "layer": "floor",
           "run": [
             {
-              "x": 1264,
-              "y": 415
+              "x": 1260,
+              "y": 60
+            },
+            {
+              "x": 1340,
+              "y": 60
+            },
+            {
+              "x": 1340,
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w1",
+                "p": [
+                  [
+                    1200,
+                    300
+                  ],
+                  [
+                    1280,
+                    300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    0,
+                    300
+                  ],
+                  [
+                    340,
+                    300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1280,
+                    300
+                  ],
+                  [
+                    1280,
+                    1000
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    340,
+                    1000
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1280,
+                    1000
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "crgrpp9y",
@@ -3663,13 +4338,81 @@
           "layer": "floor",
           "run": [
             {
-              "x": 1330,
-              "y": 415
+              "x": 1340,
+              "y": 310
+            },
+            {
+              "x": 1340,
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    250,
+                    300
+                  ],
+                  [
+                    340,
+                    300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1280,
+                    300
+                  ],
+                  [
+                    1280,
+                    900
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    340,
+                    900
+                  ],
+                  [
+                    340,
+                    1000
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1280,
+                    1000
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "cdndj005",
@@ -3686,13 +4429,61 @@
           "layer": "floor",
           "run": [
             {
-              "x": 1241,
-              "y": 165
+              "x": 960,
+              "y": 170
+            },
+            {
+              "x": 960,
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w9",
+                "p": [
+                  [
+                    110,
+                    300
+                  ],
+                  [
+                    110,
+                    2300
+                  ],
+                  [
+                    340,
+                    2300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    900,
+                    2300
+                  ],
+                  [
+                    1180,
+                    2300
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "c3tk630d",
@@ -3710,12 +4501,42 @@
           "run": [
             {
               "x": 770,
-              "y": 415
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    710,
+                    300
+                  ],
+                  [
+                    710,
+                    2300
+                  ],
+                  [
+                    1180,
+                    2300
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "c02crykq",
@@ -3732,13 +4553,81 @@
           "layer": "walls",
           "run": [
             {
-              "x": 1241,
+              "x": 720,
               "y": 260
+            },
+            {
+              "x": 720,
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w8",
+                "p": [
+                  [
+                    200,
+                    300
+                  ],
+                  [
+                    340,
+                    300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    660,
+                    300
+                  ],
+                  [
+                    660,
+                    2300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w8",
+                "p": [
+                  [
+                    340,
+                    2300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    660,
+                    2300
+                  ],
+                  [
+                    1180,
+                    2300
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "cqmnavq3",
@@ -3755,13 +4644,78 @@
           "layer": "floor",
           "run": [
             {
-              "x": 1241,
-              "y": 525
+              "x": 940,
+              "y": 520
+            },
+            {
+              "x": 1150,
+              "y": 520
+            },
+            {
+              "x": 1150,
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    880,
+                    300
+                  ],
+                  [
+                    880,
+                    2500
+                  ],
+                  [
+                    1090,
+                    2500
+                  ]
+                ]
+              },
+              {
+                "k": "c",
+                "p": [
+                  [
+                    1150,
+                    520
+                  ],
+                  [
+                    1150,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1090,
+                    2500
+                  ],
+                  [
+                    1180,
+                    2500
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "cpnl6p4o",
@@ -3778,13 +4732,70 @@
           "layer": "walls",
           "run": [
             {
-              "x": 1241,
-              "y": 525
+              "x": 1100,
+              "y": 520
+            },
+            {
+              "x": 1240,
+              "y": 520
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    1040,
+                    300
+                  ],
+                  [
+                    1180,
+                    300
+                  ],
+                  [
+                    1180,
+                    0
+                  ]
+                ]
+              },
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1240,
+                    520
+                  ],
+                  [
+                    1240,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1180,
+                    0
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "ckfoxkxj",
@@ -3812,31 +4823,312 @@
             "pwey6nkp": [
               {
                 "x": 120,
-                "y": 651
+                "y": 500
+              },
+              {
+                "x": 1050,
+                "y": 500
+              },
+              {
+                "x": 1050,
+                "y": 520
+              },
+              {
+                "x": 1340,
+                "y": 520
+              },
+              {
+                "x": 1340,
+                "y": 650
               }
             ],
             "pd69fyti": [
               {
-                "x": 1320,
-                "y": 70
+                "x": 650,
+                "y": 60
+              },
+              {
+                "x": 1340,
+                "y": 60
+              },
+              {
+                "x": 1340,
+                "y": 650
               }
             ],
             "ppb9nz31": [
               {
-                "x": 1320,
-                "y": 830
+                "x": 520,
+                "y": 840
+              },
+              {
+                "x": 1340,
+                "y": 840
+              },
+              {
+                "x": 1340,
+                "y": 650
               }
             ],
             "pckuocme": [
               {
                 "x": 700,
-                "y": 651
+                "y": 440
+              },
+              {
+                "x": 1050,
+                "y": 440
+              },
+              {
+                "x": 1050,
+                "y": 520
+              },
+              {
+                "x": 1340,
+                "y": 520
+              },
+              {
+                "x": 1340,
+                "y": 650
               }
             ]
           },
           "panel": "m3cqdh4k",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    60,
+                    300
+                  ],
+                  [
+                    60,
+                    2500
+                  ]
+                ]
+              },
+              {
+                "k": "c",
+                "p": [
+                  [
+                    120,
+                    400
+                  ],
+                  [
+                    120,
+                    500
+                  ],
+                  [
+                    1050,
+                    500
+                  ],
+                  [
+                    1050,
+                    520
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    990,
+                    2500
+                  ],
+                  [
+                    990,
+                    2400
+                  ],
+                  [
+                    1280,
+                    2400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    460,
+                    2400
+                  ],
+                  [
+                    590,
+                    2400
+                  ],
+                  [
+                    590,
+                    1000
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "w",
+                "wall": "w1",
+                "p": [
+                  [
+                    590,
+                    300
+                  ],
+                  [
+                    590,
+                    0
+                  ],
+                  [
+                    1280,
+                    0
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    350,
+                    0
+                  ]
+                ]
+              },
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1340,
+                    410
+                  ],
+                  [
+                    1340,
+                    510
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    450,
+                    0
+                  ],
+                  [
+                    590,
+                    0
+                  ],
+                  [
+                    590,
+                    1000
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "w",
+                "wall": "w3",
+                "p": [
+                  [
+                    820,
+                    300
+                  ],
+                  [
+                    820,
+                    500
+                  ],
+                  [
+                    0,
+                    500
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    780,
+                    500
+                  ],
+                  [
+                    590,
+                    500
+                  ],
+                  [
+                    590,
+                    1000
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "c",
+                "p": [
+                  [
+                    700,
+                    440
+                  ],
+                  [
+                    1050,
+                    440
+                  ],
+                  [
+                    1050,
+                    520
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    990,
+                    2500
+                  ],
+                  [
+                    990,
+                    2400
+                  ],
+                  [
+                    1280,
+                    2400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    460,
+                    2400
+                  ],
+                  [
+                    590,
+                    2400
+                  ],
+                  [
+                    590,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "c8ca4kj0",
@@ -3858,19 +5150,200 @@
             "p0873og0": [
               {
                 "x": 180,
-                "y": 651
+                "y": 510
+              },
+              {
+                "x": 570,
+                "y": 510
+              },
+              {
+                "x": 570,
+                "y": 520
+              },
+              {
+                "x": 1340,
+                "y": 520
+              },
+              {
+                "x": 1340,
+                "y": 650
               }
             ],
             "pi4ffxwy": [
               {
-                "x": 1320,
-                "y": 830
+                "x": 470,
+                "y": 840
+              },
+              {
+                "x": 1340,
+                "y": 840
+              },
+              {
+                "x": 1340,
+                "y": 650
               }
             ]
           },
           "panel": "m3cqdh4k",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    120,
+                    300
+                  ],
+                  [
+                    120,
+                    2500
+                  ]
+                ]
+              },
+              {
+                "k": "c",
+                "p": [
+                  [
+                    180,
+                    400
+                  ],
+                  [
+                    180,
+                    510
+                  ],
+                  [
+                    570,
+                    510
+                  ],
+                  [
+                    570,
+                    520
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    510,
+                    2500
+                  ],
+                  [
+                    510,
+                    2300
+                  ],
+                  [
+                    1280,
+                    2300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    460,
+                    2300
+                  ],
+                  [
+                    460,
+                    1600
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    1280,
+                    1600
+                  ],
+                  [
+                    1280,
+                    1000
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    460,
+                    1000
+                  ],
+                  [
+                    590,
+                    1000
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "w",
+                "wall": "w3",
+                "p": [
+                  [
+                    870,
+                    300
+                  ],
+                  [
+                    870,
+                    600
+                  ],
+                  [
+                    0,
+                    600
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    780,
+                    600
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w3",
+                "p": [
+                  [
+                    0,
+                    600
+                  ],
+                  [
+                    0,
+                    1000
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    780,
+                    1000
+                  ],
+                  [
+                    590,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "cmdeo5fm",
@@ -3888,14 +5361,44 @@
           "bends": {
             "ps801lbz": [
               {
-                "x": 1330,
-                "y": 651
+                "x": 1340,
+                "y": 720
+              },
+              {
+                "x": 1340,
+                "y": 650
               }
             ]
           },
           "panel": "m3cqdh4k",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w2",
+                "p": [
+                  [
+                    660,
+                    300
+                  ],
+                  [
+                    660,
+                    900
+                  ],
+                  [
+                    590,
+                    900
+                  ],
+                  [
+                    590,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "ca139wsv",
@@ -3913,12 +5416,91 @@
           "run": [
             {
               "x": 240,
-              "y": 415
+              "y": 240
+            },
+            {
+              "x": 390,
+              "y": 240
+            },
+            {
+              "x": 390,
+              "y": 400
+            },
+            {
+              "x": 1220,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "top",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "c",
+                "p": [
+                  [
+                    240,
+                    240
+                  ],
+                  [
+                    390,
+                    240
+                  ],
+                  [
+                    390,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    330,
+                    2500
+                  ],
+                  [
+                    660,
+                    2500
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w8",
+                "p": [
+                  [
+                    340,
+                    2500
+                  ],
+                  [
+                    340,
+                    2400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    660,
+                    2400
+                  ],
+                  [
+                    1160,
+                    2400
+                  ],
+                  [
+                    1160,
+                    1900
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "cs6hkxn6",
@@ -3935,13 +5517,43 @@
           "layer": "walls",
           "run": [
             {
-              "x": 285,
-              "y": 415
+              "x": 280,
+              "y": 400
+            },
+            {
+              "x": 1220,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "top",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    220,
+                    1000
+                  ],
+                  [
+                    220,
+                    2400
+                  ],
+                  [
+                    1160,
+                    2400
+                  ],
+                  [
+                    1160,
+                    1900
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "c47urfwq",
@@ -3959,12 +5571,91 @@
           "run": [
             {
               "x": 570,
-              "y": 415
+              "y": 230
+            },
+            {
+              "x": 690,
+              "y": 230
+            },
+            {
+              "x": 690,
+              "y": 400
+            },
+            {
+              "x": 1220,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "top",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "c",
+                "p": [
+                  [
+                    570,
+                    230
+                  ],
+                  [
+                    690,
+                    230
+                  ],
+                  [
+                    690,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    630,
+                    2500
+                  ],
+                  [
+                    660,
+                    2500
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w8",
+                "p": [
+                  [
+                    340,
+                    2500
+                  ],
+                  [
+                    340,
+                    2400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    660,
+                    2400
+                  ],
+                  [
+                    1160,
+                    2400
+                  ],
+                  [
+                    1160,
+                    1900
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "crib913g",
@@ -3981,13 +5672,47 @@
           "layer": "walls",
           "run": [
             {
-              "x": 585,
-              "y": 415
+              "x": 580,
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    520,
+                    1000
+                  ],
+                  [
+                    520,
+                    2400
+                  ],
+                  [
+                    1170,
+                    2400
+                  ],
+                  [
+                    1170,
+                    1000
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "cyg7c3jt",
@@ -4004,17 +5729,60 @@
           "layer": "ceiling",
           "run": [
             {
-              "x": 790,
+              "x": 840,
               "y": 200
             },
             {
-              "x": 790,
-              "y": 415
+              "x": 840,
+              "y": 400
+            },
+            {
+              "x": 1220,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "top",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "c",
+                "p": [
+                  [
+                    840,
+                    200
+                  ],
+                  [
+                    840,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    780,
+                    2500
+                  ],
+                  [
+                    780,
+                    2400
+                  ],
+                  [
+                    1160,
+                    2400
+                  ],
+                  [
+                    1160,
+                    1900
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "c0ia344x",
@@ -4031,13 +5799,71 @@
           "layer": "walls",
           "run": [
             {
-              "x": 895,
-              "y": 415
+              "x": 900,
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    840,
+                    1100
+                  ],
+                  [
+                    900,
+                    1100
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w9",
+                "p": [
+                  [
+                    340,
+                    1100
+                  ],
+                  [
+                    340,
+                    2400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    900,
+                    2400
+                  ],
+                  [
+                    1170,
+                    2400
+                  ],
+                  [
+                    1170,
+                    1000
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "cmz9611i",
@@ -4054,13 +5880,60 @@
           "layer": "ceiling",
           "run": [
             {
-              "x": 1219,
+              "x": 1100,
               "y": 240
+            },
+            {
+              "x": 1100,
+              "y": 400
+            },
+            {
+              "x": 1220,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "top",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "c",
+                "p": [
+                  [
+                    1100,
+                    240
+                  ],
+                  [
+                    1100,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1040,
+                    2500
+                  ],
+                  [
+                    1040,
+                    2400
+                  ],
+                  [
+                    1160,
+                    2400
+                  ],
+                  [
+                    1160,
+                    1900
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "cugroldw",
@@ -4077,13 +5950,47 @@
           "layer": "walls",
           "run": [
             {
-              "x": 1045,
-              "y": 415
+              "x": 1040,
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    980,
+                    1000
+                  ],
+                  [
+                    980,
+                    2400
+                  ],
+                  [
+                    1170,
+                    2400
+                  ],
+                  [
+                    1170,
+                    1000
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "c44q07mj",
@@ -4097,8 +6004,16 @@
               "point": "pliv5r6d"
             },
             {
+              "x": 720,
+              "y": 670
+            },
+            {
               "x": 400,
               "y": 670
+            },
+            {
+              "x": 400,
+              "y": 640
             },
             {
               "point": "pjvmg3vu"
@@ -4108,13 +6023,87 @@
           "run": [
             {
               "x": 720,
-              "y": 415
+              "y": 670
+            },
+            {
+              "x": 850,
+              "y": 670
+            },
+            {
+              "x": 850,
+              "y": 400
+            },
+            {
+              "x": 1220,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "top",
           "entryAuto": true,
-          "feed": "pliv5r6d"
+          "feed": "pliv5r6d",
+          "legs": [
+            [
+              {
+                "k": "c",
+                "p": [
+                  [
+                    720,
+                    670
+                  ],
+                  [
+                    400,
+                    670
+                  ],
+                  [
+                    400,
+                    640
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "c",
+                "p": [
+                  [
+                    720,
+                    670
+                  ],
+                  [
+                    850,
+                    670
+                  ],
+                  [
+                    850,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    790,
+                    2500
+                  ],
+                  [
+                    790,
+                    2400
+                  ],
+                  [
+                    1160,
+                    2400
+                  ],
+                  [
+                    1160,
+                    1900
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "c5iqtdwp",
@@ -4131,13 +6120,110 @@
           "layer": "walls",
           "run": [
             {
-              "x": 575,
-              "y": 415
+              "x": 580,
+              "y": 520
+            },
+            {
+              "x": 690,
+              "y": 520
+            },
+            {
+              "x": 690,
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    520,
+                    1100
+                  ],
+                  [
+                    630,
+                    1100
+                  ],
+                  [
+                    630,
+                    2500
+                  ]
+                ]
+              },
+              {
+                "k": "c",
+                "p": [
+                  [
+                    690,
+                    520
+                  ],
+                  [
+                    690,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    630,
+                    2500
+                  ],
+                  [
+                    660,
+                    2500
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w8",
+                "p": [
+                  [
+                    340,
+                    2500
+                  ],
+                  [
+                    340,
+                    2400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    660,
+                    2400
+                  ],
+                  [
+                    1170,
+                    2400
+                  ],
+                  [
+                    1170,
+                    1000
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "c9agw6tp",
@@ -4154,13 +6240,64 @@
           "layer": "ceiling",
           "run": [
             {
-              "x": 1241,
+              "x": 1100,
               "y": 680
+            },
+            {
+              "x": 1100,
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "c",
+                "p": [
+                  [
+                    1100,
+                    680
+                  ],
+                  [
+                    1100,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1040,
+                    2500
+                  ],
+                  [
+                    1040,
+                    2400
+                  ],
+                  [
+                    1170,
+                    2400
+                  ],
+                  [
+                    1170,
+                    1000
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "c8io8q6z",
@@ -4177,13 +6314,78 @@
           "layer": "walls",
           "run": [
             {
-              "x": 1241,
-              "y": 525
+              "x": 1060,
+              "y": 520
+            },
+            {
+              "x": 1250,
+              "y": 520
+            },
+            {
+              "x": 1250,
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    1000,
+                    1100
+                  ],
+                  [
+                    1190,
+                    1100
+                  ],
+                  [
+                    1190,
+                    2500
+                  ]
+                ]
+              },
+              {
+                "k": "c",
+                "p": [
+                  [
+                    1250,
+                    520
+                  ],
+                  [
+                    1250,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1190,
+                    2500
+                  ],
+                  [
+                    1190,
+                    1000
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "c3zsdthx",
@@ -4197,10 +6399,34 @@
               "point": "pqrni8uj"
             },
             {
+              "x": 200,
+              "y": 460
+            },
+            {
+              "x": 470,
+              "y": 460
+            },
+            {
               "point": "phlt1hhr"
             },
             {
+              "x": 470,
+              "y": 460
+            },
+            {
+              "x": 740,
+              "y": 460
+            },
+            {
               "point": "phj6wh9u"
+            },
+            {
+              "x": 740,
+              "y": 460
+            },
+            {
+              "x": 1000,
+              "y": 460
             },
             {
               "point": "p6pjs8qd"
@@ -4210,12 +6436,112 @@
           "run": [
             {
               "x": 1000,
-              "y": 415
+              "y": 460
+            },
+            {
+              "x": 1140,
+              "y": 460
+            },
+            {
+              "x": 1140,
+              "y": 400
+            },
+            {
+              "x": 1220,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "top",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "c",
+                "p": [
+                  [
+                    200,
+                    460
+                  ],
+                  [
+                    470,
+                    460
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "c",
+                "p": [
+                  [
+                    470,
+                    460
+                  ],
+                  [
+                    740,
+                    460
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "c",
+                "p": [
+                  [
+                    740,
+                    460
+                  ],
+                  [
+                    1000,
+                    460
+                  ]
+                ]
+              }
+            ],
+            [
+              {
+                "k": "c",
+                "p": [
+                  [
+                    1000,
+                    460
+                  ],
+                  [
+                    1140,
+                    460
+                  ],
+                  [
+                    1140,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1080,
+                    2500
+                  ],
+                  [
+                    1080,
+                    2400
+                  ],
+                  [
+                    1160,
+                    2400
+                  ],
+                  [
+                    1160,
+                    1900
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "clwqnc2a",
@@ -4232,13 +6558,47 @@
           "layer": "walls",
           "run": [
             {
-              "x": 1015,
-              "y": 415
+              "x": 1020,
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
             }
           ],
           "panel": "modu8ylc",
           "entry": "bottom",
-          "entryAuto": true
+          "entryAuto": true,
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    960,
+                    1100
+                  ],
+                  [
+                    960,
+                    2400
+                  ],
+                  [
+                    1170,
+                    2400
+                  ],
+                  [
+                    1170,
+                    1000
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "cpb2hsb4",
@@ -4257,11 +6617,97 @@
             "p1n3c22l": [
               {
                 "x": 110,
-                "y": 830
+                "y": 520
+              },
+              {
+                "x": 60,
+                "y": 520
+              },
+              {
+                "x": 60,
+                "y": 840
+              },
+              {
+                "x": 300,
+                "y": 840
               }
             ]
           },
-          "hub": "pb51loui"
+          "hub": "pb51loui",
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    50,
+                    2000
+                  ],
+                  [
+                    0,
+                    2000
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w4",
+                "p": [
+                  [
+                    320,
+                    2000
+                  ],
+                  [
+                    320,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    0,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w4",
+                "p": [
+                  [
+                    320,
+                    400
+                  ],
+                  [
+                    0,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w3",
+                "p": [
+                  [
+                    1280,
+                    400
+                  ],
+                  [
+                    1040,
+                    400
+                  ],
+                  [
+                    1040,
+                    300
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "cojtfrfi",
@@ -4276,7 +6722,45 @@
             }
           ],
           "layer": "walls",
-          "hub": "p29g3kyn"
+          "hub": "p29g3kyn",
+          "bends": {
+            "pu4jtpw9": [
+              {
+                "x": 370,
+                "y": 840
+              },
+              {
+                "x": 340,
+                "y": 840
+              }
+            ]
+          },
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w3",
+                "p": [
+                  [
+                    970,
+                    1900
+                  ],
+                  [
+                    970,
+                    400
+                  ],
+                  [
+                    1000,
+                    400
+                  ],
+                  [
+                    1000,
+                    300
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "clcki7qb",
@@ -4291,7 +6775,45 @@
             }
           ],
           "layer": "walls",
-          "hub": "pwclndx6"
+          "hub": "pwclndx6",
+          "bends": {
+            "ppt4q1wg": [
+              {
+                "x": 800,
+                "y": 840
+              },
+              {
+                "x": 400,
+                "y": 840
+              }
+            ]
+          },
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w3",
+                "p": [
+                  [
+                    540,
+                    2000
+                  ],
+                  [
+                    540,
+                    400
+                  ],
+                  [
+                    940,
+                    400
+                  ],
+                  [
+                    940,
+                    300
+                  ]
+                ]
+              }
+            ]
+          ]
         },
         {
           "id": "coce3ttj",
@@ -4310,11 +6832,174 @@
             "pfu12m25": [
               {
                 "x": 810,
-                "y": 830
+                "y": 520
+              },
+              {
+                "x": 860,
+                "y": 520
+              },
+              {
+                "x": 860,
+                "y": 840
+              },
+              {
+                "x": 430,
+                "y": 840
               }
             ]
           },
-          "hub": "p1xqpgj8"
+          "hub": "p1xqpgj8",
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    750,
+                    2000
+                  ],
+                  [
+                    750,
+                    200
+                  ],
+                  [
+                    800,
+                    200
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w10",
+                "p": [
+                  [
+                    0,
+                    200
+                  ],
+                  [
+                    320,
+                    200
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w3",
+                "p": [
+                  [
+                    480,
+                    200
+                  ],
+                  [
+                    910,
+                    200
+                  ],
+                  [
+                    910,
+                    300
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "id": "c5shds9h",
+          "name": "Thermostat: TH1",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "pgt9p8t2"
+            }
+          ],
+          "layer": "walls",
+          "panel": "modu8ylc",
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w8",
+                "p": [
+                  [
+                    30,
+                    1500
+                  ],
+                  [
+                    340,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    660,
+                    1500
+                  ],
+                  [
+                    660,
+                    2200
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w8",
+                "p": [
+                  [
+                    340,
+                    2200
+                  ],
+                  [
+                    340,
+                    2300
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    660,
+                    2300
+                  ],
+                  [
+                    1150,
+                    2300
+                  ],
+                  [
+                    1150,
+                    1000
+                  ],
+                  [
+                    1180,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ],
+          "run": [
+            {
+              "x": 720,
+              "y": 90
+            },
+            {
+              "x": 720,
+              "y": 400
+            },
+            {
+              "x": 1240,
+              "y": 400
+            }
+          ]
         }
       ],
       "image": {
@@ -4838,6 +7523,26 @@
             "service": "waste",
             "x": 1290,
             "y": 500
+          },
+          {
+            "id": "n9e4e42i",
+            "kind": "port",
+            "service": "heat",
+            "x": 624,
+            "y": 811,
+            "zone": "zz2szwe0",
+            "port": "in",
+            "label": "Living room floor heating supply"
+          },
+          {
+            "id": "n81045nr",
+            "kind": "port",
+            "service": "heat",
+            "x": 296,
+            "y": 811,
+            "zone": "zz2szwe0",
+            "port": "out",
+            "label": "Living room floor heating return"
           }
         ],
         "pipes": [
@@ -4851,7 +7556,32 @@
             },
             "b": {
               "node": "not8p44z"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1010,
+                    590
+                  ],
+                  [
+                    1010,
+                    470
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 1010,
+                "y": 590
+              },
+              {
+                "x": 1010,
+                "y": 470
+              }
+            ]
           },
           {
             "id": "ppe4fk1xs",
@@ -4863,7 +7593,22 @@
             },
             "b": {
               "node": "ngnlv9tq"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1100,
+                    470
+                  ],
+                  [
+                    1190,
+                    470
+                  ]
+                ]
+              }
+            ]
           },
           {
             "id": "pp9g0lpq0",
@@ -4876,7 +7621,32 @@
             },
             "b": {
               "node": "nndlaoi3"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1100,
+                    80
+                  ],
+                  [
+                    1100,
+                    470
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 1100,
+                "y": 80
+              },
+              {
+                "x": 1100,
+                "y": 470
+              }
+            ]
           },
           {
             "id": "ppm779n2e",
@@ -4888,7 +7658,22 @@
             },
             "b": {
               "node": "nndlaoi3"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1040,
+                    470
+                  ],
+                  [
+                    1100,
+                    470
+                  ]
+                ]
+              }
+            ]
           },
           {
             "id": "pp5qgm2yj",
@@ -4901,7 +7686,32 @@
             },
             "b": {
               "node": "nzwre8p8"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1040,
+                    80
+                  ],
+                  [
+                    1040,
+                    470
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 1040,
+                "y": 80
+              },
+              {
+                "x": 1040,
+                "y": 470
+              }
+            ]
           },
           {
             "id": "ppqcvej6k",
@@ -4915,10 +7725,33 @@
               "fixture": "xw8ksj80",
               "service": "cold"
             },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1190,
+                    470
+                  ],
+                  [
+                    1280,
+                    470
+                  ],
+                  [
+                    1280,
+                    560
+                  ]
+                ]
+              }
+            ],
             "bends": [
               {
-                "x": 1280.2,
+                "x": 1280,
                 "y": 470
+              },
+              {
+                "x": 1280,
+                "y": 560
               }
             ]
           },
@@ -4933,7 +7766,32 @@
             },
             "b": {
               "node": "ngnlv9tq"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1190,
+                    560
+                  ],
+                  [
+                    1190,
+                    470
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 1190,
+                "y": 560
+              },
+              {
+                "x": 1190,
+                "y": 470
+              }
+            ]
           },
           {
             "id": "ppsk7dgp1",
@@ -4946,10 +7804,19 @@
             "b": {
               "node": "nzwre8p8"
             },
-            "bends": [
+            "route": [
               {
-                "x": 1008.16,
-                "y": 470
+                "k": "f",
+                "p": [
+                  [
+                    1010,
+                    470
+                  ],
+                  [
+                    1040,
+                    470
+                  ]
+                ]
               }
             ]
           },
@@ -4963,7 +7830,22 @@
             },
             "b": {
               "node": "nya0ng57"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1010,
+                    470
+                  ],
+                  [
+                    920,
+                    470
+                  ]
+                ]
+              }
+            ]
           },
           {
             "id": "pprhcjjd8",
@@ -4977,10 +7859,37 @@
               "fixture": "xhz2x9np",
               "service": "cold"
             },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    840,
+                    470
+                  ],
+                  [
+                    840,
+                    310
+                  ],
+                  [
+                    750,
+                    310
+                  ]
+                ]
+              }
+            ],
             "bends": [
               {
-                "x": 753.2,
+                "x": 840,
                 "y": 470
+              },
+              {
+                "x": 840,
+                "y": 310
+              },
+              {
+                "x": 750,
+                "y": 310
               }
             ]
           },
@@ -4995,7 +7904,32 @@
             },
             "b": {
               "node": "npfi8775"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    840,
+                    100
+                  ],
+                  [
+                    840,
+                    470
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 840,
+                "y": 100
+              },
+              {
+                "x": 840,
+                "y": 470
+              }
+            ]
           },
           {
             "id": "ppe8l95gw",
@@ -5007,7 +7941,22 @@
             },
             "b": {
               "node": "npfi8775"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    920,
+                    470
+                  ],
+                  [
+                    840,
+                    470
+                  ]
+                ]
+              }
+            ]
           },
           {
             "id": "pphx89qim",
@@ -5020,7 +7969,32 @@
             },
             "b": {
               "node": "nya0ng57"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    920,
+                    310
+                  ],
+                  [
+                    920,
+                    470
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 920,
+                "y": 310
+              },
+              {
+                "x": 920,
+                "y": 470
+              }
+            ]
           },
           {
             "id": "ppsv475zr",
@@ -5032,7 +8006,70 @@
             },
             "b": {
               "node": "nrgmz3dt"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1050,
+                    590
+                  ],
+                  [
+                    1050,
+                    530
+                  ],
+                  [
+                    1030,
+                    530
+                  ],
+                  [
+                    1030,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    970,
+                    0
+                  ],
+                  [
+                    970,
+                    400
+                  ],
+                  [
+                    980,
+                    400
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 1050,
+                "y": 590
+              },
+              {
+                "x": 1050,
+                "y": 530
+              },
+              {
+                "x": 1030,
+                "y": 530
+              },
+              {
+                "x": 1030,
+                "y": 400
+              },
+              {
+                "x": 1040,
+                "y": 400
+              }
+            ]
           },
           {
             "id": "pponm2v1b",
@@ -5046,10 +8083,51 @@
               "fixture": "xw8ksj80",
               "service": "hot"
             },
+            "route": [
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1100,
+                    100
+                  ],
+                  [
+                    1100,
+                    0
+                  ],
+                  [
+                    1240,
+                    0
+                  ]
+                ]
+              },
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1300,
+                    400
+                  ],
+                  [
+                    1300,
+                    560
+                  ]
+                ]
+              }
+            ],
             "bends": [
               {
-                "x": 1299.8,
-                "y": 430
+                "x": 1160,
+                "y": 400
+              },
+              {
+                "x": 1300,
+                "y": 400
+              },
+              {
+                "x": 1300,
+                "y": 560
               }
             ]
           },
@@ -5064,7 +8142,54 @@
             },
             "b": {
               "node": "nfa1gsaq"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1120,
+                    80
+                  ],
+                  [
+                    1160,
+                    80
+                  ],
+                  [
+                    1160,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1100,
+                    0
+                  ],
+                  [
+                    1100,
+                    100
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 1120,
+                "y": 80
+              },
+              {
+                "x": 1160,
+                "y": 80
+              },
+              {
+                "x": 1160,
+                "y": 400
+              }
+            ]
           },
           {
             "id": "pptzissmm",
@@ -5077,10 +8202,57 @@
             "b": {
               "node": "nfa1gsaq"
             },
+            "route": [
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    980,
+                    400
+                  ],
+                  [
+                    980,
+                    0
+                  ]
+                ]
+              },
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1040,
+                    400
+                  ],
+                  [
+                    1160,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    1100,
+                    0
+                  ],
+                  [
+                    1100,
+                    100
+                  ]
+                ]
+              }
+            ],
             "bends": [
               {
-                "x": 1051.84,
-                "y": 430
+                "x": 1040,
+                "y": 400
+              },
+              {
+                "x": 1160,
+                "y": 400
               }
             ]
           },
@@ -5094,7 +8266,61 @@
             },
             "b": {
               "node": "nreq6q80"
-            }
+            },
+            "route": [
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    980,
+                    400
+                  ],
+                  [
+                    900,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w9",
+                "p": [
+                  [
+                    340,
+                    400
+                  ],
+                  [
+                    340,
+                    100
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    900,
+                    100
+                  ],
+                  [
+                    840,
+                    100
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 1040,
+                "y": 400
+              },
+              {
+                "x": 900,
+                "y": 400
+              }
+            ]
           },
           {
             "id": "ppfqbto0y",
@@ -5108,10 +8334,59 @@
               "fixture": "xhz2x9np",
               "service": "hot"
             },
+            "route": [
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    840,
+                    100
+                  ],
+                  [
+                    840,
+                    0
+                  ]
+                ]
+              },
+              {
+                "k": "f",
+                "p": [
+                  [
+                    900,
+                    400
+                  ],
+                  [
+                    900,
+                    320
+                  ],
+                  [
+                    770,
+                    320
+                  ],
+                  [
+                    770,
+                    310
+                  ]
+                ]
+              }
+            ],
             "bends": [
               {
-                "x": 772.8,
-                "y": 430
+                "x": 900,
+                "y": 400
+              },
+              {
+                "x": 900,
+                "y": 320
+              },
+              {
+                "x": 770,
+                "y": 320
+              },
+              {
+                "x": 770,
+                "y": 310
               }
             ]
           },
@@ -5126,7 +8401,54 @@
             },
             "b": {
               "node": "nreq6q80"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    860,
+                    100
+                  ],
+                  [
+                    900,
+                    100
+                  ],
+                  [
+                    900,
+                    400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w5",
+                "p": [
+                  [
+                    840,
+                    0
+                  ],
+                  [
+                    840,
+                    100
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 860,
+                "y": 100
+              },
+              {
+                "x": 900,
+                "y": 100
+              },
+              {
+                "x": 900,
+                "y": 400
+              }
+            ]
           },
           {
             "id": "ppyh6ev2l",
@@ -5138,7 +8460,54 @@
             },
             "b": {
               "node": "nqsk8kw1"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1340,
+                    500
+                  ],
+                  [
+                    1320,
+                    500
+                  ],
+                  [
+                    1300,
+                    520
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    1240,
+                    0
+                  ],
+                  [
+                    1230,
+                    100
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 1320,
+                "y": 500
+              },
+              {
+                "x": 1300,
+                "y": 520
+              },
+              {
+                "x": 1290,
+                "y": 520
+              }
+            ]
           },
           {
             "id": "ppmzfffes",
@@ -5152,10 +8521,47 @@
               "fixture": "xedvr1kg",
               "service": "waste"
             },
+            "route": [
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    790,
+                    100
+                  ],
+                  [
+                    790,
+                    0
+                  ]
+                ]
+              },
+              {
+                "k": "f",
+                "p": [
+                  [
+                    850,
+                    520
+                  ],
+                  [
+                    850,
+                    460
+                  ],
+                  [
+                    760,
+                    370
+                  ]
+                ]
+              }
+            ],
             "bends": [
               {
-                "x": 763,
-                "y": 500
+                "x": 850,
+                "y": 460
+              },
+              {
+                "x": 760,
+                "y": 370
               }
             ]
           },
@@ -5170,7 +8576,36 @@
             },
             "b": {
               "node": "nukztzbu"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    850,
+                    160
+                  ],
+                  [
+                    850,
+                    520
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    790,
+                    0
+                  ],
+                  [
+                    790,
+                    100
+                  ]
+                ]
+              }
+            ]
           },
           {
             "id": "pp1l5tnv3",
@@ -5182,7 +8617,33 @@
             },
             "b": {
               "node": "nukztzbu"
-            }
+            },
+            "route": [
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    870,
+                    100
+                  ],
+                  [
+                    790,
+                    100
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 930,
+                "y": 520
+              },
+              {
+                "x": 850,
+                "y": 520
+              }
+            ]
           },
           {
             "id": "ppzdhu2ns",
@@ -5195,7 +8656,70 @@
             },
             "b": {
               "node": "n6j11sfy"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    930,
+                    370
+                  ],
+                  [
+                    920,
+                    370
+                  ],
+                  [
+                    890,
+                    400
+                  ],
+                  [
+                    890,
+                    480
+                  ],
+                  [
+                    930,
+                    520
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    870,
+                    0
+                  ],
+                  [
+                    870,
+                    100
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 930,
+                "y": 370
+              },
+              {
+                "x": 920,
+                "y": 370
+              },
+              {
+                "x": 890,
+                "y": 400
+              },
+              {
+                "x": 890,
+                "y": 480
+              },
+              {
+                "x": 930,
+                "y": 520
+              }
+            ]
           },
           {
             "id": "ppajotzru",
@@ -5207,7 +8731,37 @@
             },
             "b": {
               "node": "n0g6jws8"
-            }
+            },
+            "route": [
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    1050,
+                    100
+                  ],
+                  [
+                    1010,
+                    100
+                  ],
+                  [
+                    1000,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 1110,
+                "y": 520
+              },
+              {
+                "x": 1060,
+                "y": 520
+              }
+            ]
           },
           {
             "id": "ppw8wi1bs",
@@ -5220,7 +8774,36 @@
             },
             "b": {
               "node": "n7l5rmij"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1110,
+                    150
+                  ],
+                  [
+                    1110,
+                    520
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    1050,
+                    0
+                  ],
+                  [
+                    1050,
+                    100
+                  ]
+                ]
+              }
+            ]
           },
           {
             "id": "pph15vssd",
@@ -5232,7 +8815,56 @@
             },
             "b": {
               "node": "n6j11sfy"
-            }
+            },
+            "route": [
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    1000,
+                    0
+                  ]
+                ]
+              },
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1060,
+                    520
+                  ],
+                  [
+                    940,
+                    520
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    880,
+                    0
+                  ],
+                  [
+                    870,
+                    100
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 1060,
+                "y": 520
+              },
+              {
+                "x": 930,
+                "y": 520
+              }
+            ]
           },
           {
             "id": "pptkkv9md",
@@ -5245,7 +8877,46 @@
             },
             "b": {
               "node": "n0g6jws8"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1050,
+                    150
+                  ],
+                  [
+                    1050,
+                    510
+                  ],
+                  [
+                    1060,
+                    520
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    1000,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 1050,
+                "y": 510
+              },
+              {
+                "x": 1060,
+                "y": 520
+              }
+            ]
           },
           {
             "id": "pp31b105f",
@@ -5257,7 +8928,33 @@
             },
             "b": {
               "node": "n7l5rmij"
-            }
+            },
+            "route": [
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    1140,
+                    100
+                  ],
+                  [
+                    1050,
+                    100
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 1200,
+                "y": 520
+              },
+              {
+                "x": 1110,
+                "y": 520
+              }
+            ]
           },
           {
             "id": "ppd3gmnse",
@@ -5270,7 +8967,36 @@
             },
             "b": {
               "node": "n1kqkvij"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1200,
+                    630
+                  ],
+                  [
+                    1200,
+                    520
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    1140,
+                    0
+                  ],
+                  [
+                    1140,
+                    100
+                  ]
+                ]
+              }
+            ]
           },
           {
             "id": "ppev6bobo",
@@ -5282,7 +9008,33 @@
             },
             "b": {
               "node": "n1kqkvij"
-            }
+            },
+            "route": [
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    1230,
+                    100
+                  ],
+                  [
+                    1140,
+                    100
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 1290,
+                "y": 520
+              },
+              {
+                "x": 1200,
+                "y": 520
+              }
+            ]
           },
           {
             "id": "ppttavtyc",
@@ -5295,7 +9047,168 @@
             },
             "b": {
               "node": "nqsk8kw1"
-            }
+            },
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    1290,
+                    630
+                  ],
+                  [
+                    1290,
+                    520
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w6",
+                "p": [
+                  [
+                    1230,
+                    0
+                  ],
+                  [
+                    1230,
+                    100
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pp7tfb0uu",
+            "service": "heat",
+            "material": "pert",
+            "dn": 16,
+            "a": {
+              "node": "n9e4e42i"
+            },
+            "b": {
+              "marker": "pmxpjzi3i"
+            },
+            "label": "Supply",
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    620,
+                    810
+                  ],
+                  [
+                    620,
+                    820
+                  ],
+                  [
+                    940,
+                    820
+                  ],
+                  [
+                    940,
+                    590
+                  ],
+                  [
+                    1030,
+                    590
+                  ],
+                  [
+                    1030,
+                    570
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 620,
+                "y": 810
+              },
+              {
+                "x": 620,
+                "y": 820
+              },
+              {
+                "x": 940,
+                "y": 820
+              },
+              {
+                "x": 940,
+                "y": 590
+              },
+              {
+                "x": 1030,
+                "y": 590
+              }
+            ]
+          },
+          {
+            "id": "ppvczo8oe",
+            "service": "heat",
+            "material": "pert",
+            "dn": 16,
+            "a": {
+              "node": "n81045nr"
+            },
+            "b": {
+              "marker": "pmxpjzi3i"
+            },
+            "label": "Return",
+            "route": [
+              {
+                "k": "f",
+                "p": [
+                  [
+                    300,
+                    810
+                  ],
+                  [
+                    300,
+                    820
+                  ],
+                  [
+                    940,
+                    820
+                  ],
+                  [
+                    940,
+                    590
+                  ],
+                  [
+                    1030,
+                    590
+                  ],
+                  [
+                    1030,
+                    570
+                  ]
+                ]
+              }
+            ],
+            "bends": [
+              {
+                "x": 300,
+                "y": 810
+              },
+              {
+                "x": 300,
+                "y": 820
+              },
+              {
+                "x": 940,
+                "y": 820
+              },
+              {
+                "x": 940,
+                "y": 590
+              },
+              {
+                "x": 1030,
+                "y": 590
+              }
+            ]
           }
         ],
         "markers": [
@@ -5306,7 +9219,382 @@
             "y": 585
           }
         ]
-      }
+      },
+      "objects": [
+        {
+          "id": "o4rq48la",
+          "def": "sofa",
+          "x": 660.58,
+          "y": 785,
+          "rot": 180,
+          "label": "Sofa 1",
+          "attach": {
+            "wall": "w3",
+            "side": -1
+          }
+        },
+        {
+          "id": "o9wpxgb1",
+          "def": "tv-unit",
+          "x": 496.71,
+          "y": 810,
+          "rot": 180,
+          "label": "TV 1",
+          "attach": {
+            "wall": "w3",
+            "side": -1
+          }
+        },
+        {
+          "id": "ozuwuw8i",
+          "def": "bookshelf",
+          "x": 387.94,
+          "y": 815,
+          "rot": 180,
+          "label": "Bookshelf 1",
+          "attach": {
+            "wall": "w3",
+            "side": -1
+          }
+        },
+        {
+          "id": "o16jykd2",
+          "def": "armchair",
+          "x": 467.5,
+          "y": 400,
+          "rot": 270,
+          "label": "Armchair 1",
+          "attach": {
+            "wall": "w7",
+            "side": 1
+          }
+        },
+        {
+          "id": "o51yccyb",
+          "def": "fridge",
+          "x": 1230.68,
+          "y": 482.5,
+          "rot": 180,
+          "label": "Fridge-freez 1",
+          "attach": {
+            "wall": "w6",
+            "side": 1
+          }
+        },
+        {
+          "id": "o4cms5ou",
+          "def": "kitchen-sink",
+          "x": 995,
+          "y": 400,
+          "rot": 270,
+          "label": "Kitchen 1",
+          "attach": {
+            "wall": "w9",
+            "side": 1
+          }
+        },
+        {
+          "id": "olkmuygb",
+          "def": "hob",
+          "x": 1163.22,
+          "y": 489,
+          "rot": 180,
+          "label": "Hob 1",
+          "attach": {
+            "wall": "w6",
+            "side": 1
+          }
+        },
+        {
+          "id": "o4z48jz3",
+          "def": "dishwasher",
+          "x": 895,
+          "y": 520,
+          "rot": 270,
+          "label": "Dishwasher 1",
+          "attach": {
+            "wall": "w10",
+            "side": 1
+          }
+        },
+        {
+          "id": "odj4vqou",
+          "def": "base-cabinet",
+          "x": 777.08,
+          "y": 485,
+          "rot": 180,
+          "label": "Base 1",
+          "attach": {
+            "wall": "w6",
+            "side": 1
+          }
+        },
+        {
+          "id": "o9lyrp94",
+          "def": "bed",
+          "x": 1230,
+          "y": 651.62,
+          "rot": 90,
+          "label": "Bed 1",
+          "attach": {
+            "wall": "w2",
+            "side": -1
+          }
+        },
+        {
+          "id": "on4sgv4m",
+          "def": "nightstand",
+          "x": 1310,
+          "y": 564.93,
+          "rot": 90,
+          "label": "Nightstand 1",
+          "attach": {
+            "wall": "w2",
+            "side": -1
+          }
+        },
+        {
+          "id": "obmvggx0",
+          "def": "nightstand",
+          "x": 1310,
+          "y": 719.26,
+          "rot": 90,
+          "label": "Nightstand 2",
+          "attach": {
+            "wall": "w2",
+            "side": -1
+          }
+        },
+        {
+          "id": "oup3991w",
+          "def": "wardrobe",
+          "x": 1147.77,
+          "y": 800,
+          "rot": 180,
+          "label": "Wardrobe 1",
+          "attach": {
+            "wall": "w3",
+            "side": -1
+          }
+        },
+        {
+          "id": "olu0igtj",
+          "def": "bed",
+          "x": 1113.7,
+          "y": 170,
+          "rot": 0,
+          "label": "Bed 2",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "owewgcyc",
+          "def": "nightstand",
+          "x": 1009.69,
+          "y": 90,
+          "rot": 0,
+          "label": "Nightstand 3",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "o2x5lrja",
+          "def": "nightstand",
+          "x": 1181.12,
+          "y": 90,
+          "rot": 0,
+          "label": "Nightstand 4",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "o4wpriga",
+          "def": "wardrobe",
+          "x": 1300,
+          "y": 192.33,
+          "rot": 90,
+          "label": "Wardrobe 2",
+          "attach": {
+            "wall": "w2",
+            "side": -1
+          }
+        },
+        {
+          "id": "odksenqt",
+          "def": "bed",
+          "x": 209.14,
+          "y": 170,
+          "rot": 0,
+          "label": "Bed 3",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "ontiwxqw",
+          "def": "nightstand",
+          "x": 109.13,
+          "y": 90,
+          "rot": 0,
+          "label": "Nightstand 5",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "o8vqdyj2",
+          "def": "nightstand",
+          "x": 279.9,
+          "y": 90,
+          "rot": 0,
+          "label": "Nightstand 6",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "o4t8hpzj",
+          "def": "wardrobe",
+          "x": 385,
+          "y": 193.81,
+          "rot": 90,
+          "label": "Wardrobe 3",
+          "attach": {
+            "wall": "w7",
+            "side": -1
+          }
+        },
+        {
+          "id": "oi5ht5t6",
+          "def": "bed",
+          "x": 553.81,
+          "y": 170,
+          "rot": 0,
+          "label": "Bed 4",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "optq34v3",
+          "def": "nightstand",
+          "x": 467.14,
+          "y": 90,
+          "rot": 0,
+          "label": "Nightstand 7",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "omxgawym",
+          "def": "nightstand",
+          "x": 626.52,
+          "y": 90,
+          "rot": 0,
+          "label": "Nightstand 8",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "odxbuba1",
+          "def": "wc",
+          "x": 777.69,
+          "y": 102.5,
+          "rot": 0,
+          "label": "WC 1",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "o7ijmq9s",
+          "def": "basin",
+          "x": 837.53,
+          "y": 93,
+          "rot": 0,
+          "label": "Wash 1",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        }
+      ],
+      "zones": [
+        {
+          "id": "zz2szwe0",
+          "kind": "heat-water",
+          "name": "Living room floor heating",
+          "nodes": [
+            {
+              "x": 788,
+              "y": 811
+            },
+            {
+              "x": 132,
+              "y": 811
+            },
+            {
+              "x": 132,
+              "y": 549
+            },
+            {
+              "x": 788,
+              "y": 549
+            }
+          ],
+          "pitchMm": 150,
+          "ports": {
+            "in": {
+              "edge": 0,
+              "t": 0.25
+            },
+            "out": {
+              "edge": 0,
+              "t": 0.75
+            }
+          }
+        },
+        {
+          "id": "zwz8sk85",
+          "kind": "heat-film",
+          "name": "Bathroom floor heating",
+          "nodes": [
+            {
+              "x": 742,
+              "y": 91
+            },
+            {
+              "x": 938,
+              "y": 91
+            },
+            {
+              "x": 938,
+              "y": 369
+            },
+            {
+              "x": 742,
+              "y": 369
+            }
+          ],
+          "wattsPerM2": 150,
+          "thermostat": "pgt9p8t2"
+        }
+      ]
     }
   ],
   "plumbingPanels": [
@@ -5327,10 +9615,10 @@
           },
           "on": true,
           "label": "Cold water: 3rd floor to branch (2 more)",
+          "rot": 180,
           "link": {
             "pipe": "ppyca23x9"
-          },
-          "rot": 180
+          }
         },
         {
           "id": "dfiymk5f",
@@ -5342,10 +9630,10 @@
           },
           "on": true,
           "label": "Hot water: 3rd floor to branch (2 more)",
+          "rot": 180,
           "link": {
             "pipe": "ppsv475zr"
-          },
-          "rot": 180
+          }
         },
         {
           "id": "ddurtcn5",
@@ -5471,7 +9759,9 @@
           "params": {
             "litres": 80,
             "energy": "Electric",
-            "watts": 2000
+            "volts": 230,
+            "watts": 2000,
+            "powerPanel": ""
           },
           "on": true,
           "label": "Water heater"
@@ -5500,6 +9790,74 @@
           },
           "on": true,
           "label": "Hot manifold"
+        },
+        {
+          "id": "dieffodt",
+          "kind": "pipe-end",
+          "x": 1100,
+          "y": 330,
+          "params": {
+            "out": false
+          },
+          "on": true,
+          "label": "Floor heating: 3rd floor to Living room floor heating supply (0 more)",
+          "link": {
+            "pipe": "pp7tfb0uu"
+          },
+          "rot": 180
+        },
+        {
+          "id": "dw2uk449",
+          "kind": "pipe-end",
+          "x": 1100,
+          "y": 480,
+          "params": {
+            "out": false
+          },
+          "on": true,
+          "label": "Floor heating: 3rd floor to Living room floor heating return (0 more)",
+          "link": {
+            "pipe": "ppvczo8oe"
+          },
+          "rot": 180
+        },
+        {
+          "id": "dkhbuzkq",
+          "kind": "heatsrc",
+          "x": 20,
+          "y": 330,
+          "params": {
+            "kw": 6,
+            "source": "Heat pump"
+          },
+          "on": true,
+          "label": "Heat pump"
+        },
+        {
+          "id": "dz59uswc",
+          "kind": "manifold",
+          "x": 200,
+          "y": 300,
+          "params": {
+            "outlets": 2,
+            "thread": "G 3/4\" eurocone",
+            "flow": false
+          },
+          "on": true,
+          "label": "Heating flow"
+        },
+        {
+          "id": "dsjw0tgb",
+          "kind": "manifold",
+          "x": 200,
+          "y": 450,
+          "params": {
+            "outlets": 2,
+            "thread": "G 3/4\" eurocone",
+            "flow": false
+          },
+          "on": true,
+          "label": "Heating return"
         }
       ],
       "pipes": [
@@ -5698,9 +10056,67 @@
             "device": "dfiymk5f",
             "port": "p"
           }
+        },
+        {
+          "id": "wqt984xcs",
+          "service": "heat",
+          "material": "pert",
+          "dn": 20,
+          "from": {
+            "device": "dkhbuzkq",
+            "port": "flow"
+          },
+          "to": {
+            "device": "dz59uswc",
+            "port": "in"
+          }
+        },
+        {
+          "id": "wqrjfy9rv",
+          "service": "heat",
+          "material": "pert",
+          "dn": 20,
+          "from": {
+            "device": "dkhbuzkq",
+            "port": "return"
+          },
+          "to": {
+            "device": "dsjw0tgb",
+            "port": "in"
+          }
+        },
+        {
+          "id": "wqy4kamlc",
+          "service": "heat",
+          "material": "pert",
+          "dn": 20,
+          "from": {
+            "device": "dz59uswc",
+            "port": "o1"
+          },
+          "to": {
+            "device": "dieffodt",
+            "port": "p"
+          }
+        },
+        {
+          "id": "wqioynybh",
+          "service": "heat",
+          "material": "pert",
+          "dn": 20,
+          "from": {
+            "device": "dsjw0tgb",
+            "port": "o1"
+          },
+          "to": {
+            "device": "dw2uk449",
+            "port": "p"
+          }
         }
       ],
       "notes": ""
     }
-  ]
+  ],
+  "furnitureDefs": [],
+  "stage": 6
 }

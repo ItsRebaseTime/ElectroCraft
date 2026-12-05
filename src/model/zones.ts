@@ -303,3 +303,55 @@ export function syncZonePorts(plan: FloorPlan): boolean {
   }
   return changed;
 }
+
+// ---------------------------------------------------------------- the heating loop inside a zone
+
+/**
+ * A heating loop through the heated part of a zone: lines `pitchMm` apart, one way and back, with the zones inside left out (holes).
+ * A drawing aid and the basis for the length of heating pipe or cable; returns the points in order.
+ */
+export function zoneLoop(plan: FloorPlan, z: FloorZone, marginMm = 100): Vec[] {
+  if (!zoneKind(z.kind).heated || z.kind === 'heat-film' || plan.pxPerM <= 0) return [];
+  const pitch = Math.max(5, (plan.pxPerM * (z.pitchMm ?? 150)) / 1000);
+  const margin = (plan.pxPerM * marginMm) / 1000;
+  const holes = zonesOf(plan).filter((q) => q.parent === z.id).map((q) => q.nodes);
+  const ys = z.nodes.map((p) => p.y);
+  const spans = (poly: Vec[], y: number): [number, number][] => {
+    const xs: number[] = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i];
+      const b = poly[(i + 1) % poly.length];
+      if ((a.y <= y && b.y > y) || (b.y <= y && a.y > y)) xs.push(a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x));
+    }
+    xs.sort((p, q) => p - q);
+    const out: [number, number][] = [];
+    for (let i = 0; i + 1 < xs.length; i += 2) out.push([xs[i], xs[i + 1]]);
+    return out;
+  };
+  const pts: Vec[] = [];
+  let line = 0;
+  for (let y = Math.min(...ys) + margin; y <= Math.max(...ys) - margin; y += pitch) {
+    let iv = spans(z.nodes, y).map(([a, b]) => [a + margin, b - margin] as [number, number]).filter(([a, b]) => b > a);
+    for (const h of holes) {
+      for (const [ha, hb] of spans(h, y)) iv = iv.flatMap(([a, b]) => (hb <= a || ha >= b ? [[a, b] as [number, number]] : [[a, Math.min(b, ha - margin)], [Math.max(a, hb + margin), b]].filter(([p, q]) => q > p) as [number, number][]));
+    }
+    iv.sort((p, q) => p[0] - q[0]);
+    if (line % 2) iv.reverse();
+    for (const [a, b] of iv) {
+      const [s, e] = line % 2 ? [b, a] : [a, b];
+      pts.push({ x: s, y }, { x: e, y });
+    }
+    line++;
+  }
+  return pts;
+}
+
+/** Length of the heating pipe or cable of a zone in metres (the loop). */
+export function zoneLoopMetres(plan: FloorPlan, z: FloorZone): number {
+  const l = zoneLoop(plan, z);
+  // the straight runs (pairs of points) plus a turn of one pitch between them
+  let n = 0;
+  for (let i = 0; i + 1 < l.length; i += 2) n += Math.hypot(l[i + 1].x - l[i].x, l[i + 1].y - l[i].y);
+  n += Math.max(0, l.length / 2 - 1) * ((plan.pxPerM * (z.pitchMm ?? 150)) / 1000);
+  return plan.pxPerM > 0 ? n / plan.pxPerM : 0;
+}

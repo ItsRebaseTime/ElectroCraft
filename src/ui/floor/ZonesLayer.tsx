@@ -1,5 +1,5 @@
 import type { FloorPlan, FloorZone, Vec } from '../../model/types';
-import { portPosition, zoneDepth, zoneKind, zonesOf } from '../../model/zones';
+import { portPosition, zoneDepth, zoneLoop, zoneKind, zonesOf } from '../../model/zones';
 
 const path = (nodes: Vec[]) => `M${nodes.map((p) => `${p.x},${p.y}`).join(' L')} Z`;
 
@@ -23,6 +23,7 @@ export function ZonesLayer({ plan, k, selected, handles, faded }: { plan: FloorP
           <g key={z.id} data-hit={`z:${z.id}`}>
             <path d={path(z.nodes)} fill={fill} fillOpacity={z.kind === 'nogo' ? 1 : 0.16} stroke={sel ? '#1d4ed8' : info.color} strokeWidth={(sel ? 2.4 : 1.6) * k} strokeDasharray={z.kind === 'heat-film' ? `${6 * k} ${3 * k}` : undefined} strokeLinejoin="round" />
             {z.kind === 'heat-wire' && <WireHatch z={z} k={k} />}
+            {z.kind === 'heat-water' && <path d={`M${zoneLoop(plan, z).map((p) => `${p.x},${p.y}`).join(' L')}`} fill="none" stroke={info.color} strokeOpacity="0.55" strokeWidth={1.4 * k} strokeLinejoin="round" pointerEvents="none" />}
             <text x={mid.x} y={mid.y} fontSize={11 * k} textAnchor="middle" fill={info.color} stroke="#ffffff" strokeWidth={3 * k} paintOrder="stroke" fontWeight="bold" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
               {z.name}
             </text>

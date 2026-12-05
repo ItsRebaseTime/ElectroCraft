@@ -702,7 +702,7 @@ Units are not all a whole number of modules wide (a Shelly Pro 1 is 19 mm); such
 
 ## Floor heating pipes, speakers and moved things
 
-A water heated zone has a supply and a return connection on its edge (drag them along the edge). They are connection points of the plumbing of the floor plan: **Arrange connections** pipes both to the nearest plumbing panel (orange *Floor heating* pipes), and **Auto-route** puts them under the floor after the drains and before the water pipes, keeping out of the zones. The loops inside a zone are not drawn: the zone's area and pipe spacing are used. Speaker circuits are routed to their speaker device like any other cable. When something is moved so that a route no longer reaches it (an outlet, a fixture, a panel) or the wall a route ran in is gone, the route goes back to a dashed link; auto-route it again.
+A water heated zone has a supply and a return connection on its edge (drag them along the edge). They are connection points of the plumbing of the floor plan: **Arrange connections** pipes both to the nearest plumbing panel (orange *Floor heating* pipes), and **Auto-route** puts them under the floor after the drains and before the water pipes, keeping out of the zones. The loop inside a water or cable zone is drawn (lines one pipe spacing apart, the zones inside it left out) and its length goes into the parts list. A plumbing panel has a **Heat source** device (boiler or heat pump) to feed the heating pipes through two manifolds. Speaker circuits are routed to their speaker device like any other cable. When something is moved so that a route no longer reaches it (an outlet, a fixture, a panel) or the wall a route ran in is gone, the route goes back to a dashed link; auto-route it again.
 
 ## The six stages
 

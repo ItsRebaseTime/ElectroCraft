@@ -7,7 +7,7 @@ import { plumbingBom } from './plumbBom';
 import { fixtureConnections, wasteWithoutExit, applianceOf } from './plumbing';
 import { allFurniture, furnitureDef, objectsOf } from './furniture';
 import './furnitureLibrary';
-import { zoneAreaM2, zoneKind, zonesOf } from './zones';
+import { zoneAreaM2, zoneKind, zoneLoopMetres, zonesOf } from './zones';
 import type { FloorPlan, Project } from './types';
 
 /** 1 floor plan, 2 furniture, 3 devices, 4 connections, 5 routing. */
@@ -37,7 +37,8 @@ export function reviewPlan(project: Project, plan: FloorPlan): Check[] {
   if (open.length) add({ level: 'warn', stage: 3, text: `${open.length} suggested device${open.length === 1 ? ' is' : 's are'} not accepted or rejected yet${where}.`, select: { kind: 'suggestion', id: open[0].id } });
   for (const p of plan.points) {
     for (const m of pointMedia(p)) {
-      if (!circuitOf(plan, p.id, m)) add({ level: 'warn', stage: 4, text: `${p.label} (${floorKind(p.kind).label}) is not connected (${mediumInfo(m).label.toLowerCase()}).`, select: { kind: 'point', id: p.id } });
+      // the speaker device at the far end of a speaker cable is connected through that cable
+      if (!circuitOf(plan, p.id, m) && !plan.circuits.some((c) => c.hub === p.id)) add({ level: 'warn', stage: 4, text: `${p.label} (${floorKind(p.kind).label}) is not connected (${mediumInfo(m).label.toLowerCase()}).`, select: { kind: 'point', id: p.id } });
     }
   }
   for (const c of plan.circuits) {
@@ -83,7 +84,11 @@ export function partsList(project: Project): PartRow[] {
     for (const p of plan.points) add('Outlets', floorKind(p.kind).label, pointCount(p), 'pcs', plan.name);
     for (const c of plan.circuits) add('Cables', `${mediumInfo(c.medium).label} ${c.cable}`, circuitMetres3D(plan, project, c), 'm', plan.name);
     for (const o of objectsOf(plan)) add('Furniture and appliances', furnitureDef(project, o.def)?.name ?? o.def, 1, 'pcs', plan.name);
-    for (const z of zonesOf(plan)) add('Heating zones', z.name || zoneKind(z.kind).label, zoneAreaM2(plan, z), 'm2', plan.name);
+    for (const z of zonesOf(plan)) {
+      add('Heating zones', z.name || zoneKind(z.kind).label, zoneAreaM2(plan, z), 'm2', plan.name);
+      if (z.kind === 'heat-water') add('Heating zones', `${z.name || 'Water zone'}: heating loop pipe`, zoneLoopMetres(plan, z), 'm', plan.name);
+      else if (z.kind === 'heat-wire') add('Heating zones', `${z.name || 'Cable zone'}: heating cable`, zoneLoopMetres(plan, z), 'm', plan.name);
+    }
   }
   for (const l of plumbingBom(project)) rows.push({ section: `Plumbing: ${l.group}`, item: l.text, qty: Math.round(l.qty * 100) / 100, unit: l.unit, floor: 'all' });
   return rows;

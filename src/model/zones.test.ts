@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addFloors, createFloorPlan, removeFloorPoint, sanitizeFloorPlans } from './floor';
 import { addWall, nearestWall } from './walls';
-import { addZone, floorBlockedAt, insertZoneNode, moveZone, moveZoneNode, moveZonePort, polygonArea, portPosition, removeZone, zoneAreaM2, zoneAt, zoneChildren, zoneDepth } from './zones';
+import { addZone, floorBlockedAt, insertZoneNode, moveZone, moveZoneNode, moveZonePort, polygonArea, portPosition, removeZone, zoneAreaM2, zoneLoop, zoneLoopMetres, zoneAt, zoneChildren, zoneDepth } from './zones';
 import type { FloorPlan, FloorZone } from './types';
 
 const box = (x: number, y: number, w: number, h: number) => [{ x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h }];
@@ -123,5 +123,20 @@ describe('floors of a building', () => {
     // more floors go on top of the ones there are
     expect(addFloors(project, 1, 2600, 300)[0].elevationMm).toBe(8700);
     expect(project.floorPlans).toHaveLength(4);
+  });
+
+  it('lays a heating loop through the heated part, leaving the holes out', () => {
+    const p = createFloorPlan('F');
+    p.pxPerM = 100;
+    const water = addZone(p, 'heat-water', box(0, 0, 400, 300)) as FloorZone;
+    water.pitchMm = 200;
+    const full = zoneLoopMetres(p, water);
+    expect(full).toBeGreaterThan(10);
+    const hole = addZone(p, 'nogo', box(100, 100, 200, 100)) as FloorZone;
+    expect(hole.parent).toBe(water.id);
+    expect(zoneLoopMetres(p, water)).toBeLessThan(full);
+    // no point of the loop is inside the hole
+    for (const q of zoneLoop(p, water)) expect(q.x > 100 && q.x < 300 && q.y > 100 && q.y < 200).toBe(false);
+    expect(zoneLoop(p, addZone(p, 'heat-film', box(500, 0, 100, 100)) as FloorZone)).toEqual([]);
   });
 });

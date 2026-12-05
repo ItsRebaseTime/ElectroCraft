@@ -107,6 +107,7 @@ describe.each(targets)('plumbing of %s', (file, build) => {
       const ceil = ceilingHeight(plan);
       for (const n of plan.plumbing?.nodes ?? []) if (n.kind === 'exit') expect(nearestFace(plan, toWorld(plan, n), 250), `${plan.name}: ${n.label}`).not.toBeNull();
       for (const p of plan.plumbing?.pipes ?? []) {
+        if (p.route) continue; // routed inside the building: checked with the other routes (exampleRoutes.test.ts)
         const pts = pipeRoute3D(plan, project, p)!;
         // away from a wall face a pipe lies on the floor or the ceiling; each point is either at floor / ceiling level or on a wall face
         for (const q of pts) {

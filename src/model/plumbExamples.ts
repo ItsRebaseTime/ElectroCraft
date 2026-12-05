@@ -163,7 +163,17 @@ export function buildPanelDevices(project: Project, panel: PlumbPanel, spec: Pan
   link(hmeter, 'b', manifoldH, 'in', hot);
   hotEnds.forEach((d, i) => link(manifoldH, `o${i + 1}`, d, 'p', { service: 'hot', material: 'copper', dn: 22 }));
 
+  addHeatingToPanel(project, panel);
   void spec;
+}
+
+/** The label of the pipe a device of a panel stands for ("Supply" / "Return" for floor heating). */
+function linkedLabel(project: Project, d: PlumbDevice): string {
+  for (const plan of project.floorPlans) {
+    const p = plan.plumbing?.pipes.find((q) => q.id === d.link?.pipe);
+    if (p) return p.label ?? '';
+  }
+  return '';
 }
 
 /** The whole job for a project: plumbing on the given plans, one plumbing panel with its devices. */
@@ -174,4 +184,45 @@ export function addExamplePlumbing(project: Project, spec: { panel: PanelSpec; p
   syncPlumbingLinks(project);
   buildPanelDevices(project, panel, spec.panel);
   syncPlumbingLinks(project);
+}
+
+
+/** Floor heating in a plumbing panel: a heat source, a flow and a return manifold, and the pipes of the plans (supply and return) on them. */
+export function addHeatingToPanel(project: Project, panel: PlumbPanel) {
+  const ends = panel.devices.filter((d) => d.link && !panel.pipes.some((p) => p.from.device === d.id || p.to.device === d.id));
+  const service = (d: PlumbDevice): PlumbService | null => {
+    for (const plan of project.floorPlans) {
+      const p = plan.plumbing?.pipes.find((q) => q.id === d.link?.pipe);
+      if (p) return p.service;
+    }
+    return null;
+  };
+  const heatEnds = ends.filter((d) => service(d) === 'heat');
+  if (!heatEnds.length) return;
+  const add = (kind: string, x: number, y: number, init: Partial<PlumbDevice> = {}) => {
+    const d = createDevice(kind, x, y, init);
+    panel.devices.push(d);
+    return d;
+  };
+  const heat = { service: 'heat' as const, material: 'pert', dn: 20 };
+  const link = (a: PlumbDevice, ap: string, b: PlumbDevice, bp: string) => {
+    const msg = connectPorts(panel, { device: a.id, port: ap }, { device: b.id, port: bp }, heat);
+    if (msg) throw new Error(`${panel.name}: ${a.kind}.${ap} -> ${b.kind}.${bp}: ${msg}`);
+  };
+  const flows = heatEnds.filter((d) => /supply/i.test(linkedLabel(project, d)));
+  const returns = heatEnds.filter((d) => !flows.includes(d));
+  const column = 1100;
+  const src = add('heatsrc', 20, 330, { label: 'Heat pump' });
+  const mf = add('manifold', 200, 300, { label: 'Heating flow', params: { outlets: Math.max(2, flows.length), thread: 'G 3/4" eurocone', flow: false } });
+  const mr = add('manifold', 200, 450, { label: 'Heating return', params: { outlets: Math.max(2, returns.length), thread: 'G 3/4" eurocone', flow: false } });
+  link(src, 'flow', mf, 'in');
+  link(src, 'return', mr, 'in');
+  flows.forEach((d, i) => {
+    Object.assign(d, { x: column, y: 330 + i * 44, rot: 180 as const });
+    link(mf, `o${i + 1}`, d, 'p');
+  });
+  returns.forEach((d, i) => {
+    Object.assign(d, { x: column, y: 480 + i * 44, rot: 180 as const });
+    link(mr, `o${i + 1}`, d, 'p');
+  });
 }

@@ -3,7 +3,7 @@ import { createFloorPlan, sanitizeFloorPlans } from './floor';
 import { createProject, parseProject, serializeProject } from './project';
 import { addObject, builtinFurniture, snapObjectToWall } from './furniture';
 import './furnitureLibrary';
-import { acceptAllSuggestions, acceptSuggestion, clearSuggestions, placeDevices, rejectSuggestion, suggestionCounts, wantedDevices } from './placement';
+import { roomTypeOf, acceptAllSuggestions, acceptSuggestion, clearSuggestions, placeDevices, rejectSuggestion, suggestionCounts, wantedDevices } from './placement';
 import { addOpening, addWall } from './walls';
 import type { FloorPlan, Project } from './types';
 
@@ -139,5 +139,16 @@ describe('placing devices', () => {
     const raw = JSON.parse(JSON.stringify([plan]));
     raw[0].suggestions.push({ key: 'x', kind: 'nope' }, { key: plan.suggestions![0].key, kind: 'power' });
     expect(sanitizeFloorPlans(raw)[0].suggestions).toHaveLength(plan.suggestions!.length); // the broken one and the repeated key are dropped
+  });
+
+  it('knows what a room is from its furniture and puts the sockets of a bathroom and a kitchen at their usual height', () => {
+    const { project, plan } = room();
+    expect(roomTypeOf(plan, { polygon: [{ x: 0, y: 0 }, { x: 500, y: 0 }, { x: 500, y: 400 }, { x: 0, y: 400 }] })).toBe('other');
+    against(plan, 'wc', { x: 250, y: 30 });
+    expect(roomTypeOf(plan, { polygon: [{ x: 0, y: 0 }, { x: 500, y: 0 }, { x: 500, y: 400 }, { x: 0, y: 400 }] })).toBe('bathroom');
+    const sockets = wantedDevices(project, plan, { rooms: true }).filter((w) => w.key.includes(':socket:'));
+    expect(sockets.length).toBeGreaterThan(0);
+    expect(sockets.every((w) => w.heightMm === 1200 && w.count === 1)).toBe(true);
+    expect(sockets[0].label.startsWith('Bathroom')).toBe(true);
   });
 });

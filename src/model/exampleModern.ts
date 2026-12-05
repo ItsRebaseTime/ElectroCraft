@@ -5,11 +5,12 @@ import './furnitureLibrary';
 import { arrangeConnections } from './connections';
 import { syncFloorLinks } from './floorSync';
 import { createPlumbPanel } from './plumbDevices';
+import { addHeatingToPanel } from './plumbExamples';
 import { addNode, addPlumbMarker } from './plumbing';
 import { syncPlumbingLinks } from './plumbSync';
 import { acceptAllSuggestions, placeDevices } from './placement';
 import { createPanel, createProject } from './project';
-import { autoRoute } from './routing/autoroute';
+import { autoRoute, unroute } from './routing/autoroute';
 import { addOpening, addWall } from './walls';
 import { addZone } from './zones';
 import type { FloorPlan, Project, Vec } from './types';
@@ -108,7 +109,114 @@ export function addFloorPlan0(): { project: Project; report: Record<string, unkn
   const routed = autoRoute(project, plan);
   syncFloorLinks(project);
   syncPlumbingLinks(project);
+  addHeatingToPanel(project, pp);
+  syncPlumbingLinks(project);
   project.stage = 6;
   return { project, report: { badZones: bad, accepted, arranged, routed } };
 }
 
+
+// ---------------------------------------------------------------- doing the stages on an existing plan
+
+import { resolveFurniture } from './furniture';
+import { detectRooms, flatOpenings, flatWalls, mmToPx, pointInPolygon } from './walls';
+
+const SETS: Record<'living' | 'bedroom' | 'bath' | 'kitchen', string[]> = {
+  living: ['sofa', 'tv-unit', 'bookshelf', 'armchair'],
+  bedroom: ['bed', 'nightstand', 'nightstand', 'wardrobe'],
+  bath: ['wc', 'basin', 'bath'],
+  kitchen: ['fridge', 'kitchen-sink', 'hob', 'dishwasher', 'base-cabinet'],
+};
+
+/**
+ * Put furniture into the rooms of a plan, against the walls, by size: the biggest room is the living room, then a kitchen, bedrooms
+ * and a bathroom for the smallest. Items that find no free place along the walls are skipped. Returns how many were placed.
+ */
+export function furnishRooms(plan: FloorPlan): number {
+  const rooms = detectRooms(plan).sort((a, b) => b.areaM2 - a.areaM2);
+  const kinds: (keyof typeof SETS)[] = rooms.map((_, i) => (i === 0 ? 'living' : i === rooms.length - 1 && rooms.length > 2 ? 'bath' : i === 1 ? 'kitchen' : 'bedroom'));
+  const doors = flatOpenings(plan).filter((o) => o.kind !== 'window');
+  const flat = new Map(flatWalls(plan).map((w) => [w.id, w]));
+  const doorAt = (p: Vec) =>
+    doors.some((o) => {
+      const w = flat.get(o.wallId);
+      return !!w && Math.hypot(w.x1 + (w.x2 - w.x1) * o.t - p.x, w.y1 + (w.y2 - w.y1) * o.t - p.y) < mmToPx(plan, 1000);
+    });
+  const placed: { x: number; y: number; r: number }[] = [];
+  let n = 0;
+  rooms.forEach((room, ri) => {
+    const poly = room.polygon;
+    for (const id of SETS[kinds[ri]]) {
+      const d = def(id);
+      const r = resolveFurniture(d);
+      const radius = mmToPx(plan, Math.max(r.width, r.depth)) / 2;
+      let done = false;
+      for (let e = 0; e < poly.length && !done; e++) {
+        const a = poly[e];
+        const b = poly[(e + 1) % poly.length];
+        const len = Math.hypot(b.x - a.x, b.y - a.y);
+        for (let s = radius + 12; s < len - radius - 12 && !done; s += Math.max(10, radius / 2)) {
+          const t = s / len;
+          const mid = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+          const inward = { x: room.centre.x - mid.x, y: room.centre.y - mid.y };
+          const il = Math.hypot(inward.x, inward.y) || 1;
+          const at = { x: mid.x + (inward.x / il) * radius, y: mid.y + (inward.y / il) * radius };
+          const snap = snapObjectToWall(plan, r.depth, at, 40);
+          if (!snap || doorAt(snap) || placed.some((q) => Math.hypot(q.x - snap.x, q.y - snap.y) < (q.r + radius) * 0.85)) continue;
+          const o = addObject(plan, d, snap.x, snap.y);
+          Object.assign(o, { x: snap.x, y: snap.y, rot: snap.rot, attach: { wall: snap.wall, side: snap.side } });
+          placed.push({ x: snap.x, y: snap.y, r: radius });
+          done = true;
+          n++;
+        }
+      }
+    }
+  });
+  return n;
+}
+
+/**
+ * Bring an example that was made by hand into the new system: furniture in its rooms, floor heating in the biggest room (water) and the
+ * smallest (film), and all the cables and pipes it has routed inside the building. What it has (outlets, circuits, the plumbing, the
+ * wiring of its panels) stays. Returns what happened per plan.
+ */
+export function modernize(project: Project): Record<string, unknown> {
+  const report: Record<string, unknown> = {};
+  for (const plan of project.floorPlans) {
+    const furnished = furnishRooms(plan);
+    const rooms = detectRooms(plan).sort((a, b) => b.areaM2 - a.areaM2);
+    const zoneIn = (room: (typeof rooms)[number], kind: 'heat-water' | 'heat-film', name: string) => {
+      const c = room.centre;
+      const nodes = room.polygon.map((p) => ({ x: Math.round(c.x + (p.x - c.x) * 0.82), y: Math.round(c.y + (p.y - c.y) * 0.82) }));
+      // pipes may not cross a heated floor, so nothing of the plumbing may stand in a water heated zone
+      const things = [...(plan.plumbing?.fixtures ?? []), ...(plan.plumbing?.nodes ?? []), ...(plan.plumbing?.markers ?? [])];
+      if (kind === 'heat-water' && things.some((t) => pointInPolygon(nodes, t))) return null;
+      return addZone(plan, kind, nodes, name);
+    };
+    const zones: unknown[] = [];
+    if (rooms.length > 2) {
+      zones.push(plan.plumbing?.markers.length ? zoneIn(rooms[0], 'heat-water', `${rooms[0].name} floor heating`) : null);
+      zones.push(zoneIn(rooms[rooms.length - 1], 'heat-film', `${rooms[rooms.length - 1].name} floor heating`));
+    }
+    report[plan.name] = { furnished, zones: zones.map((z) => (typeof z === 'string' ? z : z ? 'ok' : 'skipped')) };
+  }
+  syncPlumbingLinks(project);
+  for (const plan of project.floorPlans) {
+    // what is new (the thermostats of the heating zones, the heating pipes) is connected; the old connections stay
+    const r = arrangeConnections(project, plan);
+    (report[plan.name] as Record<string, unknown>).arranged = { circuits: r.circuits, pipes: r.pipes };
+  }
+  syncFloorLinks(project);
+  syncPlumbingLinks(project);
+  for (const plan of project.floorPlans) {
+    unroute(plan);
+    const routed = autoRoute(project, plan);
+    (report[plan.name] as Record<string, unknown>).routed = routed;
+  }
+  syncFloorLinks(project);
+  syncPlumbingLinks(project);
+  for (const panel of project.plumbingPanels ?? []) addHeatingToPanel(project, panel);
+  syncPlumbingLinks(project);
+  project.stage = 6;
+  return report;
+}
