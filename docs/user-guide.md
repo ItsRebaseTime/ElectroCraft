@@ -337,7 +337,7 @@ are not routed yet.
 
 ### 3D
 
-The **2D / 3D** switch in the toolbar shows the current workspace in 3D. Drag to turn the view, wheel to zoom, right-drag to pan; the
+The **2D / 3D** switch in the toolbar shows the current workspace in 3D. Drag to turn the view, wheel to zoom, drag with the middle button (the wheel pressed) or the right button to pan, like in 2D; the
 *Front / Top / Isometric* buttons and *Fit* frame it. Clicking something selects it, so its properties appear on the right.
 
 * **Panel in 3D:** the enclosure with its door and its plastic front cover with the 45 mm slots for the faceplates (both optional; the cover leaves mounting plates open), the DIN rails and mounting plates, and every device mounted in the enclosure as a solid with the art of all six faces. DIN devices have the stepped 45 mm front and the groove for the rail; devices with two terminal rows have them on steps. A patch panel along the bottom or top edge lies flat, its jacks looking up or down. Wires, the supply and the floor plan devices are not drawn in 3D, and the light is flat with a weak directional one, so no side is dark.

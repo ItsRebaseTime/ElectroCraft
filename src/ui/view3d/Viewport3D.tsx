@@ -60,6 +60,11 @@ export function Viewport3D({ build, preset, onPick, onHandleDrag, pickKeys = ['i
     const camera = new THREE.PerspectiveCamera(35, 1, 1, 200000);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = false;
+    // like in 2D: the middle button (the wheel pressed) drags the scene around; the wheel itself zooms
+    controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };
+    renderer.domElement.addEventListener('mousedown', (e) => {
+      if (e.button === 1) e.preventDefault(); // no autoscroll circle
+    });
     const render = () => renderer.render(scene, camera);
     const addMeasurePoint = (p: THREE.Vector3) => {
       const pts = points.current.length >= 2 ? [] : points.current;

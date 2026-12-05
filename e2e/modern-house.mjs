@@ -37,6 +37,13 @@ try {
   await (await d.findElement(By.xpath("//span[@aria-label='Dimension']//button[contains(., '3D')]"))).click();
   await d.wait(until.elementLocated(By.css('canvas')), 15000);
   await sleep(2500);
+  // the middle button drags the 3D scene around (it used to zoom)
+  const view = await d.findElement(By.css('canvas'));
+  const before = await d.takeScreenshot();
+  await d.actions({ async: true }).move({ origin: view, x: 0, y: 0 }).press(1).move({ origin: view, x: 120, y: 60 }).release(1).perform();
+  await sleep(800);
+  const after = await d.takeScreenshot();
+  check('the middle button moves the 3D scene', before !== after);
   check('the 3D view shows it', (await d.findElements(By.css('canvas'))).length > 0);
 } finally {
   await d.quit();
