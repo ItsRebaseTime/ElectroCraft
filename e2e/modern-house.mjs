@@ -37,6 +37,7 @@ try {
   await (await d.findElement(By.xpath("//span[@aria-label='Dimension']//button[contains(., '3D')]"))).click();
   await d.wait(until.elementLocated(By.css('canvas')), 15000);
   await sleep(2500);
+  check('the 3D bar has a Walls toggle', (await d.findElements(By.xpath("//label[contains(@class,'check')][contains(., 'Walls')]/input"))).length === 1);
   // the middle button drags the 3D scene around (it used to zoom)
   const view = await d.findElement(By.css('canvas'));
   const before = await d.takeScreenshot();
