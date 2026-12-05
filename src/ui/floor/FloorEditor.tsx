@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import {
   addBendToCircuit, circuitPoints, markerPort, addFloorPoint, addPointToCircuit, attachHub, attachPanel, circuitLayer, circuitRoutes, insertRouteBend, moveRouteBend, orthogonal, removeRouteBend, type BendRef, circuitMetres, circuitOf, pointPhases, circuitPaths, circuitTopology, layerIndex, pointLayer, createFloorPlan, floorKind, comboText, mediumInfo, placeFloorPanel, mainMarkerOf, planSize, pointCount,
-  removeFloorCircuit, removeFloorMarker, removeFloorPoint, startFloorCircuit, addFloorShape, normalizeFloorShape, removeFloorShape, shapeBounds, shapeLayer, DEFAULT_SHAPE_SIZE, shapeInfo,
+  removeFloorCircuit, removeFloorMarker, removeFloorPoint, startFloorCircuit, addFloorShape, normalizeFloorShape, removeFloorShape, shapeBounds, shapeLayer, DEFAULT_SHAPE_SIZE, shapeInfo, resolveLayer,
 } from '../../model/floor';
 import type { FloorCircuit, FloorOpening, FloorPanelMarker, FloorPlan, FloorPoint, FloorShape, Project, Vec } from '../../model/types';
 import { useStore } from '../../store/store';
 import { groupCols, groupOf, groupSlotNear, joinGroup } from '../../model/floorGroups';
 import { addDimension, dimensionLine, snapPanelToWall, snapToWalls } from '../../model/dimensions';
 import { bulgeThrough } from '../../model/wallGeom';
-import { addOpening, clampOpening, addWall, mmToPx, moveOpening, moveWallEnd, moveWalls, OPENING_PRESETS, removeOpenings, removeWalls, snapPoint, nearestWall, wallsOf, openingsOf } from '../../model/walls';
+import { addOpening, clampOpening, addWall, mmToPx, moveOpening, moveWallEnd, moveWalls, OPENING_PRESETS, removeOpenings, removeWalls, snapPoint, nearestWall, wallsOf, openingsOf, flatWalls, flatOpenings } from '../../model/walls';
 import { WallsLayer } from './WallsLayer';
 import { ZonesLayer } from './ZonesLayer';
 import { ObjectsLayer } from './ObjectsLayer';
@@ -24,7 +24,7 @@ import { addStair, removeStairs } from '../../model/stairs';
 import { Icon, iconPath } from '../Icon';
 import { copySelectedOutlets, pasteOutlets } from './floorClipboard';
 import { GHOST_OPACITY, THING_STAGE, isGhost, linkStage } from '../../model/stageGhost';
-import { activePlan, objVisibility, circuitVisibility, imageVisibility, markerVisibility, NONE, pointVisibility, selectedIds, shapeVisibility, useFloorUI, type FloorViewport } from './floorState';
+import { activePlan, layerVisibility, objVisibility, circuitVisibility, imageVisibility, markerVisibility, NONE, pointVisibility, selectedIds, shapeVisibility, useFloorUI, type FloorViewport } from './floorState';
 
 const MIN_Z = 0.05;
 const MAX_Z = 10;
@@ -58,15 +58,18 @@ type Drag =
 
 /** What belongs to a later stage than the project's own (`kind:id`): faint, and not hit. Set while drawing. */
 let ghostHits = new Set<string>();
+/** Faded walls and their doors and windows (`kind:id`): see-through, they do not block what is under them. Set while drawing. */
+let seeThroughHits = new Set<string>();
 
 function hitOf(target: EventTarget | null, at?: { clientX: number; clientY: number }): { kind: string; id: string } | null {
   let v = (target as Element | null)?.closest?.('[data-hit]')?.getAttribute('data-hit');
-  // a ghost is not there: the thing under it is what was meant
-  if (v && ghostHits.has(v) && at && typeof document.elementsFromPoint === 'function') {
-    v = undefined;
+  // a ghost is not there, and a faded wall does not block: the thing under it is what was meant (the wall itself when nothing is)
+  if (v && (ghostHits.has(v) || seeThroughHits.has(v)) && at && typeof document.elementsFromPoint === 'function') {
+    const own = v;
+    v = ghostHits.has(own) ? undefined : own;
     for (const el of document.elementsFromPoint(at.clientX, at.clientY)) {
       const h = el.closest?.('[data-hit]')?.getAttribute('data-hit');
-      if (h && !ghostHits.has(h)) {
+      if (h && !ghostHits.has(h) && !seeThroughHits.has(h)) {
         v = h;
         break;
       }
@@ -1120,6 +1123,12 @@ export function FloorEditor() {
   const showLabels = vp.z >= 0.45;
   // things of later stages: faint and untouchable
   const gOf = (made: number) => (isGhost(project, made) ? { opacity: GHOST_OPACITY, pointerEvents: 'none' as const, 'data-ghost': '1' } : {});
+  seeThroughHits = new Set(
+    flatWalls(plan).flatMap((w) => {
+      const faded = objVisibility(ui, plan.id, 'walls') === 'fade' || layerVisibility(ui, plan.id, resolveLayer(plan, w.layer).id) === 'fade';
+      return faded ? [`w:${w.id}`, ...flatOpenings(plan).filter((o) => o.wallId === w.id).map((o) => `o:${o.id}`)] : [];
+    }),
+  );
   ghostHits = new Set([
     ...(isGhost(project, THING_STAGE.object) ? (plan.objects ?? []).flatMap((o) => [`ob:${o.id}`, `or:${o.id}`]) : []),
     ...(isGhost(project, THING_STAGE.suggestion) ? (plan.suggestions ?? []).map((q) => `sg:${q.id}`) : []),

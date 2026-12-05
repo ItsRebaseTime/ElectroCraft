@@ -141,9 +141,34 @@ export function Viewport3D({ build, preset, onPick, onHandleDrag, pickKeys = ['i
       const ray = new THREE.Raycaster();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
       const content = ctx.current?.content;
-      const hit = content ? ray.intersectObject(content, true)[0] : undefined;
+      const hits = content ? ray.intersectObject(content, true) : [];
+      // see-through things (faded walls, ceilings, glass) do not block: the first solid thing behind them is what was meant; when there is only
+      // see-through things on the line, the first of them
+      const seeThrough = (h: THREE.Intersection) => {
+        const m = (h.object as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+        const one = Array.isArray(m) ? m[0] : m;
+        return !!one && one.transparent && one.opacity < 0.9;
+      };
+      const ownerOf = (h: THREE.Intersection): THREE.Object3D | null => {
+        let q: THREE.Object3D | null = h.object;
+        while (q && !keys.current.some((k) => q!.userData[k])) q = q.parent;
+        return q;
+      };
+      // the first solid thing on the line, or what was see-through before it
+      let hit: THREE.Intersection | undefined;
+      let firstSee: THREE.Intersection | undefined;
+      for (const h of hits) {
+        if (seeThrough(h)) {
+          if (!firstSee && ownerOf(h)) firstSee = h;
+          continue;
+        }
+        if (ownerOf(h)) hit = h;
+        break;
+      }
+      hit = hit ?? firstSee;
       if (measuring.current.on) {
-        if (hit) addMeasurePoint(hit.point);
+        const m = hits.find((h) => !seeThrough(h)) ?? hits[0];
+        if (m) addMeasurePoint(m.point);
         return;
       }
       let o: THREE.Object3D | null = hit?.object ?? null;
