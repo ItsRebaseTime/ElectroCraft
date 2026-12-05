@@ -562,6 +562,8 @@ export interface FurnNeed {
   note?: string;
   /** A socket for an appliance (hob, oven, fridge ...): it gets its own cable to the panel instead of joining the sockets of the room. */
   dedicated?: boolean;
+  /** Only while the formula is not 0 (e.g. `built == 1`: a built-in appliance is chosen). */
+  show?: string;
 }
 
 export interface FurnitureDef {

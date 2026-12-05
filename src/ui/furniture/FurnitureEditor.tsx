@@ -299,7 +299,7 @@ function Editor({ editingId, project, close }: { editingId: string | null; proje
 
             {tab === 'needs' && (
               <div className="furn-form">
-                <p className="meta">What the piece needs connected: sockets, network, water, drains. The planner puts a suggestion for each on the wall behind or beside it, at the place and height given (x along its width from the left, y above the floor).</p>
+                <p className="meta">What the piece needs connected: sockets, network, water, drains. The planner puts a suggestion for each on the wall behind or beside it, at the place and height given (x along its width from the left, y above the floor). The last field is optional: the connection only counts while that formula is not 0, e.g. `built == 1` for a dishwasher chosen in a cabinet.</p>
                 {def.needs.map((n, i) => (
                   <div key={n.id} className="furn-need">
                     <select value={n.kind} onChange={(e) => patch((d) => void (d.needs[i].kind = e.target.value as FurnNeed['kind']))}>
@@ -315,6 +315,7 @@ function Editor({ editingId, project, close }: { editingId: string | null; proje
                       ))}
                     </select>
                     <NumberField value={n.count ?? 1} min={1} max={12} step={1} onCommit={(v) => patch((d) => void (d.needs[i].count = v))} />
+                    <TextField value={n.show ?? ''} onCommit={(v) => patch((d) => void (v ? (d.needs[i].show = v) : delete d.needs[i].show))} />
                     <button className="icon-btn" aria-label="Delete" onClick={() => patch((d) => void d.needs.splice(i, 1))}>
                       <Icon name="trash" size={14} />
                     </button>

@@ -112,6 +112,7 @@ export function resolveFurniture(def: FurnitureDef, overrides?: Record<string, P
   const needs: ResolvedNeed[] = [];
   for (const n of def.needs) {
     try {
+      if (n.show && !ev(n.show, 1, `${n.id} show`)) continue;
       needs.push({ id: n.id, kind: n.kind, side: n.side, count: Math.max(1, Math.min(12, Math.round(n.count ?? 1))), note: n.note, x: ev(n.x, 0, `${n.id} x`), y: ev(n.y, 0, `${n.id} y`) });
     } catch {
       /* left out */

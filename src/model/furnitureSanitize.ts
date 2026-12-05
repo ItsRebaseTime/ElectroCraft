@@ -22,7 +22,7 @@ function sanitizeParam(r: unknown): FurnParam | null {
     if (typeof r.max === 'number') p.max = finite(r.max, -1e6, 1e6, 1e6);
     if (typeof r.step === 'number') p.step = finite(r.step, 0.001, 1e5, 1);
   }
-  if (type === 'select' && Array.isArray(r.options)) p.options = r.options.slice(0, 30).filter((o): o is string | number => typeof o === 'string' || typeof o === 'number');
+  if (type === 'select' && Array.isArray(r.options)) p.options = r.options.slice(0, 30).flatMap((o): (string | number | { value: string | number; label?: string })[] => (typeof o === 'string' || typeof o === 'number' ? [o] : isObj(o) && (typeof o.value === 'string' || typeof o.value === 'number') ? [{ value: o.value, ...(typeof o.label === 'string' ? { label: str(o.label, 40) } : {}) }] : []));
   if (typeof r.unit === 'string') p.unit = str(r.unit, 8);
   if (typeof r.auto === 'string' && r.auto.length <= 200) p.auto = r.auto;
   return p;
@@ -55,6 +55,7 @@ function sanitizeNeed(r: unknown, ids: Set<string>): FurnNeed | null {
   if (typeof r.count === 'number') n.count = Math.round(finite(r.count, 1, 12, 1));
   if (typeof r.note === 'string' && r.note) n.note = r.note.slice(0, 120);
   if (r.dedicated === true) n.dedicated = true;
+  if (typeof r.show === 'string' && r.show.trim()) n.show = formula(r.show);
   return n;
 }
 

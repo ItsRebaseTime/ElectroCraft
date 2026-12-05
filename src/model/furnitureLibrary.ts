@@ -16,6 +16,7 @@ const STEEL = '#c9ced3';
 const dim = (key: 'width' | 'depth' | 'height', def: number, min: number, max: number, step = 10, auto?: string): FurnParam => ({ key, label: key[0].toUpperCase() + key.slice(1), type: 'number', unit: 'mm', default: def, min, max, step, ...(auto ? { auto } : {}) });
 const count = (key: string, label: string, def: number, min: number, max: number, auto?: string): FurnParam => ({ key, label, type: 'number', default: def, min, max, step: 1, ...(auto ? { auto } : {}) });
 const num = (key: string, label: string, def: number, min: number, max: number, step = 10): FurnParam => ({ key, label, type: 'number', unit: 'mm', default: def, min, max, step });
+const choice = (key: string, label: string, def: number, options: [number, string][]): FurnParam => ({ key, label, type: 'select', default: def, options: options.map(([value, l]) => ({ value, label: l })) });
 const flag = (key: string, label: string, def: boolean): FurnParam => ({ key, label, type: 'boolean', default: def });
 
 type Extra = Partial<Pick<FurnPart, 'op' | 'show' | 'repeat'>>;
@@ -103,10 +104,58 @@ export const FURNITURE: FurnitureDef[] = [
   ),
 
   // ---------------------------------------------------------------- kitchen
-  def('base-cabinet', 'Base cabinet', 'Kitchen', [dim('width', 600, 300, 1200, 50), dim('depth', 600, 500, 700), dim('height', 850, 800, 900), count('doors', 'Doors', 1, 1, 4, 'ceil(width / 600)')], [box('plinth', 0, 0, 40, 'width', 100, 'depth-60', DARK), box('body', 0, 100, 0, 'width', 'height-140', 'depth-20', WHITE), box('door', 3, 105, 'depth-20', 'width/doors-6', 'height-150', 18, '#e6e2d6', { repeat: { n: 'doors', dx: 'width/doors' } }), box('top', 0, 'height-40', 0, 'width', 40, 'depth', '#6b6f73')]),
-  def('wall-cabinet', 'Wall cabinet', 'Kitchen', [dim('width', 600, 300, 1200, 50), dim('depth', 320, 250, 400), dim('height', 720, 400, 1000), count('doors', 'Doors', 1, 1, 4, 'ceil(width / 600)')], [box('body', 0, 0, 0, 'width', 'height', 'depth-18', WHITE), box('door', 3, 3, 'depth-18', 'width/doors-6', 'height-6', 18, '#e6e2d6', { repeat: { n: 'doors', dx: 'width/doors' } })], [], { mount: 'wall', mountY: '1450' }),
-  def('tall-cabinet', 'Tall cabinet', 'Kitchen', [dim('width', 600, 400, 900, 50), dim('depth', 600, 500, 700), dim('height', 2100, 1800, 2400)], [box('plinth', 0, 0, 40, 'width', 100, 'depth-60', DARK), box('body', 0, 100, 0, 'width', 'height-100', 'depth-20', WHITE), box('door1', 3, 105, 'depth-20', 'width-6', '(height-110)/2-3', 18, '#e6e2d6'), box('door2', 3, '105+(height-110)/2+3', 'depth-20', 'width-6', '(height-110)/2-3', 18, '#e6e2d6')]),
-  def('hob', 'Hob', 'Kitchen', [dim('width', 600, 300, 900), dim('depth', 520, 450, 560), dim('height', 50, 30, 80), count('zones', 'Zones', 4, 2, 5)], [box('glass', 0, 0, 0, 'width', 'height', 'depth', DARK), cyl('zone', 'width*0.12', 'height', 'depth*0.1', 160, 2, '#555a60', { repeat: { n: 'zones', dx: 'width*0.8/zones' } })], [need('hob-power', 'power', 'width/2', 600, { note: 'cooker connection (three phase hobs: 5 x 2.5 mm²), behind the hob', dedicated: true })], { mount: 'wall', mountY: '890' }),
+  def(
+    'base-cabinet', 'Base cabinet', 'Kitchen',
+    [dim('width', 600, 300, 1200, 50), dim('depth', 600, 500, 700), dim('height', 850, 800, 900), count('doors', 'Doors', 1, 1, 4, 'ceil(width / 600)'), choice('built', 'Built-in appliance', 0, [[0, 'None (doors)'], [1, 'Dishwasher'], [2, 'Oven'], [3, 'Microwave']])],
+    [
+      box('plinth', 0, 0, 40, 'width', 100, 'depth-60', DARK),
+      box('body', 0, 100, 0, 'width', 'height-140', 'depth-20', WHITE),
+      box('door', 3, 105, 'depth-20', 'width/doors-6', 'height-150', 18, '#e6e2d6', { show: 'built == 0', repeat: { n: 'doors', dx: 'width/doors' } }),
+      // dishwasher: a full front with its control strip and a handle
+      box('dwfront', 3, 105, 'depth-20', 'width-6', 'height-150', 20, '#d2d6da', { show: 'built == 1' }),
+      box('dwpanel', 20, 'height-110', 'depth', 'width-40', 55, 6, DARK, { show: 'built == 1' }),
+      box('dwhandle', 'width*0.15', 'height-140', 'depth+6', 'width*0.7', 14, 14, METAL, { show: 'built == 1' }),
+      // oven under the counter: the oven at the top, a drawer below it
+      box('ovenfront', 3, 'height-45-595', 'depth-20', 'width-6', 595, 20, STEEL, { show: 'built == 2' }),
+      box('ovenglass', 40, 'height-45-540', 'depth', 'width-80', 400, 6, DARK, { show: 'built == 2' }),
+      box('ovenknobs', 'width*0.1', 'height-45-30', 'depth', 'width*0.8', 14, 14, '#444', { show: 'built == 2' }),
+      box('ovendrawer', 3, 105, 'depth-20', 'width-6', 'height-45-595-105-4', 18, '#e6e2d6', { show: 'built == 2' }),
+      // microwave at the top, a door below it
+      box('microfront', 3, 'height-45-320', 'depth-20', 'width-6', 320, 20, STEEL, { show: 'built == 3' }),
+      box('microglass', 30, 'height-45-290', 'depth', 'width*0.65', 260, 6, DARK, { show: 'built == 3' }),
+      box('microdoor', 3, 105, 'depth-20', 'width-6', 'height-45-320-105-4', 18, '#e6e2d6', { show: 'built == 3' }),
+      box('top', 0, 'height-40', 0, 'width', 40, 'depth', '#6b6f73'),
+    ],
+    [
+      need('dw-power', 'power', 'width+80', 300, { note: 'beside the dishwasher', dedicated: true, show: 'built == 1' }),
+      need('dw-cold', 'cold', 'width+80', 300, { note: 'dishwasher water inlet', show: 'built == 1' }),
+      need('dw-waste', 'waste', 'width+80', 300, { note: 'dishwasher drain hose connection', show: 'built == 1' }),
+      need('oven-power', 'power', 'width/2', 700, { note: 'socket or fused connection unit for the oven', dedicated: true, show: 'built == 2' }),
+      need('micro-power', 'power', 'width/2', 1150, { note: 'socket for the microwave', dedicated: true, show: 'built == 3' }),
+    ],
+  ),  def('wall-cabinet', 'Wall cabinet', 'Kitchen', [dim('width', 600, 300, 1200, 50), dim('depth', 320, 250, 400), dim('height', 720, 400, 1000), count('doors', 'Doors', 1, 1, 4, 'ceil(width / 600)')], [box('body', 0, 0, 0, 'width', 'height', 'depth-18', WHITE), box('door', 3, 3, 'depth-18', 'width/doors-6', 'height-6', 18, '#e6e2d6', { repeat: { n: 'doors', dx: 'width/doors' } })], [], { mount: 'wall', mountY: '1450' }),
+  def(
+    'tall-cabinet', 'Tall cabinet', 'Kitchen',
+    [dim('width', 600, 400, 900, 50), dim('depth', 600, 500, 700), dim('height', 2100, 1800, 2400), flag('oven', 'Built-in oven', false), flag('microwave', 'Built-in microwave', false)],
+    [
+      box('plinth', 0, 0, 40, 'width', 100, 'depth-60', DARK),
+      box('body', 0, 100, 0, 'width', 'height-100', 'depth-20', WHITE),
+      box('door1', 3, 105, 'depth-20', 'width-6', 390, 18, '#e6e2d6'),
+      // the middle: the oven (500 to 1095) and the microwave (1100 to 1455), or a door where there is none
+      box('ovenfront', 3, 500, 'depth-20', 'width-6', 595, 20, STEEL, { show: 'oven' }),
+      box('ovenglass', 40, 550, 'depth', 'width-80', 400, 6, DARK, { show: 'oven' }),
+      box('ovenknobs', 'width*0.1', 1050, 'depth', 'width*0.8', 14, 14, '#444', { show: 'oven' }),
+      box('door2', 3, 500, 'depth-20', 'width-6', 595, 18, '#e6e2d6', { show: '1 - oven' }),
+      box('microfront', 3, 1100, 'depth-20', 'width-6', 355, 20, STEEL, { show: 'microwave' }),
+      box('microglass', 30, 1130, 'depth', 'width*0.65', 290, 6, DARK, { show: 'microwave' }),
+      box('door3', 3, 1100, 'depth-20', 'width-6', 355, 18, '#e6e2d6', { show: '1 - microwave' }),
+      box('door4', 3, 1460, 'depth-20', 'width-6', 'height-1465', 18, '#e6e2d6'),
+    ],
+    [
+      need('oven-power', 'power', 'width/2', 700, { note: 'socket or fused connection unit for the oven', dedicated: true, show: 'oven' }),
+      need('micro-power', 'power', 'width/2', 1250, { note: 'socket for the microwave', dedicated: true, show: 'microwave' }),
+    ],
+  ),  def('hob', 'Hob', 'Kitchen', [dim('width', 600, 300, 900), dim('depth', 520, 450, 560), dim('height', 50, 30, 80), count('zones', 'Zones', 4, 2, 5)], [box('glass', 0, 0, 0, 'width', 'height', 'depth', DARK), cyl('zone', 'width*0.12', 'height', 'depth*0.1', 160, 2, '#555a60', { repeat: { n: 'zones', dx: 'width*0.8/zones' } })], [need('hob-power', 'power', 'width/2', 600, { note: 'cooker connection (three phase hobs: 5 x 2.5 mm²), behind the hob', dedicated: true })], { mount: 'wall', mountY: '890' }),
   def('oven', 'Oven (built in)', 'Kitchen', [dim('width', 595, 450, 600), dim('depth', 550, 450, 600), dim('height', 595, 450, 600)], [box('body', 0, 0, 0, 'width', 'height', 'depth', STEEL), box('door', 20, 60, 'depth', 'width-40', 'height-120', 8, DARK), box('knobs', 'width*0.1', 'height-45', 'depth', 'width*0.8', 20, 10, '#444')], [need('oven-power', 'power', 'width/2', 700, { note: 'socket or fused connection unit for the oven', dedicated: true })], { mount: 'wall', mountY: '700' }),
   def('fridge', 'Fridge-freezer', 'Kitchen', [dim('width', 600, 500, 920, 10), dim('depth', 650, 550, 750), dim('height', 1850, 800, 2000)], [box('body', 0, 0, 0, 'width', 'height', 'depth-20', WHITE), box('door1', 2, 20, 'depth-20', 'width-4', 'height*0.6-22', 20, '#ecebe7'), box('door2', 2, 'height*0.6', 'depth-20', 'width-4', 'height*0.4-22', 20, '#ecebe7'), box('handle', 'width-45', 'height*0.2', 'depth', 12, 350, 18, METAL)], [need('fridge-power', 'power', 'width-150', 400, { note: 'fridge socket (never switched off)', dedicated: true })]),
   def('dishwasher', 'Dishwasher', 'Kitchen', [dim('width', 600, 450, 600), dim('depth', 600, 550, 650), dim('height', 820, 800, 870)], [box('body', 0, 0, 0, 'width', 'height', 'depth-20', STEEL), box('door', 2, 20, 'depth-20', 'width-4', 'height-40', 20, '#d2d6da'), box('panel', 20, 'height-110', 'depth', 'width-40', 60, 6, DARK)], [need('dw-power', 'power', 'width+80', 300, { note: 'beside the dishwasher', dedicated: true }), need('dw-cold', 'cold', 'width+80', 300, { note: 'water inlet' }), need('dw-waste', 'waste', 'width+80', 300, { note: 'drain hose connection' })], { appliance: 'dishwasher' }),

@@ -2292,7 +2292,7 @@ label.button-like {
   align-items: center;
 }
 .furn-need {
-  grid-template-columns: 90px 1fr 1fr 80px 70px 32px;
+  grid-template-columns: 90px 1fr 1fr 80px 70px 1fr 32px;
 }
 @media (max-width: 900px) {
   .furn-body {

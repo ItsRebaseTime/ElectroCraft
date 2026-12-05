@@ -139,3 +139,23 @@ describe('objects on a plan', () => {
     void sanitizeFloorPlans;
   });
 });
+
+describe('built-in appliances in kitchen cabinets', () => {
+  it('shows the chosen appliance front instead of the doors and adds its connections only then', async () => {
+    const { furnitureDef, resolveFurniture } = await import('./furniture');
+    await import('./furnitureLibrary');
+    const base = furnitureDef({ furnitureDefs: [] } as never, 'base-cabinet')!;
+    const ids = (built: number) => resolveFurniture(base, { built }).parts.map((p) => p.id);
+    expect(ids(0)).toContain('door');
+    expect(ids(1)).toContain('dwfront');
+    expect(ids(1)).not.toContain('door');
+    expect(ids(2)).toContain('ovenfront');
+    expect(ids(3)).toContain('microfront');
+    expect(resolveFurniture(base, { built: 0 }).needs).toHaveLength(0);
+    expect(resolveFurniture(base, { built: 1 }).needs.map((n) => n.kind).sort()).toEqual(['cold', 'power', 'waste']);
+    const tall = furnitureDef({ furnitureDefs: [] } as never, 'tall-cabinet')!;
+    expect(resolveFurniture(tall, { oven: true, microwave: true }).needs).toHaveLength(2);
+    expect(resolveFurniture(tall, {}).parts.map((p) => p.id)).toContain('door2');
+    expect(resolveFurniture(tall, { oven: true }).parts.map((p) => p.id)).not.toContain('door2');
+  });
+});
