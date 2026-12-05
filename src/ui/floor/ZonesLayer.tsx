@@ -1,5 +1,5 @@
 import type { FloorPlan, FloorZone, Vec } from '../../model/types';
-import { portPosition, zoneDepth, zoneLoop, zoneKind, zonesOf } from '../../model/zones';
+import { portPosition, zoneDepth, zoneLayout, zoneKind, zonesOf } from '../../model/zones';
 
 const path = (nodes: Vec[]) => `M${nodes.map((p) => `${p.x},${p.y}`).join(' L')} Z`;
 
@@ -22,8 +22,7 @@ export function ZonesLayer({ plan, k, selected, handles, faded }: { plan: FloorP
         return (
           <g key={z.id} data-hit={`z:${z.id}`}>
             <path d={path(z.nodes)} fill={fill} fillOpacity={z.kind === 'nogo' ? 1 : 0.16} stroke={sel ? '#1d4ed8' : info.color} strokeWidth={(sel ? 2.4 : 1.6) * k} strokeDasharray={z.kind === 'heat-film' ? `${6 * k} ${3 * k}` : undefined} strokeLinejoin="round" />
-            {z.kind === 'heat-wire' && <WireHatch z={z} k={k} />}
-            {z.kind === 'heat-water' && <path d={`M${zoneLoop(plan, z).map((p) => `${p.x},${p.y}`).join(' L')}`} fill="none" stroke={info.color} strokeOpacity="0.55" strokeWidth={1.4 * k} strokeLinejoin="round" pointerEvents="none" />}
+            <ZoneFill plan={plan} z={z} k={k} color={info.color} />
             <text x={mid.x} y={mid.y} fontSize={11 * k} textAnchor="middle" fill={info.color} stroke="#ffffff" strokeWidth={3 * k} paintOrder="stroke" fontWeight="bold" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
               {z.name}
             </text>
@@ -58,25 +57,36 @@ export function ZonesLayer({ plan, k, selected, handles, faded }: { plan: FloorP
   );
 }
 
-/** A few lines across a cable heated zone so that it reads as heating. */
-function WireHatch({ z, k }: { z: FloorZone; k: number }) {
-  const xs = z.nodes.map((p) => p.x);
-  const ys = z.nodes.map((p) => p.y);
-  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const step = Math.max(10 * k, (y1 - y0) / 14);
-  const lines: number[] = [];
-  for (let y = y0 + step / 2; y < y1; y += step) lines.push(y);
-  const id = `zclip-${z.id}`;
-  return (
-    <g pointerEvents="none">
-      <clipPath id={id}>
-        <path d={path(z.nodes)} />
-      </clipPath>
-      <g clipPath={`url(#${id})`} stroke="#dc2626" strokeOpacity={0.35} strokeWidth={1 * k} fill="none">
-        {lines.map((y) => (
-          <line key={y} x1={x0} y1={y} x2={x1} y2={y} />
+/** What is laid in the floor: the loop of pipe or cable (opened at its connection), or the strips of film with their lengths. */
+function ZoneFill({ plan, z, k, color }: { plan: FloorPlan; z: FloorZone; k: number; color: string }) {
+  const l = zoneLayout(plan, z);
+  const d = (pts: Vec[]) => `M${pts.map((q) => `${q.x},${q.y}`).join(' L')}`;
+  if (l.kind === 'loop' && l.path.length > 1)
+    return (
+      <g pointerEvents="none">
+        <path d={d(l.path)} fill="none" stroke={color} strokeOpacity="0.7" strokeWidth={(z.kind === 'heat-water' ? 2 : 1.3) * k} strokeLinejoin="round" strokeLinecap="round" />
+        {l.connectors.map((c, i) => (
+          <path key={i} d={d(c)} fill="none" stroke={l.crossing ? '#dc2626' : color} strokeOpacity="0.7" strokeWidth={1.6 * k} strokeDasharray={`${4 * k} ${3 * k}`} />
         ))}
       </g>
-    </g>
-  );
+    );
+  if (l.kind === 'rolls')
+    return (
+      <g pointerEvents="none">
+        {l.rolls.map((r, i) => {
+          const c = r.corners;
+          const mid = { x: (c[0].x + c[2].x) / 2, y: (c[0].y + c[2].y) / 2 };
+          return (
+            <g key={i}>
+              <polygon points={c.map((q) => `${q.x},${q.y}`).join(' ')} fill={color} fillOpacity="0.28" stroke={color} strokeWidth={1 * k} />
+              <line x1={c[0].x} y1={c[0].y} x2={c[1].x} y2={c[1].y} stroke="#111827" strokeWidth={2.4 * k} />
+              <text x={mid.x} y={mid.y} fontSize={8 * k} textAnchor="middle" fill="#7c2d12" stroke="#ffffff" strokeWidth={2 * k} paintOrder="stroke" fontFamily="Helvetica, Arial, sans-serif">
+                {(r.lengthMm / 1000).toFixed(2)} m
+              </text>
+            </g>
+          );
+        })}
+      </g>
+    );
+  return null;
 }

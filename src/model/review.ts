@@ -87,6 +87,7 @@ export function partsList(project: Project): PartRow[] {
     for (const z of zonesOf(plan)) {
       add('Heating zones', z.name || zoneKind(z.kind).label, zoneAreaM2(plan, z), 'm2', plan.name);
       if (z.kind === 'heat-water') add('Heating zones', `${z.name || 'Water zone'}: heating loop pipe`, zoneLoopMetres(plan, z), 'm', plan.name);
+      else if (z.kind === 'heat-film') add('Heating zones', `${z.name || 'Film zone'}: film strips, ${z.filmWidthMm ?? 500} mm wide in ${z.filmCutMm ?? 300} mm steps`, zoneLoopMetres(plan, z), 'm', plan.name);
       else if (z.kind === 'heat-wire') add('Heating zones', `${z.name || 'Cable zone'}: heating cable`, zoneLoopMetres(plan, z), 'm', plan.name);
     }
   }

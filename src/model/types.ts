@@ -646,6 +646,10 @@ export interface FloorZone {
   /** Electric zones: heating power per square metre of heated floor; water zones: pipe spacing, mm. */
   wattsPerM2?: number;
   pitchMm?: number;
+  /** Film zones: width of a roll and the length it is cut in (film is cut at marked lines only), mm; the edge (index) the film is connected at and unrolled from. */
+  filmWidthMm?: number;
+  filmCutMm?: number;
+  filmEdge?: number;
   /** Electric zones: the thermostat (an outlet on a wall near the zone: it can be moved but not deleted). */
   thermostat?: string;
   /** Water zones: where the supply and return pipes come to the zone, along its edge (edge i is between node i and the next), draggable. */

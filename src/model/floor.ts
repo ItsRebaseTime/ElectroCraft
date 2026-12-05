@@ -1053,6 +1053,11 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
       const zone: FloorZone = { id: uniq(z.id, 'z'), kind, name: text(z.name, 60, 'Zone') || 'Zone', nodes };
       if (typeof z.wattsPerM2 === 'number') zone.wattsPerM2 = finite(z.wattsPerM2, 0, 1000, 100);
       if (typeof z.pitchMm === 'number') zone.pitchMm = finite(z.pitchMm, 50, 500, 150);
+      if (kind === 'heat-film') {
+        if (typeof z.filmWidthMm === 'number') zone.filmWidthMm = finite(z.filmWidthMm, 100, 2000, 500);
+        if (typeof z.filmCutMm === 'number') zone.filmCutMm = finite(z.filmCutMm, 50, 2000, 300);
+        if (typeof z.filmEdge === 'number') zone.filmEdge = Math.round(finite(z.filmEdge, 0, nodes.length - 1, 0));
+      }
       if (kind === 'heat-water') {
         const port = (v: unknown, fb: ZonePort): ZonePort => (v && typeof v === 'object' ? { edge: Math.round(finite((v as ZonePort).edge, 0, nodes.length - 1, fb.edge)), t: finite((v as ZonePort).t, 0, 1, fb.t) } : fb);
         const def = defaultPorts(nodes);

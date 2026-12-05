@@ -78,6 +78,29 @@ try {
   s = await state(d);
   const moved = (s.floorPlans[0].zones ?? []).find((z) => z.id === water.id);
   check('the return port was dragged along the edge', moved.ports.out.edge !== water.ports.out.edge || Math.abs(moved.ports.out.t - water.ports.out.t) > 0.05, JSON.stringify(moved.ports.out));
+  // drawing a zone the intuitive way: the first click shows a corner, the next ones draw lines, a click on the first corner closes it
+  await click(d, "//button[contains(@class,'kind')][contains(., 'Electric floor heating (film)')]");
+  await clickPlan(d, 100, 600);
+  const rings = await d.executeScript("return document.querySelectorAll('svg.floor-canvas g[pointer-events=\"none\"] > circle').length");
+  check('the first corner is drawn at once', rings >= 1, String(rings));
+  await clickPlan(d, 250, 600);
+  await clickPlan(d, 250, 700);
+  const lines = await d.executeScript("return document.querySelectorAll('svg.floor-canvas g[pointer-events=\"none\"] > polyline').length");
+  check('the lines between the corners are drawn', lines >= 1, String(lines));
+  await clickPlan(d, 100, 700);
+  const open = (await state(d)).floorPlans[0].zones.length;
+  await clickPlan(d, 100, 600); // the first corner again: done
+  s = await state(d);
+  check('clicking the first corner closes the zone', s.floorPlans[0].zones.length === open + 1 && s.floorPlans[0].zones.length === open + 1, `${open} -> ${s.floorPlans[0].zones.length}`);
+  // double-click a corner of the selected zone: it is removed
+  const film = s.floorPlans[0].zones.find((z) => z.kind === 'heat-film' && z.nodes.length === 4);
+  if (film) {
+    const cn = await screen(d, film.nodes[2].x, film.nodes[2].y);
+    await d.actions({ async: true }).move({ origin: svg, x: Math.round(cn[0]), y: Math.round(cn[1]) }).doubleClick().perform();
+    await sleep(400);
+    const after = (await state(d)).floorPlans[0].zones.find((z) => z.id === film.id);
+    check('a double click on a corner removes it', after.nodes.length === 3, String(after?.nodes.length));
+  } else check('the film zone was drawn', false);
   writeFileSync(`${OUT}/zones-2d.png`, await d.takeScreenshot(), 'base64');
   await click(d, "//span[contains(@class,'view-switch')]//button[normalize-space()='3D']");
   await sleep(2500);

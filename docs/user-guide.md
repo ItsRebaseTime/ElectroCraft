@@ -700,9 +700,13 @@ Units are not all a whole number of modules wide (a Shelly Pro 1 is 19 mm); such
 [examples/relay-circuits.ec](../src/assets/examples/relay-circuits.ec) wires up a control relay and an impulse relay, and
 [examples/relay-indicator.ec](../src/assets/examples/relay-indicator.ec) has a relay whose lamp changes colour while its coil is energised.
 
+## Zones
+
+Choose a zone kind, click to put the first corner (a ring), click the next corners (lines are drawn between them), and click the first corner again to close the zone (Enter closes it too, Esc cancels). Double-click a corner of a zone to remove it.
+
 ## Floor heating pipes, speakers and moved things
 
-A water heated zone has a supply and a return connection on its edge (drag them along the edge). They are connection points of the plumbing of the floor plan: **Arrange connections** pipes both to the nearest plumbing panel (orange *Floor heating* pipes), and **Auto-route** puts them under the floor after the drains and before the water pipes, keeping out of the zones. The loop inside a water or cable zone is drawn (lines one pipe spacing apart, the zones inside it left out) and its length goes into the parts list. A plumbing panel has a **Heat source** device (boiler or heat pump) to feed the heating pipes through two manifolds. Speaker circuits are routed to their speaker device like any other cable. When something is moved so that a route no longer reaches it (an outlet, a fixture, a panel) or the wall a route ran in is gone, the route goes back to a dashed link; auto-route it again.
+A water heated zone has a supply and a return connection on its edge (drag them along the edge). They are connection points of the plumbing of the floor plan: **Arrange connections** pipes both to the nearest plumbing panel (orange *Floor heating* pipes), and **Auto-route** puts them under the floor after the drains and before the water pipes, keeping out of the zones. The loop inside a water or cable zone is drawn as one closed loop that does not cross itself, opened at the connection so that the way in and out run side by side, with a no-go area or any zone inside it left free; its length goes into the parts list. A film zone shows the strips as they are unrolled from the connection side (the thick line): each strip is the roll width wide and a multiple of the cut length long (set both in the zone's properties), and stops before a no-go area; *Connect on the next side* turns the connection side. A plumbing panel has a **Heat source** device (boiler or heat pump) to feed the heating pipes through two manifolds. Speaker circuits are routed to their speaker device like any other cable. When something is moved so that a route no longer reaches it (an outlet, a fixture, a panel) or the wall a route ran in is gone, the route goes back to a dashed link; auto-route it again.
 
 ## The six stages
 

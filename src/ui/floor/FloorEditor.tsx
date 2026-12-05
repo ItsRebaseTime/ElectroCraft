@@ -15,7 +15,7 @@ import { ObjectsLayer } from './ObjectsLayer';
 import { SuggestionsLayer } from './SuggestionsLayer';
 import { rejectSuggestion } from '../../model/placement';
 import { addObject, furnitureDef, removeObject, resolveFurniture, snapObjectToWall } from '../../model/furniture';
-import { addZone, insertZoneNode, moveZone, moveZoneNode, moveZonePort, removeZone, zoneKind } from '../../model/zones';
+import { addZone, insertZoneNode, moveZone, moveZoneNode, moveZonePort, removeZone, removeZoneNode, zoneKind } from '../../model/zones';
 import { hopPaths, layoutCables } from '../../model/cableLayout';
 import { layoutPipes } from '../../model/plumbHops';
 import { serviceInfo } from '../../model/plumbing';
@@ -1166,6 +1166,12 @@ export function FloorEditor() {
             const c = plan.circuits.find((x) => x.id === cid);
             const a = c && circuitRoutes(plan, c)[Number(pi)]?.[Number(ai)];
             if (a) edit((p) => removeRouteBend(p, cid, { list: a.list, key: a.key, index: a.index }));
+          } else if (h?.kind === 'zn') {
+            // double-click a corner of a zone to remove it (a zone keeps at least three corners and may not cross itself or another zone)
+            const [zid, idx] = h.id.split(':');
+            let removed = true;
+            edit((p) => void (removed = removeZoneNode(p, zid, Number(idx))));
+            if (!removed) useStore.getState().notify('That corner cannot be removed: a zone needs three corners and may not cross another zone.', 'error');
           } else if (uiRef.current.circuitId) useFloorUI.getState().setCircuit(null);
         }}
       >
@@ -1187,16 +1193,25 @@ export function FloorEditor() {
           {objVisibility(ui, plan.id, 'zones') !== 'hide' && (
             <ZonesLayer plan={plan} k={k} selected={sel.kind === 'zone' ? sel.id : null} handles={ui.tool === 'select'} faded={objVisibility(ui, plan.id, 'zones') === 'fade'} />
           )}
-          {ui.tool === 'zone' && ui.zoneDraft.length > 0 && cursor && (() => {
-            const q = snapPoint(plan, cursor, { tolerance: 10 / vp.z, from: ui.zoneDraft[ui.zoneDraft.length - 1] });
+          {ui.tool === 'zone' && ui.zoneDraft.length > 0 && (() => {
             const info = zoneKind(ui.zoneKind);
-            const pts = [...ui.zoneDraft, q];
+            const d = ui.zoneDraft;
+            const q = cursor ? snapPoint(plan, cursor, { tolerance: 10 / vp.z, from: d[d.length - 1] }) : null;
+            const overFirst = !!q && d.length >= 3 && Math.hypot(q.x - d[0].x, q.y - d[0].y) < 10 / vp.z;
+            const pts = q && !overFirst ? [...d, q] : d;
+            // the corners so far: the first one is the big ring, which closes the zone once there are three
             return (
               <g pointerEvents="none">
-                <polygon points={pts.map((p) => `${p.x},${p.y}`).join(' ')} fill={info.color} fillOpacity={0.12} stroke={info.color} strokeWidth={2 * k} strokeDasharray={`${6 * k} ${4 * k}`} />
-                {ui.zoneDraft.map((p, i) => (
-                  <circle key={i} cx={p.x} cy={p.y} r={(i === 0 && ui.zoneDraft.length >= 3 ? 6 : 3.5) * k} fill={i === 0 ? '#ffffff' : info.color} stroke={info.color} strokeWidth={1.6 * k} />
-                ))}
+                {pts.length >= 3 && <polygon points={pts.map((p) => `${p.x},${p.y}`).join(' ')} fill={info.color} fillOpacity={0.12} stroke="none" />}
+                {pts.length >= 2 && <polyline points={(overFirst ? [...d, d[0]] : pts).map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={info.color} strokeWidth={2 * k} strokeLinejoin="round" strokeDasharray={q && !overFirst ? undefined : undefined} />}
+                {q && !overFirst && d.length >= 1 && <line x1={d[d.length - 1].x} y1={d[d.length - 1].y} x2={q.x} y2={q.y} stroke={info.color} strokeWidth={2 * k} strokeDasharray={`${6 * k} ${4 * k}`} />}
+                {d.map((p, i) =>
+                  i === 0 ? (
+                    <circle key={i} cx={p.x} cy={p.y} r={(overFirst ? 9 : 7) * k} fill={overFirst ? info.color : '#ffffff'} stroke={info.color} strokeWidth={2.4 * k} />
+                  ) : (
+                    <circle key={i} cx={p.x} cy={p.y} r={4.5 * k} fill={info.color} stroke="#ffffff" strokeWidth={1.4 * k} />
+                  ),
+                )}
               </g>
             );
           })()}
@@ -1475,7 +1490,7 @@ export function FloorEditor() {
       {ui.tool === 'shape' && <div className="floor-hint">{ui.shapeType === 'text' ? 'Click the plan to place a text, then type it in the properties.' : `Drag on the plan to draw: ${shapeInfo(ui.shapeType).label}. Click for the usual size.`}</div>}
       {ui.tool === 'point' && <div className="floor-hint">Click the plan to place: {floorKind(ui.kind).label}.</div>}
       {ui.tool === 'object' && <div className="floor-hint">Click the plan to place it. Close to a wall it stands with its back against it. Select it to turn it with the handle, change its size in the properties.</div>}
-      {ui.tool === 'zone' && <div className="floor-hint">{ui.zoneDraft.length ? (ui.zoneDraft.length >= 3 ? 'Click the first corner or press Enter to close the zone; Esc cancels.' : 'Click the next corner.') : 'Click the corners of the zone, in order round it. A zone can be drawn inside another one.'}</div>}
+      {ui.tool === 'zone' && <div className="floor-hint">{ui.zoneDraft.length ? (ui.zoneDraft.length >= 3 ? 'Click the next corner, or click the first corner (the ring) to close the zone. Enter closes it too; Esc cancels.' : 'Click the next corner.') : 'Click to put the first corner of the zone, then the next ones in order round it; click the first corner again to finish. A zone can be drawn inside another one.'}</div>}
       {ui.tool === 'wall' && <div className="floor-hint">{ui.wallDraft ? 'Click to add the next wall; click the last point again, press Enter or Esc to finish.' : 'Click where the wall starts. Walls snap to each other and to straight lines.'}</div>}
       {(ui.tool === 'door' || ui.tool === 'window') && <div className="floor-hint">Click on a wall to place it. Size and height are set in the properties.</div>}
       {ui.tool === 'panel' && <div className="floor-hint">Click the plan to place the panel.</div>}

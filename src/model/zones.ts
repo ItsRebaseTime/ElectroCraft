@@ -260,7 +260,7 @@ export function removeZoneNode(plan: FloorPlan, id: string, index: number): bool
   const z = zonesOf(plan).find((q) => q.id === id);
   if (!z || z.nodes.length <= 3) return false;
   const next = z.nodes.filter((_, i) => i !== index);
-  if (validPolygon(next)) return false;
+  if (validPolygon(next) || zonesOf(plan).some((q) => q.id !== id && outlinesCross(next, q.nodes))) return false;
   z.nodes = next;
   if (z.ports) for (const k of ['in', 'out'] as const) z.ports[k] = nearestOnZoneEdge(z, portPosition({ ...z, nodes: z.nodes }, { edge: Math.min(z.ports[k].edge, z.nodes.length - 1), t: z.ports[k].t }));
   reparentZones(plan);
@@ -304,54 +304,275 @@ export function syncZonePorts(plan: FloorPlan): boolean {
   return changed;
 }
 
-// ---------------------------------------------------------------- the heating loop inside a zone
+// ---------------------------------------------------------------- what is laid in the floor of a zone
+
+export interface FilmRoll {
+  /** Corners of the strip on the plan (px), the connection side first. */
+  corners: Vec[];
+  lengthMm: number;
+  widthMm: number;
+}
+export interface ZoneLayout {
+  kind: 'loop' | 'rolls' | 'none';
+  /** Pipe or cable: one closed loop opened at the connection (it starts and ends side by side), without crossing itself. */
+  path: Vec[];
+  /** From the connections of the zone (the ports, the thermostat) to the two ends of the loop. */
+  connectors: Vec[][];
+  rolls: FilmRoll[];
+  /** Pipe or cable, or film, in metres of length / of film length. */
+  lengthM: number;
+  /** A connector crosses the loop (the ports are far apart): move them next to each other. */
+  crossing: boolean;
+}
+const NONE_LAYOUT: ZoneLayout = { kind: 'none', path: [], connectors: [], rolls: [], lengthM: 0, crossing: false };
+
+export const DEFAULT_PITCH: Record<string, number> = { 'heat-water': 150, 'heat-wire': 100 };
+export const DEFAULT_FILM_WIDTH = 500;
+export const DEFAULT_FILM_CUT = 300;
+
+const distToEdges = (poly: Vec[], p: Vec): number => {
+  let best = Infinity;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i];
+    const b = poly[(i + 1) % poly.length];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const l2 = dx * dx + dy * dy;
+    const t = l2 < 1e-9 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2));
+    best = Math.min(best, Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy)));
+  }
+  return best;
+};
+
+/** The zones inside a zone: where nothing is laid (no-go areas, and a film patch in a pipe heated floor). */
+const holesOf = (plan: FloorPlan, z: FloorZone): Vec[][] => zonesOf(plan).filter((q) => q.parent === z.id).map((q) => q.nodes);
+
+const crossesSeg = (a: Vec, b: Vec, c: Vec, d: Vec): boolean => {
+  const o = (p: Vec, q: Vec, r: Vec) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  const d1 = o(a, b, c);
+  const d2 = o(a, b, d);
+  const d3 = o(c, d, a);
+  const d4 = o(c, d, b);
+  return d1 * d2 < -1e-9 && d3 * d4 < -1e-9;
+};
 
 /**
- * A heating loop through the heated part of a zone: lines `pitchMm` apart, one way and back, with the zones inside left out (holes).
- * A drawing aid and the basis for the length of heating pipe or cable; returns the points in order.
+ * A pipe or cable laid through the heated part of a zone as one closed loop without crossings (the classic way round a spanning tree of
+ * the free places of the floor, two pitches apart), opened at the place nearest to the connection so that the way in and the way out run
+ * side by side. The zones inside the zone (no-go areas, patches) are kept free.
  */
-export function zoneLoop(plan: FloorPlan, z: FloorZone, marginMm = 100): Vec[] {
-  if (!zoneKind(z.kind).heated || z.kind === 'heat-film' || plan.pxPerM <= 0) return [];
-  const pitch = Math.max(5, (plan.pxPerM * (z.pitchMm ?? 150)) / 1000);
-  const margin = (plan.pxPerM * marginMm) / 1000;
-  const holes = zonesOf(plan).filter((q) => q.parent === z.id).map((q) => q.nodes);
-  const ys = z.nodes.map((p) => p.y);
-  const spans = (poly: Vec[], y: number): [number, number][] => {
-    const xs: number[] = [];
-    for (let i = 0; i < poly.length; i++) {
-      const a = poly[i];
-      const b = poly[(i + 1) % poly.length];
-      if ((a.y <= y && b.y > y) || (b.y <= y && a.y > y)) xs.push(a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x));
-    }
-    xs.sort((p, q) => p - q);
-    const out: [number, number][] = [];
-    for (let i = 0; i + 1 < xs.length; i += 2) out.push([xs[i], xs[i + 1]]);
-    return out;
+function loopLayout(plan: FloorPlan, z: FloorZone, anchor: Vec, anchor2: Vec): ZoneLayout {
+  const pitchMm = z.pitchMm ?? DEFAULT_PITCH[z.kind] ?? 150;
+  const p = (plan.pxPerM * pitchMm) / 1000;
+  if (!(p > 1)) return NONE_LAYOUT;
+  const holes = holesOf(plan, z);
+  const xs = z.nodes.map((q) => q.x);
+  const ys = z.nodes.map((q) => q.y);
+  const x0 = Math.min(...xs);
+  const y0 = Math.min(...ys);
+  const NX = Math.ceil((Math.max(...xs) - x0) / p) + 1;
+  const NY = Math.ceil((Math.max(...ys) - y0) / p) + 1;
+  if (NX * NY > 90000) return NONE_LAYOUT;
+  const centre = (i: number, j: number): Vec => ({ x: x0 + (i + 0.5) * p, y: y0 + (j + 0.5) * p });
+  const free = (i: number, j: number): boolean => {
+    if (i < 0 || j < 0 || i >= NX || j >= NY) return false;
+    const c = centre(i, j);
+    if (!pointInPolygon(z.nodes, c) || distToEdges(z.nodes, c) < p * 0.5) return false;
+    return !holes.some((h) => pointInPolygon(h, c) || distToEdges(h, c) < p * 0.5);
   };
-  const pts: Vec[] = [];
-  let line = 0;
-  for (let y = Math.min(...ys) + margin; y <= Math.max(...ys) - margin; y += pitch) {
-    let iv = spans(z.nodes, y).map(([a, b]) => [a + margin, b - margin] as [number, number]).filter(([a, b]) => b > a);
-    for (const h of holes) {
-      for (const [ha, hb] of spans(h, y)) iv = iv.flatMap(([a, b]) => (hb <= a || ha >= b ? [[a, b] as [number, number]] : [[a, Math.min(b, ha - margin)], [Math.max(a, hb + margin), b]].filter(([p, q]) => q > p) as [number, number][]));
-    }
-    iv.sort((p, q) => p[0] - q[0]);
-    if (line % 2) iv.reverse();
-    for (const [a, b] of iv) {
-      const [s, e] = line % 2 ? [b, a] : [a, b];
-      pts.push({ x: s, y }, { x: e, y });
-    }
-    line++;
+  const CX = Math.ceil(NX / 2);
+  const CY = Math.ceil(NY / 2);
+  const coarse = (I: number, J: number) => I >= 0 && J >= 0 && I < CX && J < CY && free(2 * I, 2 * J) && free(2 * I + 1, 2 * J) && free(2 * I, 2 * J + 1) && free(2 * I + 1, 2 * J + 1);
+  // the free coarse cell nearest to the connection is the root of the tree
+  let root: [number, number] | null = null;
+  let bestD = Infinity;
+  for (let J = 0; J < CY; J++) for (let I = 0; I < CX; I++) {
+    if (!coarse(I, J)) continue;
+    const c = centre(2 * I + 1, 2 * J + 1);
+    const d = Math.hypot(c.x - anchor.x, c.y - anchor.y);
+    if (d < bestD) (bestD = d, (root = [I, J]));
   }
-  return pts;
+  if (!root) return NONE_LAYOUT;
+  const key = (i: number, j: number) => j * NX + i;
+  const adj = new Map<number, Set<number>>();
+  const link = (a: number, b: number) => {
+    (adj.get(a) ?? adj.set(a, new Set()).get(a)!).add(b);
+    (adj.get(b) ?? adj.set(b, new Set()).get(b)!).add(a);
+  };
+  const unlink = (a: number, b: number) => {
+    adj.get(a)?.delete(b);
+    adj.get(b)?.delete(a);
+  };
+  const seen = new Set<number>();
+  const ck = (I: number, J: number) => J * CX + I;
+  const stack: [number, number, number, number][] = [[root[0], root[1], -1, -1]];
+  const tree: [number, number, number, number][] = [];
+  const cells: [number, number][] = [];
+  seen.add(ck(root[0], root[1]));
+  // depth first: a long winding tree gives long runs
+  while (stack.length) {
+    const [I, J, pI, pJ] = stack.pop()!;
+    cells.push([I, J]);
+    if (pI >= 0) tree.push([pI, pJ, I, J]);
+    for (const [dI, dJ] of [[0, -1], [-1, 0], [0, 1], [1, 0]] as const) {
+      const a = I + dI;
+      const b = J + dJ;
+      if (!coarse(a, b) || seen.has(ck(a, b))) continue;
+      seen.add(ck(a, b));
+      stack.push([a, b, I, J]);
+    }
+  }
+  for (const [I, J] of cells) {
+    const a = key(2 * I, 2 * J);
+    const b = key(2 * I + 1, 2 * J);
+    const c = key(2 * I + 1, 2 * J + 1);
+    const d = key(2 * I, 2 * J + 1);
+    link(a, b);
+    link(b, c);
+    link(c, d);
+    link(d, a);
+  }
+  // the cells of the tree are joined by moving the loop across the shared side
+  for (const [I, J, A, B] of tree) {
+    if (A === I && B === J) continue;
+    if (B === J) {
+      const lo = Math.min(I, A);
+      unlink(key(2 * lo + 1, 2 * J), key(2 * lo + 1, 2 * J + 1));
+      unlink(key(2 * lo + 2, 2 * J), key(2 * lo + 2, 2 * J + 1));
+      link(key(2 * lo + 1, 2 * J), key(2 * lo + 2, 2 * J));
+      link(key(2 * lo + 1, 2 * J + 1), key(2 * lo + 2, 2 * J + 1));
+    } else {
+      const lo = Math.min(J, B);
+      unlink(key(2 * I, 2 * lo + 1), key(2 * I + 1, 2 * lo + 1));
+      unlink(key(2 * I, 2 * lo + 2), key(2 * I + 1, 2 * lo + 2));
+      link(key(2 * I, 2 * lo + 1), key(2 * I, 2 * lo + 2));
+      link(key(2 * I + 1, 2 * lo + 1), key(2 * I + 1, 2 * lo + 2));
+    }
+  }
+  // walk the loop
+  const ids = [...adj.keys()];
+  const at = (id: number): Vec => centre(id % NX, Math.floor(id / NX));
+  // open it at the cell nearest to the connection: start there, end on its neighbour that is nearest to the second connection
+  const startId = ids.reduce((best, id) => (Math.hypot(at(id).x - anchor.x, at(id).y - anchor.y) < Math.hypot(at(best).x - anchor.x, at(best).y - anchor.y) ? id : best), ids[0]);
+  const nb = [...(adj.get(startId) ?? [])];
+  if (nb.length !== 2) return NONE_LAYOUT;
+  const first = Math.hypot(at(nb[0]).x - anchor2.x, at(nb[0]).y - anchor2.y) <= Math.hypot(at(nb[1]).x - anchor2.x, at(nb[1]).y - anchor2.y) ? nb[1] : nb[0]; // go away from the neighbour that is the end
+  const order: number[] = [startId];
+  let prev = startId;
+  let cur = first;
+  while (cur !== startId && order.length <= ids.length) {
+    order.push(cur);
+    const next = [...(adj.get(cur) ?? [])].find((n) => n !== prev);
+    if (next === undefined) break;
+    prev = cur;
+    cur = next;
+  }
+  // straight runs are one piece
+  const path: Vec[] = [];
+  for (const id of order) {
+    const q = at(id);
+    const a = path[path.length - 2];
+    const b = path[path.length - 1];
+    if (a && b && Math.abs((b.x - a.x) * (q.y - b.y) - (b.y - a.y) * (q.x - b.x)) < 1e-6) path[path.length - 1] = q;
+    else path.push(q);
+  }
+  let len = 0;
+  for (let i = 1; i < path.length; i++) len += Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y);
+  const connectors = [[anchor, path[0]], [anchor2, path[path.length - 1]]];
+  let crossing = false;
+  for (const [ca, cb] of connectors) for (let i = 1; i < path.length && !crossing; i++) if (crossesSeg(ca, cb, path[i - 1], path[i])) crossing = true;
+  return { kind: 'loop', path, connectors, rolls: [], lengthM: plan.pxPerM > 0 ? len / plan.pxPerM : 0, crossing };
 }
 
-/** Length of the heating pipe or cable of a zone in metres (the loop). */
-export function zoneLoopMetres(plan: FloorPlan, z: FloorZone): number {
-  const l = zoneLoop(plan, z);
-  // the straight runs (pairs of points) plus a turn of one pitch between them
-  let n = 0;
-  for (let i = 0; i + 1 < l.length; i += 2) n += Math.hypot(l[i + 1].x - l[i].x, l[i + 1].y - l[i].y);
-  n += Math.max(0, l.length / 2 - 1) * ((plan.pxPerM * (z.pitchMm ?? 150)) / 1000);
-  return plan.pxPerM > 0 ? n / plan.pxPerM : 0;
+/**
+ * Film heating: strips of the roll width unrolled from the side of the zone where the electrical connection is, each cut to a
+ * multiple of the cut length (film is cut only at marked lines), as long as it fits in the zone without touching what is inside it.
+ */
+function rollLayout(plan: FloorPlan, z: FloorZone): ZoneLayout {
+  if (plan.pxPerM <= 0) return NONE_LAYOUT;
+  const mm = (v: number) => (plan.pxPerM * v) / 1000;
+  const W = mm(z.filmWidthMm ?? DEFAULT_FILM_WIDTH);
+  const cut = mm(z.filmCutMm ?? DEFAULT_FILM_CUT);
+  if (!(W > 2) || !(cut > 2)) return NONE_LAYOUT;
+  const n = z.nodes.length;
+  const edge = ((z.filmEdge ?? connectionEdge(plan, z)) % n + n) % n;
+  const a = z.nodes[edge];
+  const b = z.nodes[(edge + 1) % n];
+  const el = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const u = { x: (b.x - a.x) / el, y: (b.y - a.y) / el };
+  let v = { x: -u.y, y: u.x };
+  const c = z.nodes.reduce((m, q) => ({ x: m.x + q.x / n, y: m.y + q.y / n }), { x: 0, y: 0 });
+  if ((c.x - a.x) * v.x + (c.y - a.y) * v.y < 0) v = { x: -v.x, y: -v.y };
+  const proj = (q: Vec) => ({ u: (q.x - a.x) * u.x + (q.y - a.y) * u.y, v: (q.x - a.x) * v.x + (q.y - a.y) * v.y });
+  const pu = z.nodes.map((q) => proj(q).u);
+  const pv = z.nodes.map((q) => proj(q).v);
+  const uMin = Math.min(...pu);
+  const uMax = Math.max(...pu);
+  const vMin = Math.min(...pv);
+  const vMax = Math.max(...pv);
+  const holes = holesOf(plan, z);
+  const world = (uu: number, vv: number): Vec => ({ x: a.x + u.x * uu + v.x * vv, y: a.y + u.y * uu + v.y * vv });
+  const ok = (uu: number, vv: number) => {
+    const q = world(uu, vv);
+    return pointInPolygon(z.nodes, q) && !holes.some((h) => pointInPolygon(h, q));
+  };
+  const step = Math.max(1, mm(20));
+  const rolls: FilmRoll[] = [];
+  for (let u0 = uMin; u0 + W <= uMax + 1e-6; u0 += W) {
+    let runStart: number | null = null;
+    const close = (end: number) => {
+      if (runStart === null) return;
+      const length = Math.floor((end - runStart + 1e-6) / cut) * cut;
+      if (length >= cut) rolls.push({ corners: [world(u0, runStart), world(u0 + W, runStart), world(u0 + W, runStart + length), world(u0, runStart + length)], lengthMm: Math.round((length / plan.pxPerM) * 1000), widthMm: Math.round((W / plan.pxPerM) * 1000) });
+      runStart = null;
+    };
+    for (let vv = vMin; vv <= vMax + step; vv += step) {
+      // the strip fits here when both its sides and its middle are inside (and clear of what is inside the zone)
+      const fits = ok(u0 + 1, vv) && ok(u0 + W / 2, vv) && ok(u0 + W - 1, vv);
+      if (fits && runStart === null) runStart = vv;
+      else if (!fits) close(vv - step);
+    }
+    close(vMax);
+  }
+  const total = rolls.reduce((s, r) => s + r.lengthMm, 0) / 1000;
+  return { kind: 'rolls', path: [], connectors: [], rolls, lengthM: total, crossing: false };
 }
+
+/** The edge of a zone nearest to its thermostat (where the film is connected); the first edge when it has none. */
+export function connectionEdge(plan: FloorPlan, z: FloorZone): number {
+  const th = z.thermostat ? plan.points.find((q) => q.id === z.thermostat) : undefined;
+  if (!th) return 0;
+  let best = 0;
+  let bestD = Infinity;
+  z.nodes.forEach((a, i) => {
+    const b = z.nodes[(i + 1) % z.nodes.length];
+    const d = distToEdges([a, b, a], th);
+    if (d < bestD) (bestD = d, (best = i));
+  });
+  return best;
+}
+
+/** What is laid in the floor of a heated zone: the loop of pipe or cable, or the strips of film. Nothing for a no-go area. */
+export function zoneLayout(plan: FloorPlan, z: FloorZone): ZoneLayout {
+  if (plan.pxPerM <= 0 || !zoneKind(z.kind).heated) return NONE_LAYOUT;
+  if (z.kind === 'heat-film') return rollLayout(plan, z);
+  let a: Vec;
+  let b: Vec;
+  if (z.kind === 'heat-water' && z.ports) {
+    a = portPosition(z, z.ports.in);
+    b = portPosition(z, z.ports.out);
+  } else {
+    const th = z.thermostat ? plan.points.find((q) => q.id === z.thermostat) : undefined;
+    a = th ? { x: th.x, y: th.y } : z.nodes[0];
+    b = a;
+  }
+  const l = loopLayout(plan, z, a, b);
+  // the length is the loop and the way in and out
+  const conn = l.connectors.reduce((s, c) => s + (c.length > 1 ? Math.hypot(c[1].x - c[0].x, c[1].y - c[0].y) : 0), 0);
+  let len = 0;
+  for (let i = 1; i < l.path.length; i++) len += Math.hypot(l.path[i].x - l.path[i - 1].x, l.path[i].y - l.path[i - 1].y);
+  return { ...l, lengthM: plan.pxPerM > 0 ? (len + conn) / plan.pxPerM : 0 };
+}
+
+/** Length of the heating pipe or cable (the loop and its way in and out), or of the film strips, in metres. */
+export const zoneLoopMetres = (plan: FloorPlan, z: FloorZone): number => zoneLayout(plan, z).lengthM;

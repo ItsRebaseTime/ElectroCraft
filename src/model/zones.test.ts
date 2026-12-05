@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addFloors, createFloorPlan, removeFloorPoint, sanitizeFloorPlans } from './floor';
 import { addWall, nearestWall } from './walls';
-import { addZone, floorBlockedAt, insertZoneNode, moveZone, moveZoneNode, moveZonePort, polygonArea, portPosition, removeZone, zoneAreaM2, zoneLoop, zoneLoopMetres, zoneAt, zoneChildren, zoneDepth } from './zones';
+import { addZone, floorBlockedAt, insertZoneNode, moveZone, moveZoneNode, moveZonePort, polygonArea, portPosition, removeZone, zoneAreaM2, zoneLayout, zoneAt, zoneChildren, zoneDepth } from './zones';
 import type { FloorPlan, FloorZone } from './types';
 
 const box = (x: number, y: number, w: number, h: number) => [{ x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h }];
@@ -125,18 +125,55 @@ describe('floors of a building', () => {
     expect(project.floorPlans).toHaveLength(4);
   });
 
-  it('lays a heating loop through the heated part, leaving the holes out', () => {
+  const segCross = (a: FloorZone['nodes'][number], b: FloorZone['nodes'][number], c: FloorZone['nodes'][number], d: FloorZone['nodes'][number]) => {
+    const o = (p: typeof a, q: typeof a, r: typeof a) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+    return o(a, b, c) * o(a, b, d) < -1e-9 && o(c, d, a) * o(c, d, b) < -1e-9;
+  };
+
+  it('lays a pipe loop that does not cross itself and keeps out of the no-go areas', () => {
     const p = createFloorPlan('F');
     p.pxPerM = 100;
     const water = addZone(p, 'heat-water', box(0, 0, 400, 300)) as FloorZone;
     water.pitchMm = 200;
-    const full = zoneLoopMetres(p, water);
-    expect(full).toBeGreaterThan(10);
+    const full = zoneLayout(p, water);
+    expect(full.kind).toBe('loop');
+    expect(full.path.length).toBeGreaterThan(4);
     const hole = addZone(p, 'nogo', box(100, 100, 200, 100)) as FloorZone;
     expect(hole.parent).toBe(water.id);
-    expect(zoneLoopMetres(p, water)).toBeLessThan(full);
-    // no point of the loop is inside the hole
-    for (const q of zoneLoop(p, water)) expect(q.x > 100 && q.x < 300 && q.y > 100 && q.y < 200).toBe(false);
-    expect(zoneLoop(p, addZone(p, 'heat-film', box(500, 0, 100, 100)) as FloorZone)).toEqual([]);
+    const l = zoneLayout(p, water);
+    expect(l.lengthM).toBeLessThan(full.lengthM);
+    for (const q of l.path) expect(q.x > 100 && q.x < 300 && q.y > 100 && q.y < 200).toBe(false);
+    // no two runs of the loop cross
+    for (let i = 1; i < l.path.length; i++) for (let j = i + 2; j < l.path.length; j++) expect(segCross(l.path[i - 1], l.path[i], l.path[j - 1], l.path[j])).toBe(false);
+    // the loop starts and ends next to each other (one pitch apart)
+    const a = l.path[0];
+    const b = l.path[l.path.length - 1];
+    expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeLessThanOrEqual(20.01);
+  });
+
+  it('lays film in strips unrolled from the connection side, cut to multiples of the cut length, clear of what is inside', () => {
+    const p = createFloorPlan('F');
+    p.pxPerM = 100;
+    const film = addZone(p, 'heat-film', box(0, 0, 410, 320)) as FloorZone;
+    film.filmWidthMm = 500;
+    film.filmCutMm = 300;
+    film.filmEdge = 0; // the top edge: the strips run down from it
+    const l = zoneLayout(p, film);
+    expect(l.kind).toBe('rolls');
+    expect(l.rolls.length).toBe(Math.floor(4100 / 500));
+    for (const r of l.rolls) {
+      expect(r.lengthMm % 300).toBe(0);
+      expect(r.lengthMm).toBeLessThanOrEqual(3200);
+      expect(r.corners[0].y).toBeCloseTo(0, 0); // starts at the connection side
+    }
+    expect(l.rolls[0].lengthMm).toBe(3000); // 3.2 m of room, cut every 0.3 m
+    const hole = addZone(p, 'nogo', box(100, 100, 100, 100)) as FloorZone;
+    expect(hole.parent).toBe(film.id);
+    for (const r of zoneLayout(p, film).rolls) {
+      const xs = r.corners.map((c) => c.x);
+      const ys = r.corners.map((c) => c.y);
+      const overlap = Math.min(Math.max(...xs), 200) > Math.max(Math.min(...xs), 100) && Math.min(Math.max(...ys), 200) > Math.max(Math.min(...ys), 100);
+      expect(overlap).toBe(false);
+    }
   });
 });

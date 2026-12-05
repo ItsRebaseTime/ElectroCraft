@@ -4,7 +4,7 @@ import { removeDimension } from '../../model/dimensions';
 import { acceptSuggestion, rejectSuggestion, restoreRejected, SUGGESTION_COLORS, SUGGESTION_LABELS } from '../../model/placement';
 import { useFurnitureUI } from '../furniture/furnitureState';
 import { furnitureDef, paramValues, removeObject, resolveFurniture } from '../../model/furniture';
-import { defaultPorts, ensureThermostat, removeZone, ZONE_KINDS, zoneAreaM2, zoneChildren, zoneKind } from '../../model/zones';
+import { connectionEdge, defaultPorts, DEFAULT_FILM_CUT, DEFAULT_FILM_WIDTH, ensureThermostat, removeZone, ZONE_KINDS, zoneAreaM2, zoneChildren, zoneKind, zoneLayout } from '../../model/zones';
 import { createGroup, groupOf, setGroupLayout, ungroup } from '../../model/floorGroups';
 import {
   FLOOR_KINDS, COMBO_MEDIA, DEFAULT_COMBO, comboCount, isPowerMedium, MAX_POINT_COUNT, circuitEntry, circuitPhases, pointPhases, attachHub, attachPanel, circuitHub, circuitCables, circuitFeed, circuitLayer, pointLayer, circuitMetres, circuitOf, circuitPoints, circuitTopology, circuitWatts, floorKind, mediumInfo, movePointInCircuit, planSummary, pointCount, pointWatts, removeFloorCircuit, removeFloorMarker,
@@ -985,12 +985,34 @@ function ZoneProps({ plan, id }: { plan: FloorPlan; id: string }) {
           <NumberField value={z.wattsPerM2 ?? 0} min={0} max={1000} step={10} unit="W/m²" onCommit={(v) => set({ wattsPerM2: v })} />
         </Field>
       ) : null}
+      {z.kind === 'heat-wire' && (
+        <>
+          <Field label="Cable spacing" hint="mm between the runs of the cable">
+            <NumberField value={z.pitchMm ?? 100} min={50} max={300} step={10} unit="mm" onCommit={(v) => set({ pitchMm: v })} />
+          </Field>
+          <p className="meta">The cable is laid in one loop that does not cross itself, round what is inside the zone, and starts and ends at the thermostat. {zoneLayout(plan, z).lengthM.toFixed(1)} m of cable.</p>
+        </>
+      )}
+      {z.kind === 'heat-film' && (
+        <>
+          <Field label="Roll width" hint="the strips lie side by side, this wide">
+            <NumberField value={z.filmWidthMm ?? DEFAULT_FILM_WIDTH} min={100} max={2000} step={50} unit="mm" onCommit={(v) => set({ filmWidthMm: v })} />
+          </Field>
+          <Field label="Cut every" hint="film is cut only at the marked lines: strips are multiples of this">
+            <NumberField value={z.filmCutMm ?? DEFAULT_FILM_CUT} min={50} max={2000} step={50} unit="mm" onCommit={(v) => set({ filmCutMm: v })} />
+          </Field>
+          <button className="small" title="The film is connected at, and unrolled from, one side of the zone" onClick={() => set({ filmEdge: (((z.filmEdge ?? connectionEdge(plan, z)) + 1) % z.nodes.length) })}>
+            Connect on the next side
+          </button>
+          <p className="meta">{zoneLayout(plan, z).rolls.length} strips, {zoneLayout(plan, z).lengthM.toFixed(1)} m of film, unrolled from the thick line (the connection side).</p>
+        </>
+      )}
       {z.kind === 'heat-water' && (
         <>
           <Field label="Pipe spacing" hint="mm between the pipes in the floor">
             <NumberField value={z.pitchMm ?? 150} min={50} max={500} step={25} unit="mm" onCommit={(v) => set({ pitchMm: v })} />
           </Field>
-          <p className="meta">The red S (supply) and blue R (return) on the edge are where the pipes to the plumbing panel come in: select the zone and drag them anywhere along its edge.</p>
+          <p className="meta">The red S (supply) and blue R (return) on the edge are where the pipes to the plumbing panel come in: select the zone and drag them anywhere along its edge, best next to each other. The pipe is laid in one loop that does not cross itself and keeps out of what is inside the zone: {zoneLayout(plan, z).lengthM.toFixed(1)} m{zoneLayout(plan, z).crossing ? ' (the way to the return pipe crosses the loop: move the return next to the supply)' : ''}.</p>
         </>
       )}
       {info.thermostat && <p className="meta">Thermostat: {th ? `${th.label}, on a wall near the zone (select it to move it along the walls; it is removed with the zone)` : 'none yet'}.</p>}
