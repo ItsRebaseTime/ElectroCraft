@@ -18,6 +18,7 @@ import { activePlan, objVisibility, selectedIds, useFloorUI, type FloorTool } fr
 import { FloorLayers } from './FloorLayers';
 import { VisCycle } from './FloorVisibility';
 import { ReviewGroup } from './ReviewGroup';
+import { usePlumbUI } from '../plumbing/plumbState';
 import { optimizeCables } from './optimizeAction';
 
 /** The tools of the floor plan; shared by the toolbar and the phone layout. */
@@ -313,6 +314,19 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
                   </button>
                   <button className="small" disabled={!plan.suggestions?.some((s) => s.status === 'rejected')} onClick={() => useStore.getState().mutate((d) => { const p = d.floorPlans.find((q) => q.id === plan.id); if (p) restoreRejected(p); })}>
                     Bring back the rejected
+                  </button>
+                </div>
+                <div className="row gap-s" style={{ margin: '4px 8px', flexWrap: 'wrap' }}>
+                  <button
+                    className="small"
+                    title="Where the waste leaves the building (sewer, septic tank): opens the plumbing view with the Waste exit tool, click the plan to place it"
+                    onClick={() => {
+                      usePlumbUI.getState().setTool('exit');
+                      ui.setView('plumbing');
+                      onPicked?.();
+                    }}
+                  >
+                    <Icon name="pipe" size={14} /> Waste exit{(plan.plumbing?.nodes.filter((n) => n.kind === 'exit').length ?? 0) > 0 ? ` (${plan.plumbing!.nodes.filter((n) => n.kind === 'exit').length} placed)` : ''}
                   </button>
                 </div>
                 <ul className="meta" style={{ margin: '0 8px 4px 24px' }}>
