@@ -50,7 +50,7 @@ export interface MediumInfo {
 
 export const FLOOR_MEDIA: MediumInfo[] = [
   { id: 'power', label: 'Power', color: '#e8710a', cables: ['3x1.5 mm²', '3x2.5 mm²', '5x1.5 mm²', '5x2.5 mm²', '5x4 mm²', '5x6 mm²', '5x10 mm²'], topology: 'chain', chainable: true },
-  { id: 'lighting', label: 'Lighting', color: '#e6b800', cables: ['3x1.5 mm²', '3x2.5 mm²', '5x1.5 mm²', '2x1.5 mm²'], topology: 'chain', chainable: true },
+  { id: 'lighting', label: 'Lighting', color: '#f5c400', cables: ['3x1.5 mm²', '3x2.5 mm²', '5x1.5 mm²', '2x1.5 mm²'], topology: 'chain', chainable: true },
   { id: 'network', label: 'Network', color: '#2563eb', cables: ['Cat6', 'Cat5e', 'Cat6a', 'Cat7'], topology: 'star', chainable: false },
   { id: 'coax', label: 'TV / coax', color: '#9333ea', cables: ['RG6', 'RG11', 'RG59'], topology: 'star', chainable: false },
   { id: 'audio', label: 'Audio', color: '#0d9488', cables: ['2x1.5 mm² speaker cable', '2x2.5 mm² speaker cable', '2x4 mm² speaker cable', '2x0.75 mm² speaker cable'], topology: 'star', chainable: false },
@@ -985,7 +985,8 @@ export function sanitizeFloorPlans(raw: unknown): FloorPlan[] {
         // outlets that need a cable each (network, coax, fibre, telephone) are never chained
         topology: !info.chainable ? 'star' : ci.topology === 'star' || ci.topology === 'chain' ? ci.topology : info.topology,
         cable: text(ci.cable, 40, info.cables[0]) || info.cables[0],
-        color: typeof ci.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(ci.color) ? ci.color : info.color,
+        // a lighting cable is yellow (files made before it had its own colour have the orange of power cables)
+        color: typeof ci.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(ci.color) && !(medium === 'lighting' && ['#e8710a', '#e6b800'].includes(ci.color.toLowerCase())) ? ci.color : info.color,
         nodes,
       };
       if (typeof ci.layer === 'string' && plan.layers.some((l) => l.id === ci.layer)) circuit.layer = ci.layer;

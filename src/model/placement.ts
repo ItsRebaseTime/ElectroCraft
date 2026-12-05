@@ -10,8 +10,8 @@ import type { DeviceSuggestion, FloorObject, FloorPlan, FloorWall, NeedKind, Pro
 
 export const SUGGESTION_COLORS: Record<NeedKind, string> = {
   power: '#e8710a',
-  light: '#e6b800',
-  switch: '#e6b800',
+  light: '#f5c400',
+  switch: '#f5c400',
   network: '#2563eb',
   coax: '#9333ea',
   fiber: '#0f9d58',
