@@ -13,10 +13,10 @@ import { fixtureHeight } from '../model/plumbing';
 import { nodePoint3D, pipeColor, pipeRoute3D, pipeSolids, planMid, hoppedPipeRoute, stackRoute3D, stackInfo } from '../model/plumbRoute3d';
 import type { FloorCircuit, FloorPlan, FloorPoint, Project } from '../model/types';
 import { inPolygon, slabOpenings, stairRise, stairSteps } from '../model/stairs';
-import { zoneKind } from '../model/zones';
+import { zoneKind, zoneLayout } from '../model/zones';
 import { SUGGESTION_COLORS } from '../model/placement';
 import { furnitureDef, resolveFurniture } from '../model/furniture';
-import { GHOST_OPACITY, THING_STAGE, isGhost, linkStage } from '../model/stageGhost';
+import { THING_STAGE, isGhost, linkStage } from '../model/stageGhost';
 import { buildFurnitureGroup } from './furnitureModel';
 import { ceilingHeight, detectRooms, flatWalls, parentWallId } from '../model/walls';
 
@@ -185,6 +185,37 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
       mesh.position.y = layerY(plan.layers[0]?.id) + 3;
       mesh.raycast = () => {};
       g.add(mesh);
+      // what is laid in the floor: the loop of pipe or cable, or the strips of film
+      const lay = zoneLayout(plan, z, o.project);
+      const yz = layerY(plan.layers[0]?.id) + 6;
+      if (lay.kind === 'loop') {
+        const r = z.kind === 'heat-water' ? 8 : 3.5;
+        const mat = new THREE.MeshBasicMaterial({ color: z.kind === 'heat-water' ? 0x0369a1 : 0xb91c1c });
+        const run = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+          const p = toWorld(plan, a);
+          const q = toWorld(plan, b);
+          const len = Math.hypot(q.x - p.x, q.z - p.z);
+          if (len < 1) return;
+          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len + r, 6), mat);
+          cyl.position.set((p.x + q.x) / 2, yz, (p.z + q.z) / 2);
+          cyl.rotation.set(0, 0, Math.PI / 2);
+          cyl.rotation.order = 'YXZ';
+          cyl.rotation.y = -Math.atan2(q.z - p.z, q.x - p.x);
+          cyl.raycast = () => {};
+          g.add(cyl);
+        };
+        for (let i = 1; i < lay.path.length; i++) run(lay.path[i - 1], lay.path[i]);
+        for (const c of lay.connectors) if (c.length > 1) run(c[0], c[1]);
+      } else if (lay.kind === 'rolls') {
+        for (const roll of lay.rolls) {
+          const rs = new THREE.Shape(roll.corners.map((p) => { const w = toWorld(plan, p); return new THREE.Vector2(w.x, -w.z); }));
+          const strip = new THREE.Mesh(new THREE.ShapeGeometry(rs), new THREE.MeshBasicMaterial({ color: 0xc2410c, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
+          strip.rotation.x = -Math.PI / 2;
+          strip.position.y = yz;
+          strip.raycast = () => {};
+          g.add(strip);
+        }
+      }
       if (o.roomLabels) {
         const c = toWorld(plan, z.nodes.reduce((a, p) => ({ x: a.x + p.x / z.nodes.length, y: a.y + p.y / z.nodes.length }), { x: 0, y: 0 }));
         const s = label(z.name, null, 1400);
@@ -435,7 +466,7 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
   return g;
 }
 
-/** Going back to an earlier stage: what is made in a later stage is faint and cannot be picked. */
+/** Going back to an earlier stage: what is made in a later stage is not shown and cannot be picked. */
 function ghostLaterStages(g: THREE.Group, plan: FloorPlan, project: Project) {
   if (!project.stage) return;
   const stageOf = (u: Record<string, unknown>): number | null => {
@@ -449,26 +480,17 @@ function ghostLaterStages(g: THREE.Group, plan: FloorPlan, project: Project) {
     if (h?.pipe) return linkStage(plan.plumbing?.pipes.find((p) => p.id === h.pipe) ?? {});
     return null;
   };
-  const fade = (n: THREE.Object3D) =>
+  const hide = (n: THREE.Object3D) =>
     n.traverse((m) => {
+      m.visible = false;
       m.raycast = () => {};
-      const mesh = m as THREE.Mesh;
-      if (!mesh.material) return;
-      const ghost = (mat: THREE.Material) => {
-        const c = mat.clone();
-        c.transparent = true;
-        c.opacity = Math.min(c.opacity, GHOST_OPACITY);
-        c.depthWrite = false;
-        return c;
-      };
-      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(ghost) : ghost(mesh.material);
     });
   const done = new Set<THREE.Object3D>();
   g.traverse((n) => {
     if (done.has(n)) return;
     const st = stageOf(n.userData);
     if (st !== null && isGhost(project, st)) {
-      fade(n);
+      hide(n);
       n.traverse((m) => done.add(m));
     }
   });

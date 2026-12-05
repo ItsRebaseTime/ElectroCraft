@@ -21,28 +21,17 @@ try {
   // going back to the furniture stage: devices and cables of later stages are faint and cannot be clicked
   await (await d.findElement(By.xpath("//nav[@class='stagebar']//button[contains(., 'Furniture')]"))).click();
   await sleep(700);
-  const faint = await d.executeScript("const e = document.querySelector('svg.floor-canvas [data-hit^=\"p:\"]'); return e ? [e.getAttribute('opacity'), e.getAttribute('pointer-events')] : null");
-  check('devices of later stages are faint and untouchable', !!faint && faint[0] === '0.14' && faint[1] === 'none', JSON.stringify(faint));
+  const hidden = await d.executeScript("const e = document.querySelector('svg.floor-canvas [data-hit^=\\\"p:\\\"][data-ghost]'); return e ? getComputedStyle(e).display : null");
+  check('devices of later stages are not shown', hidden === 'none', String(hidden));
   const solid = await d.executeScript("const e = document.querySelector('svg.floor-canvas [data-hit^=\"ob:\"]'); return e ? e.getAttribute('opacity') : 'none'");
   check('the furniture of this stage is solid', solid === null, String(solid));
-  // in the first stage the cables are ghosts: nothing the pointer meets is one of them, so they never block a zone corner
+  // in the first stage the cables, devices and furniture are not shown at all, so they never block a zone corner
   await (await d.findElement(By.xpath("//nav[@class='stagebar']//button[contains(., 'Floor plan')]"))).click();
   await sleep(700);
   const blocked = await d.executeScript(`
-    let n = 0, tested = 0;
-    for (const g of document.querySelectorAll('svg.floor-canvas [data-ghost]')) {
-      for (const el of g.querySelectorAll('path, line, polyline, circle')) {
-        const r = el.getBoundingClientRect();
-        if (!r.width && !r.height) continue;
-        const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-        tested++;
-        if (e && e.closest('[data-ghost]')) n++;
-        if (tested > 400) break;
-      }
-      if (tested > 400) break;
-    }
-    return [n, tested];`);
-  check('ghosts never receive the pointer', blocked[1] > 20 && blocked[0] === 0, JSON.stringify(blocked));
+    const all = [...document.querySelectorAll('svg.floor-canvas [data-ghost]')];
+    return [all.filter((e) => getComputedStyle(e).display !== 'none').length, all.length];`);
+  check('later stages are not shown', blocked[1] > 20 && blocked[0] === 0, JSON.stringify(blocked));
   await (await d.findElement(By.xpath("//nav[@class='stagebar']//button[contains(., 'Review')]"))).click();
   await sleep(500);
   await (await d.findElement(By.xpath("//span[@aria-label='Dimension']//button[contains(., '3D')]"))).click();
