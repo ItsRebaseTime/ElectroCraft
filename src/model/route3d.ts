@@ -589,15 +589,22 @@ export function circuitRoutes3D(plan: FloorPlan, project: RouteProject, c: Floor
   // routed inside the building: the route is what it is (in the walls, under the floor, above the ceiling)
   if (c.legs?.length && c.routed !== false) {
     const flat = new Map(flatWalls(plan).map((w) => [w.id, w]));
-    const mk = (segs: RouteSeg[][]): CableRoute3D => {
+    const target = riser ? riserTarget(plan, project, c) : null;
+    const mk = (segs: RouteSeg[][], toPanel = false): CableRoute3D => {
       const pts = segs.flatMap((s) => segsTo3D(plan, flat, s, c.medium));
+      // the panel is on another floor: the cable goes straight down (or up) from the panel end of its route, then across to the panel
+      if (toPanel && target && pts.length) {
+        const end = pts[pts.length - 1];
+        for (const q of [{ x: end.x, y: target.y, z: end.z }, target]) if (dist3(pts[pts.length - 1], q) > 0.5) pts.push(q);
+      }
       let length = 0;
       for (let i = 1; i < pts.length; i++) length += dist3(pts[i - 1], pts[i]);
       return { pts, length, crossings: 0 };
     };
     // a chain is one cable through its outlets, its panel cable another; a star has one cable per outlet
-    if (circuitTopology(c) === 'star') return c.legs.map((s) => mk([s]));
-    return c.legs.length > 1 ? [mk(c.legs.slice(0, -1)), mk([c.legs[c.legs.length - 1]])] : [mk(c.legs)];
+    if (circuitTopology(c) === 'star') return c.legs.map((s) => mk([s], !!c.panel));
+    const hasPanelLeg = !!c.panel && c.legs.length === circuitPoints(plan, c).length;
+    return c.legs.length > 1 ? [mk(c.legs.slice(0, hasPanelLeg ? -1 : undefined)), ...(hasPanelLeg ? [mk([c.legs[c.legs.length - 1]], true)] : [])] : [mk(c.legs, hasPanelLeg)];
   }
   const trunkY = trunkHeight(plan, c);
   const outlets = [...circuitPoints(plan, c).map((p) => p.id), ...(c.hub ? [c.hub] : [])];

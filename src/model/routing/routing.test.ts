@@ -197,4 +197,30 @@ describe('routing inside the building', () => {
     expect(c.routed).toBe(false);
     expect(c.legs).toBeUndefined();
   });
+
+  it('runs the cable of an upper floor down to the panel on the floor below', () => {
+    const { project, plan } = house();
+    const up = createFloorPlan('Upper');
+    up.pxPerM = 100;
+    up.w = 1000;
+    up.h = 600;
+    up.elevationMm = 3000;
+    project.floorPlans.push(up);
+    addWall(up, 100, 100, 700, 100);
+    addWall(up, 700, 100, 700, 500);
+    addWall(up, 700, 500, 100, 500);
+    addWall(up, 100, 500, 100, 100);
+    const panel = createPanel('Main');
+    project.panels = [panel];
+    placeFloorPanel(plan, panel.id, 112, 450);
+    const riser = placeFloorPanel(up, panel.id, 112, 450);
+    const s = addFloorPoint(up, 'socket', 688, 300);
+    const c = startFloorCircuit(up, s.id, true);
+    if (typeof c === 'string') throw new Error(c);
+    attachPanel(up, c.id, riser.id);
+    const r = autoRoute(project, up);
+    expect(r.failed).toEqual([]);
+    const lows = circuitRoutes3D(up, project, c, true).map((q) => Math.min(...q.pts.map((p) => p.y)));
+    expect(Math.min(...lows)).toBeLessThan(0); // down to the panel below
+  });
 });
