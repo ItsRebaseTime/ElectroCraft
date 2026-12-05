@@ -359,7 +359,8 @@ const crossesSeg = (a: Vec, b: Vec, c: Vec, d: Vec): boolean => {
 /**
  * A pipe or cable laid through the heated part of a zone as one closed loop without crossings (the classic way round a spanning tree of
  * the free places of the floor, two pitches apart), opened at the place nearest to the connection so that the way in and the way out run
- * side by side. The zones inside the zone (no-go areas, patches) are kept free.
+ * side by side. The zones inside the zone (no-go areas, patches) are kept free. Straight runs are easier to lay than bends: several trees
+ * are tried (long rows or long columns joined along one side, and a winding one) and the loop with the fewest bends wins.
  */
 function loopLayout(plan: FloorPlan, z: FloorZone, anchor: Vec, anchor2: Vec): ZoneLayout {
   const pitchMm = z.pitchMm ?? DEFAULT_PITCH[z.kind] ?? 150;
@@ -374,11 +375,17 @@ function loopLayout(plan: FloorPlan, z: FloorZone, anchor: Vec, anchor2: Vec): Z
   const NY = Math.ceil((Math.max(...ys) - y0) / p) + 1;
   if (NX * NY > 90000) return NONE_LAYOUT;
   const centre = (i: number, j: number): Vec => ({ x: x0 + (i + 0.5) * p, y: y0 + (j + 0.5) * p });
+  const freeCache = new Map<number, boolean>();
   const free = (i: number, j: number): boolean => {
     if (i < 0 || j < 0 || i >= NX || j >= NY) return false;
-    const c = centre(i, j);
-    if (!pointInPolygon(z.nodes, c) || distToEdges(z.nodes, c) < p * 0.5) return false;
-    return !holes.some((h) => pointInPolygon(h, c) || distToEdges(h, c) < p * 0.5);
+    const k = j * NX + i;
+    let v = freeCache.get(k);
+    if (v === undefined) {
+      const c = centre(i, j);
+      v = pointInPolygon(z.nodes, c) && distToEdges(z.nodes, c) >= p * 0.5 && !holes.some((h) => pointInPolygon(h, c) || distToEdges(h, c) < p * 0.5);
+      freeCache.set(k, v);
+    }
+    return v;
   };
   const CX = Math.ceil(NX / 2);
   const CY = Math.ceil(NY / 2);
@@ -393,89 +400,142 @@ function loopLayout(plan: FloorPlan, z: FloorZone, anchor: Vec, anchor2: Vec): Z
     if (d < bestD) (bestD = d, (root = [I, J]));
   }
   if (!root) return NONE_LAYOUT;
-  const key = (i: number, j: number) => j * NX + i;
-  const adj = new Map<number, Set<number>>();
-  const link = (a: number, b: number) => {
-    (adj.get(a) ?? adj.set(a, new Set()).get(a)!).add(b);
-    (adj.get(b) ?? adj.set(b, new Set()).get(b)!).add(a);
-  };
-  const unlink = (a: number, b: number) => {
-    adj.get(a)?.delete(b);
-    adj.get(b)?.delete(a);
-  };
-  const seen = new Set<number>();
   const ck = (I: number, J: number) => J * CX + I;
-  const stack: [number, number, number, number][] = [[root[0], root[1], -1, -1]];
-  const tree: [number, number, number, number][] = [];
+  // the cells that are joined to the root
   const cells: [number, number][] = [];
-  seen.add(ck(root[0], root[1]));
-  // depth first: a long winding tree gives long runs
-  while (stack.length) {
-    const [I, J, pI, pJ] = stack.pop()!;
+  const inComp = new Set<number>([ck(root[0], root[1])]);
+  for (const q: [number, number][] = [root]; q.length; ) {
+    const [I, J] = q.pop()!;
     cells.push([I, J]);
-    if (pI >= 0) tree.push([pI, pJ, I, J]);
     for (const [dI, dJ] of [[0, -1], [-1, 0], [0, 1], [1, 0]] as const) {
-      const a = I + dI;
-      const b = J + dJ;
-      if (!coarse(a, b) || seen.has(ck(a, b))) continue;
-      seen.add(ck(a, b));
-      stack.push([a, b, I, J]);
+      if (coarse(I + dI, J + dJ) && !inComp.has(ck(I + dI, J + dJ))) (inComp.add(ck(I + dI, J + dJ)), q.push([I + dI, J + dJ]));
     }
   }
+  type Edge = [number, number, number, number];
+  const horizontal: Edge[] = [];
+  const vertical: Edge[] = [];
   for (const [I, J] of cells) {
-    const a = key(2 * I, 2 * J);
-    const b = key(2 * I + 1, 2 * J);
-    const c = key(2 * I + 1, 2 * J + 1);
-    const d = key(2 * I, 2 * J + 1);
-    link(a, b);
-    link(b, c);
-    link(c, d);
-    link(d, a);
+    if (inComp.has(ck(I + 1, J)) && coarse(I + 1, J)) horizontal.push([I, J, I + 1, J]);
+    if (inComp.has(ck(I, J + 1)) && coarse(I, J + 1)) vertical.push([I, J, I, J + 1]);
   }
-  // the cells of the tree are joined by moving the loop across the shared side
-  for (const [I, J, A, B] of tree) {
-    if (A === I && B === J) continue;
-    if (B === J) {
-      const lo = Math.min(I, A);
-      unlink(key(2 * lo + 1, 2 * J), key(2 * lo + 1, 2 * J + 1));
-      unlink(key(2 * lo + 2, 2 * J), key(2 * lo + 2, 2 * J + 1));
-      link(key(2 * lo + 1, 2 * J), key(2 * lo + 2, 2 * J));
-      link(key(2 * lo + 1, 2 * J + 1), key(2 * lo + 2, 2 * J + 1));
-    } else {
-      const lo = Math.min(J, B);
-      unlink(key(2 * I, 2 * lo + 1), key(2 * I + 1, 2 * lo + 1));
-      unlink(key(2 * I, 2 * lo + 2), key(2 * I + 1, 2 * lo + 2));
-      link(key(2 * I, 2 * lo + 1), key(2 * I, 2 * lo + 2));
-      link(key(2 * I + 1, 2 * lo + 1), key(2 * I + 1, 2 * lo + 2));
+  // a tree of long rows (or columns) joined along one side: Kruskal with the joining edges of that side first
+  const comb = (rows: boolean, last: boolean): Edge[] => {
+    const parent = new Map<number, number>(cells.map(([I, J]) => [ck(I, J), ck(I, J)]));
+    const find = (x: number): number => {
+      let r = x;
+      while (parent.get(r) !== r) r = parent.get(r)!;
+      while (parent.get(x) !== r) {
+        const n = parent.get(x)!;
+        parent.set(x, r);
+        x = n;
+      }
+      return r;
+    };
+    const along = rows ? horizontal : vertical;
+    const across = [...(rows ? vertical : horizontal)].sort((a, b) => (rows ? (last ? b[0] - a[0] : a[0] - b[0]) : last ? b[1] - a[1] : a[1] - b[1]));
+    const out: Edge[] = [];
+    for (const e of [...along, ...across]) {
+      const a = find(ck(e[0], e[1]));
+      const b = find(ck(e[2], e[3]));
+      if (a === b) continue;
+      parent.set(a, b);
+      out.push(e);
     }
-  }
-  // walk the loop
-  const ids = [...adj.keys()];
+    return out;
+  };
+  // a winding tree (depth first): the old way, kept as a candidate
+  const winding = (): Edge[] => {
+    const seen = new Set<number>([ck(root![0], root![1])]);
+    const stack: [number, number, number, number][] = [[root![0], root![1], -1, -1]];
+    const out: Edge[] = [];
+    while (stack.length) {
+      const [I, J, pI, pJ] = stack.pop()!;
+      if (pI >= 0) out.push([pI, pJ, I, J]);
+      for (const [dI, dJ] of [[0, -1], [-1, 0], [0, 1], [1, 0]] as const) {
+        const a = I + dI;
+        const b = J + dJ;
+        if (!coarse(a, b) || seen.has(ck(a, b))) continue;
+        seen.add(ck(a, b));
+        stack.push([a, b, I, J]);
+      }
+    }
+    return out;
+  };
+
+  const key = (i: number, j: number) => j * NX + i;
   const at = (id: number): Vec => centre(id % NX, Math.floor(id / NX));
-  // open it at the cell nearest to the connection: start there, end on its neighbour that is nearest to the second connection
-  const startId = ids.reduce((best, id) => (Math.hypot(at(id).x - anchor.x, at(id).y - anchor.y) < Math.hypot(at(best).x - anchor.x, at(best).y - anchor.y) ? id : best), ids[0]);
-  const nb = [...(adj.get(startId) ?? [])];
-  if (nb.length !== 2) return NONE_LAYOUT;
-  const first = Math.hypot(at(nb[0]).x - anchor2.x, at(nb[0]).y - anchor2.y) <= Math.hypot(at(nb[1]).x - anchor2.x, at(nb[1]).y - anchor2.y) ? nb[1] : nb[0]; // go away from the neighbour that is the end
-  const order: number[] = [startId];
-  let prev = startId;
-  let cur = first;
-  while (cur !== startId && order.length <= ids.length) {
-    order.push(cur);
-    const next = [...(adj.get(cur) ?? [])].find((n) => n !== prev);
-    if (next === undefined) break;
-    prev = cur;
-    cur = next;
+  const build = (tree: Edge[]): { path: Vec[]; order: number } | null => {
+    const adj = new Map<number, Set<number>>();
+    const link = (a: number, b: number) => {
+      (adj.get(a) ?? adj.set(a, new Set()).get(a)!).add(b);
+      (adj.get(b) ?? adj.set(b, new Set()).get(b)!).add(a);
+    };
+    const unlink = (a: number, b: number) => {
+      adj.get(a)?.delete(b);
+      adj.get(b)?.delete(a);
+    };
+    for (const [I, J] of cells) {
+      const a = key(2 * I, 2 * J);
+      const b = key(2 * I + 1, 2 * J);
+      const c = key(2 * I + 1, 2 * J + 1);
+      const d = key(2 * I, 2 * J + 1);
+      link(a, b);
+      link(b, c);
+      link(c, d);
+      link(d, a);
+    }
+    // two cells of the tree are joined by moving the loop across the side they share
+    for (const [I1, J1, I2, J2] of tree) {
+      if (J1 === J2) {
+        const lo = Math.min(I1, I2);
+        unlink(key(2 * lo + 1, 2 * J1), key(2 * lo + 1, 2 * J1 + 1));
+        unlink(key(2 * lo + 2, 2 * J1), key(2 * lo + 2, 2 * J1 + 1));
+        link(key(2 * lo + 1, 2 * J1), key(2 * lo + 2, 2 * J1));
+        link(key(2 * lo + 1, 2 * J1 + 1), key(2 * lo + 2, 2 * J1 + 1));
+      } else {
+        const lo = Math.min(J1, J2);
+        unlink(key(2 * I1, 2 * lo + 1), key(2 * I1 + 1, 2 * lo + 1));
+        unlink(key(2 * I1, 2 * lo + 2), key(2 * I1 + 1, 2 * lo + 2));
+        link(key(2 * I1, 2 * lo + 1), key(2 * I1, 2 * lo + 2));
+        link(key(2 * I1 + 1, 2 * lo + 1), key(2 * I1 + 1, 2 * lo + 2));
+      }
+    }
+    const ids = [...adj.keys()];
+    // open it at the cell nearest to the connection: start there, end on its other neighbour
+    const startId = ids.reduce((best, id) => (Math.hypot(at(id).x - anchor.x, at(id).y - anchor.y) < Math.hypot(at(best).x - anchor.x, at(best).y - anchor.y) ? id : best), ids[0]);
+    const nb = [...(adj.get(startId) ?? [])];
+    if (nb.length !== 2) return null;
+    const first = Math.hypot(at(nb[0]).x - anchor2.x, at(nb[0]).y - anchor2.y) <= Math.hypot(at(nb[1]).x - anchor2.x, at(nb[1]).y - anchor2.y) ? nb[1] : nb[0];
+    const order: number[] = [startId];
+    let prev = startId;
+    let cur = first;
+    while (cur !== startId && order.length <= ids.length) {
+      order.push(cur);
+      const next = [...(adj.get(cur) ?? [])].find((n) => n !== prev);
+      if (next === undefined) break;
+      prev = cur;
+      cur = next;
+    }
+    if (order.length !== ids.length) return null;
+    // straight runs are one piece
+    const path: Vec[] = [];
+    for (const id of order) {
+      const q = at(id);
+      const a = path[path.length - 2];
+      const b = path[path.length - 1];
+      if (a && b && Math.abs((b.x - a.x) * (q.y - b.y) - (b.y - a.y) * (q.x - b.x)) < 1e-6) path[path.length - 1] = q;
+      else path.push(q);
+    }
+    return { path, order: order.length };
+  };
+  // the fewest bends wins; then the loop that starts nearest to the connection
+  let best: Vec[] | null = null;
+  for (const tree of [comb(true, false), comb(true, true), comb(false, false), comb(false, true), winding()]) {
+    const r = build(tree);
+    if (r && (!best || r.path.length < best.length)) best = r.path;
   }
-  // straight runs are one piece
-  const path: Vec[] = [];
-  for (const id of order) {
-    const q = at(id);
-    const a = path[path.length - 2];
-    const b = path[path.length - 1];
-    if (a && b && Math.abs((b.x - a.x) * (q.y - b.y) - (b.y - a.y) * (q.x - b.x)) < 1e-6) path[path.length - 1] = q;
-    else path.push(q);
-  }
+  if (!best) return NONE_LAYOUT;
+  const path = best;
   let len = 0;
   for (let i = 1; i < path.length; i++) len += Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y);
   const connectors = [[anchor, path[0]], [anchor2, path[path.length - 1]]];

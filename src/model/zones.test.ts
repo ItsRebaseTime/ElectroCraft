@@ -176,4 +176,20 @@ describe('floors of a building', () => {
       expect(overlap).toBe(false);
     }
   });
+
+  it('lays the loop in long straight runs: about two bends per run, whichever way the room is long', () => {
+    for (const [w, h] of [[600, 400], [400, 600]]) {
+      const p = createFloorPlan('F');
+      p.pxPerM = 100;
+      const z = addZone(p, 'heat-water', box(0, 0, w, h)) as FloorZone;
+      z.pitchMm = 150;
+      const l = zoneLayout(p, z);
+      const runs = Math.round(Math.min(w, h) / 15);
+      expect(l.path.length - 2).toBeLessThanOrEqual(2 * runs + 4);
+      // the runs go the long way
+      const long = l.path.slice(1).reduce((a, q, i) => a + (w > h ? Math.abs(q.x - l.path[i].x) : Math.abs(q.y - l.path[i].y)), 0);
+      const short = l.path.slice(1).reduce((a, q, i) => a + (w > h ? Math.abs(q.y - l.path[i].y) : Math.abs(q.x - l.path[i].x)), 0);
+      expect(long).toBeGreaterThan(short * 3);
+    }
+  });
 });

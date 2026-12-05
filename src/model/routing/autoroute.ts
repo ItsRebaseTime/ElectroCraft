@@ -17,7 +17,7 @@ const WATER: RouteType[] = ['cold', 'hot'];
 
 const PIPE_OPT: SearchOptions = { gravity: false, diag: false, noCeiling: true, bend90: 120, bend45: 60, mulF: 1, mulW: 1, mulC: 1 };
 const WASTE_OPT: SearchOptions = { gravity: true, diag: true, noCeiling: true, bend90: 700, bend45: 50, mulF: 1, mulW: 1.05, mulC: 1 };
-const HEAT_OPT: SearchOptions = { gravity: false, diag: false, noCeiling: true, bend90: 120, bend45: 60, mulF: 0.7, mulW: 1.8, mulC: 1 };
+const HEAT_OPT: SearchOptions = { gravity: false, diag: false, noCeiling: true, bend90: 400, bend45: 200, mulF: 0.7, mulW: 1.8, mulC: 1 };
 const CABLE_OPT: SearchOptions = { gravity: false, diag: false, noCeiling: false, bend90: 100, bend45: 50, mulF: 1.4, mulW: 1, mulC: 1 };
 
 /** Where in the thickness of a wall each kind runs (mm from the middle), so routes of different kinds do not lie on each other. */
