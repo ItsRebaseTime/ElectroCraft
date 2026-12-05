@@ -19,6 +19,7 @@ import { usePlumbUI } from './ui/plumbing/plumbState';
 import { ProjectTree } from './ui/ProjectTree';
 import { Properties } from './ui/Properties';
 import { Toolbar } from './ui/Toolbar';
+import { StageBar } from './ui/workflow/StageBar';
 import { useResolvedLayout } from './ui/layout';
 import { MobileApp } from './ui/MobileApp';
 import { ConnectorEditor } from './ui/connectors/ConnectorEditor';
@@ -80,6 +81,7 @@ export default function App() {
       ) : (
         <div className="app">
           <Toolbar />
+          <StageBar />
           <div className="main">
             <aside className="left">
               <ProjectTree />

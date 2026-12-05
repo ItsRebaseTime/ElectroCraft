@@ -1,0 +1,94 @@
+// The guided workflow: six stages, what each asks of the user (a checklist worked out from the project), and `reconcile`, which
+// carries edits of an earlier stage into the later ones (the suggestions follow moved furniture and walls).
+import { objectsOf } from './furniture';
+import { placeDevices } from './placement';
+import { routeSummary } from './routing/autoroute';
+import { reviewProject } from './review';
+import { zonesOf } from './zones';
+import type { FloorPlan, Project } from './types';
+
+export type Stage = 1 | 2 | 3 | 4 | 5 | 6;
+export interface StageInfo {
+  no: Stage;
+  name: string;
+  hint: string;
+}
+export const STAGES: StageInfo[] = [
+  { no: 1, name: 'Floor plan', hint: 'Set up the floors, draw the walls, doors and windows, and mark floor heating zones.' },
+  { no: 2, name: 'Furniture', hint: 'Place furniture and appliances. They snap to walls; their needs drive the next stages.' },
+  { no: 3, name: 'Devices', hint: 'Suggest sockets, switches, lights and water connections from the furniture, then accept or reject them. Place the waste exit and the water supply yourself.' },
+  { no: 4, name: 'Connections', hint: 'Arrange the connections: dashed links between the devices and the panels. Delete a wrong link or connect by hand.' },
+  { no: 5, name: 'Routing', hint: 'Route the links inside the walls, under the floor and above the ceiling. Waste first, then water, then cables.' },
+  { no: 6, name: 'Review', hint: 'Check what is open, choose what to show, and export.' },
+];
+export const stageInfo = (n: Stage): StageInfo => STAGES[n - 1];
+
+export interface ChecklistItem {
+  text: string;
+  done: boolean;
+}
+
+const count = (project: Project, f: (p: FloorPlan) => number) => project.floorPlans.reduce((a, p) => a + f(p), 0);
+
+/** What the stage asks for, and whether it is done. */
+export function checklist(project: Project, stage: Stage): ChecklistItem[] {
+  const plans = project.floorPlans.length;
+  switch (stage) {
+    case 1:
+      return [
+        { text: 'Add the floors of the building', done: plans > 0 },
+        { text: 'Draw the outer and inner walls', done: count(project, (p) => (p.walls ?? []).length) > 0 },
+        { text: 'Place doors and windows', done: count(project, (p) => (p.openings ?? []).length) > 0 },
+        { text: 'Mark floor heating zones, if you have them (optional)', done: count(project, (p) => zonesOf(p).length) > 0 },
+      ];
+    case 2:
+      return [{ text: 'Place the furniture and appliances', done: count(project, (p) => objectsOf(p).length) > 0 }];
+    case 3:
+      return [
+        { text: 'Suggest devices', done: count(project, (p) => (p.suggestions ?? []).length) > 0 },
+        { text: 'Accept or reject every suggestion', done: count(project, (p) => (p.suggestions ?? []).length) > 0 && count(project, (p) => (p.suggestions ?? []).filter((s) => s.status === 'suggested').length) === 0 },
+        { text: 'Place the waste exit and the cold and hot water supply', done: count(project, (p) => p.plumbing?.nodes.filter((n) => n.kind === 'exit').length ?? 0) > 0 },
+      ];
+    case 4:
+      return [{ text: 'Arrange the connections', done: count(project, (p) => p.circuits.length + (p.plumbing?.pipes.length ?? 0)) > 0 }];
+    case 5: {
+      const total = count(project, (p) => routeSummary(p).reduce((a, t) => a + t.total, 0));
+      const routed = count(project, (p) => routeSummary(p).reduce((a, t) => a + t.routed, 0));
+      return [{ text: 'Route all links', done: total > 0 && routed === total }];
+    }
+    default: {
+      const open = reviewProject(project).filter((c) => c.level === 'error').length;
+      return [{ text: 'No problems left in the review', done: open === 0 }];
+    }
+  }
+}
+
+/** How many items of the stages before `stage` still need attention (from the review). */
+export const attention = (project: Project, stage: Stage) => reviewProject(project).filter((c) => c.stage < stage);
+
+// ---------------------------------------------------------------- propagation
+
+/** What of a plan the suggestions depend on, as one string. */
+const basis = (p: FloorPlan): string =>
+  JSON.stringify([
+    (p.walls ?? []).map((w) => [w.id, w.x1, w.y1, w.x2, w.y2, w.bulge, w.thicknessMm]),
+    (p.openings ?? []).map((o) => [o.id, o.wallId, o.t, o.widthMm]),
+    objectsOf(p).map((o) => [o.id, o.def, o.x, o.y, o.rot, o.params]),
+  ]);
+
+/**
+ * After an edit: in a project that follows the workflow, plans whose walls, openings or furniture changed get their suggestions
+ * worked out again (moved ones follow, accepted outlets move with them). Returns the plans that were updated.
+ */
+export function reconcile(before: Project, after: Project): string[] {
+  if (!after.stage) return [];
+  const done: string[] = [];
+  for (const plan of after.floorPlans) {
+    if (!plan.suggestions?.length) continue;
+    const old = before.floorPlans.find((p) => p.id === plan.id);
+    if (old && basis(old) === basis(plan)) continue;
+    placeDevices(after, plan, { rooms: true });
+    done.push(plan.id);
+  }
+  return done;
+}

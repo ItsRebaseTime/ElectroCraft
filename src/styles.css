@@ -2300,3 +2300,17 @@ label.button-like {
     overflow: auto;
   }
 }
+
+.app { grid-template-rows: 54px auto 1fr; }
+.stagebar { background: var(--panel); border-bottom: 1px solid var(--border); padding: 4px 12px; display: flex; flex-direction: column; gap: 4px; }
+.stagebar ol { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.stagebar .stage { display: inline-flex; align-items: center; gap: 6px; border-radius: 16px; padding: 3px 12px 3px 4px; }
+.stagebar .stage-no { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--border); font-size: 12px; }
+.stagebar .stage.on { background: var(--accent, #2f6fed); color: #fff; }
+.stagebar .stage.on .stage-no { background: rgba(255, 255, 255, 0.3); }
+.stagebar .stage.done .stage-no { background: #3a9d5d; color: #fff; }
+.stage-guide { display: flex; gap: 10px; align-items: center; font-size: 12px; flex-wrap: wrap; }
+.stage-guide .spacer { flex: 1; }
+.stage-item { opacity: 0.8; margin-right: 8px; }
+.stage-item.done { opacity: 0.5; }
+.stage-attn { color: #b45309; }

@@ -1,3 +1,4 @@
+import { useFloorUI } from '../ui/floor/floorState';
 import { createProject, parseProject, serializeProject } from '../model/project';
 import { loadExampleText } from './examples';
 import { useStore } from '../store/store';
@@ -13,7 +14,10 @@ async function discardOk(): Promise<boolean> {
 export async function newProject() {
   if (!(await discardOk())) return;
   forgetHandle();
-  useStore.getState().setProject(createProject(), null);
+  const project = createProject();
+  project.stage = 1;
+  useStore.getState().setProject(project, null);
+  useFloorUI.getState().setView('floor');
 }
 
 /** Open one of the example projects shipped with the app (src/assets/examples). */

@@ -70,6 +70,8 @@ export async function addPlanFromFile(file: File | null, name?: string) {
 export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
   const project = useStore((s) => s.project);
   const ui = useFloorUI();
+  const stage = useStore((s) => s.project.stage);
+  const inStage = (...n: number[]) => !stage || n.includes(stage);
   const plan = activePlan(project, ui.planId);
   const file = useRef<HTMLInputElement>(null);
   const { mutate } = useStore.getState();
@@ -194,359 +196,379 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
               </div>
             ))}
 
-            <div className="group">
-              <div className="group-head static">
-                <Icon name="shapes" size={16} /> Shapes <span className="meta count">{plan.shapes.length || ''}</span>
-                <VisCycle label="Shapes" value={objVisibility(ui, plan.id, 'shapes')} onChange={(v) => ui.setObjVis(plan.id, 'shapes', v)} />
+            {inStage(1) && (
+              <div className="group">
+                <div className="group-head static">
+                  <Icon name="shapes" size={16} /> Shapes <span className="meta count">{plan.shapes.length || ''}</span>
+                  <VisCycle label="Shapes" value={objVisibility(ui, plan.id, 'shapes')} onChange={(v) => ui.setObjVis(plan.id, 'shapes', v)} />
+                </div>
+                {FLOOR_SHAPES.map((s) => (
+                  <div key={s.id} className="kind-row">
+                    <button
+                      className={`entry kind ${ui.tool === 'shape' && ui.shapeType === s.id ? 'sel' : ''}`}
+                      onClick={() => {
+                        ui.setShapeType(s.id);
+                        onPicked?.();
+                      }}
+                    >
+                      <span className="kind-glyph shape" aria-hidden>
+                        <Icon name={s.icon} size={20} />
+                      </span>
+                      <span className="entry-text">
+                        <span className="entry-name">{s.label}</span>
+                      </span>
+                      <Icon name="plus" size={16} />
+                    </button>
+                  </div>
+                ))}
+                <p className="meta">{plan.shapes.length ? 'Drag on the plan to draw; select a shape to move or resize it.' : 'Draw walls, rooms and notes over the picture, in the layer of your choice.'}</p>
               </div>
-              {FLOOR_SHAPES.map((s) => (
-                <div key={s.id} className="kind-row">
+            )}
+
+            {inStage(2) && (
+              <div className="group">
+                <div className="group-head static">
+                  <Icon name="furniture" size={16} /> Furniture and appliances <span className="meta count">{(plan.objects?.length ?? 0) || ''}</span>
+                  <VisCycle label="Furniture" value={objVisibility(ui, plan.id, 'objects')} onChange={(v) => ui.setObjVis(plan.id, 'objects', v)} />
+                </div>
+                <p className="meta" style={{ margin: '2px 8px' }}>
+                  Click one, then the plan. Near a wall it stands with its back against it. Sizes are changed in the properties.
+                </p>
+                {FURNITURE_CATEGORIES.map((cat) => {
+                  const list = allFurniture(project).filter((d) => d.category === cat);
+                  if (!list.length) return null;
+                  return (
+                    <details key={cat} open={cat === 'Living room' || list.some((d) => d.id === ui.objectDef)}>
+                      <summary className="meta" style={{ cursor: 'pointer', margin: '4px 8px' }}>
+                        {cat} ({list.length})
+                      </summary>
+                      {list.map((d) => (
+                        <div key={d.id} className="kind-row">
+                          <button
+                            className={`entry kind ${ui.tool === 'object' && ui.objectDef === d.id ? 'sel' : ''}`}
+                            onClick={() => {
+                              ui.setObjectDef(d.id);
+                              onPicked?.();
+                            }}
+                          >
+                            <span className="kind-glyph shape" aria-hidden>
+                              <Icon name="furniture" size={18} />
+                            </span>
+                            <span className="entry-text">
+                              <span className="entry-name">{d.name}</span>
+                              <span className="entry-sub">
+                                {Math.round(Number(d.params.find((p) => p.key === 'width')?.default ?? 0))} × {Math.round(Number(d.params.find((p) => p.key === 'depth')?.default ?? 0))} mm{d.mount === 'wall' ? ', on the wall' : d.mount === 'ceiling' ? ', on the ceiling' : ''}
+                              </span>
+                            </span>
+                            <Icon name="plus" size={16} />
+                          </button>
+                        </div>
+                      ))}
+                    </details>
+                  );
+                })}
+              </div>
+            )}
+
+            {inStage(3) && (
+              <div className="group">
+                <div className="group-head static">
+                  <Icon name="addPoint" size={16} /> Suggested devices <span className="meta count">{plan.suggestions?.filter((s) => s.status === 'suggested').length || ''}</span>
+                  <VisCycle label="Suggestions" value={objVisibility(ui, plan.id, 'suggestions')} onChange={(v) => ui.setObjVis(plan.id, 'suggestions', v)} />
+                </div>
+                <p className="meta" style={{ margin: '2px 8px' }}>
+                  The planner looks at the furniture and the rooms and outlines on the walls where sockets, switches, lights and water and drain connections belong. Nothing is built until you accept.
+                </p>
+                <label className="check" style={{ margin: '2px 8px' }} title="A ceiling light in every room, a switch at each door and sockets along the walls">
+                  <input type="checkbox" checked={ui.suggestRooms} onChange={(e) => ui.setSuggestRooms(e.target.checked)} /> Also the usual things of each room
+                </label>
+                <div className="row gap-s" style={{ margin: '4px 8px', flexWrap: 'wrap' }}>
                   <button
-                    className={`entry kind ${ui.tool === 'shape' && ui.shapeType === s.id ? 'sel' : ''}`}
+                    className="small primary"
                     onClick={() => {
-                      ui.setShapeType(s.id);
+                      let r = { added: 0, moved: 0, removed: 0 };
+                      useStore.getState().mutate((d) => {
+                        const p = d.floorPlans.find((q) => q.id === plan.id);
+                        if (p) r = placeDevices(d, p, { rooms: ui.suggestRooms });
+                      });
+                      useStore.getState().notify(r.added || r.moved || r.removed ? `${r.added} new, ${r.moved} moved, ${r.removed} taken away.` : 'Everything is already suggested.', 'info');
+                    }}
+                  >
+                    <Icon name="optimize" size={14} /> Suggest devices
+                  </button>
+                  <button
+                    className="small"
+                    disabled={!plan.suggestions?.some((s) => s.status === 'suggested')}
+                    onClick={() =>
+                      useStore.getState().mutate((d) => {
+                        const p = d.floorPlans.find((q) => q.id === plan.id);
+                        if (p) acceptAllSuggestions(d, p);
+                      })
+                    }
+                  >
+                    Accept all ({plan.suggestions?.filter((s) => s.status === 'suggested').length ?? 0})
+                  </button>
+                  <button className="small" disabled={!plan.suggestions?.some((s) => s.status !== 'accepted')} onClick={() => useStore.getState().mutate((d) => { const p = d.floorPlans.find((q) => q.id === plan.id); if (p) clearSuggestions(p); })}>
+                    Clear
+                  </button>
+                  <button className="small" disabled={!plan.suggestions?.some((s) => s.status === 'rejected')} onClick={() => useStore.getState().mutate((d) => { const p = d.floorPlans.find((q) => q.id === plan.id); if (p) restoreRejected(p); })}>
+                    Bring back the rejected
+                  </button>
+                </div>
+                <ul className="meta" style={{ margin: '0 8px 4px 24px' }}>
+                  {(['power', 'light', 'switch', 'network', 'coax', 'fiber', 'cold', 'hot', 'waste'] as const).map((k) => {
+                    const n = (plan.suggestions ?? []).filter((s) => s.kind === k && s.status === 'suggested').length;
+                    return n ? (
+                      <li key={k}>
+                        <span className="swatch" style={{ background: SUGGESTION_COLORS[k] }} aria-hidden /> {SUGGESTION_LABELS[k]}: {n}
+                      </li>
+                    ) : null;
+                  })}
+                </ul>
+              </div>
+            )}
+
+            {inStage(4) && (
+              <div className="group">
+                <div className="group-head static">
+                  <Icon name="cable" size={16} /> Connect the devices <span className="meta count">{(plan.circuits.filter((c) => c.auto).length + (plan.plumbing?.pipes.filter((p) => p.auto).length ?? 0)) || ''}</span>
+                </div>
+                <p className="meta" style={{ margin: '2px 8px' }}>
+                  Draws dashed links, nothing routed yet: the lights and switch of each room together, the sockets of each room in a chain, an appliance on a cable of its own, the data outlets to the media cabinet, and the pipes as a tree from the plumbing panel and to the waste exit. Look them over: select a wrong link and press Delete, then connect the two devices by hand.
+                </p>
+                <div className="row gap-s" style={{ margin: '4px 8px', flexWrap: 'wrap' }}>
+                  <button className="small primary" onClick={() => arrangePlanConnections(plan.id)}>
+                    <Icon name="optimize" size={14} /> Arrange connections
+                  </button>
+                  <button className="small" title="Remove the links made by Arrange connections that are still only links" onClick={() => clearPlanConnections(plan.id)}>
+                    Clear automatic links
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {inStage(5) && (
+              <div className="group">
+                <div className="group-head static">
+                  <Icon name="cable" size={16} /> Route inside the building
+                </div>
+                <p className="meta" style={{ margin: '2px 8px' }}>
+                  Auto-route puts the linked cables and pipes inside the walls, under the floor and above the ceiling (a drain only falls and bends at 45°, water pipes bend as little as they can, cables thick to thin). What is routed stays; only the links are routed. Unroute takes a route back to a link.
+                </p>
+                {routeSummary(plan).map((t) => (
+                  <div key={t.type} className="row gap-s" style={{ margin: '2px 8px', alignItems: 'center' }}>
+                    <span style={{ flex: 1 }}>
+                      {ROUTE_TYPE_LABEL[t.type]} <span className="meta">{t.routed}/{t.total} routed</span>
+                    </span>
+                    <button className="small" disabled={t.routed === t.total} onClick={() => autoRoutePlan(plan.id, [t.type])}>
+                      Auto-route
+                    </button>
+                    <button className="small" disabled={!t.routed} onClick={() => unroutePlan(plan.id, [t.type])}>
+                      Unroute
+                    </button>
+                  </div>
+                ))}
+                <div className="row gap-s" style={{ margin: '6px 8px', flexWrap: 'wrap' }}>
+                  <button className="small primary" onClick={() => void autoRouteAll(plan.id)}>
+                    <Icon name="optimize" size={14} /> Auto-route all
+                  </button>
+                  <button className="small" onClick={() => void unrouteAll(plan.id)}>
+                    Unroute all
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {inStage(1) && (
+              <div className="group">
+                <div className="group-head static">
+                  <Icon name="zone" size={16} /> Floor heating and no-go areas <span className="meta count">{(plan.zones?.length ?? 0) || ''}</span>
+                  <VisCycle label="Zones" value={objVisibility(ui, plan.id, 'zones')} onChange={(v) => ui.setObjVis(plan.id, 'zones', v)} />
+                </div>
+                {ZONE_KINDS.map((k) => (
+                  <div key={k.id} className="kind-row">
+                    <button
+                      className={`entry kind ${ui.tool === 'zone' && ui.zoneKind === k.id ? 'sel' : ''}`}
+                      title="Click the corners of the zone round it; Enter or the first corner closes it. A zone can be drawn inside another (a no-go area in a heated floor)."
+                      onClick={() => {
+                        ui.setZoneKind(k.id);
+                        onPicked?.();
+                      }}
+                    >
+                      <span className="kind-glyph shape" aria-hidden style={{ background: k.color }}>
+                        <Icon name="zone" size={18} />
+                      </span>
+                      <span className="entry-text">
+                        <span className="entry-name">{k.label}</span>
+                      </span>
+                      <Icon name="plus" size={16} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {inStage(4, 5, 6) && <ReviewGroup plan={plan} />}
+
+            {inStage(1) && (
+              <div className="group">
+                <div className="group-head static">
+                  <Icon name="wall" size={16} /> Walls, doors and windows <span className="meta count">{(plan.walls?.length ?? 0) || ''}</span>
+                  <VisCycle label="Walls" value={objVisibility(ui, plan.id, 'walls')} onChange={(v) => ui.setObjVis(plan.id, 'walls', v)} />
+                </div>
+                <div className="kind-row">
+                  <button
+                    className={`entry kind ${ui.tool === 'wall' ? 'sel' : ''}`}
+                    onClick={() => {
+                      ui.setTool('wall');
                       onPicked?.();
                     }}
                   >
                     <span className="kind-glyph shape" aria-hidden>
-                      <Icon name={s.icon} size={20} />
+                      <Icon name="wall" size={20} />
                     </span>
                     <span className="entry-text">
-                      <span className="entry-name">{s.label}</span>
+                      <span className="entry-name">Wall</span>
+                      <span className="entry-sub">Click the corners, over the picture</span>
                     </span>
                     <Icon name="plus" size={16} />
                   </button>
                 </div>
-              ))}
-              <p className="meta">{plan.shapes.length ? 'Drag on the plan to draw; select a shape to move or resize it.' : 'Draw walls, rooms and notes over the picture, in the layer of your choice.'}</p>
-            </div>
-
-            <div className="group">
-              <div className="group-head static">
-                <Icon name="furniture" size={16} /> Furniture and appliances <span className="meta count">{(plan.objects?.length ?? 0) || ''}</span>
-                <VisCycle label="Furniture" value={objVisibility(ui, plan.id, 'objects')} onChange={(v) => ui.setObjVis(plan.id, 'objects', v)} />
-              </div>
-              <p className="meta" style={{ margin: '2px 8px' }}>
-                Click one, then the plan. Near a wall it stands with its back against it. Sizes are changed in the properties.
-              </p>
-              {FURNITURE_CATEGORIES.map((cat) => {
-                const list = allFurniture(project).filter((d) => d.category === cat);
-                if (!list.length) return null;
-                return (
-                  <details key={cat} open={cat === 'Living room' || list.some((d) => d.id === ui.objectDef)}>
-                    <summary className="meta" style={{ cursor: 'pointer', margin: '4px 8px' }}>
-                      {cat} ({list.length})
-                    </summary>
-                    {list.map((d) => (
-                      <div key={d.id} className="kind-row">
-                        <button
-                          className={`entry kind ${ui.tool === 'object' && ui.objectDef === d.id ? 'sel' : ''}`}
-                          onClick={() => {
-                            ui.setObjectDef(d.id);
-                            onPicked?.();
-                          }}
-                        >
-                          <span className="kind-glyph shape" aria-hidden>
-                            <Icon name="furniture" size={18} />
-                          </span>
-                          <span className="entry-text">
-                            <span className="entry-name">{d.name}</span>
-                            <span className="entry-sub">
-                              {Math.round(Number(d.params.find((p) => p.key === 'width')?.default ?? 0))} × {Math.round(Number(d.params.find((p) => p.key === 'depth')?.default ?? 0))} mm{d.mount === 'wall' ? ', on the wall' : d.mount === 'ceiling' ? ', on the ceiling' : ''}
-                            </span>
-                          </span>
-                          <Icon name="plus" size={16} />
-                        </button>
-                      </div>
-                    ))}
-                  </details>
-                );
-              })}
-            </div>
-
-            <div className="group">
-              <div className="group-head static">
-                <Icon name="addPoint" size={16} /> Suggested devices <span className="meta count">{plan.suggestions?.filter((s) => s.status === 'suggested').length || ''}</span>
-                <VisCycle label="Suggestions" value={objVisibility(ui, plan.id, 'suggestions')} onChange={(v) => ui.setObjVis(plan.id, 'suggestions', v)} />
-              </div>
-              <p className="meta" style={{ margin: '2px 8px' }}>
-                The planner looks at the furniture and the rooms and outlines on the walls where sockets, switches, lights and water and drain connections belong. Nothing is built until you accept.
-              </p>
-              <label className="check" style={{ margin: '2px 8px' }} title="A ceiling light in every room, a switch at each door and sockets along the walls">
-                <input type="checkbox" checked={ui.suggestRooms} onChange={(e) => ui.setSuggestRooms(e.target.checked)} /> Also the usual things of each room
-              </label>
-              <div className="row gap-s" style={{ margin: '4px 8px', flexWrap: 'wrap' }}>
-                <button
-                  className="small primary"
-                  onClick={() => {
-                    let r = { added: 0, moved: 0, removed: 0 };
-                    useStore.getState().mutate((d) => {
-                      const p = d.floorPlans.find((q) => q.id === plan.id);
-                      if (p) r = placeDevices(d, p, { rooms: ui.suggestRooms });
-                    });
-                    useStore.getState().notify(r.added || r.moved || r.removed ? `${r.added} new, ${r.moved} moved, ${r.removed} taken away.` : 'Everything is already suggested.', 'info');
-                  }}
-                >
-                  <Icon name="optimize" size={14} /> Suggest devices
-                </button>
+                {OPENING_PRESETS.filter((o) => o.kind !== 'opening').map((o) => (
+                  <div key={o.id} className="kind-row">
+                    <button
+                      className={`entry kind ${ui.tool === o.kind && ui.openingPreset === o.id ? 'sel' : ''}`}
+                      onClick={() => {
+                        ui.setOpeningPreset(o.id, o.kind as 'door' | 'window');
+                        onPicked?.();
+                      }}
+                    >
+                      <span className="kind-glyph shape" aria-hidden>
+                        <Icon name={o.kind === 'window' ? 'window' : 'door'} size={20} />
+                      </span>
+                      <span className="entry-text">
+                        <span className="entry-name">{o.label}</span>
+                      </span>
+                      <Icon name="plus" size={16} />
+                    </button>
+                  </div>
+                ))}
                 <button
                   className="small"
-                  disabled={!plan.suggestions?.some((s) => s.status === 'suggested')}
-                  onClick={() =>
-                    useStore.getState().mutate((d) => {
-                      const p = d.floorPlans.find((q) => q.id === plan.id);
-                      if (p) acceptAllSuggestions(d, p);
-                    })
-                  }
-                >
-                  Accept all ({plan.suggestions?.filter((s) => s.status === 'suggested').length ?? 0})
-                </button>
-                <button className="small" disabled={!plan.suggestions?.some((s) => s.status !== 'accepted')} onClick={() => useStore.getState().mutate((d) => { const p = d.floorPlans.find((q) => q.id === plan.id); if (p) clearSuggestions(p); })}>
-                  Clear
-                </button>
-                <button className="small" disabled={!plan.suggestions?.some((s) => s.status === 'rejected')} onClick={() => useStore.getState().mutate((d) => { const p = d.floorPlans.find((q) => q.id === plan.id); if (p) restoreRejected(p); })}>
-                  Bring back the rejected
-                </button>
-              </div>
-              <ul className="meta" style={{ margin: '0 8px 4px 24px' }}>
-                {(['power', 'light', 'switch', 'network', 'coax', 'fiber', 'cold', 'hot', 'waste'] as const).map((k) => {
-                  const n = (plan.suggestions ?? []).filter((s) => s.kind === k && s.status === 'suggested').length;
-                  return n ? (
-                    <li key={k}>
-                      <span className="swatch" style={{ background: SUGGESTION_COLORS[k] }} aria-hidden /> {SUGGESTION_LABELS[k]}: {n}
-                    </li>
-                  ) : null;
-                })}
-              </ul>
-            </div>
-
-            <div className="group">
-              <div className="group-head static">
-                <Icon name="cable" size={16} /> Connect the devices <span className="meta count">{(plan.circuits.filter((c) => c.auto).length + (plan.plumbing?.pipes.filter((p) => p.auto).length ?? 0)) || ''}</span>
-              </div>
-              <p className="meta" style={{ margin: '2px 8px' }}>
-                Draws dashed links, nothing routed yet: the lights and switch of each room together, the sockets of each room in a chain, an appliance on a cable of its own, the data outlets to the media cabinet, and the pipes as a tree from the plumbing panel and to the waste exit. Look them over: select a wrong link and press Delete, then connect the two devices by hand.
-              </p>
-              <div className="row gap-s" style={{ margin: '4px 8px', flexWrap: 'wrap' }}>
-                <button className="small primary" onClick={() => arrangePlanConnections(plan.id)}>
-                  <Icon name="optimize" size={14} /> Arrange connections
-                </button>
-                <button className="small" title="Remove the links made by Arrange connections that are still only links" onClick={() => clearPlanConnections(plan.id)}>
-                  Clear automatic links
-                </button>
-              </div>
-            </div>
-
-            <div className="group">
-              <div className="group-head static">
-                <Icon name="cable" size={16} /> Route inside the building
-              </div>
-              <p className="meta" style={{ margin: '2px 8px' }}>
-                Auto-route puts the linked cables and pipes inside the walls, under the floor and above the ceiling (a drain only falls and bends at 45°, water pipes bend as little as they can, cables thick to thin). What is routed stays; only the links are routed. Unroute takes a route back to a link.
-              </p>
-              {routeSummary(plan).map((t) => (
-                <div key={t.type} className="row gap-s" style={{ margin: '2px 8px', alignItems: 'center' }}>
-                  <span style={{ flex: 1 }}>
-                    {ROUTE_TYPE_LABEL[t.type]} <span className="meta">{t.routed}/{t.total} routed</span>
-                  </span>
-                  <button className="small" disabled={t.routed === t.total} onClick={() => autoRoutePlan(plan.id, [t.type])}>
-                    Auto-route
-                  </button>
-                  <button className="small" disabled={!t.routed} onClick={() => unroutePlan(plan.id, [t.type])}>
-                    Unroute
-                  </button>
-                </div>
-              ))}
-              <div className="row gap-s" style={{ margin: '6px 8px', flexWrap: 'wrap' }}>
-                <button className="small primary" onClick={() => void autoRouteAll(plan.id)}>
-                  <Icon name="optimize" size={14} /> Auto-route all
-                </button>
-                <button className="small" onClick={() => void unrouteAll(plan.id)}>
-                  Unroute all
-                </button>
-              </div>
-            </div>
-
-            <div className="group">
-              <div className="group-head static">
-                <Icon name="zone" size={16} /> Floor heating and no-go areas <span className="meta count">{(plan.zones?.length ?? 0) || ''}</span>
-                <VisCycle label="Zones" value={objVisibility(ui, plan.id, 'zones')} onChange={(v) => ui.setObjVis(plan.id, 'zones', v)} />
-              </div>
-              {ZONE_KINDS.map((k) => (
-                <div key={k.id} className="kind-row">
-                  <button
-                    className={`entry kind ${ui.tool === 'zone' && ui.zoneKind === k.id ? 'sel' : ''}`}
-                    title="Click the corners of the zone round it; Enter or the first corner closes it. A zone can be drawn inside another (a no-go area in a heated floor)."
-                    onClick={() => {
-                      ui.setZoneKind(k.id);
-                      onPicked?.();
-                    }}
-                  >
-                    <span className="kind-glyph shape" aria-hidden style={{ background: k.color }}>
-                      <Icon name="zone" size={18} />
-                    </span>
-                    <span className="entry-text">
-                      <span className="entry-name">{k.label}</span>
-                    </span>
-                    <Icon name="plus" size={16} />
-                  </button>
-                </div>
-              ))}
-            </div>
-
-            <ReviewGroup plan={plan} />
-
-            <div className="group">
-              <div className="group-head static">
-                <Icon name="wall" size={16} /> Walls, doors and windows <span className="meta count">{(plan.walls?.length ?? 0) || ''}</span>
-                <VisCycle label="Walls" value={objVisibility(ui, plan.id, 'walls')} onChange={(v) => ui.setObjVis(plan.id, 'walls', v)} />
-              </div>
-              <div className="kind-row">
-                <button
-                  className={`entry kind ${ui.tool === 'wall' ? 'sel' : ''}`}
+                  disabled={!plan.shapes.some((s) => s.type === 'line' || s.type === 'rect')}
+                  title="Make walls from the lines and rectangles drawn with the shape tool"
                   onClick={() => {
-                    ui.setTool('wall');
-                    onPicked?.();
-                  }}
-                >
-                  <span className="kind-glyph shape" aria-hidden>
-                    <Icon name="wall" size={20} />
-                  </span>
-                  <span className="entry-text">
-                    <span className="entry-name">Wall</span>
-                    <span className="entry-sub">Click the corners, over the picture</span>
-                  </span>
-                  <Icon name="plus" size={16} />
-                </button>
-              </div>
-              {OPENING_PRESETS.filter((o) => o.kind !== 'opening').map((o) => (
-                <div key={o.id} className="kind-row">
-                  <button
-                    className={`entry kind ${ui.tool === o.kind && ui.openingPreset === o.id ? 'sel' : ''}`}
-                    onClick={() => {
-                      ui.setOpeningPreset(o.id, o.kind as 'door' | 'window');
-                      onPicked?.();
-                    }}
-                  >
-                    <span className="kind-glyph shape" aria-hidden>
-                      <Icon name={o.kind === 'window' ? 'window' : 'door'} size={20} />
-                    </span>
-                    <span className="entry-text">
-                      <span className="entry-name">{o.label}</span>
-                    </span>
-                    <Icon name="plus" size={16} />
-                  </button>
-                </div>
-              ))}
-              <button
-                className="small"
-                disabled={!plan.shapes.some((s) => s.type === 'line' || s.type === 'rect')}
-                title="Make walls from the lines and rectangles drawn with the shape tool"
-                onClick={() => {
-                  const ids = ui.selection.kind === 'shape' ? selectedIds(ui.selection) : [];
-                  mutate((d) => {
-                    const pl = d.floorPlans.find((f) => f.id === plan.id);
-                    if (!pl) return;
-                    const chosen = pl.shapes.filter((s) => (ids.length ? ids.includes(s.id) : true) && (s.type === 'line' || s.type === 'rect'));
-                    wallsFromShapes(pl, chosen);
-                  });
-                }}
-              >
-                Make walls from {ui.selection.kind === 'shape' ? 'the selected shapes' : 'all lines and rectangles'}
-              </button>
-              <p className="meta">Walls show in the 3D view with their height and thickness; doors and windows are cut into them.</p>
-            </div>
-
-            <div className="group">
-              <div className="group-head static">
-                <Icon name="stairs" size={16} /> Stairs <span className="meta count">{(plan.stairs?.length ?? 0) || ''}</span>
-              </div>
-              {(['straight', 'spiral'] as const).map((k) => (
-                <div key={k} className="kind-row">
-                  <button
-                    className={`entry kind ${ui.tool === 'stair' && ui.stairKind === k ? 'sel' : ''}`}
-                    onClick={() => {
-                      ui.setStairKind(k);
-                      onPicked?.();
-                    }}
-                  >
-                    <span className="kind-glyph shape" aria-hidden>
-                      <Icon name="stairs" size={20} />
-                    </span>
-                    <span className="entry-text">
-                      <span className="entry-name">{k === 'straight' ? 'Straight stair' : 'Spiral stair'}</span>
-                      <span className="entry-sub">{k === 'straight' ? 'Rectangular opening in the floor above' : 'Round opening in the floor above'}</span>
-                    </span>
-                    <Icon name="plus" size={16} />
-                  </button>
-                </div>
-              ))}
-              <p className="meta">A stair leads from this floor up to the next one. Cables keep out of its opening.</p>
-            </div>
-
-            <div className="group">
-              <div className="group-head static">
-                <Icon name="cable" size={16} /> Cables
-              </div>
-              {FLOOR_MEDIA.filter((m) => plan.circuits.some((c) => c.medium === m.id)).map((m) => (
-                <div key={m.id} className="kind-row cable-row">
-                  <span className="swatch" style={{ background: m.color }} aria-hidden />
-                  <span className="entry-name">{m.label} cables</span>
-                  <span className="meta count">{plan.circuits.filter((c) => c.medium === m.id).length}</span>
-                  <VisCycle label={`${m.label} cables`} value={objVisibility(ui, plan.id, `medium:${m.id}`)} onChange={(v) => ui.setObjVis(plan.id, `medium:${m.id}`, v)} />
-                </div>
-              ))}
-              {!plan.circuits.length && <p className="meta">Cables you draw with the cable tool are listed here.</p>}
-              {plan.circuits.length > 0 && (
-                <button className="small" title="Linked outlets (dashed lines) get their route: the best path in 3D. Re-routes all cables for the least cable: the chains stay as they are; where the panel cable joins a chain, the corners and the way round doors, windows and stairs are chosen" onClick={() => (plan.circuits.some((c) => c.routed === false) ? autoRoutePlan(plan.id, ['power', 'lighting', 'network', 'coax', 'fiber', 'phone', 'audio', 'other']) : optimizeCables(plan.id))}>
-                  <Icon name="optimize" size={16} /> {plan.circuits.some((c) => c.routed === false) ? `Route ${plan.circuits.filter((c) => c.routed === false).length} linked cable${plan.circuits.filter((c) => c.routed === false).length === 1 ? '' : 's'} inside the walls` : 'Optimize all cables'}
-                </button>
-              )}
-            </div>
-
-            <div className="group">
-              <div className="group-head static">
-                <Icon name="grid" size={16} /> Panels
-                <VisCycle label="Panels" value={objVisibility(ui, plan.id, 'panels')} onChange={(v) => ui.setObjVis(plan.id, 'panels', v)} />
-                <button
-                  className="icon-btn count"
-                  title="Add a new panel to the project and place it on this plan"
-                  aria-label="Add a new panel"
-                  onClick={() => {
-                    let id = '';
-                    useStore.getState().mutate((d) => {
-                      id = addPanel(d, { floor: selectActivePanel(useStore.getState()).floor }).id;
+                    const ids = ui.selection.kind === 'shape' ? selectedIds(ui.selection) : [];
+                    mutate((d) => {
+                      const pl = d.floorPlans.find((f) => f.id === plan.id);
+                      if (!pl) return;
+                      const chosen = pl.shapes.filter((s) => (ids.length ? ids.includes(s.id) : true) && (s.type === 'line' || s.type === 'rect'));
+                      wallsFromShapes(pl, chosen);
                     });
-                    ui.setPanelToPlace(id);
-                    onPicked?.();
                   }}
                 >
-                  <Icon name="plus" size={16} />
+                  Make walls from {ui.selection.kind === 'shape' ? 'the selected shapes' : 'all lines and rectangles'}
                 </button>
+                <p className="meta">Walls show in the 3D view with their height and thickness; doors and windows are cut into them.</p>
               </div>
-              {project.panels.map((p) => {
-                const placed = plan.panels.some((m) => m.panelId === p.id);
-                return (
+            )}
+
+            {inStage(1) && (
+              <div className="group">
+                <div className="group-head static">
+                  <Icon name="stairs" size={16} /> Stairs <span className="meta count">{(plan.stairs?.length ?? 0) || ''}</span>
+                </div>
+                {(['straight', 'spiral'] as const).map((k) => (
+                  <div key={k} className="kind-row">
+                    <button
+                      className={`entry kind ${ui.tool === 'stair' && ui.stairKind === k ? 'sel' : ''}`}
+                      onClick={() => {
+                        ui.setStairKind(k);
+                        onPicked?.();
+                      }}
+                    >
+                      <span className="kind-glyph shape" aria-hidden>
+                        <Icon name="stairs" size={20} />
+                      </span>
+                      <span className="entry-text">
+                        <span className="entry-name">{k === 'straight' ? 'Straight stair' : 'Spiral stair'}</span>
+                        <span className="entry-sub">{k === 'straight' ? 'Rectangular opening in the floor above' : 'Round opening in the floor above'}</span>
+                      </span>
+                      <Icon name="plus" size={16} />
+                    </button>
+                  </div>
+                ))}
+                <p className="meta">A stair leads from this floor up to the next one. Cables keep out of its opening.</p>
+              </div>
+            )}
+
+            {inStage(4,5) && (
+              <div className="group">
+                <div className="group-head static">
+                  <Icon name="cable" size={16} /> Cables
+                </div>
+                {FLOOR_MEDIA.filter((m) => plan.circuits.some((c) => c.medium === m.id)).map((m) => (
+                  <div key={m.id} className="kind-row cable-row">
+                    <span className="swatch" style={{ background: m.color }} aria-hidden />
+                    <span className="entry-name">{m.label} cables</span>
+                    <span className="meta count">{plan.circuits.filter((c) => c.medium === m.id).length}</span>
+                    <VisCycle label={`${m.label} cables`} value={objVisibility(ui, plan.id, `medium:${m.id}`)} onChange={(v) => ui.setObjVis(plan.id, `medium:${m.id}`, v)} />
+                  </div>
+                ))}
+                {!plan.circuits.length && <p className="meta">Cables you draw with the cable tool are listed here.</p>}
+                {plan.circuits.length > 0 && (
+                  <button className="small" title="Linked outlets (dashed lines) get their route: the best path in 3D. Re-routes all cables for the least cable: the chains stay as they are; where the panel cable joins a chain, the corners and the way round doors, windows and stairs are chosen" onClick={() => (plan.circuits.some((c) => c.routed === false) ? autoRoutePlan(plan.id, ['power', 'lighting', 'network', 'coax', 'fiber', 'phone', 'audio', 'other']) : optimizeCables(plan.id))}>
+                    <Icon name="optimize" size={16} /> {plan.circuits.some((c) => c.routed === false) ? `Route ${plan.circuits.filter((c) => c.routed === false).length} linked cable${plan.circuits.filter((c) => c.routed === false).length === 1 ? '' : 's'} inside the walls` : 'Optimize all cables'}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {inStage(4,5) && (
+              <div className="group">
+                <div className="group-head static">
+                  <Icon name="grid" size={16} /> Panels
+                  <VisCycle label="Panels" value={objVisibility(ui, plan.id, 'panels')} onChange={(v) => ui.setObjVis(plan.id, 'panels', v)} />
                   <button
-                    key={p.id}
-                    className={`entry kind ${ui.tool === 'panel' && ui.panelToPlace === p.id ? 'sel' : ''}`}
+                    className="icon-btn count"
+                    title="Add a new panel to the project and place it on this plan"
+                    aria-label="Add a new panel"
                     onClick={() => {
-                      ui.setPanelToPlace(p.id);
+                      let id = '';
+                      useStore.getState().mutate((d) => {
+                        id = addPanel(d, { floor: selectActivePanel(useStore.getState()).floor }).id;
+                      });
+                      ui.setPanelToPlace(id);
                       onPicked?.();
                     }}
                   >
-                    <span className="kind-glyph panel" aria-hidden>
-                      {(p.code || p.name).slice(0, 3)}
-                    </span>
-                    <span className="entry-text">
-                      <span className="entry-name">{p.name}</span>
-                      <span className="entry-sub">{placed ? 'On this plan (click to move)' : project.floorPlans.some((pl) => pl.panels.some((m) => m.panelId === p.id)) ? 'On another floor: click the plan to add a riser to it' : 'Click, then click the plan'}</span>
-                    </span>
-                    <Icon name={placed ? 'check' : 'plus'} size={16} />
+                    <Icon name="plus" size={16} />
                   </button>
-                );
-              })}
-            </div>
+                </div>
+                {project.panels.map((p) => {
+                  const placed = plan.panels.some((m) => m.panelId === p.id);
+                  return (
+                    <button
+                      key={p.id}
+                      className={`entry kind ${ui.tool === 'panel' && ui.panelToPlace === p.id ? 'sel' : ''}`}
+                      onClick={() => {
+                        ui.setPanelToPlace(p.id);
+                        onPicked?.();
+                      }}
+                    >
+                      <span className="kind-glyph panel" aria-hidden>
+                        {(p.code || p.name).slice(0, 3)}
+                      </span>
+                      <span className="entry-text">
+                        <span className="entry-name">{p.name}</span>
+                        <span className="entry-sub">{placed ? 'On this plan (click to move)' : project.floorPlans.some((pl) => pl.panels.some((m) => m.panelId === p.id)) ? 'On another floor: click the plan to add a riser to it' : 'Click, then click the plan'}</span>
+                      </span>
+                      <Icon name={placed ? 'check' : 'plus'} size={16} />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </>
         )}
       </div>

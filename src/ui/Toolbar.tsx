@@ -71,6 +71,7 @@ export function Toolbar() {
   const project = useStore((s) => s.project);
   const { setTool, setSim, undo, redo, setExportOpen } = useStore.getState();
   const view = useFloorUI((s) => s.view);
+  const stage = useStore((s) => s.project.stage);
   const setView = useFloorUI((s) => s.setView);
   const is3D = useView3D((s) => s.on);
   const setOn3D = useView3D((s) => s.setOn);
@@ -125,6 +126,7 @@ export function Toolbar() {
         </button>
       </div>
 
+      {(!stage || stage === 4 || stage === 5 || view !== 'floor') && (
       <span className="seg small view-switch" role="group" aria-label="Workspace">
         <button className={view === 'panel' ? 'on' : ''} aria-pressed={view === 'panel'} onClick={() => setView('panel')}>
           <Icon name="grid" size={16} /> Panel
@@ -136,6 +138,7 @@ export function Toolbar() {
           <Icon name="pipe" size={16} /> Plumbing
         </button>
       </span>
+      )}
 
       <span className="seg small view-switch" role="group" aria-label="Dimension">
         <button className={!is3D ? 'on' : ''} aria-pressed={!is3D} onClick={() => setOn3D(false)}>

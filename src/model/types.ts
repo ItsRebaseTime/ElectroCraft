@@ -507,6 +507,8 @@ export interface Project {
   plumbingPanels?: PlumbPanel[];
   /** Pieces of furniture the user designed (the ones that come with the program are not saved). */
   furnitureDefs?: FurnitureDef[];
+  /** The stage of the guided workflow the user is at (1 floor plan ... 6 review); missing = free editing, no guide. */
+  stage?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
 // ---------------------------------------------------------------- floor plans

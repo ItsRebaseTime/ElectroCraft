@@ -221,3 +221,8 @@ refused (the app is in beta, there is no migration).
 * Missing optional fields get defaults, so hand-written files can be short. Older files without `region`, `modules` or
   `usPhaseColors` open as EU panels without modules.
 * Coordinates are millimetres: `x = 0` is the enclosure's left edge, `y = 0` the top of the first rail row, and `y` grows downward.
+
+
+## Stage
+
+`stage` (optional, 1 to 6): the stage of the guided workflow the user is at. Missing means free editing.

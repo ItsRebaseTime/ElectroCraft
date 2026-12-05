@@ -700,6 +700,12 @@ Units are not all a whole number of modules wide (a Shelly Pro 1 is 19 mm); such
 [examples/relay-circuits.ec](../src/assets/examples/relay-circuits.ec) wires up a control relay and an impulse relay, and
 [examples/relay-indicator.ec](../src/assets/examples/relay-indicator.ec) has a relay whose lamp changes colour while its coil is energised.
 
+## The six stages
+
+The bar under the toolbar guides a project from the empty plan to the export: **1 Floor plan, 2 Furniture, 3 Devices, 4 Connections, 5 Routing, 6 Review**. A new project starts in stage 1. Each stage shows only its own tools in the left palette, a short hint, and what it asks for (ticked when done). **Continue** goes on, and asks first if the stage is not done; **Back** or a click on any stage goes back at any time. Going back removes nothing: what you did in later stages stays, and when you change walls, openings or furniture the suggested devices follow (moved suggestions move, accepted outlets move with them). A badge counts what is still open from earlier stages and jumps to the first.
+
+The **Panels** and **Plumbing** editors (the Workspace switch in the toolbar) are available in stages 4 and 5. **Free editing** hides the guide and shows every tool, as before. The stage is saved in the project; projects without one open in free editing, like the examples.
+
 ## Review and export
 
 The **Review** group of the floor plan palette lists what is still open on the floor plan, each with the stage it belongs to: no walls yet, a heating zone without thermostat, suggested devices not accepted or rejected, outlets not connected to a cable, cables that end at no panel, fixtures without a pipe, drains that reach no waste exit, and links that are not routed yet. Click an entry to select the thing in the plan. The list shrinks as you work; it does not stop you from exporting.

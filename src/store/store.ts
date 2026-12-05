@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { reconcile } from '../model/workflow';
 import { DEFAULT_RENDER_OPTIONS, type Panel, type Project, type RenderOptions, type Selection } from '../model/types';
 import { createProject } from '../model/project';
 import { syncCustomModules } from '../model/defs';
@@ -105,6 +106,7 @@ export const useStore = create<State>((set, get) => ({
       syncCustomModules(draft.modules ?? []);
       for (const plan of draft.floorPlans) applyDimensions(plan);
       applyObjectAttachments(draft);
+      reconcile(s.project, draft);
       syncFloorLinks(draft);
       syncPlumbingLinks(draft);
       const activeStillExists = draft.panels.some((p) => p.id === s.activePanelId);
