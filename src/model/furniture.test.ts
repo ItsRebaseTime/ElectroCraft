@@ -154,8 +154,9 @@ describe('built-in appliances in kitchen cabinets', () => {
     expect(resolveFurniture(base, { built: 0 }).needs).toHaveLength(0);
     expect(resolveFurniture(base, { built: 1 }).needs.map((n) => n.kind).sort()).toEqual(['cold', 'power', 'waste']);
     const tall = furnitureDef({ furnitureDefs: [] } as never, 'tall-cabinet')!;
-    expect(resolveFurniture(tall, { oven: true, microwave: true }).needs).toHaveLength(2);
-    expect(resolveFurniture(tall, {}).parts.map((p) => p.id)).toContain('door2');
-    expect(resolveFurniture(tall, { oven: true }).parts.map((p) => p.id)).not.toContain('door2');
+    expect(resolveFurniture(tall, { built: 3 }).needs).toHaveLength(2);
+    expect(resolveFurniture(tall, { built: 2 }).needs.map((n) => n.id)).toEqual(['micro-power']);
+    expect(resolveFurniture(tall, { built: 0 }).parts.map((p) => p.id)).toContain('door2');
+    expect(resolveFurniture(tall, { built: 1 }).parts.map((p) => p.id)).not.toContain('door2');
   });
 });
