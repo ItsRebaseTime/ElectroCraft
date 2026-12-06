@@ -111,7 +111,7 @@ export function addFloorPlan0(): { project: Project; report: Record<string, unkn
   syncPlumbingLinks(project);
   addHeatingToPanel(project, pp);
   syncPlumbingLinks(project);
-  project.stage = 6;
+  project.stage = 7;
   return { project, report: { badZones: bad, accepted, arranged, routed } };
 }
 

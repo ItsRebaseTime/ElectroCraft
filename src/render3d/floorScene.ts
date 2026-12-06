@@ -16,7 +16,7 @@ import { inPolygon, slabOpenings, stairRise, stairSteps } from '../model/stairs'
 import { zoneKind, zoneLayout } from '../model/zones';
 import { SUGGESTION_COLORS } from '../model/placement';
 import { furnitureDef, resolveFurniture } from '../model/furniture';
-import { THING_STAGE, isGhost, linkStage } from '../model/stageGhost';
+import { THING_STAGE, isGhost, linkStage, suggestionStage } from '../model/stageGhost';
 import { isLight, lightWatts } from '../model/lights';
 import { buildFurnitureGroup } from './furnitureModel';
 import { ceilingHeight, detectRooms, flatWalls, parentWallId } from '../model/walls';
@@ -523,8 +523,12 @@ function ghostLaterStages(g: THREE.Group, plan: FloorPlan, project: Project) {
   if (!project.stage) return;
   const stageOf = (u: Record<string, unknown>): number | null => {
     if (u.objectId) return THING_STAGE.object;
-    if (u.suggestionId) return THING_STAGE.suggestion;
-    if (u.pointId || u.markerId || u.fixtureId || u.plumbMarkerId || u.plumbNodeId) return THING_STAGE.point;
+    if (u.suggestionId) {
+      const sg = plan.suggestions?.find((q) => q.id === u.suggestionId);
+      return sg ? suggestionStage(sg) : THING_STAGE.point;
+    }
+    if (u.pointId || u.markerId) return THING_STAGE.point;
+    if (u.fixtureId || u.plumbMarkerId || u.plumbNodeId) return THING_STAGE.plumb;
     if (u.circuitId) return linkStage(plan.circuits.find((c) => c.id === u.circuitId) ?? {});
     if (u.pipeId) return linkStage(plan.plumbing?.pipes.find((p) => p.id === u.pipeId) ?? {});
     const h = u.handle as { circuit?: string; pipe?: string } | undefined;

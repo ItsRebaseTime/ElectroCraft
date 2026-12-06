@@ -152,3 +152,22 @@ describe('placing devices', () => {
     expect(sockets[0].label.startsWith('Bathroom')).toBe(true);
   });
 });
+
+describe('electrical and plumbing devices are separate', () => {
+  it('suggests only the devices of the stage and leaves the others alone', () => {
+    const { project, plan } = room();
+    against(plan, 'dishwasher', { x: 250, y: 380 });
+    against(plan, 'nightstand', { x: 110, y: 40 });
+    placeDevices(project, plan, { rooms: false, domain: 'electrical' });
+    const kinds = (plan.suggestions ?? []).map((s) => s.kind);
+    expect(kinds.length).toBeGreaterThan(0);
+    expect(kinds.every((k) => k !== 'cold' && k !== 'waste' && k !== 'hot')).toBe(true);
+    placeDevices(project, plan, { rooms: false, domain: 'plumbing' });
+    const all = (plan.suggestions ?? []).map((s) => s.kind);
+    expect(all.some((k) => k === 'cold')).toBe(true);
+    expect(all.filter((k) => k === 'power').length).toBeGreaterThan(0); // the electrical ones stay
+    clearSuggestions(plan, 'plumbing');
+    expect((plan.suggestions ?? []).some((s) => s.kind === 'cold')).toBe(false);
+    expect((plan.suggestions ?? []).some((s) => s.kind === 'power')).toBe(true);
+  });
+});

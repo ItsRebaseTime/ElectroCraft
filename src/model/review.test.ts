@@ -11,7 +11,7 @@ describe('review', () => {
     expect(reviewPlan(project, plan).some((c) => c.stage === 1)).toBe(true);
     addFloorPoint(plan, 'socket', 10, 10);
     const checks = reviewPlan(project, plan);
-    expect(checks.some((c) => c.stage === 4 && c.select?.kind === 'point')).toBe(true);
+    expect(checks.some((c) => c.stage === 5 && c.select?.kind === 'point')).toBe(true);
     const rows = partsList(project);
     expect(rows.find((r) => r.section === 'Outlets')?.qty).toBe(1);
     expect(partsCsv(rows).split('\n')[0]).toBe('Section,Item,Quantity,Unit,Floor');

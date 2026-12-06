@@ -4,7 +4,8 @@ import { ZONE_KINDS } from '../../model/zones';
 import { arrangePlanConnections, clearPlanConnections } from './connectAction';
 import { autoRouteAll, autoRoutePlan, unrouteAll, unroutePlan } from './routeAction';
 import { ROUTE_TYPE_LABEL, routeSummary } from '../../model/routing/autoroute';
-import { acceptAllSuggestions, clearSuggestions, placeDevices, restoreRejected, SUGGESTION_COLORS, SUGGESTION_LABELS } from '../../model/placement';
+import { acceptAllSuggestions, clearSuggestions, KINDS_OF, placeDevices, restoreRejected, SUGGESTION_COLORS, SUGGESTION_LABELS, type Domain } from '../../model/placement';
+import type { NeedKind } from '../../model/types';
 import { allFurniture, FURNITURE_CATEGORIES } from '../../model/furniture';
 import '../../model/furnitureLibrary';
 import { FLOOR_KINDS, FLOOR_MEDIA, FLOOR_SHAPES, createFloorPlan, mediumInfo, planSummary } from '../../model/floor';
@@ -87,6 +88,9 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
   };
 
   const summary = plan ? planSummary(plan) : {};
+  // the electrical stage suggests and accepts only electrical devices, the plumbing stage only water and drains (free editing: both)
+  const domain: Domain | undefined = stage === 3 ? 'electrical' : stage === 4 ? 'plumbing' : undefined;
+  const mine = (k: NeedKind) => !domain || KINDS_OF[domain].includes(k);
 
   return (
     <section className="palette floor-palette">
@@ -157,6 +161,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
               </div>
               <FloorLayers plan={plan} manage />
             </div>
+            {inStage(3) && (
             <div className="place-count">
               <label className="field inline" title="How many sockets, lights or ports the next outlet you place stands for. You can change it later.">
                 <span className="field-label">Count per outlet</span>
@@ -164,7 +169,8 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
               </label>
               <p className="meta">A socket with a count of 3 is drawn as three circles. Network, coax and fibre ports each get their own cable.</p>
             </div>
-            {FLOOR_MEDIA.filter((m) => FLOOR_KINDS.some((k) => k.medium === m.id)).map((m) => (
+            )}
+            {inStage(3) && FLOOR_MEDIA.filter((m) => FLOOR_KINDS.some((k) => k.medium === m.id)).map((m) => (
               <div key={m.id} className="group">
                 <div className="group-head static">
                   <span className="swatch" style={{ background: m.color }} aria-hidden /> {m.label}
@@ -271,18 +277,18 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
               </div>
             )}
 
-            {inStage(3) && (
+            {inStage(3, 4) && (
               <div className="group">
                 <div className="group-head static">
-                  <Icon name="addPoint" size={16} /> Suggested devices <span className="meta count">{plan.suggestions?.filter((s) => s.status === 'suggested').length || ''}</span>
+                  <Icon name="addPoint" size={16} /> Suggested {domain ?? ''} devices <span className="meta count">{plan.suggestions?.filter((s) => s.status === 'suggested' && mine(s.kind)).length || ''}</span>
                   <VisCycle label="Suggestions" value={objVisibility(ui, plan.id, 'suggestions')} onChange={(v) => ui.setObjVis(plan.id, 'suggestions', v)} />
                 </div>
                 <p className="meta" style={{ margin: '2px 8px' }}>
                   The planner looks at the furniture and the rooms and outlines on the walls where sockets, switches, lights and water and drain connections belong. Nothing is built until you accept.
                 </p>
-                <label className="check" style={{ margin: '2px 8px' }} title="A ceiling light in every room, a switch at each door and sockets along the walls">
+                {domain !== 'plumbing' && <label className="check" style={{ margin: '2px 8px' }} title="A ceiling light in every room, a switch at each door and sockets along the walls">
                   <input type="checkbox" checked={ui.suggestRooms} onChange={(e) => ui.setSuggestRooms(e.target.checked)} /> Also the usual things of each room
-                </label>
+                </label>}
                 <div className="row gap-s" style={{ margin: '4px 8px', flexWrap: 'wrap' }}>
                   <button
                     className="small primary"
@@ -290,7 +296,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
                       let r = { added: 0, moved: 0, removed: 0 };
                       useStore.getState().mutate((d) => {
                         const p = d.floorPlans.find((q) => q.id === plan.id);
-                        if (p) r = placeDevices(d, p, { rooms: ui.suggestRooms });
+                        if (p) r = placeDevices(d, p, { rooms: ui.suggestRooms, domain });
                       });
                       useStore.getState().notify(r.added || r.moved || r.removed ? `${r.added} new, ${r.moved} moved, ${r.removed} taken away.` : 'Everything is already suggested.', 'info');
                     }}
@@ -299,24 +305,24 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
                   </button>
                   <button
                     className="small"
-                    disabled={!plan.suggestions?.some((s) => s.status === 'suggested')}
+                    disabled={!plan.suggestions?.some((s) => s.status === 'suggested' && mine(s.kind))}
                     onClick={() =>
                       useStore.getState().mutate((d) => {
                         const p = d.floorPlans.find((q) => q.id === plan.id);
-                        if (p) acceptAllSuggestions(d, p);
+                        if (p) acceptAllSuggestions(d, p, domain ? KINDS_OF[domain] : undefined);
                       })
                     }
                   >
-                    Accept all ({plan.suggestions?.filter((s) => s.status === 'suggested').length ?? 0})
+                    Accept all ({plan.suggestions?.filter((s) => s.status === 'suggested' && mine(s.kind)).length ?? 0})
                   </button>
-                  <button className="small" disabled={!plan.suggestions?.some((s) => s.status !== 'accepted')} onClick={() => useStore.getState().mutate((d) => { const p = d.floorPlans.find((q) => q.id === plan.id); if (p) clearSuggestions(p); })}>
+                  <button className="small" disabled={!plan.suggestions?.some((s) => s.status !== 'accepted' && mine(s.kind))} onClick={() => useStore.getState().mutate((d) => { const p = d.floorPlans.find((q) => q.id === plan.id); if (p) clearSuggestions(p, domain); })}>
                     Clear
                   </button>
-                  <button className="small" disabled={!plan.suggestions?.some((s) => s.status === 'rejected')} onClick={() => useStore.getState().mutate((d) => { const p = d.floorPlans.find((q) => q.id === plan.id); if (p) restoreRejected(p); })}>
+                  <button className="small" disabled={!plan.suggestions?.some((s) => s.status === 'rejected' && mine(s.kind))} onClick={() => useStore.getState().mutate((d) => { const p = d.floorPlans.find((q) => q.id === plan.id); if (p) restoreRejected(p, domain); })}>
                     Bring back the rejected
                   </button>
                 </div>
-                <div className="row gap-s" style={{ margin: '4px 8px', flexWrap: 'wrap' }}>
+                {domain !== 'electrical' && <div className="row gap-s" style={{ margin: '4px 8px', flexWrap: 'wrap' }}>
                   <button
                     className="small"
                     title="Where the waste leaves the building (sewer, septic tank): opens the plumbing view with the Waste exit tool, click the plan to place it"
@@ -328,9 +334,9 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
                   >
                     <Icon name="pipe" size={14} /> Waste exit{(plan.plumbing?.nodes.filter((n) => n.kind === 'exit').length ?? 0) > 0 ? ` (${plan.plumbing!.nodes.filter((n) => n.kind === 'exit').length} placed)` : ''}
                   </button>
-                </div>
+                </div>}
                 <ul className="meta" style={{ margin: '0 8px 4px 24px' }}>
-                  {(['power', 'light', 'switch', 'network', 'coax', 'fiber', 'cold', 'hot', 'waste'] as const).map((k) => {
+                  {(['power', 'light', 'switch', 'network', 'coax', 'fiber', 'cold', 'hot', 'waste'] as const).filter(mine).map((k) => {
                     const n = (plan.suggestions ?? []).filter((s) => s.kind === k && s.status === 'suggested').length;
                     return n ? (
                       <li key={k}>
@@ -342,7 +348,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
               </div>
             )}
 
-            {inStage(4) && (
+            {inStage(5) && (
               <div className="group">
                 <div className="group-head static">
                   <Icon name="cable" size={16} /> Connect the devices <span className="meta count">{(plan.circuits.filter((c) => c.auto).length + (plan.plumbing?.pipes.filter((p) => p.auto).length ?? 0)) || ''}</span>
@@ -361,7 +367,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
               </div>
             )}
 
-            {inStage(5) && (
+            {inStage(6) && (
               <div className="group">
                 <div className="group-head static">
                   <Icon name="cable" size={16} /> Route inside the building
@@ -422,7 +428,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
               </div>
             )}
 
-            {inStage(4, 5, 6) && <ReviewGroup plan={plan} />}
+            {inStage(5, 6, 7) && <ReviewGroup plan={plan} />}
 
             {inStage(1) && (
               <div className="group">
@@ -516,7 +522,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
               </div>
             )}
 
-            {inStage(4,5) && (
+            {inStage(5, 6) && (
               <div className="group">
                 <div className="group-head static">
                   <Icon name="cable" size={16} /> Cables
@@ -538,7 +544,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
               </div>
             )}
 
-            {inStage(4,5) && (
+            {inStage(3, 5, 6) && (
               <div className="group">
                 <div className="group-head static">
                   <Icon name="grid" size={16} /> Panels

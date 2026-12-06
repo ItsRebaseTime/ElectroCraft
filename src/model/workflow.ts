@@ -1,13 +1,14 @@
-// The guided workflow: six stages, what each asks of the user (a checklist worked out from the project), and `reconcile`, which
+// The guided workflow: seven stages, what each asks of the user (a checklist worked out from the project), and `reconcile`, which
 // carries edits of an earlier stage into the later ones (the suggestions follow moved furniture and walls).
 import { objectsOf } from './furniture';
 import { placeDevices } from './placement';
+import { isPlumbingKind } from './stageGhost';
 import { dropStaleRoutes, routeSummary } from './routing/autoroute';
 import { reviewProject } from './review';
 import { zonesOf } from './zones';
 import type { FloorPlan, Project } from './types';
 
-export type Stage = 1 | 2 | 3 | 4 | 5 | 6;
+export type Stage = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export interface StageInfo {
   no: Stage;
   name: string;
@@ -16,10 +17,11 @@ export interface StageInfo {
 export const STAGES: StageInfo[] = [
   { no: 1, name: 'Floor plan', hint: 'Set up the floors, draw the walls, doors and windows, and mark floor heating zones.' },
   { no: 2, name: 'Furniture', hint: 'Place furniture and appliances. They snap to walls; their needs drive the next stages.' },
-  { no: 3, name: 'Devices', hint: 'Suggest sockets, switches, lights and water connections from the furniture, then accept or reject them. Place the waste exit and the water supply yourself.' },
-  { no: 4, name: 'Connections', hint: 'Arrange the connections: dashed links between the devices and the panels. Delete a wrong link or connect by hand.' },
-  { no: 5, name: 'Routing', hint: 'Route the links inside the walls, under the floor and above the ceiling. Waste first, then water, then cables.' },
-  { no: 6, name: 'Review', hint: 'Check what is open, choose what to show, and export.' },
+  { no: 3, name: 'Electrical devices', hint: 'Suggest sockets, switches, lights and network outlets from the furniture and the rooms, then accept or reject them. Place the electrical panel yourself.' },
+  { no: 4, name: 'Plumbing devices', hint: 'Suggest the water and drain connections of the appliances, then accept or reject them. Place the waste exit and the plumbing panel (the water supply) yourself.' },
+  { no: 5, name: 'Connections', hint: 'Arrange the connections: dashed links between the devices and the panels. Delete a wrong link or connect by hand.' },
+  { no: 6, name: 'Routing', hint: 'Route the links inside the walls, under the floor and above the ceiling. Waste first, then water, then cables.' },
+  { no: 7, name: 'Review', hint: 'Check what is open, choose what to show, and export.' },
 ];
 export const stageInfo = (n: Stage): StageInfo => STAGES[n - 1];
 
@@ -43,15 +45,25 @@ export function checklist(project: Project, stage: Stage): ChecklistItem[] {
       ];
     case 2:
       return [{ text: 'Place the furniture and appliances', done: count(project, (p) => objectsOf(p).length) > 0 }];
-    case 3:
+    case 3: {
+      const electrical = (p: FloorPlan) => (p.suggestions ?? []).filter((q) => !isPlumbingKind(q.kind));
       return [
-        { text: 'Suggest devices (or place them yourself)', done: count(project, (p) => (p.suggestions ?? []).length + p.points.length) > 0 },
-        { text: 'Accept or reject every suggestion', done: count(project, (p) => (p.suggestions ?? []).length + p.points.length) > 0 && count(project, (p) => (p.suggestions ?? []).filter((s) => s.status === 'suggested').length) === 0 },
-        { text: 'Place the waste exit and the cold and hot water supply', done: count(project, (p) => p.plumbing?.nodes.filter((n) => n.kind === 'exit').length ?? 0) > 0 },
+        { text: 'Suggest the electrical devices (or place them yourself)', done: count(project, (p) => electrical(p).length + p.points.length) > 0 },
+        { text: 'Accept or reject every suggestion', done: count(project, (p) => electrical(p).length + p.points.length) > 0 && count(project, (p) => electrical(p).filter((q) => q.status === 'suggested').length) === 0 },
+        { text: 'Place the electrical panel', done: count(project, (p) => p.panels.length) > 0 },
       ];
-    case 4:
+    }
+    case 4: {
+      const plumbing = (p: FloorPlan) => (p.suggestions ?? []).filter((q) => isPlumbingKind(q.kind));
+      return [
+        { text: 'Suggest the water and drain connections', done: count(project, (p) => plumbing(p).length + (p.plumbing?.fixtures.length ?? 0)) > 0 },
+        { text: 'Accept or reject every suggestion', done: count(project, (p) => plumbing(p).length + (p.plumbing?.fixtures.length ?? 0)) > 0 && count(project, (p) => plumbing(p).filter((q) => q.status === 'suggested').length) === 0 },
+        { text: 'Place the waste exit and the plumbing panel (the water supply)', done: count(project, (p) => p.plumbing?.nodes.filter((n) => n.kind === 'exit').length ?? 0) > 0 },
+      ];
+    }
+    case 5:
       return [{ text: 'Arrange the connections', done: count(project, (p) => p.circuits.length + (p.plumbing?.pipes.length ?? 0)) > 0 }];
-    case 5: {
+    case 6: {
       const total = count(project, (p) => routeSummary(p).reduce((a, t) => a + t.total, 0));
       const routed = count(project, (p) => routeSummary(p).reduce((a, t) => a + t.routed, 0));
       return [{ text: 'Route all links', done: total > 0 && routed === total }];

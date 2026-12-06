@@ -126,17 +126,17 @@ export function Toolbar() {
         </button>
       </div>
 
-      {(!stage || stage === 4 || stage === 5 || view !== 'floor') && (
+      {(!stage || stage === 3 || stage === 4 || stage === 5 || stage === 7 || view !== 'floor') && (
       <span className="seg small view-switch" role="group" aria-label="Workspace">
-        <button className={view === 'panel' ? 'on' : ''} aria-pressed={view === 'panel'} onClick={() => setView('panel')}>
+        {(!stage || stage !== 4 || view === 'panel') && <button className={view === 'panel' ? 'on' : ''} aria-pressed={view === 'panel'} onClick={() => setView('panel')}>
           <Icon name="grid" size={16} /> Panel
-        </button>
+        </button>}
         <button className={view === 'floor' ? 'on' : ''} aria-pressed={view === 'floor'} onClick={() => setView('floor')}>
           <Icon name="floor" size={16} /> Floor plan
         </button>
-        <button className={view === 'plumbing' ? 'on' : ''} aria-pressed={view === 'plumbing'} onClick={() => setView('plumbing')}>
+        {(!stage || stage !== 3 || view === 'plumbing') && <button className={view === 'plumbing' ? 'on' : ''} aria-pressed={view === 'plumbing'} onClick={() => setView('plumbing')}>
           <Icon name="pipe" size={16} /> Plumbing
-        </button>
+        </button>}
       </span>
       )}
 

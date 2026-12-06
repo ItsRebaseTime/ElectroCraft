@@ -29,7 +29,7 @@ if (process.env.WRITE_EXAMPLES) {
     const plan = project.floorPlans[0];
     it('loads cleanly in the last stage', () => {
       expect(warnings).toEqual([]);
-      expect(project.stage).toBe(6);
+      expect(project.stage).toBe(7);
     });
     it('has every thing the stages make', () => {
       expect(plan.walls!.some((w) => w.bulge)).toBe(true);

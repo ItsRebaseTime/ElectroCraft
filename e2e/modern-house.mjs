@@ -1,4 +1,4 @@
-// The modern house example opens in stage 6 with everything routed; the 3D view shows it. Run `npm run build && npx vite preview --port 4173` first (or set URL).
+// The modern house example opens in the last stage with everything routed; the 3D view shows it. Run `npm run build && npx vite preview --port 4173` first (or set URL).
 import { Builder, By, until } from 'selenium-webdriver';
 import firefox from 'selenium-webdriver/firefox.js';
 
@@ -14,7 +14,7 @@ try {
   await d.wait(until.elementLocated(By.css('svg.floor-canvas')), 20000);
   await sleep(1200);
   const on = await d.findElements(By.css('nav.stagebar .stage.on'));
-  check('opens in stage 6', on.length === 1 && (await on[0].getText()).includes('Review'));
+  check('opens in the last stage', on.length === 1 && (await on[0].getText()).includes('Review'));
   check('the review has nothing open', (await d.findElements(By.css('[data-testid="review"] .check-row'))).length === 0);
   const p = await d.executeScript("return document.querySelectorAll('svg.floor-canvas path, svg.floor-canvas polyline').length");
   check('the plan is drawn', p > 50, String(p));

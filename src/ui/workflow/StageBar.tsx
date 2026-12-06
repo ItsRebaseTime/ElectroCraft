@@ -16,7 +16,7 @@ export function goToStage(stage: Stage | null) {
   useFloorUI.getState().select({ kind: null, id: null });
 }
 
-/** The six stages across the top, with what the current one asks for, and Back / Continue. */
+/** The seven stages across the top, with what the current one asks for, and Back / Continue. */
 export function StageBar() {
   const project = useStore((s) => s.project);
   const stage = project.stage;
@@ -24,7 +24,7 @@ export function StageBar() {
   const items = stage ? checklist(project, stage) : [];
   const stale = stage ? attention(project, stage) : [];
   const next = async () => {
-    if (!stage || stage >= 6) return;
+    if (!stage || stage >= 7) return;
     const open = items.filter((i) => !i.done);
     if (open.length && !(await ask(`Not done yet: ${open.map((i) => i.text.toLowerCase()).join('; ')}. Continue anyway? You can come back at any time.`, 'Continue'))) return;
     goToStage((stage + 1) as Stage);
@@ -60,7 +60,7 @@ export function StageBar() {
           )}
           <span className="spacer" />
           <button className="small" disabled={stage <= 1} onClick={() => goToStage((stage - 1) as Stage)}>Back</button>
-          <button className="small primary" disabled={stage >= 6} onClick={() => void next()}>Continue</button>
+          <button className="small primary" disabled={stage >= 7} onClick={() => void next()}>Continue</button>
           <button className="small" title="Show every tool again and hide this guide" onClick={() => goToStage(null)}>Free editing</button>
         </div>
       ) : (

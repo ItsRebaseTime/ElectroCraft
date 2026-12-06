@@ -24,7 +24,14 @@ export const SUGGESTION_LABELS: Record<NeedKind, string> = { power: 'Socket', li
 export interface PlaceOptions {
   /** Also the usual things of every room: a ceiling light, a switch at each door, sockets along the walls. */
   rooms: boolean;
+  /** Only the electrical or only the plumbing devices (the others are left as they are); all when missing. */
+  domain?: Domain;
 }
+
+export type Domain = 'electrical' | 'plumbing';
+const PLUMBING_KINDS: NeedKind[] = ['cold', 'hot', 'waste'];
+export const KINDS_OF: Record<Domain, NeedKind[]> = { plumbing: PLUMBING_KINDS, electrical: ['power', 'light', 'switch', 'network', 'coax', 'fiber'] };
+const inDomain = (k: NeedKind, d?: Domain) => !d || KINDS_OF[d].includes(k);
 
 interface Want {
   key: string;
@@ -272,7 +279,7 @@ function roomWants(plan: FloorPlan, wants: Want[]): Want[] {
 /** Everything the planner would suggest on this plan now. */
 export function wantedDevices(project: Project, plan: FloorPlan, opts: PlaceOptions = { rooms: true }): Want[] {
   const wants = objectWants(project, plan);
-  return opts.rooms ? [...wants, ...roomWants(plan, wants)] : wants;
+  return (opts.rooms ? [...wants, ...roomWants(plan, wants)] : wants).filter((w) => inDomain(w.kind, opts.domain));
 }
 
 let uid = 0;
@@ -284,7 +291,9 @@ const sid = () => `s${Date.now().toString(36)}${(uid++).toString(36)}${Math.rand
  */
 export function placeDevices(project: Project, plan: FloorPlan, opts: PlaceOptions = { rooms: true }): { added: number; moved: number; removed: number } {
   const wants = wantedDevices(project, plan, opts);
-  const have = plan.suggestions ?? [];
+  const all = plan.suggestions ?? [];
+  const have = all.filter((s) => inDomain(s.kind, opts.domain));
+  const others = all.filter((s) => !inDomain(s.kind, opts.domain));
   const byKey = new Map(have.map((s) => [s.key, s]));
   let added = 0;
   let moved = 0;
@@ -311,6 +320,7 @@ export function placeDevices(project: Project, plan: FloorPlan, opts: PlaceOptio
     if (s.status === 'accepted') keep.push(s);
     else removed++;
   }
+  keep.push(...others);
   if (keep.length) plan.suggestions = keep;
   else delete plan.suggestions;
   return { added, moved, removed };
@@ -387,13 +397,13 @@ export function rejectSuggestion(plan: FloorPlan, id: string) {
   if (s && s.status === 'suggested') s.status = 'rejected';
 }
 
-export function restoreRejected(plan: FloorPlan) {
-  for (const s of plan.suggestions ?? []) if (s.status === 'rejected') s.status = 'suggested';
+export function restoreRejected(plan: FloorPlan, domain?: Domain) {
+  for (const s of plan.suggestions ?? []) if (s.status === 'rejected' && inDomain(s.kind, domain)) s.status = 'suggested';
 }
 
 /** Take the suggestions that were not accepted away (accepted ones stay: their outlets are on the plan). */
-export function clearSuggestions(plan: FloorPlan) {
-  plan.suggestions = (plan.suggestions ?? []).filter((s) => s.status === 'accepted');
+export function clearSuggestions(plan: FloorPlan, domain?: Domain) {
+  plan.suggestions = (plan.suggestions ?? []).filter((s) => s.status === 'accepted' || !inDomain(s.kind, domain));
   if (!plan.suggestions.length) delete plan.suggestions;
 }
 

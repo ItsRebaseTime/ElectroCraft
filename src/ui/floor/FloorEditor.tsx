@@ -23,7 +23,7 @@ import { StairsLayer } from './StairsLayer';
 import { addStair, removeStairs } from '../../model/stairs';
 import { Icon, iconPath } from '../Icon';
 import { copySelectedOutlets, pasteOutlets } from './floorClipboard';
-import { GHOST_OPACITY, THING_STAGE, isGhost, linkStage } from '../../model/stageGhost';
+import { GHOST_OPACITY, THING_STAGE, isGhost, linkStage, suggestionStage } from '../../model/stageGhost';
 import { activePlan, layerVisibility, objVisibility, circuitVisibility, imageVisibility, markerVisibility, NONE, pointVisibility, selectedIds, shapeVisibility, useFloorUI, type FloorViewport } from './floorState';
 
 const MIN_Z = 0.05;
@@ -1145,7 +1145,7 @@ export function FloorEditor() {
   );
   ghostHits = new Set([
     ...(isGhost(project, THING_STAGE.object) ? (plan.objects ?? []).flatMap((o) => [`ob:${o.id}`, `or:${o.id}`]) : []),
-    ...(isGhost(project, THING_STAGE.suggestion) ? (plan.suggestions ?? []).map((q) => `sg:${q.id}`) : []),
+    ...(plan.suggestions ?? []).filter((q) => isGhost(project, suggestionStage(q))).map((q) => `sg:${q.id}`),
     ...(isGhost(project, THING_STAGE.point) ? [...plan.points.map((q) => `p:${q.id}`), ...plan.panels.map((m) => `m:${m.id}`)] : []),
     ...plan.circuits.filter((c) => isGhost(project, linkStage(c))).map((c) => `c:${c.id}`),
   ]);
@@ -1440,7 +1440,7 @@ export function FloorEditor() {
           ))}
 
           {/* suggested devices: outlines on the walls */}
-          {objVisibility(ui, plan.id, 'suggestions') !== 'hide' && <g {...gOf(THING_STAGE.suggestion)}><SuggestionsLayer plan={plan} k={k} selected={sel.kind === 'suggestion' ? sel.id : null} labels={vp.z >= 0.9} /></g>}
+          {objVisibility(ui, plan.id, 'suggestions') !== 'hide' && <g><SuggestionsLayer plan={project.stage ? { ...plan, suggestions: (plan.suggestions ?? []).filter((q) => !isGhost(project, suggestionStage(q))) } : plan} k={k} selected={sel.kind === 'suggestion' ? sel.id : null} labels={vp.z >= 0.9} /></g>}
 
           {/* the handles of the selected shape: corners of a rectangle or ellipse, ends of a line */}
           {sel.kind === 'shape' && selShapes.size === 1 && ui.tool === 'select' &&

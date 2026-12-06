@@ -225,7 +225,7 @@ refused (the app is in beta, there is no migration).
 
 ## Stage
 
-`stage` (optional, 1 to 6): the stage of the guided workflow the user is at. Missing means free editing.
+`stage` (optional, 1 to 7: 1 floor plan, 2 furniture, 3 electrical devices, 4 plumbing devices, 5 connections, 6 routing, 7 review): the stage of the guided workflow the user is at. Missing means free editing.
 
 Plumbing: `service` can also be `heat` (floor heating, supply and return pipes of water zones) and a node can be `kind: "port"` (with `zone` and `port: "in" | "out"`): the connection of a water zone, made and moved by the program from the zone's `ports`.
 

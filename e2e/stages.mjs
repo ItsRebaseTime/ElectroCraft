@@ -32,6 +32,14 @@ try {
   if (dlg.length) await click(d, "//div[contains(@class,'modal')]//button[contains(., 'Cancel')]");
   await sleep(500);
   check('cancelling stays in stage 2', (await stageOf(d)) === 2);
+  // electrical and plumbing devices are separate stages
+  await click(d, "//nav[@class='stagebar']//button[contains(., 'Electrical devices')]");
+  await sleep(700);
+  check('the electrical stage suggests electrical devices and has the outlet tools', (await has(d, 'Suggested electrical devices')) && (await has(d, 'Power')));
+  await click(d, "//nav[@class='stagebar']//button[contains(., 'Plumbing devices')]");
+  await sleep(700);
+  check('the plumbing stage suggests plumbing devices only', (await has(d, 'Suggested plumbing devices')) && !(await has(d, 'Suggested electrical devices')) && !(await has(d, 'Power')));
+  check('the stage is saved', (await stageOf(d)) === 4);
   await click(d, "//nav[@class='stagebar']//button[contains(., 'Free editing')]");
   await sleep(900);
   check('free editing leaves the stage', (await stageOf(d)) === undefined);
