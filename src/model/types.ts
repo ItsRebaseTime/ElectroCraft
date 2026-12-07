@@ -956,6 +956,8 @@ export interface PlumbFixture {
   heightMm?: number;
   /** Peak water use in litres per minute (a siphon: what runs out); missing = the usual one of the appliance. */
   flowLpm?: number;
+  /** Ducts: the air that flows through this connection, m³/h; missing = the usual one of the appliance. */
+  airM3h?: number;
   note?: string;
   /** Made from a suggestion: the furniture and its need. */
   source?: { object?: string; need?: string };
@@ -1008,6 +1010,8 @@ export interface PlumbPipe {
   heightMm?: number;
   /** Waste: fall in percent (1 to 5), for the notes and the 3D view. */
   slopePct?: number;
+  /** Rectangular duct: the height in mm (`dn` is then the width). */
+  ductH?: number;
   label?: string;
 }
 

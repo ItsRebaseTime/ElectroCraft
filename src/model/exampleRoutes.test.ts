@@ -6,6 +6,7 @@ import { parseProject } from './project';
 import { reviewProject } from './review';
 import { flatWalls, flatOpenings } from './walls';
 import { pipeRoute3D } from './plumbRoute3d';
+import { floorBlockedAt } from './zones';
 import { routeSummary } from './routing/autoroute';
 
 const DIR = 'src/assets/examples/';
@@ -43,6 +44,18 @@ describe('the examples made with the stages', () => {
           }
         }
         expect(bad).toEqual([]);
+      });
+      it(`${plan.name}: pipes of the heat pump and radiators stay out of the floor heating and no-go zones`, () => {
+        const inside: string[] = [];
+        for (const p of (plan.plumbing?.pipes ?? []).filter((q) => q.service === 'heat' && [q.a, q.b].some((e) => 'fixture' in e))) {
+          for (const sg of (p.route ?? []).filter((r) => r.k === 'f')) {
+            for (let i = 1; i < sg.p.length; i++) {
+              const [a, b] = [sg.p[i - 1], sg.p[i]];
+              for (let t = 0; t <= 1; t += 0.1) if (floorBlockedAt(plan, { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t })) inside.push(p.id);
+            }
+          }
+        }
+        expect(inside).toEqual([]);
       });
       it(`${plan.name}: drains only fall, heating pipes end at a zone`, () => {
         for (const p of (plan.plumbing?.pipes ?? []).filter((q) => q.service === 'waste' && q.route)) {

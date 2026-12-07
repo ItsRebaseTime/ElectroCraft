@@ -16,6 +16,7 @@ import { inPolygon, slabOpenings, stairRise, stairSteps } from '../model/stairs'
 import { zoneKind, zoneLayout } from '../model/zones';
 import { SUGGESTION_COLORS } from '../model/placement';
 import { furnitureDef, resolveFurniture } from '../model/furniture';
+import { ductDims } from '../model/ducts';
 import { THING_STAGE, isGhost, linkStage, suggestionStage } from '../model/stageGhost';
 import { isLight, lightWatts } from '../model/lights';
 import { buildFurnitureGroup } from './furnitureModel';
@@ -687,7 +688,9 @@ function addPlumbing(g: THREE.Group, plan: FloorPlan, o: FloorSceneOptions) {
         }
         continue;
       }
-      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 10, 1), m);
+      const dims = ductDims(p);
+      // a rectangular duct is a box, as wide and as high as it is
+      const cyl = new THREE.Mesh(dims.w !== dims.h ? new THREE.BoxGeometry(dims.w * (selected ? 1.15 : 1), len, dims.h * (selected ? 1.15 : 1)) : new THREE.CylinderGeometry(radius, radius, len, 10, 1), m);
       cyl.position.copy(a.clone().add(b).multiplyScalar(0.5));
       cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
       pg.add(cyl);

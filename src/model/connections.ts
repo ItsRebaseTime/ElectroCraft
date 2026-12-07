@@ -4,11 +4,12 @@
 // cabinet; and for the pipes a branching tree from the plumbing panel (cold, hot) or to the waste exit (waste), with the tees where a
 // branch leaves the trunk. The user looks at the links, deletes the wrong ones and connects those two by hand; running it again replaces
 // only the links it made and that nobody changed.
+import { airSpeed, analyseDucts } from './ducts';
 import { addPointToCircuit, attachPanel, circuitOf, pointMedia, startFloorCircuit, removeFloorCircuit } from './floor';
 import { furnitureDef } from './furniture';
 import { AIR_SERVICES, isAir, serviceInfo, addPipe, endPosition, fixtureConnections, fixtureDn, fixtureFlow, fixturesBeyond, nearestOnPipe, nearestSize, pipeMaterial, removePipe, simultaneousFlow, splitPipe, velocity, endKey, endTouches, pipeSpec } from './plumbing';
 import { detectRooms, pointInPolygon } from './walls';
-import type { FloorCircuit, FloorMedium, FloorPlan, FloorPoint, Panel, PlumbEnd, PlumbPipe, PlumbService, Project, Vec } from './types';
+import type { FloorCircuit, FloorMedium, FloorPlan, FloorPoint, Panel, PlumbEnd, PlumbFixture, PlumbPipe, PlumbService, Project, Vec } from './types';
 
 export interface ConnectResult {
   circuits: number;
@@ -142,18 +143,20 @@ function arrangeHeating(plan: FloorPlan, out: ConnectResult) {
 
 const pipesAtNode = (pipes: PlumbPipe[], id: string) => pipes.some((p) => endTouches(p.a, { node: id }) || endTouches(p.b, { node: id }));
 
-function arrangePipes(plan: FloorPlan, out: ConnectResult) {
+function arrangePipes(project: Project, plan: FloorPlan, out: ConnectResult) {
   const pl = plan.plumbing;
   if (!pl) return;
   arrangeHeating(plan, out);
   for (const service of ['waste', 'cold', 'hot', 'heat', ...AIR_SERVICES] as PlumbService[]) {
     const air = isAir(service);
     // the ports of a ventilation unit are the roots of its ducts; every other fixture of the duct is a leaf
-    const devices = pl.fixtures.filter((f) => fixtureConnections(f).some((c) => c.service === service) && !pipesAtDevice(pl.pipes, f.id, service) && !(air && f.appliance === 'hvac-unit'));
+    // a duct fan is two ports: the one towards the unit is a leaf like any other, the one towards the rooms starts a tree of its own
+    const isRoot = (f: PlumbFixture) => f.appliance === 'hvac-unit' || (f.appliance === 'duct-fan' && !!f.source?.need?.endsWith('-in'));
+    const devices = pl.fixtures.filter((f) => fixtureConnections(f).some((c) => c.service === service) && !pipesAtDevice(pl.pipes, f.id, service) && !(air && isRoot(f)));
     if (!devices.length) continue;
     // the roots of the tree: the waste exits, or the plumbing panels
     const roots: { end: { node: string } | { marker: string } | { fixture: string; service: PlumbService }; at: Vec }[] = air
-      ? pl.fixtures.filter((f) => f.appliance === 'hvac-unit' && fixtureConnections(f).some((c) => c.service === service)).map((f) => deviceEnd(plan, f.id, service))
+      ? pl.fixtures.filter((f) => isRoot(f) && fixtureConnections(f).some((c) => c.service === service)).map((f) => deviceEnd(plan, f.id, service))
       : service === 'waste' ? pl.nodes.filter((n) => n.kind === 'exit').map((n) => ({ end: { node: n.id } as const, at: { x: n.x, y: n.y } })) : pl.markers.map((m) => ({ end: { marker: m.id } as const, at: endPosition(plan, { marker: m.id }, service)! }));
     if (!roots.length) {
       if (air || service === 'heat') out.warnings.push(air ? `${plan.name}: ${serviceInfo(service).label.toLowerCase()} duct${devices.length === 1 ? '' : 's'} have no ventilation unit on the plan: place one in the HVAC stage and arrange again.` : `${plan.name}: no plumbing panel on the plan for the heating pipes of the heat pump or radiators: place one and arrange again.`);
@@ -163,15 +166,29 @@ function arrangePipes(plan: FloorPlan, out: ConnectResult) {
     // devices nearest to a root first: the trunk grows outwards, branches leave it where they are nearest
     const rootDist = (p: Vec) => Math.min(...roots.map((r) => dist(r.at, p)));
     const todo = devices.map((f) => ({ f, ...deviceEnd(plan, f.id, service) })).sort((a, b) => rootDist(a.at) - rootDist(b.at));
+    // every duct fan gets the nearest end of its side first, so the rooms beyond it hang on it (it is in their duct)
+    if (air) {
+      for (const r of roots.filter((q) => 'fixture' in q.end && pl.fixtures.find((f) => f.id === (q.end as { fixture: string }).fixture)?.appliance === 'duct-fan')) {
+        const idx = todo.findIndex((t) => t.f.appliance !== 'duct-fan');
+        if (idx < 0) break;
+        const near = todo.reduce((bi, t, i) => (t.f.appliance !== 'duct-fan' && dist(t.at, r.at) < dist(todo[bi].at, r.at) ? i : bi), idx);
+        const [d] = todo.splice(near, 1);
+        const res = addPipe(plan, service, d.end, r.end, [], pipeSpec(service, undefined, fixtureDn(d.f)), true);
+        if (typeof res !== 'string') (res.auto = true), out.pipes++;
+      }
+    }
     for (const d of todo) {
       const spec = pipeSpec(service, undefined, fixtureDn(d.f));
       let best: { kind: 'root'; root: (typeof roots)[number]; d: number } | { kind: 'pipe'; pipe: PlumbPipe; point: Vec; d: number } | null = null;
-      for (const r of roots) {
+      // the out port of a duct fan goes to the unit itself (not to a duct of the rooms beyond the fan)
+      const toUnit = d.f.appliance === 'duct-fan';
+      const unitRoots = toUnit ? roots.filter((r) => 'fixture' in r.end && pl.fixtures.find((f) => f.id === (r.end as { fixture: string }).fixture)?.appliance === 'hvac-unit') : roots;
+      for (const r of unitRoots.length ? unitRoots : roots) {
         const dd = dist(r.at, d.at);
         if (!best || dd < best.d) best = { kind: 'root', root: r, d: dd };
       }
       // heating pipes go to the panel one by one (a tee in a heated floor would stand in a keep-out area)
-      for (const p of service === 'heat' ? [] : pl.pipes.filter((q) => q.service === service && q.auto && q.routed === false)) {
+      for (const p of service === 'heat' || toUnit ? [] : pl.pipes.filter((q) => q.service === service && q.auto && q.routed === false)) {
         const n = nearestOnPipe(plan, p, d.at);
         // a branch leaves a trunk only where that is clearly nearer than the root, and not at the very end of the trunk
         if (n && n.dist < (best?.d ?? Infinity) - 0.5) best = { kind: 'pipe', pipe: p, point: n.point, d: n.dist };
@@ -189,35 +206,22 @@ function arrangePipes(plan: FloorPlan, out: ConnectResult) {
       res.auto = true;
       out.pipes++;
     }
-    if (air) sizeDucts(plan, service, roots.map((r) => r.end));
+    if (air) sizeDucts(project, plan, service);
     else if (service !== 'heat') sizePipes(plan, service, roots.map((r) => r.end));
   }
 }
 
 const pipesAtDevice = (pipes: PlumbPipe[], id: string, service: PlumbService) => pipes.some((p) => p.service === service && (endTouches(p.a, { fixture: id }) || endTouches(p.b, { fixture: id })));
 
-/** Ducts: every branch is sized by how many diffusers (or other ends) lie beyond it: one 100 mm duct per diffuser, 125 mm for up to four, then 160, 200, 250 mm. */
-function sizeDucts(plan: FloorPlan, service: PlumbService, roots: PlumbEnd[]) {
+/** Ducts: every branch is sized by the air that flows through it, to stay under 3.5 m/s (quiet), and is at least as wide as the connection it ends at. */
+function sizeDucts(project: Project, plan: FloorPlan, service: PlumbService) {
   const pl = plan.plumbing!;
-  const mine = pl.pipes.filter((p) => p.service === service && p.auto && p.routed === false);
-  const step = new Map<string, number>(roots.map((r) => [endKey(r), 0]));
-  for (let again = true, guard = 0; again && guard < 200; guard++) {
-    again = false;
-    for (const p of mine) {
-      const ka = endKey(p.a);
-      const kb = endKey(p.b);
-      const da = step.get(ka);
-      const db = step.get(kb);
-      if (da !== undefined && (db === undefined || db > da + 1)) (step.set(kb, da + 1), (again = true));
-      else if (db !== undefined && (da === undefined || da > db + 1)) (step.set(ka, db + 1), (again = true));
-    }
-  }
-  for (const p of mine) {
-    const near = step.get(endKey(p.a)) ?? 0;
-    const far = (step.get(endKey(p.b)) ?? 0) > near ? p.b : p.a;
-    const ends = fixturesBeyond(pl, p, far).filter((f) => fixtureConnections(f).some((c) => c.service === service)).length;
-    const want = ends <= 1 ? 100 : ends <= 4 ? 125 : ends <= 6 ? 160 : ends <= 10 ? 200 : 250;
-    p.dn = nearestSize(p.material, Math.max(want, fixtureDnOfEnd(pl, p)));
+  const rep = analyseDucts(project, plan);
+  for (const p of pl.pipes.filter((q) => q.service === service && q.auto && q.routed === false)) {
+    const flow = rep.pipes[p.id]?.flow ?? 0;
+    const sizes = pipeMaterial(p.material).sizes;
+    const fit = sizes.find((s) => airSpeed(flow, { material: p.material, dn: s, ductH: p.ductH }) <= 3.5) ?? sizes[sizes.length - 1];
+    p.dn = nearestSize(p.material, Math.max(fit, fixtureDnOfEnd(pl, p)));
   }
 }
 const fixtureDnOfEnd = (pl: NonNullable<FloorPlan['plumbing']>, p: PlumbPipe): number => Math.max(0, ...[p.a, p.b].flatMap((e) => ('fixture' in e ? [fixtureDn(pl.fixtures.find((f) => f.id === e.fixture)!)] : [])));
@@ -261,6 +265,6 @@ export function arrangeConnections(project: Project, plan: FloorPlan): ConnectRe
   clearAutoConnections(plan);
   const out: ConnectResult = { circuits: 0, pipes: 0, warnings: [] };
   arrangeCables(project, plan, out);
-  arrangePipes(plan, out);
+  arrangePipes(project, plan, out);
   return out;
 }

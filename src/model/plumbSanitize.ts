@@ -32,6 +32,7 @@ export function sanitizePlanPlumbing(raw: unknown): PlanPlumbing | undefined {
     if (typeof f.dn === 'number') fx.dn = num(f.dn, 6, 400, 16);
     if (typeof f.heightMm === 'number') fx.heightMm = num(f.heightMm, -5000, 20_000, 0);
     if (typeof f.flowLpm === 'number') fx.flowLpm = num(f.flowLpm, 0, 1000, 0);
+    if (typeof f.airM3h === 'number') fx.airM3h = num(f.airM3h, 0, 5000, 0);
     if (typeof f.note === 'string' && f.note) fx.note = f.note.slice(0, 200);
     if (isObj(f.source) && typeof f.source.object === 'string') fx.source = { object: f.source.object.slice(0, 40), need: typeof f.source.need === 'string' ? f.source.need.slice(0, 24) : undefined };
     out.fixtures.push(fx);
@@ -88,6 +89,7 @@ export function sanitizePlanPlumbing(raw: unknown): PlanPlumbing | undefined {
     else if (bends.length) pipe.bends = bends;
     if (typeof p.heightMm === 'number') pipe.heightMm = num(p.heightMm, -5000, 20_000, 0);
     if (typeof p.slopePct === 'number') pipe.slopePct = num(p.slopePct, 0, 20, 2);
+    if (typeof p.ductH === 'number' && (pipe.material === 'duct-rect' || pipe.material === 'duct-flat')) pipe.ductH = num(p.ductH, 30, 600, 100);
     if (typeof p.label === 'string' && p.label) pipe.label = p.label.slice(0, 40);
     out.pipes.push(pipe);
   }

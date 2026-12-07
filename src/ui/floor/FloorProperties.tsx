@@ -23,6 +23,8 @@ import { circuitMetres3D, pointHeightMm, riserMetres } from '../../model/route3d
 import { OpeningProps, WallPlanSettings, WallProps } from './WallProps';
 import { StairProps } from './StairProps';
 import { optimizeCables } from './optimizeAction';
+import { airFlow } from '../../model/ducts';
+import { fixtureDn, fixtureHeight, isAir, removeFixture, serviceInfo } from '../../model/plumbing';
 
 const edit = (planId: string, fn: (p: FloorPlan, d: Project) => void) =>
   useStore.getState().mutate((d) => {
@@ -783,6 +785,42 @@ function MultiShapeProps({ plan, ids }: { plan: FloorPlan; ids: string[] }) {
   );
 }
 
+/** The connection of a piece of heating or ventilation equipment (a duct spigot, a heating flow or return): its size and, for air, its airflow. */
+function HvacConnectionProps({ plan, id }: { plan: FloorPlan; id: string }) {
+  const ui = useFloorUI();
+  const f = plan.plumbing?.fixtures.find((q) => q.id === id);
+  if (!f || !f.service) return null;
+  const set = (patch: Partial<typeof f>) => edit(plan.id, (p) => void Object.assign(p.plumbing!.fixtures.find((q) => q.id === id)!, patch));
+  const air = isAir(f.service);
+  const info = serviceInfo(f.service);
+  const piped = (plan.plumbing?.pipes ?? []).filter((p) => [p.a, p.b].some((e) => 'fixture' in e && e.fixture === id));
+  return (
+    <div className="props">
+      <h3 style={{ color: info.color }}>
+        <Icon name="cable" /> {info.label}
+      </h3>
+      <Field label="Label">
+        <TextField value={f.label} onCommit={(v) => set({ label: v.slice(0, 20) || f.label })} />
+      </Field>
+      <Field label={air ? 'Duct diameter' : 'Pipe diameter'} hint="the size of the connection: the pipe or duct that ends here is at least this wide">
+        <NumberField value={fixtureDn(f)} min={10} max={400} step={5} unit="mm" onCommit={(v) => set({ dn: Math.round(v) })} />
+      </Field>
+      {air && (
+        <Field label="Airflow" hint="the air through this connection; the ducts are sized for the sum beyond them">
+          <NumberField value={airFlow(f)} min={0} max={2000} step={5} unit="m³/h" onCommit={(v) => set({ airM3h: Math.round(v) })} />
+        </Field>
+      )}
+      <Field label="Height" hint="mm above the floor (3D)">
+        <NumberField value={fixtureHeight(f)} min={0} max={6000} step={50} unit="mm" onCommit={(v) => set({ heightMm: Math.round(v) })} />
+      </Field>
+      <p className="meta">{piped.length ? `${piped.length} ${air ? 'duct' : 'pipe'}${piped.length === 1 ? '' : 's'} end${piped.length === 1 ? 's' : ''} here.` : 'Nothing is connected yet: arrange the connections in the Connections stage.'}</p>
+      <button className="danger" onClick={() => { edit(plan.id, (p) => removeFixture(p, id)); ui.select({ kind: null, id: null }); }}>
+        <Icon name="trash" size={16} /> Remove
+      </button>
+    </div>
+  );
+}
+
 /** A suggested device: what it is for, where it goes; accept it (it is built) or reject it. */
 function SuggestionProps({ plan, id }: { plan: FloorPlan; id: string }) {
   const ui = useFloorUI();
@@ -1132,6 +1170,7 @@ export function FloorProperties() {
   if (s.kind === 'wall' && selectedIds(s).some((id) => (plan.walls ?? []).some((w) => w.id === id))) return <WallProps plan={plan} ids={selectedIds(s)} />;
   if (s.kind === 'suggestion' && s.id && (plan.suggestions ?? []).some((q) => q.id === s.id)) return <SuggestionProps plan={plan} id={s.id} />;
   if (s.kind === 'object' && s.id && (plan.objects ?? []).some((q) => q.id === s.id)) return <ObjectProps plan={plan} id={s.id} />;
+  if (s.kind === 'hvac' && s.id && (plan.plumbing?.fixtures ?? []).some((q) => q.id === s.id)) return <HvacConnectionProps plan={plan} id={s.id} />;
   if (s.kind === 'zone' && s.id && (plan.zones ?? []).some((q) => q.id === s.id)) return <ZoneProps plan={plan} id={s.id} />;
   if (s.kind === 'stair' && s.id && (plan.stairs ?? []).some((q) => q.id === s.id)) return <StairProps plan={plan} id={s.id} />;
   if (s.kind === 'opening' && s.id && (plan.openings ?? []).some((o) => o.id === s.id)) return <OpeningProps plan={plan} id={s.id} />;

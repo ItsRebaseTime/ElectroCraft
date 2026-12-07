@@ -205,14 +205,14 @@ export const FURNITURE: FurnitureDef[] = [
   // Ethernet port (app, building management): the choice adds a network outlet to the suggestions.
   def(
     'hvac-hrv-floor', 'Ventilation unit with heat recovery (floor standing)', 'HVAC',
-    [dim('width', 600, 450, 900, 10), dim('depth', 600, 450, 800, 10), dim('height', 1850, 1200, 2200, 10), choice('network', 'Ethernet', 1, [[0, 'None'], [1, 'Ethernet port (app / building management)']])],
+    [dim('width', 600, 450, 900, 10), dim('depth', 600, 450, 800, 10), dim('height', 1850, 1200, 2200, 10), {key:'airflow',label:'Airflow (m³/h)',type:'number',default:350,min:50,max:2000,step:10}, {key:'pressure',label:'Pressure it can give (Pa)',type:'number',default:150,min:50,max:600,step:10}, choice('network', 'Ethernet', 1, [[0, 'None'], [1, 'Ethernet port (app / building management)']])],
     [box('body', 0, 0, 0, 'width', 'height', 'depth', WHITE), box('door', 10, 60, 'depth-6', 'width-20', 'height*0.55', 6, '#e4e7ea'), box('display', 'width*0.4', 'height*0.8', 'depth-6', 'width*0.2', 60, 6, DARK), cyl('spigot1', 'width*0.15-62', 'height-60', 'depth/2-62', 125, 60, METAL), cyl('spigot2', 'width*0.38-62', 'height-60', 'depth/2-62', 125, 60, METAL), cyl('spigot3', 'width*0.62-62', 'height-60', 'depth/2-62', 125, 60, METAL), cyl('spigot4', 'width*0.85-62', 'height-60', 'depth/2-62', 125, 60, METAL)],
     [need('hrv-power', 'power', 'width/2', 300, { note: 'fused connection for the ventilation unit', dedicated: true }), need('hrv-net', 'network', 'width/2', 400, { show: 'network', note: 'unit Ethernet port' }), need('hrv-fresh', 'air-fresh', 'width*0.15', 'height', { side: 'top', note: 'fresh air from outside' }), need('hrv-supply', 'air-supply', 'width*0.38', 'height', { side: 'top', note: 'supply air to the rooms' }), need('hrv-extract', 'air-extract', 'width*0.62', 'height', { side: 'top', note: 'extract air from the rooms' }), need('hrv-exhaust', 'air-exhaust', 'width*0.85', 'height', { side: 'top', note: 'exhaust air to outside' }), need('hrv-drain', 'waste', 'width*0.9', 150, { note: 'condensate drain' })],
     { appliance: 'hvac-unit' },
   ),
   def(
     'hvac-hrv-ceiling', 'Ventilation unit with heat recovery (in the ceiling)', 'HVAC',
-    [dim('width', 1000, 700, 1400, 10), dim('depth', 700, 500, 900, 10), dim('height', 300, 200, 450, 10), choice('network', 'Ethernet', 1, [[0, 'None'], [1, 'Ethernet port (app / building management)']])],
+    [dim('width', 1000, 700, 1400, 10), dim('depth', 700, 500, 900, 10), dim('height', 300, 200, 450, 10), {key:'airflow',label:'Airflow (m³/h)',type:'number',default:350,min:50,max:2000,step:10}, {key:'pressure',label:'Pressure it can give (Pa)',type:'number',default:150,min:50,max:600,step:10}, choice('network', 'Ethernet', 1, [[0, 'None'], [1, 'Ethernet port (app / building management)']])],
     [box('body', 0, 0, 0, 'width', 'height', 'depth', '#d9dde0'), box('cover', 'width*0.1', 0, 'depth*0.1', 'width*0.8', 6, 'depth*0.8', '#bfc5ca'), cyl('spigot1', 'width*0.12', 'height-60', 'depth*0.2', 125, 60, METAL), cyl('spigot2', 'width*0.35', 'height-60', 'depth*0.2', 125, 60, METAL), cyl('spigot3', 'width*0.58', 'height-60', 'depth*0.2', 125, 60, METAL), cyl('spigot4', 'width*0.8', 'height-60', 'depth*0.2', 125, 60, METAL)],
     [need('hrvc-power', 'power', 'width/2', 'height', { side: 'top', note: 'fused connection above the unit', dedicated: true }), need('hrvc-net', 'network', 'width/2', 'height', { side: 'top', show: 'network', note: 'unit Ethernet port' }), need('hrvc-fresh', 'air-fresh', 'width*0.18', 'height', { side: 'top', note: 'fresh air from outside' }), need('hrvc-supply', 'air-supply', 'width*0.4', 'height', { side: 'top', note: 'supply air to the rooms' }), need('hrvc-extract', 'air-extract', 'width*0.62', 'height', { side: 'top', note: 'extract air from the rooms' }), need('hrvc-exhaust', 'air-exhaust', 'width*0.84', 'height', { side: 'top', note: 'exhaust air to outside' }), need('hrvc-drain', 'waste', 'width*0.9', 'height', { side: 'top', note: 'condensate drain' })],
     { mount: 'ceiling', appliance: 'hvac-unit' },
@@ -247,10 +247,16 @@ export const FURNITURE: FurnitureDef[] = [
   ),
   def(
     'hvac-duct-fan', 'Duct fan (in-line)', 'HVAC',
-    [dim('width', 320, 200, 600, 10), dim('depth', 170, 100, 300, 10), dim('height', 170, 100, 300, 10)],
-    [box('tube', 0, 0, 0, 'width', 'height', 'depth', '#9ca3af'), box('terminal', 'width*0.4', 'height', 'depth*0.3', 'width*0.2', 0.01, 'depth*0.4', DARK)],
-    [need('dfan-power', 'power', 'width/2', 'height', { side: 'top', note: 'fan supply above the duct fan', dedicated: true })],
-    { mount: 'ceiling' },
+    [dim('width', 320, 200, 600, 10), dim('depth', 170, 100, 300, 10), dim('height', 170, 100, 300, 10), choice('air', 'In the duct of', 2, [[0, 'Fresh air'], [1, 'Supply air'], [2, 'Extract air'], [3, 'Exhaust air']]), {key:'boost',label:'Pressure it adds (Pa)',type:'number',default:200,min:50,max:800,step:10}],
+    [box('tube', 0, 0, 0, 'width', 'height', 'depth', '#9ca3af'), box('terminal', 'width*0.4', 'height-30', 'depth*0.3', 'width*0.2', 30, 'depth*0.4', DARK)],
+    [
+      need('dfan-power', 'power', 'width/2', 'height', { side: 'top', note: 'fan supply above the duct fan', dedicated: true }),
+      ...(['air-fresh', 'air-supply', 'air-extract', 'air-exhaust'] as const).flatMap((k, i) => [
+        need(`dfan-${k.slice(4)}-in`, k, 0, 'height', { side: 'top', show: `air == ${i}`, note: 'duct from the rooms (air in)' }),
+        need(`dfan-${k.slice(4)}-out`, k, 'width', 'height', { side: 'top', show: `air == ${i}`, note: 'duct towards the unit (air out)' }),
+      ]),
+    ],
+    { mount: 'ceiling', appliance: 'duct-fan' },
   ),
   def(
     'hvac-intake', 'Outside air intake grille', 'HVAC',

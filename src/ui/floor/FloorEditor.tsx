@@ -963,6 +963,7 @@ export function FloorEditor() {
       else if (hit?.kind === 'st') u.select({ kind: 'stair', id: hit.id, ids: [hit.id] });
       else if (hit?.kind === 'sg') u.select({ kind: 'suggestion', id: hit.id, ids: [hit.id] });
       else if (hit?.kind === 'ob') u.select({ kind: 'object', id: hit.id, ids: [hit.id] });
+      else if (hit?.kind === 'hv') u.select({ kind: 'hvac', id: hit.id });
       else if (hit?.kind === 'z') u.select({ kind: 'zone', id: hit.id, ids: [hit.id] });
       else u.select(NONE);
     } else if (u.tool === 'object') {
@@ -1442,9 +1443,13 @@ export function FloorEditor() {
           {/* suggested devices: outlines on the walls */}
           {/* the connections of the heating and ventilation equipment that were accepted (the pipes and ducts leave from them) */}
           {plan.plumbing && (
-            <g pointerEvents="none">
+            <g>
               {plan.plumbing.fixtures.filter((f) => f.kind === 'valve' && f.service && (f.service === 'heat' || isAir(f.service))).map((f) => (
-                <circle key={`hv${f.id}`} cx={f.x} cy={f.y} r={7 / vp.z} fill={serviceInfo(f.service!).color} stroke="#ffffff" strokeWidth={1.5 / vp.z} opacity={0.9} />
+                <g key={`hv${f.id}`} data-hit={`hv:${f.id}`} style={{ cursor: ui.tool === 'select' ? 'pointer' : undefined }}>
+                  <circle cx={f.x} cy={f.y} r={11 / vp.z} fill="transparent" />
+                  <circle cx={f.x} cy={f.y} r={(sel.kind === 'hvac' && sel.id === f.id ? 9 : 7) / vp.z} fill={serviceInfo(f.service!).color} stroke={sel.kind === 'hvac' && sel.id === f.id ? '#1d4ed8' : '#ffffff'} strokeWidth={(sel.kind === 'hvac' && sel.id === f.id ? 2.5 : 1.5) / vp.z} opacity={0.95} />
+                  <title>{`${f.label} (${serviceInfo(f.service!).label})`}</title>
+                </g>
               ))}
             </g>
           )}

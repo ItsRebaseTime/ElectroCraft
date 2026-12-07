@@ -6,7 +6,7 @@ import type { FloorCircuit, FloorPanelMarker, FloorPlan, FloorPoint, FloorShape,
 
 export type FloorTool = 'select' | 'point' | 'shape' | 'circuit' | 'panel' | 'scale' | 'pan' | 'wall' | 'door' | 'window' | 'stair' | 'zone' | 'object';
 export interface FloorSelection {
-  kind: 'point' | 'shape' | 'circuit' | 'marker' | 'wall' | 'opening' | 'stair' | 'zone' | 'object' | 'suggestion' | null;
+  kind: 'point' | 'shape' | 'circuit' | 'marker' | 'wall' | 'opening' | 'stair' | 'zone' | 'object' | 'suggestion' | 'hvac' | null;
   id: string | null;
   /** Several outlets (or several shapes) selected at once (Ctrl+click, or a box for outlets); `id` is one of them. */
   ids?: string[];

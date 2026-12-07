@@ -1,7 +1,8 @@
 // The parts list of the plumbing: pipe by material and diameter, and the fittings the drawn network needs (bends of every angle,
 // tees, wyes, crosses, reducers, adapters between materials, connections to fixtures and panels), plus the devices of the panels.
 import { plumbDef } from './plumbDevices';
-import { JOINTS, PLUMB_SERVICES, applianceOf, fixtureDn, fixtureName, fixtureValve, markerEnd, pipeMaterial, pipePath, pipesAt, polyLength, serviceInfo } from './plumbing';
+import { ductDims } from './ducts';
+import { JOINTS, PLUMB_SERVICES, isAir, applianceOf, fixtureDn, fixtureName, fixtureValve, markerEnd, pipeMaterial, pipePath, pipesAt, polyLength, serviceInfo } from './plumbing';
 import { mainPlumbMarker, riserMm } from './plumbRiser';
 import { stackInfo } from './plumbRoute3d';
 import { routeLengthMm } from './routing/autoroute';
@@ -34,6 +35,9 @@ const part = (material: string, dn: number, name: string) => {
   return `${m.short} Ø${dn} ${name} (${JOINTS[m.joints[0]]})`;
 };
 
+/** The size of a duct or pipe as the parts list writes it: Ø125, or 300 x 100 for a rectangular duct. */
+const ductSize = (p: PlumbPipe): string => (p.material === 'duct-rect' || p.material === 'duct-flat' ? `${ductDims(p).w} x ${ductDims(p).h}` : `Ø${p.dn}`);
+
 const flatWallMap = (plan: FloorPlan) => new Map(flatWalls(plan).map((w) => [w.id, w]));
 
 export function plumbingBom(project: Project): BomLine[] {
@@ -58,7 +62,8 @@ export function plumbingBom(project: Project): BomLine[] {
       const marker = me && pl.markers.find((x) => x.id === me.marker);
       const main = marker ? mainPlumbMarker(project.floorPlans, plan, marker) : null;
       if (main && marker) metres += riserMm(plan, marker, main) / 1000;
-      add('Pipe', `${m.short} Ø${p.dn} (${m.name})`, Math.round(metres * 100) / 100, 'm', p.service);
+      const size = ductSize(p);
+      add('Pipe', `${m.short} ${size} (${m.name})`, Math.round(metres * 100) / 100, 'm', p.service);
       for (let i = 1; i < path.length - 1; i++) {
         const d = deflection(path[i - 1], path[i], path[i + 1]);
         if (d >= 8) add('Bends', part(p.material, p.dn, `bend ${standardAngle(d)}°`), 1, 'pcs', p.service);
@@ -67,7 +72,8 @@ export function plumbingBom(project: Project): BomLine[] {
         if ('fixture' in e) {
           const f = pl.fixtures.find((x) => x.id === e.fixture);
           const kind = f ? applianceOf(f).label.toLowerCase() : 'fixture';
-          add('Connections', p.service === 'waste' ? part(p.material, p.dn, `waste connector to ${kind}`) : part(p.material, p.dn, `adapter to ${kind} (G 1/2" thread)`), 1, 'pcs', p.service);
+          if (isAir(p.service)) add('Connections', `${m.short} ${size} spigot with clamp to ${kind}${f && f.dn && f.dn !== p.dn ? ` (reducer to Ø${f.dn})` : ''}`, 1, 'pcs', p.service);
+          else add('Connections', p.service === 'waste' ? part(p.material, p.dn, `waste connector to ${kind}`) : part(p.material, p.dn, `adapter to ${kind} (G 1/2" thread)`), 1, 'pcs', p.service);
         } else if ('marker' in e) {
           add('Connections', part(p.material, p.dn, 'adapter to the plumbing panel'), 1, 'pcs', p.service);
         }

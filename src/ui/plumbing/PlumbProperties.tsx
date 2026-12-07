@@ -7,7 +7,8 @@ import { connLabel, DRAIN_SIZES } from '../../model/plumbConn';
 import { deviceDepth } from '../../model/plumbModels';
 import { plumbingBom, type BomLine } from '../../model/plumbBom';
 import { simulatePlumbing } from '../../model/plumbSim';
-import { APPLIANCES, PLUMB_SERVICES, applianceOf, deviceInfo, fixtureConnections, fixtureDn, fixtureHeight, fixtureValve, setAppliance, fixtureFlow, materialsFor, pipeMaterial, JOINTS, nearestSize, pipeMetres, serviceInfo, setPipeMaterial, removeFixture, removeNode, removePipe, removePlumbMarker, pipePath, wasteWithoutExit } from '../../model/plumbing';
+import { analyseDucts } from '../../model/ducts';
+import { APPLIANCES, PLUMB_SERVICES, isAir, applianceOf, deviceInfo, fixtureConnections, fixtureDn, fixtureHeight, fixtureValve, setAppliance, fixtureFlow, materialsFor, pipeMaterial, JOINTS, nearestSize, pipeMetres, serviceInfo, setPipeMaterial, removeFixture, removeNode, removePipe, removePlumbMarker, pipePath, wasteWithoutExit } from '../../model/plumbing';
 import type { FloorPlan, ParamDef, PlumbDevice, PlumbNode, PlumbPanel, PlumbService, Project } from '../../model/types';
 import { useStore } from '../../store/store';
 import { Field, NumberField, TextField } from '../fields';
@@ -263,6 +264,15 @@ function PipeProps({ plan, id }: { plan: FloorPlan; id: string }) {
             q.dn = nearestSize(m, d);
           })
         } />
+      {(p.material === 'duct-rect') && (
+        <Field label="Height" hint="the duct is as wide as the size above and this high">
+          <NumberField value={p.ductH ?? 100} min={30} max={600} step={10} unit="mm" onCommit={(v) => edit((pl) => void (pl.plumbing!.pipes.find((x) => x.id === id)!.ductH = Math.round(v)))} />
+        </Field>
+      )}
+      {isAir(p.service) && (() => {
+        const d = analyseDucts(useStore.getState().project, plan).pipes[p.id];
+        return d ? <p className="meta">Carries {Math.round(d.flow)} m³/h at {d.speed.toFixed(1)} m/s ({d.speed > 5 ? 'too fast: use a bigger duct' : d.speed > 3.5 ? 'a little noisy' : 'quiet'}); the pressure lost in it is {d.loss.toFixed(1)} Pa.</p> : null;
+      })()}
       {p.service === 'waste' && (
         <Field label="Fall" hint="percent: 1 to 5 % keeps the waste moving without leaving the solids behind">
           <NumberField value={p.slopePct ?? 2} min={0} max={20} step={0.5} unit="%" onCommit={(v) => edit((pl) => void (pl.plumbing!.pipes.find((x) => x.id === id)!.slopePct = v))} />

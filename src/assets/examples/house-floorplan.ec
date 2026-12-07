@@ -5,7 +5,7 @@
   "author": "HomeCraft examples",
   "revision": "A",
   "created": "2026-11-20T19:53:06.769Z",
-  "modified": "2026-12-07T12:17:46.307Z",
+  "modified": "2026-12-07T12:57:00.733Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -167,8 +167,8 @@
         {
           "id": "is2cj2ea",
           "defId": "load",
-          "x": 31,
-          "y": 976,
+          "x": 29,
+          "y": 980,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -189,8 +189,8 @@
         {
           "id": "i19x39yr",
           "defId": "load",
-          "x": 209,
-          "y": 976,
+          "x": 211,
+          "y": 980,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -211,8 +211,8 @@
         {
           "id": "iijb5a3y",
           "defId": "load",
-          "x": 31,
-          "y": 1074,
+          "x": 29,
+          "y": 1078,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -328,8 +328,8 @@
         {
           "id": "i3o5aodz",
           "defId": "load",
-          "x": 209,
-          "y": 1074,
+          "x": 211,
+          "y": 1078,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -350,8 +350,8 @@
         {
           "id": "iwctvhs6",
           "defId": "load",
-          "x": 31,
-          "y": 1172,
+          "x": 29,
+          "y": 1176,
           "poleConfig": "1P",
           "params": {
             "kind": "socket",
@@ -394,8 +394,8 @@
         {
           "id": "iwkckmro",
           "defId": "load",
-          "x": 209,
-          "y": 1172,
+          "x": 211,
+          "y": 1176,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -438,8 +438,8 @@
         {
           "id": "i4zy8ob8",
           "defId": "load",
-          "x": 31,
-          "y": 1270,
+          "x": 29,
+          "y": 1274,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -482,8 +482,8 @@
         {
           "id": "ik7uv94m",
           "defId": "load",
-          "x": 209,
-          "y": 1270,
+          "x": 211,
+          "y": 1274,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -570,8 +570,8 @@
         {
           "id": "ic823ead",
           "defId": "load",
-          "x": 31,
-          "y": 1368,
+          "x": 29,
+          "y": 1372,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -614,8 +614,8 @@
         {
           "id": "icn31nyh",
           "defId": "load",
-          "x": 209,
-          "y": 1368,
+          "x": 211,
+          "y": 1372,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -658,8 +658,8 @@
         {
           "id": "i4j7y2lj",
           "defId": "load",
-          "x": 31,
-          "y": 1466,
+          "x": 29,
+          "y": 1470,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -840,8 +840,8 @@
         {
           "id": "iox4iavz",
           "defId": "load",
-          "x": 209,
-          "y": 1466,
+          "x": 211,
+          "y": 1470,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -884,8 +884,8 @@
         {
           "id": "i1zhltvf",
           "defId": "load",
-          "x": 31,
-          "y": 1564,
+          "x": 29,
+          "y": 1568,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -928,8 +928,8 @@
         {
           "id": "irq3eyx8",
           "defId": "load",
-          "x": 209,
-          "y": 1564,
+          "x": 211,
+          "y": 1568,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -972,8 +972,8 @@
         {
           "id": "i6bn87py",
           "defId": "load",
-          "x": 31,
-          "y": 1662,
+          "x": 29,
+          "y": 1666,
           "poleConfig": "1P",
           "params": {
             "kind": "switch",
@@ -1062,8 +1062,8 @@
         {
           "id": "idshtwak",
           "defId": "load",
-          "x": 209,
-          "y": 1662,
+          "x": 211,
+          "y": 1666,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1084,8 +1084,8 @@
         {
           "id": "ilf42asx",
           "defId": "load",
-          "x": 31,
-          "y": 1760,
+          "x": 29,
+          "y": 1764,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1106,8 +1106,8 @@
         {
           "id": "i1wj0mj5",
           "defId": "load",
-          "x": 209,
-          "y": 1760,
+          "x": 211,
+          "y": 1764,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1128,8 +1128,8 @@
         {
           "id": "il3bmc1n",
           "defId": "load",
-          "x": 31,
-          "y": 1858,
+          "x": 29,
+          "y": 1862,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1150,8 +1150,8 @@
         {
           "id": "ivr11a52",
           "defId": "load",
-          "x": 209,
-          "y": 1858,
+          "x": 211,
+          "y": 1862,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1172,8 +1172,8 @@
         {
           "id": "i4tqlw9f",
           "defId": "load",
-          "x": 31,
-          "y": 1956,
+          "x": 29,
+          "y": 1960,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1194,8 +1194,8 @@
         {
           "id": "ihbe1x0j",
           "defId": "load",
-          "x": 209,
-          "y": 1956,
+          "x": 211,
+          "y": 1960,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1216,8 +1216,8 @@
         {
           "id": "ifldhgu3",
           "defId": "load",
-          "x": 31,
-          "y": 2054,
+          "x": 29,
+          "y": 2058,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1238,8 +1238,8 @@
         {
           "id": "io9qu5d5",
           "defId": "load",
-          "x": 209,
-          "y": 2054,
+          "x": 211,
+          "y": 2058,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1260,8 +1260,8 @@
         {
           "id": "i3c8r3rw",
           "defId": "load",
-          "x": 31,
-          "y": 2152,
+          "x": 29,
+          "y": 2156,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1282,8 +1282,8 @@
         {
           "id": "inmrf9us",
           "defId": "load",
-          "x": 209,
-          "y": 2152,
+          "x": 211,
+          "y": 2156,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1304,8 +1304,8 @@
         {
           "id": "ivhms85i",
           "defId": "load",
-          "x": 31,
-          "y": 2250,
+          "x": 29,
+          "y": 2254,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1326,8 +1326,8 @@
         {
           "id": "iga3lat9",
           "defId": "load",
-          "x": 209,
-          "y": 2250,
+          "x": 211,
+          "y": 2254,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1348,8 +1348,8 @@
         {
           "id": "igch55hi",
           "defId": "load",
-          "x": 31,
-          "y": 2348,
+          "x": 29,
+          "y": 2352,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1370,8 +1370,8 @@
         {
           "id": "ikl5egzz",
           "defId": "load",
-          "x": 209,
-          "y": 2348,
+          "x": 211,
+          "y": 2352,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1392,8 +1392,8 @@
         {
           "id": "iqisrqtv",
           "defId": "load",
-          "x": 31,
-          "y": 2446,
+          "x": 29,
+          "y": 2450,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1414,8 +1414,8 @@
         {
           "id": "i73tizzi",
           "defId": "load",
-          "x": 209,
-          "y": 2446,
+          "x": 211,
+          "y": 2450,
           "poleConfig": "1P",
           "params": {
             "kind": "generic",
@@ -1431,6 +1431,50 @@
           "note": "3x1.5 mm², 1 outlet, about 13.9 m, First floor",
           "link": {
             "circuit": "ctdudcku"
+          }
+        },
+        {
+          "id": "ika78s28",
+          "defId": "load",
+          "x": 29,
+          "y": 2548,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "generic",
+            "phases": 1,
+            "P": 5,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Thermostat: TH9",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 1 outlet, about 5.6 m, Ground floor",
+          "link": {
+            "circuit": "c0owmrv4"
+          }
+        },
+        {
+          "id": "iyfwh0kx",
+          "defId": "load",
+          "x": 211,
+          "y": 2548,
+          "poleConfig": "1P",
+          "params": {
+            "kind": "generic",
+            "phases": 1,
+            "P": 5,
+            "cosphi": 1,
+            "U": 0
+          },
+          "on": true,
+          "description": "Thermostat: TH9",
+          "manufacturer": "",
+          "model": "",
+          "note": "3x1.5 mm², 1 outlet, about 13.9 m, First floor",
+          "link": {
+            "circuit": "cq1ncudv"
           }
         }
       ],
@@ -4345,6 +4389,23 @@
           "x": 691,
           "y": 808,
           "label": "TH8",
+          "watts": 5,
+          "combo": {
+            "power": 1,
+            "network": 0,
+            "fiber": 0,
+            "coax": 0
+          },
+          "layer": "walls",
+          "heightMm": 1500,
+          "zone": "za8d3hpu"
+        },
+        {
+          "id": "pe4fz41c",
+          "kind": "combo",
+          "x": 691,
+          "y": 808,
+          "label": "TH9",
           "layer": "walls",
           "watts": 5,
           "combo": {
@@ -4352,7 +4413,7 @@
             "network": 0
           },
           "heightMm": 1500,
-          "zone": "za8d3hpu"
+          "zone": "zwbjxepk"
         }
       ],
       "panels": [
@@ -8162,6 +8223,113 @@
             }
           ],
           "layer": "walls",
+          "run": [
+            {
+              "x": 700,
+              "y": 810
+            },
+            {
+              "x": 700,
+              "y": 845
+            },
+            {
+              "x": 700,
+              "y": 845
+            },
+            {
+              "x": 420,
+              "y": 845
+            },
+            {
+              "x": 420,
+              "y": 630
+            }
+          ],
+          "panel": "mvwzfo6o",
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "w9",
+                "p": [
+                  [
+                    380,
+                    1500
+                  ],
+                  [
+                    415,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w3",
+                "p": [
+                  [
+                    650,
+                    1500
+                  ],
+                  [
+                    650,
+                    1000
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w9",
+                "p": [
+                  [
+                    415,
+                    1000
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w3",
+                "p": [
+                  [
+                    650,
+                    1000
+                  ],
+                  [
+                    930,
+                    1000
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "w8",
+                "p": [
+                  [
+                    415,
+                    1000
+                  ],
+                  [
+                    200,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "id": "c0owmrv4",
+          "name": "Thermostat: TH9",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "pe4fz41c"
+            }
+          ],
+          "layer": "walls",
           "panel": "mvwzfo6o",
           "legs": [
             [
@@ -11235,6 +11403,342 @@
             "wall": "w8",
             "side": 1
           }
+        },
+        {
+          "id": "ojm9o7hx",
+          "def": "sofa",
+          "x": 227.1,
+          "y": 110,
+          "rot": 0,
+          "label": "Sofa 9",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "oov18oy0",
+          "def": "tv-unit",
+          "x": 384.13,
+          "y": 85,
+          "rot": 0,
+          "label": "TV 9",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "o74vfxyv",
+          "def": "bookshelf",
+          "x": 537,
+          "y": 125.89,
+          "rot": 90,
+          "label": "Bookshelf 9",
+          "attach": {
+            "wall": "w6",
+            "side": -1
+          }
+        },
+        {
+          "id": "ovjcnhzs",
+          "def": "armchair",
+          "x": 509.5,
+          "y": 202.42,
+          "rot": 90,
+          "label": "Armchair 9",
+          "attach": {
+            "wall": "w6",
+            "side": -1
+          }
+        },
+        {
+          "id": "oxj7oojm",
+          "def": "fridge",
+          "x": 966.88,
+          "y": 97.5,
+          "rot": 0,
+          "label": "Fridge-freez 9",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "owpj4hqv",
+          "def": "kitchen-sink",
+          "x": 1058.08,
+          "y": 95,
+          "rot": 0,
+          "label": "Kitchen 9",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "o70x95e4",
+          "def": "hob",
+          "x": 1134.69,
+          "y": 91,
+          "rot": 0,
+          "label": "Hob 9",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "oxo09jjf",
+          "def": "dishwasher",
+          "x": 1185.92,
+          "y": 95,
+          "rot": 0,
+          "label": "Dishwasher 9",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "odab32ye",
+          "def": "base-cabinet",
+          "x": 1239.51,
+          "y": 95,
+          "rot": 0,
+          "label": "Base 9",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "o27v72gw",
+          "def": "bed",
+          "x": 275.83,
+          "y": 735,
+          "rot": 180,
+          "label": "Bed 33",
+          "attach": {
+            "wall": "w3",
+            "side": -1
+          }
+        },
+        {
+          "id": "ognijyx4",
+          "def": "nightstand",
+          "x": 372.43,
+          "y": 815,
+          "rot": 180,
+          "label": "Nightstand 65",
+          "attach": {
+            "wall": "w3",
+            "side": -1
+          }
+        },
+        {
+          "id": "opqhidsz",
+          "def": "nightstand",
+          "x": 208.93,
+          "y": 815,
+          "rot": 180,
+          "label": "Nightstand 66",
+          "attach": {
+            "wall": "w3",
+            "side": -1
+          }
+        },
+        {
+          "id": "oz1dkc0h",
+          "def": "wardrobe",
+          "x": 95,
+          "y": 697.96,
+          "rot": 270,
+          "label": "Wardrobe 33",
+          "attach": {
+            "wall": "w4",
+            "side": -1
+          }
+        },
+        {
+          "id": "ozmdrqoj",
+          "def": "bed",
+          "x": 1235,
+          "y": 590.44,
+          "rot": 90,
+          "label": "Bed 34",
+          "attach": {
+            "wall": "w2",
+            "side": -1
+          }
+        },
+        {
+          "id": "ot4t4ihw",
+          "def": "nightstand",
+          "x": 1315,
+          "y": 480.43,
+          "rot": 90,
+          "label": "Nightstand 67",
+          "attach": {
+            "wall": "w2",
+            "side": -1
+          }
+        },
+        {
+          "id": "outl8pkv",
+          "def": "nightstand",
+          "x": 1315,
+          "y": 522.91,
+          "rot": 90,
+          "label": "Nightstand 68",
+          "attach": {
+            "wall": "w2",
+            "side": -1
+          }
+        },
+        {
+          "id": "oouw76ak",
+          "def": "wardrobe",
+          "x": 1214.05,
+          "y": 805,
+          "rot": 180,
+          "label": "Wardrobe 34",
+          "attach": {
+            "wall": "w3",
+            "side": -1
+          }
+        },
+        {
+          "id": "oz8fsfwc",
+          "def": "bed",
+          "x": 702.32,
+          "y": 165,
+          "rot": 0,
+          "label": "Bed 35",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "o30mvgc2",
+          "def": "nightstand",
+          "x": 608.65,
+          "y": 85,
+          "rot": 0,
+          "label": "Nightstand 69",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "ovwqripi",
+          "def": "nightstand",
+          "x": 770.25,
+          "y": 85,
+          "rot": 0,
+          "label": "Nightstand 70",
+          "attach": {
+            "wall": "w1",
+            "side": -1
+          }
+        },
+        {
+          "id": "oaq4hb5f",
+          "def": "wardrobe",
+          "x": 861,
+          "y": 197.54,
+          "rot": 90,
+          "label": "Wardrobe 35",
+          "attach": {
+            "wall": "w7",
+            "side": -1
+          }
+        },
+        {
+          "id": "omzggjpb",
+          "def": "bed",
+          "x": 869.99,
+          "y": 735,
+          "rot": 180,
+          "label": "Bed 36",
+          "attach": {
+            "wall": "w3",
+            "side": -1
+          }
+        },
+        {
+          "id": "o9xrnbex",
+          "def": "nightstand",
+          "x": 954.56,
+          "y": 815,
+          "rot": 180,
+          "label": "Nightstand 71",
+          "attach": {
+            "wall": "w3",
+            "side": -1
+          }
+        },
+        {
+          "id": "ofs121fi",
+          "def": "nightstand",
+          "x": 802.34,
+          "y": 815,
+          "rot": 180,
+          "label": "Nightstand 72",
+          "attach": {
+            "wall": "w3",
+            "side": -1
+          }
+        },
+        {
+          "id": "oxn3nqvr",
+          "def": "wardrobe",
+          "x": 739,
+          "y": 625.37,
+          "rot": 270,
+          "label": "Wardrobe 36",
+          "attach": {
+            "wall": "w9",
+            "side": 1
+          }
+        },
+        {
+          "id": "ojks8f2y",
+          "def": "wc",
+          "x": 641.91,
+          "y": 802.5,
+          "rot": 180,
+          "label": "WC 9",
+          "attach": {
+            "wall": "w3",
+            "side": -1
+          }
+        },
+        {
+          "id": "o5ph39qg",
+          "def": "basin",
+          "x": 579.69,
+          "y": 812,
+          "rot": 180,
+          "label": "Wash 9",
+          "attach": {
+            "wall": "w3",
+            "side": -1
+          }
+        },
+        {
+          "id": "o1gwftf8",
+          "def": "bath",
+          "x": 466.5,
+          "y": 695.34,
+          "rot": 270,
+          "label": "Bath 9",
+          "attach": {
+            "wall": "w8",
+            "side": 1
+          }
         }
       ],
       "zones": [
@@ -11507,6 +12011,35 @@
           ],
           "wattsPerM2": 150,
           "thermostat": "pqioelqn"
+        },
+        {
+          "id": "zwbjxepk",
+          "kind": "heat-film",
+          "name": "Hall floor heating",
+          "nodes": [
+            {
+              "x": 675,
+              "y": 808
+            },
+            {
+              "x": 445,
+              "y": 808
+            },
+            {
+              "x": 445,
+              "y": 467
+            },
+            {
+              "x": 561,
+              "y": 467
+            },
+            {
+              "x": 675,
+              "y": 467
+            }
+          ],
+          "wattsPerM2": 150,
+          "thermostat": "pe4fz41c"
         }
       ],
       "plumbing": {
@@ -13543,6 +14076,23 @@
           "x": 1338,
           "y": 467,
           "label": "TH8",
+          "watts": 5,
+          "combo": {
+            "power": 1,
+            "network": 0,
+            "fiber": 0,
+            "coax": 0
+          },
+          "layer": "walls",
+          "heightMm": 1500,
+          "zone": "zcirgfq9"
+        },
+        {
+          "id": "p0jf83q6",
+          "kind": "combo",
+          "x": 1338,
+          "y": 467,
+          "label": "TH9",
           "layer": "walls",
           "watts": 5,
           "combo": {
@@ -13550,7 +14100,7 @@
             "network": 0
           },
           "heightMm": 1500,
-          "zone": "zcirgfq9"
+          "zone": "z5o2z1pu"
         }
       ],
       "panels": [
@@ -15581,6 +16131,127 @@
             }
           ],
           "layer": "walls",
+          "run": [
+            {
+              "x": 1345,
+              "y": 465
+            },
+            {
+              "x": 1345,
+              "y": 430
+            },
+            {
+              "x": 485,
+              "y": 430
+            }
+          ],
+          "panel": "m2cznm57",
+          "legs": [
+            [
+              {
+                "k": "w",
+                "wall": "wisicd9o",
+                "p": [
+                  [
+                    410,
+                    1500
+                  ],
+                  [
+                    380,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "wg82c5ft",
+                "p": [
+                  [
+                    1290,
+                    1500
+                  ],
+                  [
+                    1290,
+                    2400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "wisicd9o",
+                "p": [
+                  [
+                    380,
+                    2400
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "wg82c5ft",
+                "p": [
+                  [
+                    1290,
+                    2400
+                  ],
+                  [
+                    520,
+                    2400
+                  ],
+                  [
+                    520,
+                    1200
+                  ],
+                  [
+                    510,
+                    1200
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "waezev50",
+                "p": [
+                  [
+                    375,
+                    1200
+                  ],
+                  [
+                    375,
+                    1000
+                  ]
+                ]
+              },
+              {
+                "k": "w",
+                "wall": "wg82c5ft",
+                "p": [
+                  [
+                    510,
+                    1000
+                  ],
+                  [
+                    430,
+                    1000
+                  ]
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "id": "cq1ncudv",
+          "name": "Thermostat: TH9",
+          "medium": "power",
+          "topology": "chain",
+          "cable": "3x1.5 mm²",
+          "color": "#e8710a",
+          "nodes": [
+            {
+              "point": "p0jf83q6"
+            }
+          ],
+          "layer": "walls",
           "panel": "m2cznm57",
           "legs": [
             [
@@ -17389,6 +18060,198 @@
             "wall": "wisicd9o",
             "side": -1
           }
+        },
+        {
+          "id": "o4cep1uv",
+          "def": "sofa",
+          "x": 801.33,
+          "y": 792.5,
+          "rot": 180,
+          "label": "Sofa 9",
+          "attach": {
+            "wall": "w70vtlaa",
+            "side": -1
+          }
+        },
+        {
+          "id": "oeza8edu",
+          "def": "tv-unit",
+          "x": 623.14,
+          "y": 817.5,
+          "rot": 180,
+          "label": "TV 9",
+          "attach": {
+            "wall": "w70vtlaa",
+            "side": -1
+          }
+        },
+        {
+          "id": "on70xunh",
+          "def": "bookshelf",
+          "x": 511.74,
+          "y": 822.5,
+          "rot": 180,
+          "label": "Bookshelf 9",
+          "attach": {
+            "wall": "w70vtlaa",
+            "side": -1
+          }
+        },
+        {
+          "id": "o3qi2dos",
+          "def": "armchair",
+          "x": 434.61,
+          "y": 795,
+          "rot": 180,
+          "label": "Armchair 9",
+          "attach": {
+            "wall": "w70vtlaa",
+            "side": -1
+          }
+        },
+        {
+          "id": "o4mo1qtj",
+          "def": "fridge",
+          "x": 650.03,
+          "y": 95,
+          "rot": 0,
+          "label": "Fridge-freez 9",
+          "attach": {
+            "wall": "wjp42v14",
+            "side": -1
+          }
+        },
+        {
+          "id": "o0m71uc4",
+          "def": "kitchen-sink",
+          "x": 741.66,
+          "y": 92.5,
+          "rot": 0,
+          "label": "Kitchen 9",
+          "attach": {
+            "wall": "wjp42v14",
+            "side": -1
+          }
+        },
+        {
+          "id": "o3wxryv2",
+          "def": "hob",
+          "x": 830.95,
+          "y": 88.5,
+          "rot": 0,
+          "label": "Hob 9",
+          "attach": {
+            "wall": "wjp42v14",
+            "side": -1
+          }
+        },
+        {
+          "id": "oxs5ma6u",
+          "def": "dishwasher",
+          "x": 884.77,
+          "y": 92.5,
+          "rot": 0,
+          "label": "Dishwasher 9",
+          "attach": {
+            "wall": "wjp42v14",
+            "side": -1
+          }
+        },
+        {
+          "id": "ogjd8539",
+          "def": "base-cabinet",
+          "x": 936.18,
+          "y": 92.5,
+          "rot": 0,
+          "label": "Base 9",
+          "attach": {
+            "wall": "wjp42v14",
+            "side": -1
+          }
+        },
+        {
+          "id": "owtu799z",
+          "def": "bed",
+          "x": 227.1,
+          "y": 162.5,
+          "rot": 0,
+          "label": "Bed 9",
+          "attach": {
+            "wall": "wjp42v14",
+            "side": -1
+          }
+        },
+        {
+          "id": "ov20fwwe",
+          "def": "nightstand",
+          "x": 106.57,
+          "y": 82.5,
+          "rot": 0,
+          "label": "Nightstand 17",
+          "attach": {
+            "wall": "wjp42v14",
+            "side": -1
+          }
+        },
+        {
+          "id": "ogg6ybsj",
+          "def": "nightstand",
+          "x": 149.78,
+          "y": 82.5,
+          "rot": 0,
+          "label": "Nightstand 18",
+          "attach": {
+            "wall": "wjp42v14",
+            "side": -1
+          }
+        },
+        {
+          "id": "o8zr3yhg",
+          "def": "wardrobe",
+          "x": 378.78,
+          "y": 92.5,
+          "rot": 0,
+          "label": "Wardrobe 9",
+          "attach": {
+            "wall": "wjp42v14",
+            "side": -1
+          }
+        },
+        {
+          "id": "o380z8o3",
+          "def": "wc",
+          "x": 1305,
+          "y": 496.82,
+          "rot": 90,
+          "label": "WC 9",
+          "attach": {
+            "wall": "wisicd9o",
+            "side": -1
+          }
+        },
+        {
+          "id": "o3e9898c",
+          "def": "basin",
+          "x": 1314.5,
+          "y": 560.94,
+          "rot": 90,
+          "label": "Wash 9",
+          "attach": {
+            "wall": "wisicd9o",
+            "side": -1
+          }
+        },
+        {
+          "id": "okvpe40h",
+          "def": "bath",
+          "x": 1300,
+          "y": 669.29,
+          "rot": 90,
+          "label": "Bath 9",
+          "attach": {
+            "wall": "wisicd9o",
+            "side": -1
+          }
         }
       ],
       "zones": [
@@ -17591,6 +18454,31 @@
           ],
           "wattsPerM2": 150,
           "thermostat": "p3a92msg"
+        },
+        {
+          "id": "z5o2z1pu",
+          "kind": "heat-film",
+          "name": "Room 4 floor heating",
+          "nodes": [
+            {
+              "x": 1314,
+              "y": 467
+            },
+            {
+              "x": 1314,
+              "y": 808
+            },
+            {
+              "x": 1031,
+              "y": 808
+            },
+            {
+              "x": 1031,
+              "y": 467
+            }
+          ],
+          "wattsPerM2": 150,
+          "thermostat": "p0jf83q6"
         }
       ],
       "plumbing": {

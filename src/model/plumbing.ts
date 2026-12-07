@@ -83,6 +83,8 @@ export const PIPE_MATERIALS: PipeMaterial[] = [
   { id: 'duct-pvc', name: 'Smooth rigid duct (PVC / PP, antibacterial)', short: 'Duct', services: ['air-fresh', 'air-supply', 'air-extract', 'air-exhaust'], sizes: [75, 90, 110, 125, 160, 200], joints: ['rubber-ring'], maxC: 60, tint: '#e5e7eb', note: 'Smooth inside, easy to clean; used from the unit to the diffusers.' },
   { id: 'duct-flex', name: 'Semi-rigid flexible duct (HDPE, antibacterial)', short: 'Flex', services: ['air-fresh', 'air-supply', 'air-extract', 'air-exhaust'], sizes: [63, 75, 90, 100, 125, 150, 160], joints: ['clamp'], maxC: 60, tint: '#9ca3af', note: 'Bends round obstacles; short runs and the last metre to a diffuser.' },
   { id: 'duct-ins', name: 'Insulated flexible duct (fresh air and exhaust)', short: 'Ins.duct', services: ['air-fresh', 'air-exhaust'], sizes: [125, 160, 200, 250, 315], joints: ['clamp'], maxC: 80, tint: '#4b5563', note: 'Insulated against condensation: for the ducts to and from outside.' },
+  { id: 'duct-rect', name: 'Rectangular duct (galvanised, width x height)', short: 'Rect', services: ['air-fresh', 'air-supply', 'air-extract', 'air-exhaust'], sizes: [150, 200, 250, 300, 400, 500, 600], joints: ['clamp'], maxC: 80, tint: '#a8b2bd', note: 'Flat in a low ceiling void: the size is the width, the height is set on the duct.' },
+  { id: 'duct-flat', name: 'Flat duct (204 x 60, low profile)', short: 'Flat', services: ['air-fresh', 'air-supply', 'air-extract', 'air-exhaust'], sizes: [204], joints: ['clamp'], maxC: 60, tint: '#cbd5e1', note: 'A 60 mm high duct that fits in a screed or a thin ceiling; 204 mm wide.' },
   { id: 'pvc-sewer', name: 'PVC-U sewer SN4', short: 'PVC-S', services: ['waste'], sizes: [110, 160, 200, 250, 315], joints: ['rubber-ring'], maxC: 40, tint: '#c27a3d', note: 'Orange-brown buried drain to the sewer or the septic tank.' },
 ];
 export const pipeMaterial = (id: string): PipeMaterial => PIPE_MATERIALS.find((m) => m.id === id) ?? PIPE_MATERIALS[0];
@@ -170,6 +172,8 @@ export interface Appliance {
   /** Usual height of its supply and its waste connection above the floor, mm (3D). */
   supplyHeight: number;
   wasteHeight: number;
+  /** Ducts: the air through a connection of this appliance, m³/h. */
+  airM3h?: number;
 }
 
 export const APPLIANCES: Appliance[] = [
@@ -185,9 +189,10 @@ export const APPLIANCES: Appliance[] = [
   { id: 'utility-sink', label: 'Utility sink', prefix: 'US', flowLpm: 10, wasteLpm: 10, supply: 'faucet', hot: true, supplyDn: 16, wasteDn: 50, valve: 'Mixer tap, angle valves 1/2"', trap: 'Bottle trap', supplyHeight: 700, wasteHeight: 500 },
   { id: 'tap', label: 'Outdoor tap', prefix: 'OT', flowLpm: 12, wasteLpm: 0, supply: 'faucet', hot: false, supplyDn: 20, wasteDn: 50, valve: 'Frost-proof garden tap', trap: 'No trap', supplyHeight: 600, wasteHeight: 0 },
   { id: 'water-heater', label: 'Water heater', prefix: 'WH', flowLpm: 12, wasteLpm: 0, supply: 'faucet', hot: true, supplyDn: 20, wasteDn: 50, valve: 'Isolation valves 3/4" with safety group', trap: 'No trap', supplyHeight: 200, wasteHeight: 0 },
-  { id: 'hvac-unit', label: 'Ventilation unit', prefix: 'VU', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 160, wasteDn: 32, valve: 'Duct spigot with a clamp', trap: 'Condensate trap', supplyHeight: 2400, wasteHeight: 200 },
-  { id: 'diffuser', label: 'Diffuser or grille', prefix: 'DF', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 125, wasteDn: 32, valve: 'Duct connection box', trap: '', supplyHeight: 2450, wasteHeight: 0 },
-  { id: 'wall-fan', label: 'Wall fan', prefix: 'WF', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 100, wasteDn: 32, valve: 'Duct spigot', trap: '', supplyHeight: 2200, wasteHeight: 0 },
+  { id: 'hvac-unit', label: 'Ventilation unit', prefix: 'VU', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 160, wasteDn: 32, valve: 'Duct spigot with a clamp', trap: 'Condensate trap', supplyHeight: 2400, wasteHeight: 200, airM3h: 0 },
+  { id: 'diffuser', label: 'Diffuser or grille', prefix: 'DF', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 125, wasteDn: 32, valve: 'Duct connection box', trap: '', supplyHeight: 2450, wasteHeight: 0, airM3h: 30 },
+  { id: 'wall-fan', label: 'Wall fan', prefix: 'WF', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 100, wasteDn: 32, valve: 'Duct spigot', trap: '', supplyHeight: 2200, wasteHeight: 0, airM3h: 60 },
+  { id: 'duct-fan', label: 'Duct fan', prefix: 'DFN', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 125, wasteDn: 32, valve: 'Duct spigot', trap: '', supplyHeight: 2400, wasteHeight: 0, airM3h: 0 },
   { id: 'heat-pump', label: 'Heat pump', prefix: 'HP', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 32, wasteDn: 32, valve: 'Isolation valves with flexible hoses', trap: 'Condensate trap', supplyHeight: 300, wasteHeight: 100 },
   { id: 'radiator', label: 'Radiator', prefix: 'RA', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 16, wasteDn: 32, valve: 'Radiator valve and lockshield', trap: '', supplyHeight: 200, wasteHeight: 0 },
   { id: 'floor-drain', label: 'Floor drain', prefix: 'FD', flowLpm: 0, wasteLpm: 15, supply: null, hot: false, supplyDn: 16, wasteDn: 50, valve: '', trap: 'Floor drain trap', supplyHeight: 0, wasteHeight: 0 },
@@ -490,6 +495,10 @@ export function setPipeMaterial(p: PlumbPipe, material: string) {
   const sp = pipeSpec(p.service, material, p.dn);
   p.material = sp.material;
   p.dn = sp.dn;
+  // a rectangular duct has a height, a flat one its own
+  if (sp.material === 'duct-rect') p.ductH = p.ductH ?? 100;
+  else if (sp.material === 'duct-flat') p.ductH = 60;
+  else delete p.ductH;
 }
 
 // ---------------------------------------------------------------- the network as a graph
