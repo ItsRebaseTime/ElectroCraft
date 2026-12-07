@@ -6972,5 +6972,5 @@
     }
   ],
   "furnitureDefs": [],
-  "stage": 7
+  "stage": 9
 }

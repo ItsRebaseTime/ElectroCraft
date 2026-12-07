@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { NONE, useFloorUI } from '../floor/floorState';
 import { DEFAULT_PIPE, type DeviceKind } from '../../model/plumbing';
 import type { PlumbEnd, PlumbPortRef, PlumbService, Vec } from '../../model/types';
 
@@ -83,7 +84,11 @@ export const usePlumbUI = create<PlumbUI>((set) => ({
   setSpec: (s, spec) => set((st) => ({ spec: { ...st.spec, [s]: spec } })),
   setMarkerPanel: (markerPanel) => set({ markerPanel, tool: markerPanel ? 'marker' : 'select' }),
   setPanel: (panelId) => set({ panelId, selection: NO_SEL, portDraft: null }),
-  select: (selection) => set({ selection }),
+  // a plumbing item and a suggestion (a plan item) are never selected together
+  select: (selection) => {
+    if (selection.kind && useFloorUI.getState().selection.kind) useFloorUI.getState().select(NONE);
+    set({ selection });
+  },
   setPipeDraft: (pipeDraft) => set({ pipeDraft }),
   setPortDraft: (portDraft) => set({ portDraft }),
   setOrtho: (ortho) => set({ ortho }),

@@ -5,7 +5,7 @@ import { createFloorPlan } from './floor';
 import { createProject, parseProject, serializeProject } from './project';
 import { placeDevices } from './placement';
 import { addWall } from './walls';
-import { checklist, reconcile } from './workflow';
+import { checklist, reconcile, STAGES, workspaceOf } from './workflow';
 
 const bedDef = () => builtinFurniture().find((d) => d.id === 'bed')!;
 
@@ -38,7 +38,10 @@ describe('workflow', () => {
     const { project } = make();
     expect(checklist(project, 1).find((i) => i.text.includes('walls'))!.done).toBe(true);
     expect(checklist(project, 2)[0].done).toBe(true);
-    expect(checklist(project, 5)[0].done).toBe(false);
+    expect(checklist(project, 7)[0].done).toBe(false); // nothing connected yet
+    expect(checklist(project, 5)[0].done).toBe(true); // the bed has electrical suggestions
+    expect(checklist(project, 3).find((i) => i.text.includes('waste exit'))!.done).toBe(false);
+    expect(checklist(project, 6)[0].done).toBe(false);
   });
 
   it('works the suggestions out again after an edit only while following the workflow', () => {
@@ -52,5 +55,16 @@ describe('workflow', () => {
     project.stage = 3;
     expect(reconcile(before, project)).toEqual([plan.id]);
     expect(plan.suggestions).toHaveLength(n);
+  });
+});
+
+describe('the stages', () => {
+  it('put the plumbing before the electrical, each with its panel after it, and one workspace each', () => {
+    expect(STAGES.map((s) => s.name)).toEqual(['Floor plan', 'Furniture', 'Plumbing devices', 'Plumbing panel', 'Electrical devices', 'Electrical panel', 'Connections', 'Routing', 'Review']);
+    expect(workspaceOf(3)).toEqual({ view: 'plumbing', plumbMode: 'plan' });
+    expect(workspaceOf(4)).toEqual({ view: 'plumbing', plumbMode: 'panel' });
+    expect(workspaceOf(5)).toEqual({ view: 'floor' });
+    expect(workspaceOf(6)).toEqual({ view: 'panel' });
+    expect(workspaceOf(8)).toEqual({ view: 'floor' });
   });
 });

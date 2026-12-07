@@ -32,14 +32,25 @@ try {
   if (dlg.length) await click(d, "//div[contains(@class,'modal')]//button[contains(., 'Cancel')]");
   await sleep(500);
   check('cancelling stays in stage 2', (await stageOf(d)) === 2);
-  // electrical and plumbing devices are separate stages
+  // plumbing devices, then the plumbing panel, then electrical devices, then the electrical panel: one workspace each, no tabs
+  const names = (await d.findElements(By.css('nav.stagebar .stage'))).length;
+  check('there are nine stages', names === 9, String(names));
+  const noTabs = async () => (await d.findElements(By.css('.view-switch[aria-label="Workspace"]'))).length === 0;
+  await click(d, "//nav[@class='stagebar']//button[contains(., 'Plumbing devices')]");
+  await sleep(900);
+  check('the plumbing stage shows the pipes tools and the plumbing suggestions on one plan', (await has(d, 'Suggested plumbing devices')) && (await has(d, 'Draw')) && (await d.findElements(By.css('svg.floor-canvas[aria-label^="Plumbing of"]'))).length === 1);
+  check('no workspace tabs in a stage', await noTabs());
+  check('the plumbing stage has no electrical tools', !(await has(d, 'Power')));
+  await click(d, "//nav[@class='stagebar']//button[contains(., 'Plumbing panel')]");
+  await sleep(700);
+  check('the plumbing panel stage shows the panels', await has(d, 'Plumbing panels'));
   await click(d, "//nav[@class='stagebar']//button[contains(., 'Electrical devices')]");
   await sleep(700);
-  check('the electrical stage suggests electrical devices and has the outlet tools', (await has(d, 'Suggested electrical devices')) && (await has(d, 'Power')));
-  await click(d, "//nav[@class='stagebar']//button[contains(., 'Plumbing devices')]");
+  check('the electrical stage suggests electrical devices and has the outlet tools', (await has(d, 'Suggested electrical devices')) && (await has(d, 'Power')) && !(await has(d, 'Draw')));
+  await click(d, "//nav[@class='stagebar']//button[contains(., 'Electrical panel')]");
   await sleep(700);
-  check('the plumbing stage suggests plumbing devices only', (await has(d, 'Suggested plumbing devices')) && !(await has(d, 'Suggested electrical devices')) && !(await has(d, 'Power')));
-  check('the stage is saved', (await stageOf(d)) === 4);
+  check('the electrical panel stage shows the panel editor', (await d.findElements(By.css('svg.floor-canvas'))).length === 0 && (await d.findElements(By.css('.canvas'))).length > 0);
+  check('the stage is saved', (await stageOf(d)) === 6);
   await click(d, "//nav[@class='stagebar']//button[contains(., 'Free editing')]");
   await sleep(900);
   check('free editing leaves the stage', (await stageOf(d)) === undefined);

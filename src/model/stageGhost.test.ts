@@ -6,16 +6,17 @@ describe('going back a stage', () => {
     expect(isGhost({}, THING_STAGE.point)).toBe(false);
     expect(isGhost({ stage: 2 }, THING_STAGE.object)).toBe(false);
     expect(isGhost({ stage: 2 }, THING_STAGE.point)).toBe(true);
-    expect(isGhost({ stage: 3 }, suggestionStage({ kind: 'power' }))).toBe(false);
-    expect(isGhost({ stage: 3 }, suggestionStage({ kind: 'waste' }))).toBe(true);
-    expect(isGhost({ stage: 4 }, suggestionStage({ kind: 'cold' }))).toBe(false);
+    // plumbing devices come before the electrical ones
+    expect(isGhost({ stage: 3 }, suggestionStage({ kind: 'waste' }))).toBe(false);
+    expect(isGhost({ stage: 3 }, suggestionStage({ kind: 'power' }))).toBe(true);
+    expect(isGhost({ stage: 5 }, suggestionStage({ kind: 'cold' }))).toBe(false);
     expect(isGhost({ stage: 1 }, THING_STAGE.object)).toBe(true);
-    expect(isGhost({ stage: 7 }, 6)).toBe(false);
+    expect(isGhost({ stage: 9 }, 8)).toBe(false);
   });
-  it('links belong to stage 5 and routes to stage 6', () => {
-    expect(linkStage({ routed: false })).toBe(5);
-    expect(linkStage({})).toBe(6);
-    expect(isGhost({ stage: 5 }, linkStage({}))).toBe(true);
-    expect(isGhost({ stage: 5 }, linkStage({ routed: false }))).toBe(false);
+  it('links belong to stage 7 and routes to stage 8', () => {
+    expect(linkStage({ routed: false })).toBe(7);
+    expect(linkStage({})).toBe(8);
+    expect(isGhost({ stage: 7 }, linkStage({}))).toBe(true);
+    expect(isGhost({ stage: 7 }, linkStage({ routed: false }))).toBe(false);
   });
 });

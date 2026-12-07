@@ -19,7 +19,7 @@ import { usePlumbUI } from './ui/plumbing/plumbState';
 import { ProjectTree } from './ui/ProjectTree';
 import { Properties } from './ui/Properties';
 import { Toolbar } from './ui/Toolbar';
-import { StageBar } from './ui/workflow/StageBar';
+import { StageBar, showWorkspace } from './ui/workflow/StageBar';
 import { useResolvedLayout } from './ui/layout';
 import { MobileApp } from './ui/MobileApp';
 import { ConnectorEditor } from './ui/connectors/ConnectorEditor';
@@ -41,10 +41,14 @@ export default function App() {
   const furnitureOpen = useFurnitureUI((s) => s.open);
   const stage = useStore((s) => s.project.stage);
   const created = useStore((s) => s.project.created);
-  // a project in a stage opens on its floor plan (the panel editor is opened from stage 3, the plumbing editor from stage 4, both from 5 and 6)
+  // a project in a stage opens the one workspace of its stage (floor plan, plumbing on the plan, a panel); the phone only has the floor plan
   useEffect(() => {
-    if (stage) useFloorUI.getState().setView('floor');
-  }, [stage, created]);
+    if (!stage) return;
+    if (layoutKind === 'mobile') useFloorUI.getState().setView('floor');
+    else showWorkspace(stage);
+  }, [stage, created, layoutKind]);
+  const plumbSelected = usePlumbUI((s) => s.selection.kind);
+  const floorSelected = useFloorUI((s) => s.selection.kind);
 
   useEffect(() => {
     document.title = `${name}${dirty ? ' *' : ''} - HomeCraft`;
@@ -104,7 +108,7 @@ export default function App() {
                 <Editor />
               )}
             </main>
-            <aside className="right">{view === 'plumbing' ? <PlumbProperties /> : view === 'floor' ? <FloorProperties /> : <Properties />}</aside>
+            <aside className="right">{view === 'plumbing' ? (!plumbSelected && floorSelected === 'suggestion' ? <FloorProperties /> : <PlumbProperties />) : view === 'floor' ? <FloorProperties /> : <Properties />}</aside>
           </div>
         </div>
       )}

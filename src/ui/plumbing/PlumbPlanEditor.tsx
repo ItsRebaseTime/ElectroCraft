@@ -6,8 +6,11 @@ import { addFixture, addNode, addPipe, addPlumbMarker, connectionOffset, endPosi
 import { mainPlumbMarker } from '../../model/plumbRiser';
 import type { FloorPlan, PlumbEnd, PlumbNode, PlumbService, Project, Vec } from '../../model/types';
 import { WallsLayer } from '../floor/WallsLayer';
+import { ObjectsLayer } from '../floor/ObjectsLayer';
+import { SuggestionsLayer } from '../floor/SuggestionsLayer';
+import { isGhost, linkStage, suggestionStage } from '../../model/stageGhost';
 import { StairsLayer } from '../floor/StairsLayer';
-import { activePlan, useFloorUI } from '../floor/floorState';
+import { activePlan, NONE, useFloorUI } from '../floor/floorState';
 import { useStore } from '../../store/store';
 import { FixtureSymbol } from './PlumbGlyphs';
 import { hopPaths, layoutCables, type LaidCable } from '../../model/cableLayout';
@@ -16,7 +19,7 @@ import { circuitPaths } from '../../model/floor';
 import { NO_SEL, usePlumbUI } from './plumbState';
 import { useCanvasView } from './useCanvasView';
 
-type Hit = { kind: 'x' | 'n' | 'p' | 'm' | 'c' | 'b' | 'mid'; id: string; extra?: string };
+type Hit = { kind: 'x' | 'n' | 'p' | 'm' | 'c' | 'b' | 'mid' | 'sg'; id: string; extra?: string };
 const hitOf = (t: EventTarget | null): Hit | null => {
   let el = t as Element | null;
   while (el && el.getAttribute) {
@@ -175,6 +178,10 @@ export function PlumbPlanEditor() {
         u.select({ kind: hit.kind === 'x' ? 'fixture' : hit.kind === 'n' ? 'node' : 'marker', id: hit.id });
         drag.current = { type: 'move', hit, sx: e.clientX, sy: e.clientY, ox: item.x, oy: item.y, started: false };
         (e.target as Element).setPointerCapture?.(e.pointerId);
+      } else if (hit?.kind === 'sg') {
+        // a suggested connection: its properties (accept, reject) show on the right
+        u.select(NO_SEL);
+        floorUI.select({ kind: 'suggestion', id: hit.id, ids: [hit.id] });
       } else if (hit?.kind === 'b' || hit?.kind === 'mid') {
         // a bend handle of the selected pipe, or the middle of a segment (dragging it makes a new bend)
         const pipe = pl?.pipes.find((p) => p.id === hit.id);
@@ -210,6 +217,7 @@ export function PlumbPlanEditor() {
         }
       } else {
         u.select(NO_SEL);
+        floorUI.select(NONE);
         drag.current = { type: 'pan', sx: e.clientX, sy: e.clientY, ox: vp.x, oy: vp.y, started: false };
         (e.target as Element).setPointerCapture?.(e.pointerId);
       }
@@ -351,11 +359,24 @@ export function PlumbPlanEditor() {
             <WallsLayer plan={plan} k={k} selectedWalls={new Set()} selectedOpening={null} faded showHandles={false} ghost={null} />
             <StairsLayer plan={plan} plans={project.floorPlans} k={k} selected={null} />
           </g>
+          {/* what the pipes serve: the furniture, and the suggested water and drain connections to accept or reject (one workspace for the stage) */}
+          <g pointerEvents="none">
+            <ObjectsLayer plan={plan} project={project} k={k} selected={null} faded handles={false} hidden={() => false} />
+          </g>
+          {(plan.suggestions ?? []).some((q) => suggestionStage(q) === 3) && (
+            <SuggestionsLayer
+              plan={{ ...plan, suggestions: (plan.suggestions ?? []).filter((q) => suggestionStage(q) === 3) }}
+              k={k}
+              selected={floorUI.selection.kind === 'suggestion' ? floorUI.selection.id : null}
+              labels={vp.z >= 0.9}
+            />
+          )}
 
           {/* the cables of the plan, faint, so that the crossings can be seen: a cable hops over a pipe */}
           {(() => {
-            if (!plan.circuits.length) return null;
-            const items = plan.circuits.flatMap((c) => circuitPaths(plan, c).map((pts, i) => ({ c, line: { group: `${c.id}:${i}`, pts } })));
+            const circuits = plan.circuits.filter((c) => !isGhost(project, linkStage(c)));
+            if (!circuits.length) return null;
+            const items = circuits.flatMap((c) => circuitPaths(plan, c).map((pts, i) => ({ c, line: { group: `${c.id}:${i}`, pts } })));
             const laid = layoutCables(items.map((x) => x.line), undefined, undefined, [...laidPipes.values()].map((l) => l.pts));
             return (
               <g pointerEvents="none" opacity={0.55}>

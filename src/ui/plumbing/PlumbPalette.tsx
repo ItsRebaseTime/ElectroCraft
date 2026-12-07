@@ -8,6 +8,7 @@ import { arrangePlanConnections } from '../floor/connectAction';
 import { activePlan, useFloorUI } from '../floor/floorState';
 import { Icon } from '../Icon';
 import { usePlumbUI } from './plumbState';
+import { SuggestionsGroup } from '../floor/SuggestionsGroup';
 
 /** Material and diameter new pipes of a service get. */
 function PipeSpec() {
@@ -69,6 +70,8 @@ export function PlumbPalette({ onPicked }: { onPicked?: () => void }) {
   const plan = activePlan(project, floorUI.planId);
   const panels = project.plumbingPanels ?? [];
   const linked = plan?.plumbing?.pipes.filter((p) => p.routed === false).length ?? 0;
+  // in a stage the stage says what is edited (plumbing devices on the plan, or the plumbing panel): no tabs, and the links and routes come in their own stages
+  const staged = !!project.stage;
   const route = (planId: string) => autoRoutePlan(planId, ['waste', 'cold', 'hot']);
   const pick = <T,>(fn: (v: T) => void) => (v: T) => {
     fn(v);
@@ -80,14 +83,14 @@ export function PlumbPalette({ onPicked }: { onPicked?: () => void }) {
       <div className="panel-head">
         <h3>Plumbing</h3>
       </div>
-      <div className="seg small" role="group" aria-label="What to edit" style={{ margin: '0 8px 8px' }}>
+      {!staged && <div className="seg small" role="group" aria-label="What to edit" style={{ margin: '0 8px 8px' }}>
         <button className={ui.mode === 'plan' ? 'on' : ''} aria-pressed={ui.mode === 'plan'} onClick={() => ui.setMode('plan')}>
           <Icon name="floor" size={16} /> Plan pipes
         </button>
         <button className={ui.mode === 'panel' ? 'on' : ''} aria-pressed={ui.mode === 'panel'} onClick={() => ui.setMode('panel')}>
           <Icon name="grid" size={16} /> Plumbing panel
         </button>
-      </div>
+      </div>}
       <div className="palette-list">
         {ui.mode === 'plan' ? (
           <>
@@ -104,6 +107,7 @@ export function PlumbPalette({ onPicked }: { onPicked?: () => void }) {
             ) : (
               <p className="meta">Add a floor plan in the Floor plan view first (a picture of the plan, or an empty one); the walls and rooms drawn there show here too.</p>
             )}
+            {plan && staged && <SuggestionsGroup plan={plan} domain="plumbing" />}
             {plan && (
               <>
                 <PipeSpec />
@@ -138,10 +142,10 @@ export function PlumbPalette({ onPicked }: { onPicked?: () => void }) {
                       </span>
                     </button>
                   ))}
-                  <button className="small" title="Link the placed devices: pipes as a tree from the plumbing panel (cold, hot) and to the waste exit, and the cables of the plan" onClick={() => plan && arrangePlanConnections(plan.id)}>
+                  {!staged && <button className="small" title="Link the placed devices: pipes as a tree from the plumbing panel (cold, hot) and to the waste exit, and the cables of the plan" onClick={() => plan && arrangePlanConnections(plan.id)}>
                     <Icon name="optimize" size={16} /> Arrange connections
-                  </button>
-                  {linked > 0 && (
+                  </button>}
+                  {!staged && linked > 0 && (
                     <button className="small primary" title="Design the route of the linked (dashed) pipes: right angles, few bends, round walls, along the pipes already there" onClick={() => route(plan.id)}>
                       <Icon name="optimize" size={16} /> Route {linked} linked pipe{linked === 1 ? '' : 's'}
                     </button>
