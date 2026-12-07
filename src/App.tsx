@@ -19,6 +19,7 @@ import { usePlumbUI } from './ui/plumbing/plumbState';
 import { ProjectTree } from './ui/ProjectTree';
 import { Properties } from './ui/Properties';
 import { Toolbar } from './ui/Toolbar';
+import { showsTree } from './model/workflow';
 import { StageBar, showWorkspace } from './ui/workflow/StageBar';
 import { useResolvedLayout } from './ui/layout';
 import { MobileApp } from './ui/MobileApp';
@@ -98,7 +99,7 @@ export default function App() {
           <StageBar />
           <div className="main">
             <aside className="left">
-              <ProjectTree />
+              {showsTree(stage) && <ProjectTree />}
               {view === 'plumbing' ? <PlumbPalette /> : view === 'floor' ? <FloorPalette /> : <Palette />}
             </aside>
             <main>

@@ -1,4 +1,4 @@
-import { attention, checklist, LAST_STAGE, STAGES, stageInfo, workspaceOf, type Stage } from '../../model/workflow';
+import { attention, checklist, LAST_STAGE, STAGES, stageInfo, toolInStage, workspaceOf, type Stage } from '../../model/workflow';
 import { useStore } from '../../store/store';
 import { ask } from '../dialogs';
 import { Icon } from '../Icon';
@@ -22,6 +22,9 @@ export function goToStage(stage: Stage | null) {
   if (stage) showWorkspace(stage);
   // what was selected may belong to a later stage now
   useFloorUI.getState().select({ kind: null, id: null });
+  // a tool of the stage left behind has no button now
+  const fu = useFloorUI.getState();
+  if (!toolInStage(stage ?? undefined, fu.tool)) fu.setTool('select');
 }
 
 /** The stages across the top, with what the current one asks for, and Back / Continue. */

@@ -10,6 +10,7 @@ import { ViewOptionsList } from './ViewOptions';
 import { FloorTools } from './floor/FloorPalette';
 import { PlumbTools } from './plumbing/PlumbPalette';
 import { useFloorUI } from './floor/floorState';
+import { showsExport, showsModules } from '../model/workflow';
 import { useView3D } from './view3d/view3dState';
 
 function Menu({ icon, label, children }: { icon: string; label: string; children: React.ReactNode }) {
@@ -201,9 +202,11 @@ export function Toolbar() {
 
       <div className="spacer" />
 
-      <Menu icon="module" label="Modules">
-        <ModulesMenuItems variant="menu" onDone={() => document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))} />
-      </Menu>
+      {showsModules(stage) && (
+        <Menu icon="module" label="Modules">
+          <ModulesMenuItems variant="menu" onDone={() => document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))} />
+        </Menu>
+      )}
       <Menu icon="eye" label="View">
         <ViewOptionsList />
         <div className="menu-heading">Layout</div>
@@ -211,9 +214,11 @@ export function Toolbar() {
           <LayoutSwitch />
         </div>
       </Menu>
-      <button className="primary" onClick={() => setExportOpen(true)}>
-        <Icon name="pdf" /> Export PDF
-      </button>
+      {showsExport(stage) && (
+        <button className="primary" onClick={() => setExportOpen(true)}>
+          <Icon name="pdf" /> Export PDF
+        </button>
+      )}
     </header>
   );
 }

@@ -35,6 +35,23 @@ export function workspaceOf(stage: Stage): { view: 'floor' | 'plumbing' | 'panel
   if (stage === STAGE.electricalPanel) return { view: 'panel' };
   return { view: 'floor' };
 }
+/** The floor-plan tools each stage uses (the toolbar shows only these; free editing shows all). 'optimize' is the cable optimizer button. */
+export const FLOOR_TOOLS: Record<Stage, readonly string[]> = {
+  1: ['select', 'pan', 'shape', 'wall', 'door', 'window', 'stair', 'zone', 'scale'],
+  2: ['select', 'pan', 'object'],
+  3: ['select', 'pan'],
+  4: ['select', 'pan'],
+  5: ['select', 'pan', 'point', 'panel'],
+  6: ['select', 'pan'],
+  7: ['select', 'pan', 'circuit'],
+  8: ['select', 'pan', 'optimize'],
+  9: ['select', 'pan'],
+};
+export const toolInStage = (stage: Stage | undefined, tool: string) => !stage || FLOOR_TOOLS[stage].includes(tool);
+/** Parts of the window a stage has no use for: the project tree and the module library belong to the electrical panel, the PDF export to the review. */
+export const showsTree = (stage: Stage | undefined) => !stage || stage === STAGE.electricalPanel;
+export const showsModules = showsTree;
+export const showsExport = (stage: Stage | undefined) => !stage || stage === STAGE.review;
 export const stageInfo = (n: Stage): StageInfo => STAGES[n - 1];
 
 export interface ChecklistItem {

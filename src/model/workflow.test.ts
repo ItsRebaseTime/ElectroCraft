@@ -5,7 +5,7 @@ import { createFloorPlan } from './floor';
 import { createProject, parseProject, serializeProject } from './project';
 import { placeDevices } from './placement';
 import { addWall } from './walls';
-import { checklist, reconcile, STAGES, workspaceOf } from './workflow';
+import { checklist, reconcile, showsExport, showsTree, STAGE, STAGES, toolInStage, workspaceOf } from './workflow';
 
 const bedDef = () => builtinFurniture().find((d) => d.id === 'bed')!;
 
@@ -66,5 +66,23 @@ describe('the stages', () => {
     expect(workspaceOf(5)).toEqual({ view: 'floor' });
     expect(workspaceOf(6)).toEqual({ view: 'panel' });
     expect(workspaceOf(8)).toEqual({ view: 'floor' });
+  });
+});
+
+describe('what a stage shows of the window', () => {
+  it('the toolbar tools follow the stage, free editing shows all', () => {
+    expect(toolInStage(undefined, 'wall')).toBe(true);
+    expect(toolInStage(STAGE.floor, 'wall')).toBe(true);
+    expect(toolInStage(STAGE.electrical, 'wall')).toBe(false);
+    expect(toolInStage(STAGE.electrical, 'point')).toBe(true);
+    expect(toolInStage(STAGE.furniture, 'object')).toBe(true);
+    expect(toolInStage(STAGE.connections, 'circuit')).toBe(true);
+  });
+  it('the project tree, modules and export only where they are used', () => {
+    expect(showsTree(STAGE.furniture)).toBe(false);
+    expect(showsTree(STAGE.electricalPanel)).toBe(true);
+    expect(showsTree(undefined)).toBe(true);
+    expect(showsExport(STAGE.review)).toBe(true);
+    expect(showsExport(STAGE.routing)).toBe(false);
   });
 });
