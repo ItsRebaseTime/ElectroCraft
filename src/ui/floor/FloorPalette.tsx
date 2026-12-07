@@ -91,7 +91,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
 
   const summary = plan ? planSummary(plan) : {};
   // the electrical stage suggests and accepts only electrical devices, the plumbing stage only water and drains (free editing: both)
-  const domain: Domain | undefined = stage === STAGE.electrical ? 'electrical' : undefined;
+  const domain: Domain | undefined = stage === STAGE.electrical ? 'electrical' : stage === STAGE.hvac ? 'hvac' : undefined;
 
   return (
     <section className="palette floor-palette">
@@ -235,7 +235,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
               </div>
             )}
 
-            {inStage(2) && (
+            {inStage(STAGE.furniture, STAGE.hvac) && (
               <div className="group">
                 <div className="group-head static">
                   <Icon name="furniture" size={16} /> Furniture and appliances <span className="meta count">{(plan.objects?.length ?? 0) || ''}</span>
@@ -244,7 +244,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
                 <p className="meta" style={{ margin: '2px 8px' }}>
                   Click one, then the plan. Near a wall it stands with its back against it. Sizes are changed in the properties.
                 </p>
-                {FURNITURE_CATEGORIES.map((cat) => {
+                {FURNITURE_CATEGORIES.filter((c) => !stage || (stage === STAGE.hvac ? c === 'HVAC' : c !== 'HVAC')).map((cat) => {
                   const list = allFurniture(project).filter((d) => d.category === cat);
                   if (!list.length) return null;
                   return (
@@ -280,7 +280,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
               </div>
             )}
 
-            {inStage(STAGE.electrical) && <SuggestionsGroup plan={plan} domain={domain} />}
+            {inStage(STAGE.electrical, STAGE.hvac) && <SuggestionsGroup plan={plan} domain={domain} />}
 
             {inStage(STAGE.connections) && (
               <div className="group">
@@ -333,7 +333,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
               </div>
             )}
 
-            {inStage(1) && (
+            {inStage(STAGE.hvac) && (
               <div className="group">
                 <div className="group-head static">
                   <Icon name="zone" size={16} /> Floor heating and no-go areas <span className="meta count">{(plan.zones?.length ?? 0) || ''}</span>

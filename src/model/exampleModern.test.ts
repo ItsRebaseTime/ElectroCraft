@@ -29,12 +29,14 @@ if (process.env.WRITE_EXAMPLES) {
     const plan = project.floorPlans[0];
     it('loads cleanly in the last stage', () => {
       expect(warnings).toEqual([]);
-      expect(project.stage).toBe(9);
+      expect(project.stage).toBe(10);
     });
     it('has every thing the stages make', () => {
       expect(plan.walls!.some((w) => w.bulge)).toBe(true);
       expect(plan.zones!.map((z) => z.kind).sort()).toEqual(['heat-film', 'heat-water', 'nogo']);
-      expect(plan.objects!.length).toBeGreaterThan(15);
+      expect(plan.objects!.length).toBeGreaterThan(20);
+      expect(plan.plumbing!.pipes.some((p) => p.service === 'air-supply')).toBe(true);
+      expect(plan.plumbing!.pipes.some((p) => p.service === 'heat' && p.label === undefined)).toBe(true);
       expect(plan.points.length).toBeGreaterThan(15);
       expect(plan.plumbing!.nodes.some((n) => n.kind === 'port')).toBe(true);
     });

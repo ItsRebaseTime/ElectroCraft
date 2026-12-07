@@ -53,7 +53,8 @@ describe('the examples made with the stages', () => {
         }
         for (const p of (plan.plumbing?.pipes ?? []).filter((q) => q.service === 'heat')) {
           const ports = [p.a, p.b].map((e) => ('node' in e ? plan.plumbing!.nodes.find((n) => n.id === e.node) : undefined));
-          expect(ports.some((n) => n?.kind === 'port' && plan.zones?.some((z) => z.id === n.zone))).toBe(true);
+          // a heating pipe ends at a floor heating zone, or at the connection of a heat pump or radiator
+          expect(ports.some((n) => n?.kind === 'port' && plan.zones?.some((z) => z.id === n.zone)) || [p.a, p.b].some((e) => 'fixture' in e)).toBe(true);
         }
       });
     }

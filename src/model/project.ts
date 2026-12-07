@@ -213,7 +213,7 @@ export function parseProject(text: string): ParseResult {
     floorPlans: sanitizeFloorPlans((o as Partial<Project>).floorPlans),
     plumbingPanels: sanitizePlumbPanels((o as Partial<Project>).plumbingPanels),
     furnitureDefs: sanitizeFurnitureDefs((o as Partial<Project>).furnitureDefs),
-    ...([1, 2, 3, 4, 5, 6, 7, 8, 9].includes(Number((o as Partial<Project>).stage)) ? { stage: Number((o as Partial<Project>).stage) as 1 } : {}),
+    ...([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(Number((o as Partial<Project>).stage)) ? { stage: Number((o as Partial<Project>).stage) as 1 } : {}),
     ...sanitizeVisibility((o as Partial<Project>).visibility),
   };
   // the pipes and fixtures of each plan (the floor plan reader leaves them alone)

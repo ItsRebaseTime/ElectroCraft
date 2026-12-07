@@ -18,8 +18,15 @@ export const PLUMB_SERVICES: ServiceInfo[] = [
   { id: 'cold', label: 'Cold water', color: '#1d6fd6', short: 'C' },
   { id: 'hot', label: 'Hot water', color: '#d93025', short: 'H' },
   { id: 'waste', label: 'Waste', color: '#8a5a2b', short: 'W' },
-  { id: 'heat', label: 'Floor heating', color: '#e8710a', short: 'F' },
+  { id: 'heat', label: 'Heating water', color: '#e8710a', short: 'F' },
+  { id: 'air-fresh', label: 'Fresh air (from outside)', color: '#0f9d58', short: 'FA' },
+  { id: 'air-supply', label: 'Supply air (to the rooms)', color: '#0ea5e9', short: 'SA' },
+  { id: 'air-extract', label: 'Extract air (from the rooms)', color: '#a16207', short: 'EA' },
+  { id: 'air-exhaust', label: 'Exhaust air (to outside)', color: '#7c3aed', short: 'XA' },
 ];
+/** The four duct services of a ventilation unit. */
+export const AIR_SERVICES: PlumbService[] = ['air-fresh', 'air-supply', 'air-extract', 'air-exhaust'];
+export const isAir = (s: PlumbService): boolean => s.startsWith('air-');
 export const serviceInfo = (s: PlumbService): ServiceInfo => PLUMB_SERVICES.find((x) => x.id === s) ?? PLUMB_SERVICES[0];
 
 // ---------------------------------------------------------------- pipe materials
@@ -72,6 +79,10 @@ export const PIPE_MATERIALS: PipeMaterial[] = [
   { id: 'pp-waste', name: 'PP waste, push-fit (HT)', short: 'PP', services: ['waste'], sizes: [32, 40, 50, 75, 110, 125, 160], joints: ['rubber-ring'], maxC: 95, tint: '#b9c0c6', note: 'Heat resistant (dishwasher, washing machine); rubber-ring sockets.' },
   { id: 'pe-waste', name: 'HDPE waste', short: 'HDPE', services: ['waste'], sizes: [32, 40, 50, 56, 63, 75, 90, 110, 125, 160], joints: ['fusion', 'electrofusion'], maxC: 80, tint: '#2f3a44', note: 'Welded joints; used where noise or chemicals matter.' },
   { id: 'cast-iron', name: 'Cast iron SML (no-hub)', short: 'SML', services: ['waste'], sizes: [50, 70, 100, 125, 150, 200], joints: ['clamp'], maxC: 100, tint: '#4b4f55', note: 'Quiet and fire safe; joined with stainless clamps.' },
+  { id: 'duct-spiral', name: 'Spiral-seam steel duct (galvanised)', short: 'Spiro', services: ['air-fresh', 'air-supply', 'air-extract', 'air-exhaust'], sizes: [80, 100, 125, 150, 160, 200, 250, 315], joints: ['clamp'], maxC: 80, tint: '#b8c0c8', note: 'Rigid round duct with rubber-ring couplings; the usual choice for main runs.' },
+  { id: 'duct-pvc', name: 'Smooth rigid duct (PVC / PP, antibacterial)', short: 'Duct', services: ['air-fresh', 'air-supply', 'air-extract', 'air-exhaust'], sizes: [75, 90, 110, 125, 160, 200], joints: ['rubber-ring'], maxC: 60, tint: '#e5e7eb', note: 'Smooth inside, easy to clean; used from the unit to the diffusers.' },
+  { id: 'duct-flex', name: 'Semi-rigid flexible duct (HDPE, antibacterial)', short: 'Flex', services: ['air-fresh', 'air-supply', 'air-extract', 'air-exhaust'], sizes: [63, 75, 90, 100, 125, 150, 160], joints: ['clamp'], maxC: 60, tint: '#9ca3af', note: 'Bends round obstacles; short runs and the last metre to a diffuser.' },
+  { id: 'duct-ins', name: 'Insulated flexible duct (fresh air and exhaust)', short: 'Ins.duct', services: ['air-fresh', 'air-exhaust'], sizes: [125, 160, 200, 250, 315], joints: ['clamp'], maxC: 80, tint: '#4b5563', note: 'Insulated against condensation: for the ducts to and from outside.' },
   { id: 'pvc-sewer', name: 'PVC-U sewer SN4', short: 'PVC-S', services: ['waste'], sizes: [110, 160, 200, 250, 315], joints: ['rubber-ring'], maxC: 40, tint: '#c27a3d', note: 'Orange-brown buried drain to the sewer or the septic tank.' },
 ];
 export const pipeMaterial = (id: string): PipeMaterial => PIPE_MATERIALS.find((m) => m.id === id) ?? PIPE_MATERIALS[0];
@@ -83,6 +94,10 @@ export const DEFAULT_PIPE: Record<PlumbService, { material: string; dn: number }
   hot: { material: 'pex', dn: 20 },
   waste: { material: 'pvc-waste', dn: 50 },
   heat: { material: 'pert', dn: 16 },
+  'air-fresh': { material: 'duct-ins', dn: 160 },
+  'air-supply': { material: 'duct-pvc', dn: 125 },
+  'air-extract': { material: 'duct-pvc', dn: 125 },
+  'air-exhaust': { material: 'duct-ins', dn: 160 },
 };
 
 /** The nearest size a material comes in. */
@@ -170,6 +185,11 @@ export const APPLIANCES: Appliance[] = [
   { id: 'utility-sink', label: 'Utility sink', prefix: 'US', flowLpm: 10, wasteLpm: 10, supply: 'faucet', hot: true, supplyDn: 16, wasteDn: 50, valve: 'Mixer tap, angle valves 1/2"', trap: 'Bottle trap', supplyHeight: 700, wasteHeight: 500 },
   { id: 'tap', label: 'Outdoor tap', prefix: 'OT', flowLpm: 12, wasteLpm: 0, supply: 'faucet', hot: false, supplyDn: 20, wasteDn: 50, valve: 'Frost-proof garden tap', trap: 'No trap', supplyHeight: 600, wasteHeight: 0 },
   { id: 'water-heater', label: 'Water heater', prefix: 'WH', flowLpm: 12, wasteLpm: 0, supply: 'faucet', hot: true, supplyDn: 20, wasteDn: 50, valve: 'Isolation valves 3/4" with safety group', trap: 'No trap', supplyHeight: 200, wasteHeight: 0 },
+  { id: 'hvac-unit', label: 'Ventilation unit', prefix: 'VU', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 160, wasteDn: 32, valve: 'Duct spigot with a clamp', trap: 'Condensate trap', supplyHeight: 2400, wasteHeight: 200 },
+  { id: 'diffuser', label: 'Diffuser or grille', prefix: 'DF', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 125, wasteDn: 32, valve: 'Duct connection box', trap: '', supplyHeight: 2450, wasteHeight: 0 },
+  { id: 'wall-fan', label: 'Wall fan', prefix: 'WF', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 100, wasteDn: 32, valve: 'Duct spigot', trap: '', supplyHeight: 2200, wasteHeight: 0 },
+  { id: 'heat-pump', label: 'Heat pump', prefix: 'HP', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 32, wasteDn: 32, valve: 'Isolation valves with flexible hoses', trap: 'Condensate trap', supplyHeight: 300, wasteHeight: 100 },
+  { id: 'radiator', label: 'Radiator', prefix: 'RA', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 16, wasteDn: 32, valve: 'Radiator valve and lockshield', trap: '', supplyHeight: 200, wasteHeight: 0 },
   { id: 'floor-drain', label: 'Floor drain', prefix: 'FD', flowLpm: 0, wasteLpm: 15, supply: null, hot: false, supplyDn: 16, wasteDn: 50, valve: '', trap: 'Floor drain trap', supplyHeight: 0, wasteHeight: 0 },
   { id: 'other', label: 'Other (set it yourself)', prefix: 'X', flowLpm: 6, wasteLpm: 6, supply: 'faucet', hot: true, supplyDn: 16, wasteDn: 50, valve: 'Isolation valve', trap: 'Bottle trap', supplyHeight: 600, wasteHeight: 300 },
 ];
@@ -183,7 +203,7 @@ const W: FixtureConnection = { service: 'waste', label: 'Waste' };
 
 /** The connections of a device, in the order they are drawn: a valve one supply, a faucet cold and hot (or cold only), a siphon the waste. */
 export const fixtureConnections = (f: Pick<PlumbFixture, 'kind'> & Partial<Pick<PlumbFixture, 'service' | 'hot'>>): FixtureConnection[] =>
-  f.kind === 'siphon' ? [W] : f.kind === 'valve' ? [f.service === 'hot' ? H : C] : f.hot === false ? [C] : [C, H];
+  f.kind === 'siphon' ? [W] : f.kind === 'valve' ? [f.service === 'hot' ? H : f.service && f.service !== 'cold' ? { service: f.service, label: serviceInfo(f.service).label } : C] : f.hot === false ? [C] : [C, H];
 
 /** Peak flow in L/min: its own setting, else what the connected appliance usually draws (a siphon: what it discharges). */
 export const fixtureFlow = (f: PlumbFixture): number => (typeof f.flowLpm === 'number' ? f.flowLpm : f.kind === 'siphon' ? applianceOf(f).wasteLpm : applianceOf(f).flowLpm);
@@ -208,7 +228,7 @@ export function connectionOffset(service: PlumbService, r = SYMBOL_R): Vec {
 }
 /** Where a pipe of a service meets a plumbing panel marker, relative to its centre. */
 export function markerOffset(service: PlumbService, r = SYMBOL_R * 1.2): Vec {
-  return service === 'cold' ? { x: -r * 1.3, y: 0 } : service === 'hot' ? { x: r * 1.3, y: 0 } : service === 'heat' ? { x: 0, y: -r } : { x: 0, y: r };
+  return service === 'cold' ? { x: -r * 1.3, y: 0 } : service === 'hot' ? { x: r * 1.3, y: 0 } : service === 'heat' || isAir(service) ? { x: 0, y: -r } : { x: 0, y: r };
 }
 
 export function nextFixtureLabel(pl: Pick<PlanPlumbing, 'fixtures'>, prefix: string): string {

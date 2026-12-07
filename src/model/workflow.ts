@@ -2,31 +2,32 @@
 // carries edits of an earlier stage into the later ones (the suggestions follow moved furniture and walls).
 import { objectsOf } from './furniture';
 import { placeDevices } from './placement';
-import { isPlumbingKind } from './stageGhost';
+import { isHvacKind, isPlumbingKind } from './stageGhost';
 import { dropStaleRoutes, routeSummary } from './routing/autoroute';
 import { reviewProject } from './review';
 import { zonesOf } from './zones';
 import type { FloorPlan, Project } from './types';
 
-export type Stage = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+export type Stage = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 export interface StageInfo {
   no: Stage;
   name: string;
   hint: string;
 }
 /** The stage numbers by what is done in them. */
-export const STAGE = { floor: 1, furniture: 2, plumbing: 3, plumbingPanel: 4, electrical: 5, electricalPanel: 6, connections: 7, routing: 8, review: 9 } as const;
-export const LAST_STAGE = 9;
+export const STAGE = { floor: 1, hvac: 2, furniture: 3, plumbing: 4, plumbingPanel: 5, electrical: 6, electricalPanel: 7, connections: 8, routing: 9, review: 10 } as const;
+export const LAST_STAGE = 10;
 export const STAGES: StageInfo[] = [
-  { no: 1, name: 'Floor plan', hint: 'Set up the floors, draw the walls, doors and windows, and mark floor heating zones.' },
-  { no: 2, name: 'Furniture', hint: 'Place furniture and appliances. They snap to walls; their needs drive the next stages.' },
-  { no: 3, name: 'Plumbing devices', hint: 'Suggest the water and drain connections of the appliances, then accept or reject them. Place the waste exit, and the plumbing panel on the plan, yourself; draw pipes and add fixtures by hand if you like.' },
-  { no: 4, name: 'Plumbing panel', hint: 'Fill the plumbing panel: the valves, manifolds, filters, meters and pumps where the pipes of the house come together.' },
-  { no: 5, name: 'Electrical devices', hint: 'Suggest sockets, switches, lights and network outlets from the furniture and the rooms, then accept or reject them. Place the electrical panel on the plan yourself.' },
-  { no: 6, name: 'Electrical panel', hint: 'Fill the electrical panel: the breakers, RCDs and other devices on its rails, and the wires between them.' },
-  { no: 7, name: 'Connections', hint: 'Arrange the connections: dashed links between the devices and the panels. Delete a wrong link or connect by hand.' },
-  { no: 8, name: 'Routing', hint: 'Route the links inside the walls, under the floor and above the ceiling. Waste first, then water, then cables.' },
-  { no: 9, name: 'Review', hint: 'Check what is open, choose what to show, and export.' },
+  { no: 1, name: 'Floor plan', hint: 'Set up the floors, draw the walls, doors and windows.' },
+  { no: 2, name: 'HVAC', hint: 'Place the heat pump, the ventilation unit, the diffusers, fans and air conditioners, and mark the floor heating zones; their pipes, ducts and cables are connected in the stages that follow.' },
+  { no: 3, name: 'Furniture', hint: 'Place furniture and appliances. They snap to walls; their needs drive the next stages.' },
+  { no: 4, name: 'Plumbing devices', hint: 'Suggest the water and drain connections of the appliances, then accept or reject them. Place the waste exit, and the plumbing panel on the plan, yourself; draw pipes and add fixtures by hand if you like.' },
+  { no: 5, name: 'Plumbing panel', hint: 'Fill the plumbing panel: the valves, manifolds, filters, meters and pumps where the pipes of the house come together.' },
+  { no: 6, name: 'Electrical devices', hint: 'Suggest sockets, switches, lights and network outlets from the furniture and the rooms, then accept or reject them. Place the electrical panel on the plan yourself.' },
+  { no: 7, name: 'Electrical panel', hint: 'Fill the electrical panel: the breakers, RCDs and other devices on its rails, and the wires between them.' },
+  { no: 8, name: 'Connections', hint: 'Arrange the connections: dashed links between the devices and the panels. Delete a wrong link or connect by hand.' },
+  { no: 9, name: 'Routing', hint: 'Route the links inside the walls, under the floor and above the ceiling. Waste first, then water, then cables.' },
+  { no: 10, name: 'Review', hint: 'Check what is open, choose what to show, and export.' },
 ];
 /** The one workspace each stage works in: no tabs to switch (the plumbing stage draws on the plan, the panel stages are the panels). */
 export function workspaceOf(stage: Stage): { view: 'floor' | 'plumbing' | 'panel'; plumbMode?: 'plan' | 'panel' } {
@@ -37,15 +38,16 @@ export function workspaceOf(stage: Stage): { view: 'floor' | 'plumbing' | 'panel
 }
 /** The floor-plan tools each stage uses (the toolbar shows only these; free editing shows all). 'optimize' is the cable optimizer button. */
 export const FLOOR_TOOLS: Record<Stage, readonly string[]> = {
-  1: ['select', 'pan', 'shape', 'wall', 'door', 'window', 'stair', 'zone', 'scale'],
-  2: ['select', 'pan', 'object'],
-  3: ['select', 'pan'],
+  1: ['select', 'pan', 'shape', 'wall', 'door', 'window', 'stair', 'scale'],
+  2: ['select', 'pan', 'object', 'zone'],
+  3: ['select', 'pan', 'object'],
   4: ['select', 'pan'],
-  5: ['select', 'pan', 'point', 'panel'],
-  6: ['select', 'pan'],
-  7: ['select', 'pan', 'circuit'],
-  8: ['select', 'pan', 'optimize'],
-  9: ['select', 'pan'],
+  5: ['select', 'pan'],
+  6: ['select', 'pan', 'point', 'panel'],
+  7: ['select', 'pan'],
+  8: ['select', 'pan', 'circuit'],
+  9: ['select', 'pan', 'optimize'],
+  10: ['select', 'pan'],
 };
 export const toolInStage = (stage: Stage | undefined, tool: string) => !stage || FLOOR_TOOLS[stage].includes(tool);
 /** Parts of the window a stage has no use for: the project tree and the module library belong to the electrical panel, the PDF export to the review. */
@@ -71,14 +73,18 @@ const count = (project: Project, f: (p: FloorPlan) => number) => project.floorPl
 export function checklist(project: Project, stage: Stage): ChecklistItem[] {
   const plans = project.floorPlans.length;
   switch (stage) {
-    case 1:
+    case STAGE.floor:
       return [
         { text: 'Add the floors of the building', done: plans > 0 },
         { text: 'Draw the outer and inner walls', done: count(project, (p) => (p.walls ?? []).length) > 0 },
         { text: 'Place doors and windows', done: count(project, (p) => (p.openings ?? []).length) > 0 },
+      ];
+    case STAGE.hvac:
+      return [
+        { text: 'Place the heating and ventilation equipment (heat pump, ventilation unit, diffusers, fans, air conditioners)', done: count(project, (p) => objectsOf(p).filter((o) => o.def.startsWith('hvac-')).length) > 0 },
         { text: 'Mark floor heating zones, if you have them (optional)', done: count(project, (p) => zonesOf(p).length) > 0 },
       ];
-    case 2:
+    case STAGE.furniture:
       return [{ text: 'Place the furniture and appliances', done: count(project, (p) => objectsOf(p).length) > 0 }];
     case STAGE.plumbing: {
       const plumbing = (p: FloorPlan) => (p.suggestions ?? []).filter((q) => isPlumbingKind(q.kind));
@@ -93,7 +99,7 @@ export function checklist(project: Project, stage: Stage): ChecklistItem[] {
     case STAGE.plumbingPanel:
       return [{ text: 'Fill the plumbing panel with its valves, manifolds and meters', done: (project.plumbingPanels ?? []).some((q) => q.devices.length > 0) }];
     case STAGE.electrical: {
-      const electrical = (p: FloorPlan) => (p.suggestions ?? []).filter((q) => !isPlumbingKind(q.kind));
+      const electrical = (p: FloorPlan) => (p.suggestions ?? []).filter((q) => !isPlumbingKind(q.kind) && !isHvacKind(q.kind));
       return [
         { text: 'Suggest the electrical devices (or place them yourself)', done: count(project, (p) => electrical(p).length + p.points.length) > 0 },
         { text: 'Accept or reject every suggestion', done: count(project, (p) => electrical(p).length + p.points.length) > 0 && count(project, (p) => electrical(p).filter((q) => q.status === 'suggested').length) === 0 },

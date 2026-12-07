@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { NONE, useFloorUI } from '../floor/floorState';
-import { DEFAULT_PIPE, type DeviceKind } from '../../model/plumbing';
+import { DEFAULT_PIPE, PLUMB_SERVICES, type DeviceKind } from '../../model/plumbing';
 import type { PlumbEnd, PlumbPortRef, PlumbService, Vec } from '../../model/types';
 
 export type PlumbTool = 'select' | 'pipe' | 'fixture' | 'junction' | 'valve' | 'meter' | 'check' | 'cleanout' | 'exit' | 'marker' | 'device' | 'pan';
@@ -65,7 +65,7 @@ export const usePlumbUI = create<PlumbUI>((set) => ({
   valveService: 'cold',
   deviceKind: 'ball',
   service: 'cold',
-  spec: { cold: { ...DEFAULT_PIPE.cold }, hot: { ...DEFAULT_PIPE.hot }, waste: { ...DEFAULT_PIPE.waste }, heat: { ...DEFAULT_PIPE.heat } },
+  spec: Object.fromEntries(PLUMB_SERVICES.map((s) => [s.id, { ...DEFAULT_PIPE[s.id] }])) as PlumbUI['spec'],
   markerPanel: null,
   panelId: null,
   selection: NO_SEL,

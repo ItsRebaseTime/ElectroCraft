@@ -3,7 +3,7 @@
 // (and is in the way of the next ones), like in a PCB router; "unroute" takes a route back to a link.
 import { circuitEntry, circuitPoints, circuitTopology, markerPort, floorKind } from '../floor';
 import { markerBottomMm, markerTopMm, pointHeightMm, type Vec3 } from '../route3d';
-import { endPosition, fixtureHeight } from '../plumbing';
+import { endPosition, fixtureHeight, isAir } from '../plumbing';
 import { endHeight, RUN_HEIGHT } from '../plumbRoute3d';
 import { wallNormalAt, wallPointAt } from '../wallGeom';
 import { flatWalls, mmToPx, pxToMm } from '../walls';
@@ -12,16 +12,19 @@ import { findPath, type SearchOptions } from './search';
 import type { FloorCircuit, FloorMedium, FloorPlan, FloorPoint, PlumbEnd, PlumbPipe, PlumbService, Project, RouteSeg, Vec } from '../types';
 
 export type RouteType = PlumbService | FloorMedium;
-export const ROUTE_TYPE_LABEL: Record<string, string> = { waste: 'Waste pipes', heat: 'Floor heating pipes', cold: 'Cold water pipes', hot: 'Hot water pipes', power: 'Power cables', lighting: 'Lighting cables', network: 'Network cables', coax: 'TV cables', fiber: 'Fibre cables', phone: 'Telephone cables', audio: 'Speaker cables', other: 'Other cables' };
+export const ROUTE_TYPE_LABEL: Record<string, string> = { waste: 'Waste pipes', heat: 'Heating pipes', 'air-fresh': 'Fresh air ducts', 'air-supply': 'Supply air ducts', 'air-extract': 'Extract air ducts', 'air-exhaust': 'Exhaust air ducts', cold: 'Cold water pipes', hot: 'Hot water pipes', power: 'Power cables', lighting: 'Lighting cables', network: 'Network cables', coax: 'TV cables', fiber: 'Fibre cables', phone: 'Telephone cables', audio: 'Speaker cables', other: 'Other cables' };
 const WATER: RouteType[] = ['cold', 'hot'];
+const AIR: RouteType[] = ['air-fresh', 'air-supply', 'air-extract', 'air-exhaust'];
 
 const PIPE_OPT: SearchOptions = { gravity: false, diag: false, noCeiling: true, bend90: 120, bend45: 60, mulF: 1, mulW: 1, mulC: 1 };
 const WASTE_OPT: SearchOptions = { gravity: true, diag: true, noCeiling: true, bend90: 700, bend45: 50, mulF: 1, mulW: 1.05, mulC: 1 };
 const HEAT_OPT: SearchOptions = { gravity: false, diag: false, noCeiling: true, bend90: 400, bend45: 200, mulF: 0.7, mulW: 1.8, mulC: 1 };
+// ducts are big: they lie in the ceiling void, never in a wall or under the floor unless there is no other way
+const DUCT_OPT: SearchOptions = { gravity: false, diag: false, noCeiling: false, bend90: 200, bend45: 100, mulF: 8, mulW: 4, mulC: 0.5 };
 const CABLE_OPT: SearchOptions = { gravity: false, diag: false, noCeiling: false, bend90: 100, bend45: 50, mulF: 1.4, mulW: 1, mulC: 1 };
 
 /** Where in the thickness of a wall each kind runs (mm from the middle), so routes of different kinds do not lie on each other. */
-const LANE: Record<string, number> = { waste: 0, cold: -30, hot: 30, power: -20, lighting: 20, network: -40, coax: 40, fiber: 0, phone: 10, audio: -10, other: 0 };
+const LANE: Record<string, number> = { 'air-fresh': 0, 'air-supply': 0, 'air-extract': 0, 'air-exhaust': 0, heat: 0, waste: 0, cold: -30, hot: 30, power: -20, lighting: 20, network: -40, coax: 40, fiber: 0, phone: 10, audio: -10, other: 0 };
 
 /** How thick a cable is, for the order of routing (conductors x cross section). */
 export function cableSize(c: Pick<FloorCircuit, 'cable' | 'medium'>): number {
@@ -45,11 +48,14 @@ function endTerminal(L: Lattice, plan: FloorPlan, e: PlumbEnd, service: PlumbSer
   if ('fixture' in e) {
     const f = pl.fixtures.find((x) => x.id === e.fixture)!;
     const pos = endPosition(plan, e, service)!;
+    // a duct ends in the ceiling (a diffuser, the spigot of a unit) unless its connection is on a wall
+    if (isAir(service) && fixtureHeight(f) >= 2300) return ceilingTerminal(L, { x: f.x, y: f.y });
     return wallTerminal(L, { x: f.x, y: f.y }, Math.max(fixtureHeight(f), service === 'waste' ? RUN_HEIGHT.waste : 0), tol(plan)) ?? floorTerminal(L, pos);
   }
   if ('node' in e) {
     const n = pl.nodes.find((x) => x.id === e.node)!;
     if (n.kind === 'exit' || n.kind === 'port') return floorTerminal(L, n);
+    if (isAir(service)) return ceilingTerminal(L, n);
     return wallTerminal(L, n, n.heightMm ?? RUN_HEIGHT[service], tol(plan)) ?? floorTerminal(L, n);
   }
   const pos = endPosition(plan, e, service)!;
@@ -249,7 +255,7 @@ export function autoRoute(project: Project, plan: FloorPlan, types?: RouteType[]
   const routePipe = (p: PlumbPipe) => {
     const a = endTerminal(L, plan, p.a, p.service);
     const b = endTerminal(L, plan, p.b, p.service);
-    const opt: SearchOptions = { ...(p.service === 'waste' ? WASTE_OPT : p.service === 'heat' ? HEAT_OPT : PIPE_OPT), occupied: (n) => used(n, p.service) };
+    const opt: SearchOptions = { ...(p.service === 'waste' ? WASTE_OPT : p.service === 'heat' ? HEAT_OPT : isAir(p.service) ? DUCT_OPT : PIPE_OPT), occupied: (n) => used(n, p.service) };
     // a drain is routed from its higher end to its lower end: it only falls
     const swap = p.service === 'waste' && nodePos(L, b).h > nodePos(L, a).h;
     const path = swap ? findPath(L, b, a, opt) : findPath(L, a, b, opt);
@@ -267,7 +273,7 @@ export function autoRoute(project: Project, plan: FloorPlan, types?: RouteType[]
     delete p.auto;
     report.routed++;
   };
-  for (const stage of [['waste'], ['heat'], WATER] as RouteType[][]) for (const p of pipes.filter((q) => stage.includes(q.service))) routePipe(p);
+  for (const stage of [['waste'], ['heat'], WATER, AIR] as RouteType[][]) for (const p of pipes.filter((q) => stage.includes(q.service))) routePipe(p);
 
   const circuits = plan.circuits.filter((c) => c.routed === false && want(c.medium)).sort((x, y) => cableSize(y) - cableSize(x));
   for (const c of circuits) {
@@ -409,7 +415,7 @@ export function routeSummary(plan: FloorPlan): { type: RouteType; total: number;
   };
   for (const p of plan.plumbing?.pipes ?? []) add(p.service, p.routed !== false);
   for (const c of plan.circuits) add(c.medium, c.routed !== false);
-  const order: RouteType[] = ['waste', 'heat', 'cold', 'hot', 'power', 'lighting', 'network', 'coax', 'fiber', 'phone', 'audio', 'other'];
+  const order: RouteType[] = ['waste', 'heat', 'cold', 'hot', 'air-fresh', 'air-supply', 'air-extract', 'air-exhaust', 'power', 'lighting', 'network', 'coax', 'fiber', 'phone', 'audio', 'other'];
   return order.filter((t) => out.has(t)).map((type) => ({ type, ...out.get(type)! }));
 }
 

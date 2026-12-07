@@ -18,7 +18,7 @@ import { addObject, furnitureDef, removeObject, resolveFurniture, snapObjectToNe
 import { addZone, insertZoneNode, moveZone, moveZoneNode, moveZonePort, removeZone, removeZoneNode, zoneKind } from '../../model/zones';
 import { hopPaths, layoutCables } from '../../model/cableLayout';
 import { layoutPipes } from '../../model/plumbHops';
-import { serviceInfo } from '../../model/plumbing';
+import { isAir, serviceInfo } from '../../model/plumbing';
 import { StairsLayer } from './StairsLayer';
 import { addStair, removeStairs } from '../../model/stairs';
 import { Icon, iconPath } from '../Icon';
@@ -1440,6 +1440,14 @@ export function FloorEditor() {
           ))}
 
           {/* suggested devices: outlines on the walls */}
+          {/* the connections of the heating and ventilation equipment that were accepted (the pipes and ducts leave from them) */}
+          {plan.plumbing && (
+            <g pointerEvents="none">
+              {plan.plumbing.fixtures.filter((f) => f.kind === 'valve' && f.service && (f.service === 'heat' || isAir(f.service))).map((f) => (
+                <circle key={`hv${f.id}`} cx={f.x} cy={f.y} r={7 / vp.z} fill={serviceInfo(f.service!).color} stroke="#ffffff" strokeWidth={1.5 / vp.z} opacity={0.9} />
+              ))}
+            </g>
+          )}
           {objVisibility(ui, plan.id, 'suggestions') !== 'hide' && <g><SuggestionsLayer plan={project.stage ? { ...plan, suggestions: (plan.suggestions ?? []).filter((q) => !isGhost(project, suggestionStage(q))) } : plan} k={k} selected={sel.kind === 'suggestion' ? sel.id : null} labels={vp.z >= 0.9} /></g>}
 
           {/* the handles of the selected shape: corners of a rectangle or ellipse, ends of a line */}

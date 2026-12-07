@@ -37,11 +37,11 @@ describe('workflow', () => {
   it('works out the checklist from the project', () => {
     const { project } = make();
     expect(checklist(project, 1).find((i) => i.text.includes('walls'))!.done).toBe(true);
-    expect(checklist(project, 2)[0].done).toBe(true);
-    expect(checklist(project, 7)[0].done).toBe(false); // nothing connected yet
-    expect(checklist(project, 5)[0].done).toBe(true); // the bed has electrical suggestions
-    expect(checklist(project, 3).find((i) => i.text.includes('waste exit'))!.done).toBe(false);
-    expect(checklist(project, 6)[0].done).toBe(false);
+    expect(checklist(project, STAGE.furniture)[0].done).toBe(true);
+    expect(checklist(project, STAGE.connections)[0].done).toBe(false); // nothing connected yet
+    expect(checklist(project, STAGE.electrical)[0].done).toBe(true); // the bed has electrical suggestions
+    expect(checklist(project, STAGE.plumbing).find((i) => i.text.includes('waste exit'))!.done).toBe(false);
+    expect(checklist(project, STAGE.electricalPanel)[0].done).toBe(false);
   });
 
   it('works the suggestions out again after an edit only while following the workflow', () => {
@@ -52,7 +52,7 @@ describe('workflow', () => {
     plan.objects![0].x -= 100;
     expect(reconcile(before, project)).toEqual([]);
     expect(plan.suggestions).toHaveLength(n - 1);
-    project.stage = 3;
+    project.stage = STAGE.plumbing;
     expect(reconcile(before, project)).toEqual([plan.id]);
     expect(plan.suggestions).toHaveLength(n);
   });
@@ -60,12 +60,12 @@ describe('workflow', () => {
 
 describe('the stages', () => {
   it('put the plumbing before the electrical, each with its panel after it, and one workspace each', () => {
-    expect(STAGES.map((s) => s.name)).toEqual(['Floor plan', 'Furniture', 'Plumbing devices', 'Plumbing panel', 'Electrical devices', 'Electrical panel', 'Connections', 'Routing', 'Review']);
-    expect(workspaceOf(3)).toEqual({ view: 'plumbing', plumbMode: 'plan' });
-    expect(workspaceOf(4)).toEqual({ view: 'plumbing', plumbMode: 'panel' });
-    expect(workspaceOf(5)).toEqual({ view: 'floor' });
-    expect(workspaceOf(6)).toEqual({ view: 'panel' });
-    expect(workspaceOf(8)).toEqual({ view: 'floor' });
+    expect(STAGES.map((s) => s.name)).toEqual(['Floor plan', 'HVAC', 'Furniture', 'Plumbing devices', 'Plumbing panel', 'Electrical devices', 'Electrical panel', 'Connections', 'Routing', 'Review']);
+    expect(workspaceOf(STAGE.plumbing)).toEqual({ view: 'plumbing', plumbMode: 'plan' });
+    expect(workspaceOf(STAGE.plumbingPanel)).toEqual({ view: 'plumbing', plumbMode: 'panel' });
+    expect(workspaceOf(STAGE.electrical)).toEqual({ view: 'floor' });
+    expect(workspaceOf(STAGE.electricalPanel)).toEqual({ view: 'panel' });
+    expect(workspaceOf(STAGE.hvac)).toEqual({ view: 'floor' });
   });
 });
 

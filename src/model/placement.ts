@@ -18,8 +18,13 @@ export const SUGGESTION_COLORS: Record<NeedKind, string> = {
   cold: '#1d6fd6',
   hot: '#d93025',
   waste: '#8a5a2b',
+  heat: '#e8710a',
+  'air-fresh': '#0f9d58',
+  'air-supply': '#0ea5e9',
+  'air-extract': '#a16207',
+  'air-exhaust': '#7c3aed',
 };
-export const SUGGESTION_LABELS: Record<NeedKind, string> = { power: 'Socket', light: 'Light', switch: 'Light switch', network: 'Network outlet', coax: 'TV outlet', fiber: 'Fibre outlet', cold: 'Cold water', hot: 'Hot water', waste: 'Waste' };
+export const SUGGESTION_LABELS: Record<NeedKind, string> = { power: 'Socket', light: 'Light', switch: 'Light switch', network: 'Network outlet', coax: 'TV outlet', fiber: 'Fibre outlet', cold: 'Cold water', hot: 'Hot water', waste: 'Waste', heat: 'Heating water', 'air-fresh': 'Fresh air duct', 'air-supply': 'Supply air duct', 'air-extract': 'Extract air duct', 'air-exhaust': 'Exhaust air duct' };
 
 export interface PlaceOptions {
   /** Also the usual things of every room: a ceiling light, a switch at each door, sockets along the walls. */
@@ -28,9 +33,9 @@ export interface PlaceOptions {
   domain?: Domain;
 }
 
-export type Domain = 'electrical' | 'plumbing';
+export type Domain = 'electrical' | 'plumbing' | 'hvac';
 const PLUMBING_KINDS: NeedKind[] = ['cold', 'hot', 'waste'];
-export const KINDS_OF: Record<Domain, NeedKind[]> = { plumbing: PLUMBING_KINDS, electrical: ['power', 'light', 'switch', 'network', 'coax', 'fiber'] };
+export const KINDS_OF: Record<Domain, NeedKind[]> = { plumbing: PLUMBING_KINDS, electrical: ['power', 'light', 'switch', 'network', 'coax', 'fiber'], hvac: ['heat', 'air-fresh', 'air-supply', 'air-extract', 'air-exhaust'] };
 const inDomain = (k: NeedKind, d?: Domain) => !d || KINDS_OF[d].includes(k);
 
 interface Want {
@@ -374,8 +379,8 @@ export function acceptSuggestion(project: Project, plan: FloorPlan, id: string):
     for (const q of [s, mate]) (q.status = 'accepted'), (q.made = { fixtures: [f.id] });
     return null;
   }
-  const f = addFixture(plan, s.kind === 'waste' ? 'siphon' : s.kind === 'hot' || s.kind === 'cold' ? 'valve' : 'valve', s.x, s.y, appliance);
-  if (s.kind === 'hot') f.service = 'hot';
+  const f = addFixture(plan, s.kind === 'waste' ? 'siphon' : 'valve', s.x, s.y, appliance);
+  if (s.kind !== 'cold' && s.kind !== 'waste') f.service = s.kind as Exclude<typeof s.kind, 'cold' | 'waste'> as NonNullable<typeof f.service>;
   if (height !== undefined) f.heightMm = height;
   if (source) f.source = source;
   s.status = 'accepted';

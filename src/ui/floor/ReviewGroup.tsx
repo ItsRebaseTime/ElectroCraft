@@ -5,9 +5,9 @@ import type { FloorPlan } from '../../model/types';
 import { Icon } from '../Icon';
 import { useFloorUI } from './floorState';
 
-const STAGE: Record<StageNo, string> = { 1: 'Floor plan', 2: 'Furniture', 3: 'Plumbing devices', 4: 'Plumbing panel', 5: 'Electrical devices', 6: 'Electrical panel', 7: 'Connections', 8: 'Routing' };
+const STAGE: Record<StageNo, string> = { 1: 'Floor plan', 2: 'HVAC', 3: 'Furniture', 4: 'Plumbing devices', 5: 'Plumbing panel', 6: 'Electrical devices', 7: 'Electrical panel', 8: 'Connections', 9: 'Routing' };
 
-/** Stage 9: what is still open on this floor plan (click to find it) and the parts list as a CSV table. */
+/** Stage 10: what is still open on this floor plan (click to find it) and the parts list as a CSV table. */
 export function ReviewGroup({ plan }: { plan: FloorPlan }) {
   const project = useStore((s) => s.project);
   const ui = useFloorUI();

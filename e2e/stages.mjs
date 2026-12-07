@@ -23,18 +23,21 @@ try {
   await click(d, "//button[contains(., 'Add a floor') or contains(., 'Add floor')]").catch(() => {});
   await sleep(500);
   check('stage 1 does not show the furniture tools', !(await has(d, 'Furniture and appliances')));
+  await click(d, "//nav[@class='stagebar']//button[normalize-space()='2 HVAC' or contains(., 'HVAC')]");
+  await sleep(900);
+  check('the HVAC stage is stage 2 and has the heating zones and the equipment', (await stageOf(d)) === 2 && (await has(d, 'Floor heating and no-go areas')) && (await has(d, 'Furniture and appliances')) && (await has(d, 'Suggested HVAC devices')) && !(await has(d, 'Walls, doors and windows')));
   await click(d, "//nav[@class='stagebar']//button[contains(., 'Furniture')]");
   await sleep(900);
-  check('stage 2 is saved in the project', (await stageOf(d)) === 2);
+  check('stage 3 (furniture) is saved in the project', (await stageOf(d)) === 3);
   await click(d, "//nav[@class='stagebar']//button[contains(., 'Continue')]");
   const dlg = await d.findElements(By.css('.modal'));
   check('Continue asks when the stage is not done', dlg.length === 1);
   if (dlg.length) await click(d, "//div[contains(@class,'modal')]//button[contains(., 'Cancel')]");
   await sleep(500);
-  check('cancelling stays in stage 2', (await stageOf(d)) === 2);
+  check('cancelling stays in stage 3', (await stageOf(d)) === 3);
   // plumbing devices, then the plumbing panel, then electrical devices, then the electrical panel: one workspace each, no tabs
   const names = (await d.findElements(By.css('nav.stagebar .stage'))).length;
-  check('there are nine stages', names === 9, String(names));
+  check('there are ten stages', names === 10, String(names));
   const noTabs = async () => (await d.findElements(By.css('.view-switch[aria-label="Workspace"]'))).length === 0;
   await click(d, "//nav[@class='stagebar']//button[contains(., 'Plumbing devices')]");
   await sleep(900);
@@ -50,7 +53,7 @@ try {
   await click(d, "//nav[@class='stagebar']//button[contains(., 'Electrical panel')]");
   await sleep(700);
   check('the electrical panel stage shows the panel editor', (await d.findElements(By.css('svg.floor-canvas'))).length === 0 && (await d.findElements(By.css('.canvas'))).length > 0);
-  check('the stage is saved', (await stageOf(d)) === 6);
+  check('the stage is saved', (await stageOf(d)) === 7);
   await click(d, "//nav[@class='stagebar']//button[contains(., 'Free editing')]");
   await sleep(900);
   check('free editing leaves the stage', (await stageOf(d)) === undefined);

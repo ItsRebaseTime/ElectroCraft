@@ -363,9 +363,9 @@ export function PlumbPlanEditor() {
           <g pointerEvents="none">
             {objVisibility(floorUI, plan.id, 'objects') !== 'hide' && <ObjectsLayer plan={plan} project={project} k={k} selected={null} faded={!project.stage || objVisibility(floorUI, plan.id, 'objects') === 'fade'} handles={false} hidden={() => false} />}
           </g>
-          {(plan.suggestions ?? []).some((q) => suggestionStage(q) === 3) && (
+          {(plan.suggestions ?? []).some((q) => suggestionStage(q) === 4) && (
             <SuggestionsLayer
-              plan={{ ...plan, suggestions: (plan.suggestions ?? []).filter((q) => suggestionStage(q) === 3) }}
+              plan={{ ...plan, suggestions: (plan.suggestions ?? []).filter((q) => suggestionStage(q) === 4) }}
               k={k}
               selected={floorUI.selection.kind === 'suggestion' ? floorUI.selection.id : null}
               labels={vp.z >= 0.9}

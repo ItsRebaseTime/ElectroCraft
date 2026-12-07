@@ -5,7 +5,7 @@ import { sanitizeSegs } from './routing/sanitize';
 import { applianceKind, fixtureConnections, isDeviceKind, nextFixtureLabel, pipeSpec, plumbUid } from './plumbing';
 import type { PlanPlumbing, PlumbDevice, PlumbEnd, PlumbFixture, PlumbMarker, PlumbNode, PlumbPanel, PlumbPanelPipe, PlumbPipe, PlumbService, ParamValue, Vec } from './types';
 
-const SERVICES: PlumbService[] = ['cold', 'hot', 'waste', 'heat'];
+const SERVICES: PlumbService[] = ['cold', 'hot', 'waste', 'heat', 'air-fresh', 'air-supply', 'air-extract', 'air-exhaust'];
 const COORD = 40_000;
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v: unknown, lo: number, hi: number, fb: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fb);
@@ -26,6 +26,7 @@ export function sanitizePlanPlumbing(raw: unknown): PlanPlumbing | undefined {
     if (!isObj(f) || !isDeviceKind(f.kind)) continue;
     const fx: PlumbFixture = { id: uniq(f.id, 'x'), kind: f.kind, appliance: applianceKind(typeof f.appliance === 'string' ? f.appliance : undefined).id, x: num(f.x, -COORD, COORD, 0), y: num(f.y, -COORD, COORD, 0), label: str(f.label, 20) || nextFixtureLabel({ fixtures: out.fixtures }, applianceKind(typeof f.appliance === 'string' ? f.appliance : undefined).prefix) };
     if (f.service === 'hot') fx.service = 'hot';
+    else if (typeof f.service === 'string' && f.service !== 'cold' && f.service !== 'waste' && service(f.service)) fx.service = f.service as PlumbFixture['service'];
     if (f.hot === false) fx.hot = false;
     if (typeof f.valveType === 'string' && f.valveType) fx.valveType = f.valveType.slice(0, 60);
     if (typeof f.dn === 'number') fx.dn = num(f.dn, 6, 400, 16);

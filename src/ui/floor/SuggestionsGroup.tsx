@@ -13,13 +13,13 @@ export function SuggestionsGroup({ plan, domain }: { plan: FloorPlan; domain?: D
   return (
               <div className="group">
                 <div className="group-head static">
-                  <Icon name="addPoint" size={16} /> Suggested {domain ?? ''} devices <span className="meta count">{plan.suggestions?.filter((s) => s.status === 'suggested' && mine(s.kind)).length || ''}</span>
+                  <Icon name="addPoint" size={16} /> Suggested {domain === 'hvac' ? 'HVAC' : (domain ?? '')} devices <span className="meta count">{plan.suggestions?.filter((s) => s.status === 'suggested' && mine(s.kind)).length || ''}</span>
                   <VisCycle label="Suggestions" value={objVisibility(ui, plan.id, 'suggestions')} onChange={(v) => ui.setObjVis(plan.id, 'suggestions', v)} />
                 </div>
                 <p className="meta" style={{ margin: '2px 8px' }}>
-                  {domain === 'plumbing' ? 'The planner looks at the appliances and outlines on the walls where their water and drain connections belong.' : domain === 'electrical' ? 'The planner looks at the furniture and the rooms and outlines on the walls where sockets, switches, lights and network outlets belong.' : 'The planner looks at the furniture and the rooms and outlines on the walls where sockets, switches, lights and water and drain connections belong.'} Nothing is built until you accept.
+                  {domain === 'hvac' ? 'The planner looks at the heating and ventilation equipment and outlines where its duct and heating pipe connections belong.' : domain === 'plumbing' ? 'The planner looks at the appliances and outlines on the walls where their water and drain connections belong.' : domain === 'electrical' ? 'The planner looks at the furniture and the rooms and outlines on the walls where sockets, switches, lights and network outlets belong.' : 'The planner looks at the furniture and the rooms and outlines on the walls where sockets, switches, lights and water and drain connections belong.'} Nothing is built until you accept.
                 </p>
-                {domain !== 'plumbing' && <label className="check" style={{ margin: '2px 8px' }} title="A ceiling light in every room, a switch at each door and sockets along the walls">
+                {domain === 'electrical' && <label className="check" style={{ margin: '2px 8px' }} title="A ceiling light in every room, a switch at each door and sockets along the walls">
                   <input type="checkbox" checked={ui.suggestRooms} onChange={(e) => ui.setSuggestRooms(e.target.checked)} /> Also the usual things of each room
                 </label>}
                 <div className="row gap-s" style={{ margin: '4px 8px', flexWrap: 'wrap' }}>

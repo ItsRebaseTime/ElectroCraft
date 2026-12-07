@@ -6,14 +6,14 @@ import { defaultVis, objVisibility, useFloorUI } from './floorState';
 describe('visibility per stage', () => {
   it('fades what other stages made, never the cables, and shows everything in free editing', () => {
     expect(defaultVis('walls', 1)).toBe('show'); // made in this stage
-    expect(defaultVis('walls', 3)).toBe('fade'); // an earlier stage
-    expect(defaultVis('objects', 2)).toBe('show');
+    expect(defaultVis('walls', 4)).toBe('fade'); // an earlier stage
+    expect(defaultVis('objects', 3)).toBe('show');
     expect(defaultVis('objects', 5)).toBe('fade');
-    expect(defaultVis('suggestions', 3)).toBe('show');
-    expect(defaultVis('suggestions', 5)).toBe('show');
-    expect(defaultVis('suggestions', 7)).toBe('fade');
-    expect(defaultVis('kind:socket', 5)).toBe('show');
-    expect(defaultVis('kind:socket', 3)).toBe('fade');
+    expect(defaultVis('suggestions', 4)).toBe('show');
+    expect(defaultVis('suggestions', 6)).toBe('show');
+    expect(defaultVis('suggestions', 8)).toBe('fade');
+    expect(defaultVis('kind:socket', 6)).toBe('show');
+    expect(defaultVis('kind:socket', 4)).toBe('fade');
     expect(defaultVis('medium:power', 3)).toBe('show');
     expect(defaultVis('obj:c1', 3)).toBe('show');
     expect(defaultVis('walls', 0)).toBe('show');
@@ -22,26 +22,26 @@ describe('visibility per stage', () => {
   it('is remembered for each stage in the project file', () => {
     const st = useStore.getState();
     st.mutate((d) => {
-      d.stage = 3;
+      d.stage = 4;
       delete d.visibility;
     }, false);
     useFloorUI.getState().loadVisibility(useStore.getState().project);
     expect(objVisibility(useFloorUI.getState(), 'p', 'walls')).toBe('fade');
     useFloorUI.getState().setObjVis('p', 'walls', 'show');
     useFloorUI.getState().setObjVis('p', 'objects', 'hide');
-    expect(useStore.getState().project.visibility?.['3']?.obj).toEqual({ 'p/walls': 'show', 'p/objects': 'hide' });
+    expect(useStore.getState().project.visibility?.['4']?.obj).toEqual({ 'p/walls': 'show', 'p/objects': 'hide' });
     // back to the default removes the entry
     useFloorUI.getState().setObjVis('p', 'objects', 'fade');
-    expect(useStore.getState().project.visibility?.['3']?.obj).toEqual({ 'p/walls': 'show' });
+    expect(useStore.getState().project.visibility?.['4']?.obj).toEqual({ 'p/walls': 'show' });
     // another stage has its own settings
-    st.mutate((d) => void (d.stage = 5), false);
+    st.mutate((d) => void (d.stage = 6), false);
     useFloorUI.getState().loadVisibility(useStore.getState().project);
     expect(objVisibility(useFloorUI.getState(), 'p', 'walls')).toBe('fade');
     // the file keeps them
     const back = parseProject(serializeProject(useStore.getState().project)).project;
-    expect(back.visibility?.['3']?.obj?.['p/walls']).toBe('show');
-    st.mutate((d) => void (d.stage = 3), false);
-    useFloorUI.getState().loadVisibility({ ...back, stage: 3 });
+    expect(back.visibility?.['4']?.obj?.['p/walls']).toBe('show');
+    st.mutate((d) => void (d.stage = 4), false);
+    useFloorUI.getState().loadVisibility({ ...back, stage: 4 });
     expect(objVisibility(useFloorUI.getState(), 'p', 'walls')).toBe('show');
   });
 });

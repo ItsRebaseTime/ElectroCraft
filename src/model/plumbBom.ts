@@ -1,7 +1,7 @@
 // The parts list of the plumbing: pipe by material and diameter, and the fittings the drawn network needs (bends of every angle,
 // tees, wyes, crosses, reducers, adapters between materials, connections to fixtures and panels), plus the devices of the panels.
 import { plumbDef } from './plumbDevices';
-import { JOINTS, applianceOf, fixtureDn, fixtureName, fixtureValve, markerEnd, pipeMaterial, pipePath, pipesAt, polyLength, serviceInfo } from './plumbing';
+import { JOINTS, PLUMB_SERVICES, applianceOf, fixtureDn, fixtureName, fixtureValve, markerEnd, pipeMaterial, pipePath, pipesAt, polyLength, serviceInfo } from './plumbing';
 import { mainPlumbMarker, riserMm } from './plumbRiser';
 import { stackInfo } from './plumbRoute3d';
 import { routeLengthMm } from './routing/autoroute';
@@ -131,7 +131,7 @@ function junctionParts(service: PlumbService, touching: PlumbPipe[], add: (g: Bo
 
 /** Total length of the pipes of a plan in metres, by service. */
 export function pipeTotals(plan: FloorPlan): Record<PlumbService, number> {
-  const out: Record<PlumbService, number> = { cold: 0, hot: 0, waste: 0, heat: 0 };
+  const out = Object.fromEntries(PLUMB_SERVICES.map((s) => [s.id, 0])) as Record<PlumbService, number>;
   for (const p of plan.plumbing?.pipes ?? []) {
     const path = pipePath(plan, p);
     if (path && plan.pxPerM > 0) out[p.service] += polyLength(path) / plan.pxPerM;

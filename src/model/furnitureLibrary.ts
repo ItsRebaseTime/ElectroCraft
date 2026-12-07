@@ -188,13 +188,6 @@ export const FURNITURE: FurnitureDef[] = [
     { appliance: 'water-heater' },
   ),
   def(
-    'heat-pump', 'Heat pump (outdoor unit)', 'Climate',
-    [dim('width', 1100, 700, 1600, 10), dim('depth', 450, 350, 800, 10), dim('height', 900, 600, 1400, 10)],
-    [box('body', 0, 150, 0, 'width', 'height-150', 'depth', '#d9dde0'), box('fan', 'width*0.1', 'height*0.2', 'depth', 'width*0.55', 'height*0.6', 6, DARK), box('feet', 0, 0, 0, 'width', 150, 'depth', DARK)],
-    [need('hp-power', 'power', 'width/2', 600, { note: 'heat pump supply', dedicated: true }), need('hp-waste', 'waste', 'width*0.9', 100, { note: 'condensate drain' })],
-    { fixed: true },
-  ),
-  def(
     'storage-tank', 'Storage tank', 'Climate',
     [dim('width', 650, 400, 1200, 10), dim('depth', 650, 400, 1200, 10), dim('height', 1500, 800, 2400, 10), num('litres', 'Volume (L)', 500, 50, 5000, 10)],
     [cyl('tank', 0, 0, 0, 'width', 'height', '#9aa5b1')],
@@ -205,6 +198,115 @@ export const FURNITURE: FurnitureDef[] = [
     [dim('width', 480, 350, 700, 10), dim('depth', 350, 300, 600, 10), dim('height', 900, 600, 1400, 10)],
     [cyl('resin', 0, 0, 0, 'depth', 'height', '#2563eb'), box('brine', 'depth+10', 0, 0, 'width-depth-10', 'height*0.55', 'depth', '#9ca3af')],
     [need('sf-cold', 'cold', 'depth/2', 600, { note: 'raw water in, soft water out' }), need('sf-waste', 'waste', 'width*0.8', 100, { note: 'regeneration drain' }), need('sf-power', 'power', 'width/2', 1000, { note: 'softener head', dedicated: true })],
+  ),
+
+  // ---------------------------------------------------------------- HVAC: heat pumps, ventilation with heat recovery, diffusers, fans, air conditioners
+  // Their duct and heating pipe connections are suggested as outlines (side 'top': in the ceiling above); several of these units have an
+  // Ethernet port (app, building management): the choice adds a network outlet to the suggestions.
+  def(
+    'hvac-hrv-floor', 'Ventilation unit with heat recovery (floor standing)', 'HVAC',
+    [dim('width', 600, 450, 900, 10), dim('depth', 600, 450, 800, 10), dim('height', 1850, 1200, 2200, 10), choice('network', 'Ethernet', 1, [[0, 'None'], [1, 'Ethernet port (app / building management)']])],
+    [box('body', 0, 0, 0, 'width', 'height', 'depth', WHITE), box('door', 10, 60, 'depth-6', 'width-20', 'height*0.55', 6, '#e4e7ea'), box('display', 'width*0.4', 'height*0.8', 'depth-6', 'width*0.2', 60, 6, DARK), cyl('spigot1', 'width*0.15-62', 'height-60', 'depth/2-62', 125, 60, METAL), cyl('spigot2', 'width*0.38-62', 'height-60', 'depth/2-62', 125, 60, METAL), cyl('spigot3', 'width*0.62-62', 'height-60', 'depth/2-62', 125, 60, METAL), cyl('spigot4', 'width*0.85-62', 'height-60', 'depth/2-62', 125, 60, METAL)],
+    [need('hrv-power', 'power', 'width/2', 300, { note: 'fused connection for the ventilation unit', dedicated: true }), need('hrv-net', 'network', 'width/2', 400, { show: 'network', note: 'unit Ethernet port' }), need('hrv-fresh', 'air-fresh', 'width*0.15', 'height', { side: 'top', note: 'fresh air from outside' }), need('hrv-supply', 'air-supply', 'width*0.38', 'height', { side: 'top', note: 'supply air to the rooms' }), need('hrv-extract', 'air-extract', 'width*0.62', 'height', { side: 'top', note: 'extract air from the rooms' }), need('hrv-exhaust', 'air-exhaust', 'width*0.85', 'height', { side: 'top', note: 'exhaust air to outside' }), need('hrv-drain', 'waste', 'width*0.9', 150, { note: 'condensate drain' })],
+    { appliance: 'hvac-unit' },
+  ),
+  def(
+    'hvac-hrv-ceiling', 'Ventilation unit with heat recovery (in the ceiling)', 'HVAC',
+    [dim('width', 1000, 700, 1400, 10), dim('depth', 700, 500, 900, 10), dim('height', 300, 200, 450, 10), choice('network', 'Ethernet', 1, [[0, 'None'], [1, 'Ethernet port (app / building management)']])],
+    [box('body', 0, 0, 0, 'width', 'height', 'depth', '#d9dde0'), box('cover', 'width*0.1', 0, 'depth*0.1', 'width*0.8', 6, 'depth*0.8', '#bfc5ca'), cyl('spigot1', 'width*0.12', 'height-60', 'depth*0.2', 125, 60, METAL), cyl('spigot2', 'width*0.35', 'height-60', 'depth*0.2', 125, 60, METAL), cyl('spigot3', 'width*0.58', 'height-60', 'depth*0.2', 125, 60, METAL), cyl('spigot4', 'width*0.8', 'height-60', 'depth*0.2', 125, 60, METAL)],
+    [need('hrvc-power', 'power', 'width/2', 'height', { side: 'top', note: 'fused connection above the unit', dedicated: true }), need('hrvc-net', 'network', 'width/2', 'height', { side: 'top', show: 'network', note: 'unit Ethernet port' }), need('hrvc-fresh', 'air-fresh', 'width*0.18', 'height', { side: 'top', note: 'fresh air from outside' }), need('hrvc-supply', 'air-supply', 'width*0.4', 'height', { side: 'top', note: 'supply air to the rooms' }), need('hrvc-extract', 'air-extract', 'width*0.62', 'height', { side: 'top', note: 'extract air from the rooms' }), need('hrvc-exhaust', 'air-exhaust', 'width*0.84', 'height', { side: 'top', note: 'exhaust air to outside' }), need('hrvc-drain', 'waste', 'width*0.9', 'height', { side: 'top', note: 'condensate drain' })],
+    { mount: 'ceiling', appliance: 'hvac-unit' },
+  ),
+  def(
+    'hvac-diffuser-supply', 'Ceiling diffuser (supply air)', 'HVAC',
+    [dim('width', 200, 120, 400, 10), dim('depth', 200, 120, 400, 10), dim('height', 50, 30, 120, 5)],
+    [cyl('plate', 0, 0, 0, 'width', 8, '#f3f4f6'), cyl('disc', 'width*0.2', 8, 'width*0.2', 'width*0.6', 14, '#e5e7eb')],
+    [need('diff-supply', 'air-supply', 'width/2', 'height', { side: 'top', note: 'supply air duct, Ø125' })],
+    { mount: 'ceiling', appliance: 'diffuser' },
+  ),
+  def(
+    'hvac-diffuser-extract', 'Ceiling valve (extract air)', 'HVAC',
+    [dim('width', 200, 120, 400, 10), dim('depth', 200, 120, 400, 10), dim('height', 50, 30, 120, 5)],
+    [cyl('plate', 0, 0, 0, 'width', 8, '#f3f4f6'), cyl('disc', 'width*0.25', 8, 'width*0.25', 'width*0.5', 14, '#d1d5db')],
+    [need('diff-extract', 'air-extract', 'width/2', 'height', { side: 'top', note: 'extract air duct, Ø125' })],
+    { mount: 'ceiling', appliance: 'diffuser' },
+  ),
+  def(
+    'hvac-grille-wall', 'Wall grille (supply or extract)', 'HVAC',
+    [dim('width', 300, 150, 600, 10), dim('depth', 80, 40, 150, 5), dim('height', 120, 80, 300, 10), choice('air', 'Air', 1, [[1, 'Supply air'], [2, 'Extract air']])],
+    [box('frame', 0, 0, 0, 'width', 'height', 'depth', '#f3f4f6'), box('slats', 10, 15, 'depth-6', 'width-20', 6, 6, '#cbd5e1', { repeat: { n: '5', dy: '18' } })],
+    [need('grille-s', 'air-supply', 'width/2', 'height/2', { show: 'air == 1', note: 'supply air duct behind the grille' }), need('grille-e', 'air-extract', 'width/2', 'height/2', { show: 'air == 2', note: 'extract air duct behind the grille' })],
+    { mount: 'wall', mountY: '2200', appliance: 'diffuser' },
+  ),
+  def(
+    'hvac-wall-fan', 'Wall fan (bathroom, kitchen)', 'HVAC',
+    [dim('width', 180, 120, 300, 10), dim('depth', 90, 40, 200, 5), dim('height', 180, 120, 300, 10), choice('ducted', 'Exhaust', 0, [[0, 'Straight through the wall'], [1, 'Duct to outside']])],
+    [box('plate', 0, 0, 0, 'width', 'height', 'depth', WHITE), box('grille', 'width*0.15', 'height*0.15', 'depth-4', 'width*0.7', 'height*0.7', 4, '#e5e7eb')],
+    [need('fan-power', 'power', 'width/2', 'height+150', { note: 'fan supply (with the light switch or a humidity control)' }), need('fan-switch', 'switch', 'width+150', 1100, { note: 'fan switch' }), need('fan-duct', 'air-exhaust', 'width/2', 'height/2', { show: 'ducted', note: 'duct to outside, Ø100' })],
+    { mount: 'wall', mountY: '2100', appliance: 'wall-fan' },
+  ),
+  def(
+    'hvac-duct-fan', 'Duct fan (in-line)', 'HVAC',
+    [dim('width', 320, 200, 600, 10), dim('depth', 170, 100, 300, 10), dim('height', 170, 100, 300, 10)],
+    [box('tube', 0, 0, 0, 'width', 'height', 'depth', '#9ca3af'), box('terminal', 'width*0.4', 'height', 'depth*0.3', 'width*0.2', 0.01, 'depth*0.4', DARK)],
+    [need('dfan-power', 'power', 'width/2', 'height', { side: 'top', note: 'fan supply above the duct fan', dedicated: true })],
+    { mount: 'ceiling' },
+  ),
+  def(
+    'hvac-intake', 'Outside air intake grille', 'HVAC',
+    [dim('width', 250, 150, 400, 10), dim('depth', 120, 60, 250, 10), dim('height', 250, 150, 400, 10)],
+    [box('hood', 0, 0, 0, 'width', 'height', 'depth', '#9ca3af'), box('slats', 20, 30, 'depth-8', 'width-40', 8, 8, '#6b7280', { repeat: { n: '6', dy: '30' } })],
+    [need('intake', 'air-fresh', 'width/2', 'height/2', { note: 'fresh air duct from the wall hood' })],
+    { mount: 'wall', mountY: '2300', appliance: 'diffuser' },
+  ),
+  def(
+    'hvac-exhaust-hood', 'Exhaust air hood', 'HVAC',
+    [dim('width', 250, 150, 400, 10), dim('depth', 150, 60, 250, 10), dim('height', 250, 150, 400, 10)],
+    [box('hood', 0, 0, 0, 'width', 'height', 'depth', '#6b7280'), box('lip', 10, 'height*0.1', 'depth-10', 'width-20', 'height*0.3', 10, '#4b5563')],
+    [need('exhaust', 'air-exhaust', 'width/2', 'height/2', { note: 'exhaust air duct to the wall hood' })],
+    { mount: 'wall', mountY: '2300', appliance: 'diffuser' },
+  ),
+  def(
+    'hvac-ac-split', 'Air conditioner (wall unit)', 'HVAC',
+    [dim('width', 900, 700, 1200, 10), dim('depth', 210, 180, 260), dim('height', 290, 250, 350), choice('network', 'Ethernet', 1, [[0, 'None'], [1, 'Ethernet port (app / building management)']])],
+    [box('body', 0, 0, 0, 'width', 'height', 'depth', WHITE), box('vent', 20, 20, 'depth-30', 'width-40', 60, 30, '#e1e4e6')],
+    [need('ac-power', 'power', 'width+200', 2000, { note: 'supply to the unit', dedicated: true }), need('ac-net', 'network', 'width+200', 1900, { show: 'network', note: 'unit Ethernet or Wi-Fi bridge' }), need('ac-drain', 'waste', 'width+200', 1900, { note: 'condensate drain, falls away from the unit' })],
+    { mount: 'wall', mountY: '2000' },
+  ),
+  def(
+    'hvac-ac-cassette', 'Air conditioner (ceiling cassette)', 'HVAC',
+    [dim('width', 840, 600, 1000, 10), dim('depth', 840, 600, 1000, 10), dim('height', 250, 200, 320, 10), choice('network', 'Ethernet', 1, [[0, 'None'], [1, 'Ethernet port (app / building management)']])],
+    [box('body', 0, 0, 0, 'width', 'height', 'depth', '#e5e7eb'), box('panel', 0, 0, 0, 'width', 20, 'depth', WHITE), box('vent', 'width*0.1', 0, 'depth*0.1', 'width*0.8', 10, 'depth*0.1', '#cbd5e1')],
+    [need('cas-power', 'power', 'width/2', 'height', { side: 'top', note: 'supply above the cassette', dedicated: true }), need('cas-net', 'network', 'width*0.4', 'height', { side: 'top', show: 'network', note: 'unit Ethernet' }), need('cas-drain', 'waste', 'width*0.9', 'height', { side: 'top', note: 'condensate drain' })],
+    { mount: 'ceiling' },
+  ),
+  def(
+    'hvac-ac-outdoor', 'Air conditioner / split outdoor unit', 'HVAC',
+    [dim('width', 800, 600, 1100, 10), dim('depth', 300, 250, 450, 10), dim('height', 600, 450, 900, 10)],
+    [box('body', 0, 80, 0, 'width', 'height-80', 'depth', '#d9dde0'), box('fan', 'width*0.1', 'height*0.2', 'depth-5', 'width*0.8', 'height*0.6', 5, DARK), box('feet', 0, 0, 0, 'width', 80, 'depth', DARK)],
+    [need('aco-power', 'power', 'width/2', 400, { note: 'outdoor unit supply', dedicated: true })],
+    { fixed: true },
+  ),
+  def(
+    'hvac-heat-pump-outdoor', 'Heat pump (air to water, outdoor unit)', 'HVAC',
+    [dim('width', 1100, 700, 1600, 10), dim('depth', 450, 350, 800, 10), dim('height', 900, 600, 1400, 10), choice('network', 'Ethernet', 1, [[0, 'None'], [1, 'Ethernet port (app / building management)']])],
+    [box('body', 0, 150, 0, 'width', 'height-150', 'depth', '#d9dde0'), box('fan', 'width*0.1', 'height*0.2', 'depth-6', 'width*0.55', 'height*0.6', 6, DARK), box('feet', 0, 0, 0, 'width', 150, 'depth', DARK)],
+    [need('hp-power', 'power', 'width/2', 600, { note: 'heat pump supply', dedicated: true }), need('hp-net', 'network', 'width/2', 700, { show: 'network', note: 'heat pump Ethernet (app, smart grid)' }), need('hp-flow', 'heat', 'width*0.8', 200, { note: 'heating flow to the house' }), need('hp-return', 'heat', 'width*0.9', 200, { note: 'heating return from the house' }), need('hp-waste', 'waste', 'width*0.6', 100, { note: 'condensate drain' })],
+    { fixed: true, appliance: 'heat-pump' },
+  ),
+  def(
+    'hvac-heat-pump-indoor', 'Heat pump (indoor / hydraulic unit)', 'HVAC',
+    [dim('width', 600, 500, 800, 10), dim('depth', 650, 500, 800, 10), dim('height', 1800, 900, 2100, 10), choice('network', 'Ethernet', 1, [[0, 'None'], [1, 'Ethernet port (app / building management)']])],
+    [box('body', 0, 0, 0, 'width', 'height', 'depth', WHITE), box('display', 'width*0.35', 'height*0.8', 'depth-6', 'width*0.3', 80, 6, DARK), box('door', 10, 60, 'depth-6', 'width-20', 'height*0.6', 6, '#e4e7ea')],
+    [need('hpi-power', 'power', 'width/2', 400, { note: 'indoor unit supply (and the heating element)', dedicated: true }), need('hpi-net', 'network', 'width/2', 500, { show: 'network', note: 'heat pump Ethernet (app, smart grid)' }), need('hpi-flow', 'heat', 'width*0.3', 200, { note: 'heating flow' }), need('hpi-return', 'heat', 'width*0.5', 200, { note: 'heating return' }), need('hpi-cold', 'cold', 'width*0.7', 200, { note: 'cold water (filling the system)' }), need('hpi-waste', 'waste', 'width*0.9', 100, { note: 'safety valve drain' })],
+    { appliance: 'heat-pump' },
+  ),
+  def(
+    'hvac-radiator', 'Panel radiator', 'HVAC',
+    [dim('width', 800, 400, 2000, 100), dim('depth', 100, 60, 160, 10), dim('height', 600, 300, 900, 50)],
+    [box('panel', 0, 0, 0, 'width', 'height', 'depth', '#f3f4f6'), box('fins', 0, 0, 'depth-8', 'width', 'height', 8, '#e5e7eb')],
+    [need('rad-flow', 'heat', 'width*0.95', 60, { note: 'radiator flow' }), need('rad-return', 'heat', 'width*0.05', 60, { note: 'radiator return' })],
+    { mount: 'wall', mountY: '150', appliance: 'radiator' },
   ),
 
   // ---------------------------------------------------------------- bathroom
@@ -238,7 +340,6 @@ export const FURNITURE: FurnitureDef[] = [
   ),
 
   // ---------------------------------------------------------------- climate and lighting
-  def('ac-split', 'Air conditioner (wall unit)', 'Climate', [dim('width', 900, 700, 1200, 10), dim('depth', 210, 180, 260), dim('height', 290, 250, 350)], [box('body', 0, 0, 0, 'width', 'height', 'depth', WHITE), box('vent', 20, 20, 'depth-30', 'width-40', 60, 30, '#e1e4e6')], [need('ac-power', 'power', 'width+200', 2000, { note: 'supply to the unit', dedicated: true }), need('ac-drain', 'waste', 'width+200', 1900, { note: 'condensate drain, falls away from the unit' })], { mount: 'wall', mountY: '2000' }),
   def('lamp-floor', 'Floor lamp', 'Lighting', [dim('width', 350, 200, 600), dim('depth', 350, 200, 600), dim('height', 1600, 1000, 2000)], [cyl('base', 'width/2-120', 0, 'depth/2-120', 240, 30, DARK), cyl('pole', 'width/2-12', 30, 'depth/2-12', 24, 'height-330', METAL), cyl('shade', 0, 'height-330', 0, 'width', 330, '#efe6cc')], [need('lamp-power', 'power', 'width/2', 300, { note: 'beside the lamp' })]),
   def('lamp-table', 'Table lamp', 'Lighting', [dim('width', 250, 150, 450), dim('depth', 250, 150, 450), dim('height', 500, 250, 700)], [cyl('base', 'width/2-60', 0, 'depth/2-60', 120, 'height*0.6', '#9aa3ab'), cyl('shade', 0, 'height*0.45', 0, 'width', 'height*0.55', '#efe6cc')], []),
   def('ceiling-light', 'Ceiling light', 'Lighting', [dim('width', 400, 150, 800), dim('depth', 400, 150, 800), dim('height', 60, 20, 150)], [cyl('disc', 0, 0, 0, 'width', 'height', '#f6f1e2'), cyl('lamp', 'width*0.25', 0, 'width*0.25', 'width*0.5', 4, '#fff6c6')], [need('ceiling-point', 'light', 'width/2', 'height', { side: 'top', note: 'ceiling light point' })], { mount: 'ceiling' }),

@@ -7,7 +7,7 @@ import { connLabel, DRAIN_SIZES } from '../../model/plumbConn';
 import { deviceDepth } from '../../model/plumbModels';
 import { plumbingBom, type BomLine } from '../../model/plumbBom';
 import { simulatePlumbing } from '../../model/plumbSim';
-import { APPLIANCES, applianceOf, deviceInfo, fixtureConnections, fixtureDn, fixtureHeight, fixtureValve, setAppliance, fixtureFlow, materialsFor, pipeMaterial, JOINTS, nearestSize, pipeMetres, serviceInfo, setPipeMaterial, removeFixture, removeNode, removePipe, removePlumbMarker, pipePath, wasteWithoutExit } from '../../model/plumbing';
+import { APPLIANCES, PLUMB_SERVICES, applianceOf, deviceInfo, fixtureConnections, fixtureDn, fixtureHeight, fixtureValve, setAppliance, fixtureFlow, materialsFor, pipeMaterial, JOINTS, nearestSize, pipeMetres, serviceInfo, setPipeMaterial, removeFixture, removeNode, removePipe, removePlumbMarker, pipePath, wasteWithoutExit } from '../../model/plumbing';
 import type { FloorPlan, ParamDef, PlumbDevice, PlumbNode, PlumbPanel, PlumbService, Project } from '../../model/types';
 import { useStore } from '../../store/store';
 import { Field, NumberField, TextField } from '../fields';
@@ -57,7 +57,7 @@ function Overview({ plan }: { plan?: FloorPlan }) {
   const project = useStore((s) => s.project);
   const bom = plumbingBom(project);
   const pl = plan?.plumbing;
-  const metres = { cold: 0, hot: 0, waste: 0, heat: 0 };
+  const metres = Object.fromEntries(PLUMB_SERVICES.map((s) => [s.id, 0])) as Record<PlumbService, number>;
   const stranded = pl ? (pl.pipes.length > 0 ? wasteWithoutExit(pl) : []) : [];
   for (const p of pl?.pipes ?? []) metres[p.service] += (plan && pipeMetres(plan, p)) || 0;
   return (

@@ -508,7 +508,7 @@ export interface Project {
   /** Pieces of furniture the user designed (the ones that come with the program are not saved). */
   furnitureDefs?: FurnitureDef[];
   /** The stage of the guided workflow the user is at (1 floor plan ... 9 review); missing = free editing, no guide. */
-  stage?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+  stage?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
   /** What is shown, faded or hidden in each stage (key = the stage number, `0` = free editing). Only what differs from the defaults is saved: keys are `planId/layer` and `planId/object`. */
   visibility?: Record<string, { obj?: Record<string, 'show' | 'fade' | 'hide'>; layer?: Record<string, 'show' | 'fade' | 'hide'> }>;
 }
@@ -549,7 +549,7 @@ export interface FurnPart {
   repeat?: { n: string; dx?: string; dy?: string; dz?: string };
 }
 
-export type NeedKind = 'power' | 'network' | 'coax' | 'fiber' | 'light' | 'switch' | 'cold' | 'hot' | 'waste';
+export type NeedKind = 'power' | 'network' | 'coax' | 'fiber' | 'light' | 'switch' | 'cold' | 'hot' | 'waste' | 'heat' | 'air-fresh' | 'air-supply' | 'air-extract' | 'air-exhaust';
 
 /** A connection the piece needs: where the device for it goes on the wall behind or beside it. */
 export interface FurnNeed {
@@ -927,7 +927,8 @@ export interface FloorPlan {
 // ---------------------------------------------------------------- plumbing
 
 /** What a pipe carries: cold or hot water supply, or waste (drain). */
-export type PlumbService = 'cold' | 'hot' | 'waste' | 'heat';
+/** Water (cold, hot, waste), heating water (heat), and the four ducts of a ventilation unit: fresh air in from outside, supply to the rooms, extract from the rooms, exhaust to outside. */
+export type PlumbService = 'cold' | 'hot' | 'waste' | 'heat' | 'air-fresh' | 'air-supply' | 'air-extract' | 'air-exhaust';
 
 /**
  * A device on a floor plan, a point where pipes end: a valve (one supply, cold or hot), a faucet (cold and hot, or cold only) or a
@@ -943,8 +944,8 @@ export interface PlumbFixture {
   x: number;
   y: number;
   label: string;
-  /** Valve: which water it supplies (missing = cold). */
-  service?: 'cold' | 'hot';
+  /** Valve: what it supplies (missing = cold water): hot water, heating water or one of the ducts of a ventilation unit. */
+  service?: Exclude<PlumbService, 'waste'>;
   /** Faucet: false = cold only. */
   hot?: false;
   /** The valve, tap or trap fitted, if not the usual one of the appliance. */

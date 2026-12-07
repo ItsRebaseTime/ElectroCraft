@@ -10,7 +10,7 @@ const finite = (v: unknown, lo: number, hi: number, fb: number) => {
 };
 const formula = (v: unknown, fb = '0') => (typeof v === 'string' && v.length <= 200 ? v : fb);
 const COLOR = /^#[0-9a-fA-F]{3,8}$/;
-export const NEED_KINDS: NeedKind[] = ['power', 'network', 'coax', 'fiber', 'light', 'switch', 'cold', 'hot', 'waste'];
+export const NEED_KINDS: NeedKind[] = ['power', 'network', 'coax', 'fiber', 'light', 'switch', 'cold', 'hot', 'waste', 'heat', 'air-fresh', 'air-supply', 'air-extract', 'air-exhaust'];
 const SIDES = ['back', 'left', 'right', 'front', 'top'] as const;
 
 function sanitizeParam(r: unknown): FurnParam | null {

@@ -68,7 +68,18 @@ export function addFloorPlan0(): { project: Project; report: Record<string, unkn
   ];
   const bad = zones.filter((z) => typeof z === 'string');
 
-  // stage 2: furniture
+  // stage 2: the heating and ventilation equipment: a ventilation unit with heat recovery, its diffusers and wall hoods, a heat pump (with Ethernet)
+  against(plan, 'hvac-hrv-floor', { x: 1090, y: 500 });
+  against(plan, 'hvac-intake', { x: 560, y: 110 });
+  against(plan, 'hvac-exhaust-hood', { x: 640, y: 110 });
+  addObject(plan, def('hvac-diffuser-supply'), 350, 250);
+  addObject(plan, def('hvac-diffuser-supply'), 880, 300);
+  addObject(plan, def('hvac-diffuser-extract'), 300, 780);
+  addObject(plan, def('hvac-diffuser-extract'), 900, 720);
+  against(plan, 'hvac-heat-pump-indoor', { x: 1090, y: 640 });
+  addObject(plan, def('hvac-heat-pump-outdoor'), 1300, 700);
+
+  // stage 3: furniture
   against(plan, 'sofa', { x: 350, y: 545 });
   against(plan, 'tv-unit', { x: 125, y: 300 });
   against(plan, 'bookshelf', { x: 560, y: 200 });
@@ -111,7 +122,7 @@ export function addFloorPlan0(): { project: Project; report: Record<string, unkn
   syncPlumbingLinks(project);
   addHeatingToPanel(project, pp);
   syncPlumbingLinks(project);
-  project.stage = 9;
+  project.stage = 10;
   return { project, report: { badZones: bad, accepted, arranged, routed } };
 }
 

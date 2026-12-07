@@ -196,7 +196,7 @@ export const layerVisibility = (s: Pick<FloorUI, 'layerVis'>, planId: string, la
 
 /** The stages in which each floor plan thing is the one being made (it is shown solid there). */
 const MADE_IN = (key: string): number[] =>
-  key === 'image' || key === 'walls' || key === 'zones' || key === 'shapes' ? [1] : key === 'objects' ? [2] : key === 'suggestions' ? [3, 5] : key === 'panels' || key.startsWith('kind:') ? [5] : [];
+  key === 'image' || key === 'walls' || key === 'shapes' ? [1] : key === 'zones' ? [2] : key === 'objects' ? [2, 3] : key === 'suggestions' ? [2, 4, 6] : key === 'panels' || key.startsWith('kind:') ? [6] : [];
 
 /**
  * What a thing is when nothing was set: in a stage the things of that stage are solid, the cables and pipes always, and everything

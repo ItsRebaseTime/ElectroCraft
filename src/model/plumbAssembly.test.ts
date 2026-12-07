@@ -134,7 +134,7 @@ describe('big equipment stands on the floor plan', () => {
     for (const id of ['heater', 'tank', 'softener', 'grease', 'lift-pump']) expect(inPanel).not.toContain(id);
     const water = allFurniture(createProject()).find((f) => f.id === 'water-heater')!;
     expect(water.needs.map((n) => n.kind).sort()).toEqual(['cold', 'hot', 'power']);
-    expect(allFurniture(createProject()).some((f) => f.id === 'heat-pump')).toBe(true);
+    expect(allFurniture(createProject()).some((f) => f.id === 'hvac-heat-pump-outdoor')).toBe(true);
   });
 });
 

@@ -14,8 +14,8 @@ import type { FloorPlan, PlumbEnd, PlumbNode, PlumbPipe, PlumbService, Project }
 import type { Vec3 } from './route3d';
 
 /** Height of the run of each service above the floor, mm (hot above cold, waste near the floor). */
-export const RUN_HEIGHT: Record<PlumbService, number> = { cold: 350, hot: 500, waste: 120, heat: 100 };
-const PORT_RISE: Record<PlumbService, number> = { cold: 200, hot: 450, waste: 60, heat: 60 };
+export const RUN_HEIGHT: Record<PlumbService, number> = { cold: 350, hot: 500, waste: 120, heat: 100, 'air-fresh': 2400, 'air-supply': 2400, 'air-extract': 2400, 'air-exhaust': 2400 };
+const PORT_RISE: Record<PlumbService, number> = { cold: 200, hot: 450, waste: 60, heat: 60, 'air-fresh': 100, 'air-supply': 100, 'air-extract': 100, 'air-exhaust': 100 };
 
 /** Height of an end of a pipe above the floor of its plan. */
 export function endHeight(plan: FloorPlan, e: PlumbEnd, service: PlumbService): number {

@@ -225,7 +225,7 @@ refused (the app is in beta, there is no migration).
 
 ## Stage
 
-`stage` (optional, 1 to 9: 1 floor plan, 2 furniture, 3 plumbing devices, 4 plumbing panel, 5 electrical devices, 6 electrical panel, 7 connections, 8 routing, 9 review): the stage of the guided workflow the user is at. Missing means free editing.
+`stage` (optional, 1 to 10: 1 floor plan, 2 HVAC, 3 furniture, 4 plumbing devices, 5 plumbing panel, 6 electrical devices, 7 electrical panel, 8 connections, 9 routing, 10 review): the stage of the guided workflow the user is at. Missing means free editing.
 
 `visibility` (optional): what is shown, faded or hidden, for each stage: `{ "3": { "obj": { "<planId>/walls": "show" }, "layer": { "<planId>/<layerId>": "hide" } } }`; the key is the stage number (`0` = free editing) and only what differs from the defaults of the stage is saved (the things the stage makes and the cables are shown, the rest faded). Values are `show`, `fade` or `hide`.
 
