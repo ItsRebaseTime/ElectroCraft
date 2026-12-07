@@ -736,6 +736,7 @@ The plumbing panel is built like the real board. Its **size** (width x height x 
 - **Brass connectors** are in the palette: nipples (G 1/4" to 2", in the usual lengths from 30 to 300 mm: the length sets the distance between two devices), couplings, reducing bushes and sockets, unions, caps and plugs, and **press adapters** (brass thread to a PEX, copper or stainless pipe end).
 - **Pipes go on press ends.** A pipe to a threaded port is refused with the reason: put a brass to press adapter on it first. **Fit adapters to the pipes** in the palette screws an adapter on every pipe that ends on a thread.
 - **Big equipment is a floor plan object.** Water heaters, storage tanks, softeners and heat pumps do not fit in a panel: place them from *Climate* in the furniture of the floor plan (they come with their cold, hot, power and drain connections). The panel keeps what fits on a board: valves, manifolds, filters, meters, small pumps and vessels.
+- **Manifolds** can have a valve on every outlet: *Manual valves* (a handwheel each) or *Electric valves* (a thermal actuator each, drawn as a load of about 2.5 W per outlet in the electrical panel, at 24 or 230 V). *Closed outlets* lists the outlet numbers that are shut: they pass no water in the simulation.
 - **The waste exit** has a drain diameter (32 to 315 mm, usually 110) in its properties.
 
 ## Review and export

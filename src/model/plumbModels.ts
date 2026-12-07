@@ -106,7 +106,12 @@ const recipes: Record<string, (c: Ctx) => MPart[]> = {
       cy(bar / 2 + 24, 3, c.h - 6, bar, BRASS),
       cx(0, bar / 2 + 24, c.yc, 32, BRASS),
       hx(0, 14, c.yc, c.S.hex, BRASS),
-      ...c.ports.filter((q) => q.id !== 'in').flatMap((q) => [cx(bar / 2 + 24, c.w - bar / 2 - 24, q.y, 24, BRASS), hx(c.w - 20, 20, q.y, thread(str(c.p, 'thread', 'G 3/4"')).hex, BRASS_D), ...(c.p.flow === true ? [cy(bar / 2 + 52, q.y - 12, 24, 14, BLUE)] : [])]),
+      ...c.ports.filter((q) => q.id !== 'in').flatMap((q) => [
+        cx(bar / 2 + 24, c.w - bar / 2 - 24, q.y, 24, BRASS),
+        hx(c.w - 20, 20, q.y, thread(str(c.p, 'thread', 'G 3/4"')).hex, BRASS_D),
+        ...(c.p.flow === true ? [cy(bar / 2 + 52, q.y - 12, 24, 14, BLUE)] : []),
+        ...outletValve(c, q),
+      ]),
       ...(n ? [cy(bar / 2 + 24, 0, 3, bar + 6, BRASS_D), cy(bar / 2 + 24, c.h - 3, 3, bar + 6, BRASS_D)] : []),
     ];
   },
@@ -220,6 +225,17 @@ const recipes: Record<string, (c: Ctx) => MPart[]> = {
   heatsrc: (c) => [box(0, 0, 8, c.w * 0.8, c.h, 280, WHITE), ...c.ports.map((q) => cx(c.w * 0.8, c.w * 0.2, q.y, 28, q.id === 'flow' ? RED : BLUE))],
   pipeend: (c) => [cx(0, c.w, c.yc, 20, GREY)],
 };
+
+/** The valve on an outlet of a manifold: a manual valve has a handwheel (red while it is open, black when shut), an electric one a thermal actuator. */
+function outletValve(c: Ctx, q: Ctx['ports'][number]): MPart[] {
+  const mode = str(c.p, 'valves', 'None');
+  if (mode === 'None') return [];
+  const n = Number(q.id.slice(1));
+  const shut = new Set(str(c.p, 'closed', '').split(/[ ,;]+/).map(Number)).has(n);
+  const x = 66;
+  if (mode === 'Manual valves') return [cy(x, q.y, 24, 8, CHROME), cy(x, q.y + 20, 8, 30, shut ? BLACK : RED)];
+  return [cy(x, q.y, 18, 22, BRASS_D), cy(x, q.y + 14, 30, 26, shut ? GREY : BLACK), cy(x, q.y + 42, 4, 12, '#22c55e')];
+}
 
 /** The hexagonal collar of a fitting at one port. */
 function collar(c: Ctx, q: Ctx['ports'][number]): MPart {

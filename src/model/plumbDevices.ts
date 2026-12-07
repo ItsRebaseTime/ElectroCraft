@@ -72,6 +72,8 @@ const T = (size: string, g: Gender): Conn => ({ t: 'thread', size, g });
 const sock = (p: Record<string, ParamValue>, def: number): Conn => ({ t: 'socket', dn: num(p, 'dn', def) });
 const named = (name: string) => () => name;
 const rnd = (v: number) => Math.round(v);
+/** The outlets of a manifold whose valve is shut. */
+export const closedOutlets = (p: Record<string, ParamValue>): Set<number> => new Set(str(p, 'closed', '').split(/[ ,;]+/).map(Number).filter((n) => Number.isInteger(n) && n > 0));
 
 /** Two ends in line: a to the left, b to the right. */
 const inline = (a: Conn, b: Conn, service: PlumbService | 'any' = 'any', at = 0.5): PortDef[] => [
@@ -148,9 +150,22 @@ export const PLUMB_DEVICES: PlumbDeviceDef[] = [
         ...Array.from({ length: n }, (_, i) => ({ id: `o${i + 1}`, label: `${i + 1}`, side: 'r' as const, at: (35 + 50 * i) / h, service: 'any' as const, conn: T(str(p, 'thread', 'G 3/4"'), 'm') })),
       ];
     },
-    through: (p) => Array.from({ length: Math.round(num(p, 'outlets', 4)) }, (_, i) => ['in', `o${i + 1}`] as [string, string]),
-    params: [numberParam('outlets', 'Outlets', 4, 2, 12, 1), select('thread', 'Outlet thread (3/4" is the euro-cone)', ['G 1/2"', 'G 3/4"', 'G 1"'], 'G 3/4"'), select('inThread', 'Inlet thread', ['G 3/4"', 'G 1"', 'G 1 1/4"'], 'G 1"'), { key: 'flow', label: 'Flow meters on the outlets', type: 'boolean', default: false }],
-    part: (p) => `Manifold ${Math.round(num(p, 'outlets', 4))} outlets`,
+    // an outlet with a closed valve passes no water
+    through: (p) => {
+      const closed = closedOutlets(p);
+      return Array.from({ length: Math.round(num(p, 'outlets', 4)) }, (_, i) => i + 1).filter((n) => !closed.has(n)).map((n) => ['in', `o${n}`] as [string, string]);
+    },
+    params: [
+      numberParam('outlets', 'Outlets', 4, 2, 12, 1),
+      select('thread', 'Outlet thread (3/4" is the euro-cone)', ['G 1/2"', 'G 3/4"', 'G 1"'], 'G 3/4"'),
+      select('inThread', 'Inlet thread', ['G 3/4"', 'G 1"', 'G 1 1/4"'], 'G 1"'),
+      select('valves', 'Valves on the outlets', ['None', 'Manual valves', 'Electric valves'], 'None'),
+      { key: 'closed', label: 'Closed outlets (numbers, e.g. 2, 3)', type: 'text', default: '', show: "valves != 'None'" },
+      select('volts', 'Electric valve supply', [24, 230], 24, 'V'),
+      { key: 'powerPanel', label: 'Electrical panel', type: 'text', default: '' },
+      { key: 'flow', label: 'Flow meters on the outlets', type: 'boolean', default: false },
+    ],
+    part: (p) => `Manifold ${Math.round(num(p, 'outlets', 4))} outlets${str(p, 'valves', 'None') === 'None' ? '' : `, ${str(p, 'valves', 'None').toLowerCase()}`}`,
   },
   {
     id: 'header', name: 'Waste header', description: 'Gathers several drains into one.', group: 'Collectors', glyph: 'header',
@@ -454,8 +469,10 @@ export function devicePassages(d: PlumbDevice): [string, string][] {
 }
 
 /** Does the device stand between the supply and a user: does it need power at all (an electric valve, a pump, a softener ...)? */
-export const isPowered = (d: Pick<PlumbDevice, 'kind'>): boolean => !!plumbDef(d.kind)?.power;
-export const deviceWatts = (d: Pick<PlumbDevice, 'kind' | 'params'>): number => num(d.params, 'watts', plumbDef(d.kind)?.power?.watts ?? 0);
+/** A manifold with electric valves on its outlets draws about 2.5 W for each (thermal actuators). */
+const electricManifold = (d: Pick<PlumbDevice, 'kind' | 'params'>) => d.kind === 'manifold' && str(d.params, 'valves', 'None') === 'Electric valves';
+export const isPowered = (d: Pick<PlumbDevice, 'kind' | 'params'>): boolean => !!plumbDef(d.kind)?.power || electricManifold(d);
+export const deviceWatts = (d: Pick<PlumbDevice, 'kind' | 'params'>): number => (electricManifold(d) ? Math.round(num(d.params, 'outlets', 4) * 2.5) : num(d.params, 'watts', plumbDef(d.kind)?.power?.watts ?? 0));
 export const deviceVolts = (d: Pick<PlumbDevice, 'kind' | 'params'>): number => num(d.params, 'volts', plumbDef(d.kind)?.power?.volts ?? 230);
 
 export const deviceTitle = (d: PlumbDevice): string => d.label || plumbDef(d.kind)?.name || d.kind;

@@ -177,3 +177,19 @@ describe('pipes that cross', () => {
     expect(pipeCollisions(panel).map((c) => c.device)).toContain(wall.id);
   });
 });
+
+import { deviceWatts, isPowered } from './plumbDevices';
+import { devicePassages } from './plumbDevices';
+
+describe('manifold valves', () => {
+  it('a shut outlet passes no water and electric valves are a load', () => {
+    const m = createDevice('manifold', 0, 0, { params: { outlets: 4, valves: 'Manual valves', closed: '2, 3' } as never });
+    m.params = { ...createDevice('manifold', 0, 0).params, outlets: 4, valves: 'Manual valves', closed: '2, 3' };
+    expect(devicePassages(m).map((p) => p[1])).toEqual(['o1', 'o4']);
+    expect(isPowered(m)).toBe(false);
+    m.params.valves = 'Electric valves';
+    expect(isPowered(m)).toBe(true);
+    expect(deviceWatts(m)).toBe(10);
+    expect(deviceParts(m).length).toBeGreaterThan(deviceParts(createDevice('manifold', 0, 0)).length);
+  });
+});

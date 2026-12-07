@@ -1,7 +1,7 @@
 import { goToStage } from '../workflow/StageBar';
 import { useState } from 'react';
 import { saveFile } from '../../io/files';
-import { dropDeadPipes, deviceSize, deviceTitle, devicePorts, DEFAULT_PANEL_SIZE, PANEL_SIZES, panelSize, plumbDef, removeDevice } from '../../model/plumbDevices';
+import { deviceWatts, isPowered, dropDeadPipes, deviceSize, deviceTitle, devicePorts, DEFAULT_PANEL_SIZE, PANEL_SIZES, panelSize, plumbDef, removeDevice } from '../../model/plumbDevices';
 import { clusterOf, rotateCluster, unjoin } from '../../model/plumbAssembly';
 import { connLabel, DRAIN_SIZES } from '../../model/plumbConn';
 import { deviceDepth } from '../../model/plumbModels';
@@ -510,13 +510,13 @@ function DeviceProps({ panel, id }: { panel: PlumbPanel; id: string }) {
         </Field>
       )}
       {def.params
-        .filter((q) => q.key !== 'powerPanel')
+        .filter((q) => q.key !== 'powerPanel' && !(d.kind === 'manifold' && ((q.key === 'closed' && d.params.valves === 'None') || (q.key === 'volts' && d.params.valves !== 'Electric valves'))))
         .map((q) => (
           <Field key={q.key} label={q.label}>
             <ParamInput def={q} value={d.params[q.key]} onChange={(v) => setParam(q.key, v)} />
           </Field>
         ))}
-      {def.power && (
+      {isPowered(d) && (
         <Field label="Fed from" hint="The electrical panel that gets a load for this device">
           <select value={String(d.params.powerPanel ?? '')} onChange={(e) => setParam('powerPanel', e.target.value)}>
             <option value="">{project.panels[0]?.name ?? 'First panel'} (usual)</option>
@@ -529,7 +529,7 @@ function DeviceProps({ panel, id }: { panel: PlumbPanel; id: string }) {
           </select>
         </Field>
       )}
-      {def.power && <p className="meta">⚡ It appears as a load of {Math.round(Number(d.params.watts ?? def.power.watts))} W in the electrical panel: wire it there.{Number(d.params.volts) < 100 ? ' At low voltage it needs a power supply (add one in that panel).' : ''}</p>}
+      {isPowered(d) && <p className="meta">⚡ It appears as a load of {Math.round(deviceWatts(d))} W in the electrical panel: wire it there.{Number(d.params.volts) < 100 ? ' At low voltage it needs a power supply (add one in that panel).' : ''}</p>}
       {lpm !== undefined && def.group !== 'Linked' && <p className="meta">Flow through it: {lpm.toFixed(1)} L/min.</p>}
       {d.link && <p className="meta">This is where a pipe of the floor plan arrives. Connect its port to the devices of the panel; it goes when that pipe is removed from the plan.</p>}
       {!d.link && (

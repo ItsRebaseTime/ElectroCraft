@@ -1,6 +1,6 @@
 // Inside a plumbing panel: devices on a board, pipes between their ports, and (while simulating) the water in them.
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
-import { connectPorts, createDevice, devicePorts, deviceSize, panelSize, plumbDef, portGeometry, portService, removeDevice, deviceTitle } from '../../model/plumbDevices';
+import { isPowered, connectPorts, createDevice, devicePorts, deviceSize, panelSize, plumbDef, portGeometry, portService, removeDevice, deviceTitle } from '../../model/plumbDevices';
 import { clusterOf, joinTouching, pipeSpecFor, moveGroup, pipeCollisions, pipeLayers, rotateCluster, routePanelPipe, snapCluster, unjoin } from '../../model/plumbAssembly';
 import { connLabel } from '../../model/plumbConn';
 import { deviceDepth } from '../../model/plumbModels';
@@ -271,7 +271,7 @@ export function PlumbPanelEditor() {
             const sz = deviceSize(d);
             const selected = sel.kind === 'device' && sel.id === d.id;
             const lpm = flow?.deviceFlow[d.id];
-            const powered = !!def.power;
+            const powered = isPowered(d);
             return (
               <g key={d.id}>
                 <g transform={`translate(${d.x} ${d.y}) rotate(${rot} ${sz.w / 2} ${sz.h / 2}) translate(${rot === 90 || rot === 270 ? (sz.w - base.w) / 2 : 0} ${rot === 90 || rot === 270 ? (sz.h - base.h) / 2 : 0})`} data-hit={`d:${d.id}`} style={{ cursor: 'move' }}>
