@@ -1,7 +1,10 @@
 import { goToStage } from '../workflow/StageBar';
 import { useState } from 'react';
 import { saveFile } from '../../io/files';
-import { dropDeadPipes, deviceTitle, plumbDef, removeDevice } from '../../model/plumbDevices';
+import { dropDeadPipes, deviceSize, deviceTitle, devicePorts, DEFAULT_PANEL_SIZE, PANEL_SIZES, panelSize, plumbDef, removeDevice } from '../../model/plumbDevices';
+import { clusterOf, rotateCluster, unjoin } from '../../model/plumbAssembly';
+import { connLabel, DRAIN_SIZES } from '../../model/plumbConn';
+import { deviceDepth } from '../../model/plumbModels';
 import { plumbingBom, type BomLine } from '../../model/plumbBom';
 import { simulatePlumbing } from '../../model/plumbSim';
 import { APPLIANCES, applianceOf, deviceInfo, fixtureConnections, fixtureDn, fixtureHeight, fixtureValve, setAppliance, fixtureFlow, materialsFor, pipeMaterial, JOINTS, nearestSize, pipeMetres, serviceInfo, setPipeMaterial, removeFixture, removeNode, removePipe, removePlumbMarker, pipePath, wasteWithoutExit } from '../../model/plumbing';
@@ -302,6 +305,17 @@ function NodeProps({ plan, id }: { plan: FloorPlan; id: string }) {
           <input type="checkbox" checked={n.open !== false} onChange={(e) => set({ open: e.target.checked ? undefined : false })} />
         </Field>
       )}
+      {n.kind === 'exit' && (
+        <Field label="Drain pipe" hint="the outer diameter of the drain that leaves the building here: the sewer connection (110 mm is the usual house drain; 160 and 200 for a larger one)">
+          <select aria-label="Waste exit diameter" value={String(n.dn ?? 110)} onChange={(e) => set({ dn: Number(e.target.value) })}>
+            {DRAIN_SIZES.map((v) => (
+              <option key={v} value={v}>
+                Ø {v} mm
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
       {n.kind === 'exit' && <StackField plan={plan} node={n} set={set} />}
       <Field label="Height" hint="mm above the floor (3D)">
         <NumberField value={n.heightMm ?? 300} min={-5000} max={20000} step={50} unit="mm" onCommit={(v) => set({ heightMm: v })} />
@@ -396,6 +410,22 @@ function PanelProps({ panel }: { panel: PlumbPanel }) {
       <Field label="Room">
         <TextField value={panel.room} onCommit={(v) => set({ room: v.slice(0, 60) })} />
       </Field>
+      <div className="group-head static">Board size (mm)</div>
+      <Field label="Standard sizes">
+        <select aria-label="Board size" value={PANEL_SIZES.find((q) => q.w === panelSize(panel).w && q.h === panelSize(panel).h && q.d === panelSize(panel).d)?.label ?? ''} onChange={(e) => { const q = PANEL_SIZES.find((x) => x.label === e.target.value); if (q) set({ size: { w: q.w, h: q.h, d: q.d } }); }}>
+          <option value="">Own size</option>
+          {PANEL_SIZES.map((q) => (
+            <option key={q.label} value={q.label}>
+              {q.label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      {(['w', 'h', 'd'] as const).map((k) => (
+        <Field key={k} label={{ w: 'Width', h: 'Height', d: 'Depth' }[k]} hint={k === 'd' ? 'how far the devices may stand out of the board' : undefined}>
+          <NumberField value={panelSize(panel)[k]} min={k === 'd' ? 40 : 100} max={k === 'd' ? 800 : 4000} step={10} unit="mm" onCommit={(v) => set({ size: { ...DEFAULT_PANEL_SIZE, ...panelSize(panel), [k]: Math.round(v) } })} />
+        </Field>
+      ))}
       <label className="field inline">
         <span className="field-label">Show the water</span>
         <input type="checkbox" checked={ui.sim} onChange={(e) => ui.setSim(e.target.checked)} />
@@ -502,10 +532,30 @@ function DeviceProps({ panel, id }: { panel: PlumbPanel; id: string }) {
       {def.power && <p className="meta">⚡ It appears as a load of {Math.round(Number(d.params.watts ?? def.power.watts))} W in the electrical panel: wire it there.{Number(d.params.volts) < 100 ? ' At low voltage it needs a power supply (add one in that panel).' : ''}</p>}
       {lpm !== undefined && def.group !== 'Linked' && <p className="meta">Flow through it: {lpm.toFixed(1)} L/min.</p>}
       {d.link && <p className="meta">This is where a pipe of the floor plan arrives. Connect its port to the devices of the panel; it goes when that pipe is removed from the plan.</p>}
+      {!d.link && (
+        <p className="meta">
+          Size {deviceSize(d).w} x {deviceSize(d).h} mm, {Math.round(deviceDepth(d))} mm out of the board{deviceDepth(d) > panelSize(panel).d ? ` (the panel is only ${panelSize(panel).d} mm deep: make it deeper)` : ''}.
+        </p>
+      )}
+      <div className="group-head static">Connections</div>
+      <ul className="issue-list">
+        {devicePorts(d).map((q) => (
+          <li key={q.id}>
+            {q.label || q.id}: {connLabel(q.conn)}
+            {panel.pipes.some((x) => x.rigid && ((x.from.device === id && x.from.port === q.id) || (x.to.device === id && x.to.port === q.id))) ? ' (screwed on)' : ''}
+          </li>
+        ))}
+      </ul>
+      {clusterOf(panel, id).size > 1 && <p className="meta">Screwed together with {clusterOf(panel, id).size - 1} other part{clusterOf(panel, id).size === 2 ? '' : 's'}: they move and turn as one.</p>}
       <div className="row gap">
-        <button onClick={() => set({ rot: (((d.rot ?? 0) + 90) % 360 || undefined) as PlumbDevice['rot'] })} title="Turn the device (R)">
+        <button onClick={() => editPanel(panel.id, (p) => rotateCluster(p, id))} title="Turn the device and what is screwed to it (R)">
           <Icon name="reset" size={16} /> Turn
         </button>
+        {clusterOf(panel, id).size > 1 && (
+          <button onClick={() => editPanel(panel.id, (p) => void unjoin(p, id))} title="Unscrew the device from its neighbours (Alt + drag does the same)">
+            Detach
+          </button>
+        )}
         {!d.link && (
           <button
             className="danger"

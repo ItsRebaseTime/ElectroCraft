@@ -1,5 +1,6 @@
 // Reads the plumbing of a loaded project file: whatever is wrong or unknown is dropped, numbers are limited.
-import { createPlumbPanel, defaultDeviceParams, devicePorts, plumbDef } from './plumbDevices';
+import { DRAIN_SIZES } from './plumbConn';
+import { createPlumbPanel, DEFAULT_PANEL_SIZE, defaultDeviceParams, devicePorts, plumbDef } from './plumbDevices';
 import { sanitizeSegs } from './routing/sanitize';
 import { applianceKind, fixtureConnections, isDeviceKind, nextFixtureLabel, pipeSpec, plumbUid } from './plumbing';
 import type { PlanPlumbing, PlumbDevice, PlumbEnd, PlumbFixture, PlumbMarker, PlumbNode, PlumbPanel, PlumbPanelPipe, PlumbPipe, PlumbService, ParamValue, Vec } from './types';
@@ -46,6 +47,7 @@ export function sanitizePlanPlumbing(raw: unknown): PlanPlumbing | undefined {
       if (typeof n.zone === 'string') node.zone = n.zone.slice(0, 40);
       node.port = n.port === 'out' ? 'out' : 'in';
     }
+    if (n.kind === 'exit') node.dn = DRAIN_SIZES.includes(Number(n.dn)) ? Number(n.dn) : 110;
     if (n.kind === 'exit' && isObj(n.stack) && typeof n.stack.plan === 'string' && typeof n.stack.node === 'string') node.stack = { plan: n.stack.plan.slice(0, 80), node: n.stack.node.slice(0, 80) };
     out.nodes.push(node);
   }
@@ -102,6 +104,7 @@ export function sanitizePlumbPanels(raw: unknown): PlumbPanel[] {
       floor: str(rp.floor, 60) || 'Ground floor',
       room: str(rp.room, 60),
       notes: str(rp.notes, 5000),
+      size: isObj(rp.size) ? { w: num(rp.size.w, 100, 4000, DEFAULT_PANEL_SIZE.w), h: num(rp.size.h, 100, 4000, DEFAULT_PANEL_SIZE.h), d: num(rp.size.d, 40, 800, DEFAULT_PANEL_SIZE.d) } : { ...DEFAULT_PANEL_SIZE },
     });
     seen.add(panel.id);
     const ids = new Set<string>();
@@ -138,6 +141,7 @@ export function sanitizePlumbPanels(raw: unknown): PlumbPanel[] {
       };
       if (Array.isArray(rq.nodes)) pipe.nodes = rq.nodes.filter((v): v is Vec => isObj(v) && typeof v.x === 'number' && typeof v.y === 'number').map((v) => ({ x: num(v.x, -COORD, COORD, 0), y: num(v.y, -COORD, COORD, 0) }));
       if (typeof rq.label === 'string' && rq.label) pipe.label = rq.label.slice(0, 40);
+      if (rq.rigid === true) pipe.rigid = true;
       panel.pipes.push(pipe);
     }
     out.push(panel);

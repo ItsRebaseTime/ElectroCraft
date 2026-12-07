@@ -107,10 +107,9 @@ export function plumbingBom(project: Project): BomLine[] {
       if (d.link) continue;
       const def = plumbDef(d.kind);
       if (!def) continue;
-      const extra = d.kind === 'manifold' ? ` ${d.params.outlets ?? 4} outlets` : d.kind === 'bend' ? ` ${d.params.angle ?? 90}°` : d.kind === 'adapter' ? ` ${d.params.joinA} to ${d.params.joinB}` : '';
-      add('Panel devices', `${def.part}${extra}`, 1, 'pcs');
+      add('Panel devices', def.part(d.params), 1, 'pcs');
     }
-    for (const p of panel.pipes) add('Panel devices', `Pipe piece ${pipeMaterial(p.material).short} Ø${p.dn} (${serviceInfo(p.service).label.toLowerCase()})`, 1, 'pcs', p.service);
+    for (const p of panel.pipes.filter((q) => !q.rigid)) add('Panel devices', `Pipe piece ${pipeMaterial(p.material).short} Ø${p.dn} (${serviceInfo(p.service).label.toLowerCase()})`, 1, 'pcs', p.service);
   }
   const order = ['Pipe', 'Bends', 'Junctions', 'Reducers and adapters', 'Connections', 'Valves and meters', 'Fixture devices', 'Panel devices'];
   return [...lines.values()].sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.text.localeCompare(b.text));

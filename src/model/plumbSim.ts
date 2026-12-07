@@ -120,7 +120,7 @@ export function simulatePlumbing(project: Project, panel: PlumbPanel): PlumbFlow
 
   for (const p of panel.pipes) {
     const lpm = flow.pipeFlow[p.id] ?? 0;
-    if (!lpm) continue;
+    if (!lpm || p.rigid) continue; // screwed together: the water goes through the thread, not a pipe
     const v = velocity(lpm, p.material, p.dn);
     flow.pipeSpeed[p.id] = v;
     if (p.service !== 'waste' && v > 2) flow.issues.push({ pipe: p.id, text: `A ${p.dn} mm pipe carries ${lpm.toFixed(0)} L/min at ${v.toFixed(1)} m/s: use a larger diameter (under 2 m/s).` });

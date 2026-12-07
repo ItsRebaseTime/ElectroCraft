@@ -1,15 +1,19 @@
 // Inside a plumbing panel: devices on a board, pipes between their ports, and (while simulating) the water in them.
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
-import { connectPorts, createDevice, devicePorts, deviceSize, plumbDef, portGeometry, portService, removeDevice, deviceTitle } from '../../model/plumbDevices';
+import { connectPorts, createDevice, devicePorts, deviceSize, panelSize, plumbDef, portGeometry, portService, removeDevice, deviceTitle } from '../../model/plumbDevices';
+import { clusterOf, joinTouching, pipeSpecFor, rotateCluster, snapCluster, unjoin } from '../../model/plumbAssembly';
+import { connLabel } from '../../model/plumbConn';
+import { deviceDepth } from '../../model/plumbModels';
 import { pipeMaterial, serviceInfo } from '../../model/plumbing';
 import { simulatePlumbing } from '../../model/plumbSim';
 import type { PlumbDevice, PlumbPanel, PlumbPanelPipe, PlumbService, Vec } from '../../model/types';
 import { useStore } from '../../store/store';
+import { ModelFront } from './ModelFront';
 import { DeviceGlyph } from './PlumbGlyphs';
 import { NO_SEL, usePlumbUI } from './plumbState';
 import { useCanvasView } from './useCanvasView';
 
-const STUB = 16;
+const STUB = 30;
 const GRID = 10;
 type Hit = { kind: 'd' | 'port' | 'q'; id: string; port?: string };
 const hitOf = (t: EventTarget | null): Hit | null => {
@@ -62,18 +66,20 @@ export function PlumbPanelEditor() {
   uiRef.current = ui;
 
   const bounds = useMemo(() => {
-    let w = 900;
-    let h = 600;
+    const b = panel ? panelSize(panel) : { w: 900, h: 600 };
+    let w = b.w;
+    let h = b.h;
     for (const d of panel?.devices ?? []) {
       const s = deviceSize(d);
-      w = Math.max(w, d.x + s.w + 80);
-      h = Math.max(h, d.y + s.h + 80);
+      w = Math.max(w, d.x + s.w + 40);
+      h = Math.max(h, d.y + s.h + 40);
     }
     return { w, h };
   }, [panel]);
   const { vp, vpRef, set, toWorld } = useCanvasView(panel?.id, bounds, svgRef, wrapRef);
   const [cursor, setCursor] = useState<Vec | null>(null);
-  const drag = useRef<{ type: 'move' | 'pan'; id?: string; sx: number; sy: number; ox: number; oy: number; started: boolean } | null>(null);
+  const drag = useRef<{ type: 'move' | 'pan'; id?: string; sx: number; sy: number; ox: number; oy: number; started: boolean; group?: Map<string, Vec> } | null>(null);
+  const [snapTo, setSnapTo] = useState<Vec | null>(null);
   const flow = useMemo(() => (panel && ui.sim ? simulatePlumbing(project, panel) : null), [project, panel, ui.sim]);
 
   const edit = (fn: (p: PlumbPanel) => void, record = true) => {
@@ -107,10 +113,7 @@ export function PlumbPanelEditor() {
         u.select(NO_SEL);
       } else if (e.key.toLowerCase() === 'r' && u.selection.kind === 'device' && u.selection.id) {
         const id = u.selection.id;
-        edit((p) => {
-          const d = p.devices.find((x) => x.id === id);
-          if (d) d.rot = (((d.rot ?? 0) + 90) % 360 || undefined) as PlumbDevice['rot'];
-        });
+        edit((p) => rotateCluster(p, id));
       }
     };
     window.addEventListener('keydown', onKey);
@@ -130,10 +133,12 @@ export function PlumbPanelEditor() {
       const sb = portService(panel, d, port);
       const pick = (s: PlumbService | 'any') => (s === 'any' ? null : s);
       const service: PlumbService = pick(sa) ?? pick(sb) ?? u.service;
-      const spec = u.spec[service];
+      // a press end or a drain socket says what pipe goes on it
+      const conn = (dev: PlumbDevice, pid: string) => devicePorts(dev).find((q) => q.id === pid)!.conn;
+      const spec = { ...u.spec[service], ...pipeSpecFor(conn(from, u.portDraft.port), conn(d, port), u.spec[service]) };
       let msg: string | null = null;
       edit((p) => {
-        msg = connectPorts(p, u.portDraft!, { device: d.id, port }, { service, ...spec });
+        msg = connectPorts(p, u.portDraft!, { device: d.id, port }, { service, ...spec }, { strict: true });
       });
       if (msg) notify(msg, 'error');
       u.setPortDraft(null);
@@ -160,9 +165,19 @@ export function PlumbPanelEditor() {
       const def = plumbDef(u.deviceKind);
       if (!def) return;
       edit((p) => {
-        const dev = createDevice(u.deviceKind, Math.round((at.x - 30) / GRID) * GRID, Math.round((at.y - 20) / GRID) * GRID);
+        const dev = createDevice(u.deviceKind, 0, 0);
+        const sz = deviceSize(dev);
+        dev.x = Math.max(0, Math.round((at.x - sz.w / 2) / GRID) * GRID);
+        dev.y = Math.max(0, Math.round((at.y - sz.h / 2) / GRID) * GRID);
         p.devices.push(dev);
         id = dev.id;
+        // next to a part it screws into: it snaps on and stays
+        const v = snapCluster(p, new Set([dev.id]));
+        if (v) {
+          dev.x += v.x;
+          dev.y += v.y;
+          joinTouching(p, new Set([dev.id]));
+        }
       });
       u.select({ kind: 'device', id });
       return;
@@ -171,7 +186,10 @@ export function PlumbPanelEditor() {
       const d = panel.devices.find((x) => x.id === hit.id);
       if (!d) return;
       u.select({ kind: 'device', id: d.id });
-      drag.current = { type: 'move', id: d.id, sx: e.clientX, sy: e.clientY, ox: d.x, oy: d.y, started: false };
+      // Alt takes the part out of what it is screwed to; else the whole assembly moves
+      if (e.altKey && clusterOf(panel, d.id).size > 1) edit((p) => void unjoin(p, d.id));
+      const ids = e.altKey ? new Set([d.id]) : clusterOf(panel, d.id);
+      drag.current = { type: 'move', id: d.id, sx: e.clientX, sy: e.clientY, ox: d.x, oy: d.y, started: false, group: new Map(panel.devices.filter((x) => ids.has(x.id)).map((x) => [x.id, { x: x.x, y: x.y }])) };
       (e.target as Element).setPointerCapture?.(e.pointerId);
     } else if (hit?.kind === 'q') u.select({ kind: 'ppipe', id: hit.id });
     else {
@@ -200,15 +218,33 @@ export function PlumbPanelEditor() {
       d.started = true;
     }
     edit((p) => {
-      const dev = p.devices.find((x) => x.id === d.id);
-      if (dev) {
-        dev.x = Math.max(0, Math.round((d.ox + dx) / GRID) * GRID);
-        dev.y = Math.max(0, Math.round((d.oy + dy) / GRID) * GRID);
+      const lead = p.devices.find((x) => x.id === d.id);
+      if (!lead || !d.group) return;
+      const sz = panelSize(p);
+      const ls = deviceSize(lead);
+      let mx = Math.round(dx / GRID) * GRID;
+      let my = Math.round(dy / GRID) * GRID;
+      // the leader stays on the board
+      mx = Math.min(Math.max(mx, -d.ox), Math.max(0, sz.w - ls.w) - d.ox);
+      my = Math.min(Math.max(my, -d.oy), Math.max(0, sz.h - ls.h) - d.oy);
+      for (const x of p.devices) {
+        const o = d.group.get(x.id);
+        if (o) {
+          x.x = o.x + mx;
+          x.y = o.y + my;
+        }
       }
+      // a thread near the thread it screws into pulls the group onto it (Alt: free)
+      const v = e.altKey ? null : snapCluster(p, new Set(d.group.keys()));
+      if (v) for (const x of p.devices) if (d.group.has(x.id)) (x.x += v.x), (x.y += v.y);
+      setSnapTo(v ? { x: lead.x, y: lead.y } : null);
     }, false);
   };
   const onUp = () => {
+    const d = drag.current;
     drag.current = null;
+    setSnapTo(null);
+    if (d?.type === 'move' && d.started && d.group) edit((p) => void joinTouching(p, new Set(d.group!.keys())), false);
   };
 
   const onDouble = (e: React.MouseEvent) => {
@@ -221,6 +257,8 @@ export function PlumbPanelEditor() {
     });
   };
 
+  const board = panelSize(panel);
+  const tooDeep = panel.devices.filter((d) => !d.link && deviceDepth(d) > board.d);
   const draftDevice = ui.portDraft && panel.devices.find((d) => d.id === ui.portDraft!.device);
   const draftGeo = draftDevice && portGeometry(draftDevice, ui.portDraft!.port);
 
@@ -234,10 +272,14 @@ export function PlumbPanelEditor() {
           <style>{`@keyframes plumb-flow{to{stroke-dashoffset:-24}} .plumb-flow{animation:plumb-flow 1.2s linear infinite}`}</style>
         </defs>
         <g transform={`translate(${vp.x} ${vp.y}) scale(${vp.z})`}>
-          <rect x={0} y={0} width={bounds.w} height={bounds.h} fill="#f8fafc" stroke="#9aa4af" strokeWidth={1 / vp.z} />
-          <rect x={0} y={0} width={bounds.w} height={bounds.h} fill="url(#plumb-board)" />
+          <rect x={0} y={0} width={bounds.w} height={bounds.h} fill="#eef1f4" />
+          <rect x={0} y={0} width={board.w} height={board.h} fill="#f8fafc" stroke="#475569" strokeWidth={2 / vp.z} />
+          <rect x={0} y={0} width={board.w} height={board.h} fill="url(#plumb-board)" />
+          <text x={board.w / 2} y={-8} fontSize={14} textAnchor="middle" fill="#475569" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
+            {board.w} x {board.h} mm, {board.d} mm deep
+          </text>
 
-          {panel.pipes.map((p) => {
+          {panel.pipes.filter((p) => !p.rigid).map((p) => {
             const path = routePanelPipe(panel, p);
             if (!path) return null;
             const info = serviceInfo(p.service);
@@ -245,14 +287,14 @@ export function PlumbPanelEditor() {
             const lpm = flow?.pipeFlow[p.id];
             const wet = flow && (flow.wet.has(`${p.from.device}:${p.from.port}`) || flow.wet.has(`${p.to.device}:${p.to.port}`)) && p.service !== 'waste';
             const pts = path.map((q) => `${q.x},${q.y}`).join(' ');
-            const w = Math.max(3, Math.min(9, p.dn / 7));
+            const w = Math.max(6, Math.min(60, p.dn));
             const m = path[Math.floor(path.length / 2)];
             return (
               <g key={p.id} data-hit={`q:${p.id}`}>
                 <polyline points={pts} fill="none" stroke="transparent" strokeWidth={14} pointerEvents="stroke" />
                 <polyline points={pts} fill="none" stroke={selected ? '#1d4ed8' : info.color} strokeWidth={w} strokeLinejoin="round" strokeLinecap="round" opacity={flow && !wet && p.service !== 'waste' && !lpm ? 0.35 : 1} pointerEvents="none" />
                 {(wet || lpm) && <polyline points={pts} fill="none" stroke="#ffffff" strokeOpacity={0.7} strokeWidth={Math.max(1.2, w / 3)} strokeDasharray="6 18" className="plumb-flow" pointerEvents="none" />}
-                <text x={m.x + 4} y={m.y - 6} fontSize={9} fill={info.color} stroke="#f8fafc" strokeWidth={3} paintOrder="stroke" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
+                <text x={m.x + 4} y={m.y - 6} fontSize={12} fill={info.color} stroke="#f8fafc" strokeWidth={3} paintOrder="stroke" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
                   {pipeMaterial(p.material).short} Ø{p.dn}{lpm ? ` · ${lpm.toFixed(0)} L/min` : ''}
                 </text>
               </g>
@@ -272,11 +314,12 @@ export function PlumbPanelEditor() {
               <g key={d.id}>
                 <g transform={`translate(${d.x} ${d.y}) rotate(${rot} ${sz.w / 2} ${sz.h / 2}) translate(${rot === 90 || rot === 270 ? (sz.w - base.w) / 2 : 0} ${rot === 90 || rot === 270 ? (sz.h - base.h) / 2 : 0})`} data-hit={`d:${d.id}`} style={{ cursor: 'move' }}>
                   <rect x={-3} y={-3} width={base.w + 6} height={base.h + 6} rx={6} fill={selected ? '#dbeafe' : 'transparent'} stroke={selected ? '#1d4ed8' : 'none'} strokeWidth={1.6} />
-                  <DeviceGlyph glyph={def.glyph} w={base.w} h={base.h} d={d} flow={def.meter ? (lpm ?? 0) : undefined} />
+                  {d.link ? <DeviceGlyph glyph={def.glyph} w={base.w} h={base.h} d={d} /> : <ModelFront d={d} h={base.h} />}
+                  {lpm !== undefined && def.meter && <text x={base.w / 2} y={base.h + 26} fontSize={12} textAnchor="middle" fill="#1d4ed8" fontFamily="Helvetica, Arial, sans-serif">{lpm.toFixed(0)} L/min</text>}
                   <title>{`${deviceTitle(d)}${def.switchable ? ' (double-click to switch)' : ''}`}</title>
                 </g>
                 {!d.link && (
-                  <text x={d.x + sz.w / 2} y={d.y + sz.h + 12} fontSize={9.5} textAnchor="middle" fill="#111827" stroke="#f8fafc" strokeWidth={3} paintOrder="stroke" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
+                  <text x={d.x + sz.w / 2} y={d.y + sz.h + 16} fontSize={13} textAnchor="middle" fill="#111827" stroke="#f8fafc" strokeWidth={3} paintOrder="stroke" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
                     {d.label || def.name}{powered ? ` ⚡${d.on ? '' : ' off'}` : ''}{!d.on && def.switchable === 'valve' ? ' (closed)' : ''}
                   </text>
                 )}
@@ -286,11 +329,16 @@ export function PlumbPanelEditor() {
                   const used = panel.pipes.some((q) => (q.from.device === d.id && q.from.port === pt.id) || (q.to.device === d.id && q.to.port === pt.id));
                   const col = pt.service === 'any' ? '#64748b' : serviceInfo(pt.service).color;
                   const drafting = ui.portDraft?.device === d.id && ui.portDraft.port === pt.id;
+                  const male = pt.conn.t === 'thread' && pt.conn.g === 'm';
                   return (
                     <g key={pt.id} data-hit={`port:${d.id}:${pt.id}`} style={{ cursor: 'crosshair' }}>
-                      <circle cx={g.at.x} cy={g.at.y} r={9} fill="transparent" />
-                      <circle cx={g.at.x} cy={g.at.y} r={drafting ? 5.5 : 4} fill={used ? col : '#ffffff'} stroke={drafting ? '#1d4ed8' : col} strokeWidth={1.8} />
-                      <title>{`${pt.label || pt.id}${pt.service === 'any' ? '' : `: ${pt.service}`}`}</title>
+                      <circle cx={g.at.x} cy={g.at.y} r={12} fill="transparent" />
+                      {pt.conn.t === 'thread' ? (
+                        <rect x={g.at.x - 5} y={g.at.y - 5} width={10} height={10} rx={male ? 5 : 1} fill={used ? col : '#ffffff'} stroke={drafting ? '#1d4ed8' : col} strokeWidth={2} />
+                      ) : (
+                        <circle cx={g.at.x} cy={g.at.y} r={drafting ? 7 : 5.5} fill={used ? col : '#ffffff'} stroke={drafting ? '#1d4ed8' : col} strokeWidth={2} />
+                      )}
+                      <title>{`${pt.label || pt.id}: ${connLabel(pt.conn)}${pt.service === 'any' ? '' : `, ${pt.service}`}`}</title>
                     </g>
                   );
                 })}
@@ -304,8 +352,15 @@ export function PlumbPanelEditor() {
         </g>
       </svg>
       <div className="floor-hint">
-        {ui.portDraft ? 'Click another port to connect the pipe. Esc cancels.' : ui.tool === 'device' ? 'Click the board to place the device.' : 'Click a port, then another port, to connect them with a pipe. Double-click a valve to open or close it. R turns the selected device.'}
+        {snapTo ? 'Release to screw the parts together.' : ui.portDraft ? 'Click another port to connect the pipe. Esc cancels.' : ui.tool === 'device' ? 'Click the board to place the device.' : 'Drag a part next to one it screws into: it snaps on and they move together (Alt + drag takes it off). Click a round port, then another, to connect a pipe (a square port is a thread: it needs an adapter). Double-click a valve to open or close it. R turns.'}
       </div>
+      {tooDeep.length > 0 && (
+        <div className="plumb-issues" role="status" style={{ top: 'auto', bottom: 40 }}>
+          {tooDeep.slice(0, 3).map((d) => (
+            <div key={d.id}>⚠ {deviceTitle(d)} stands {Math.round(deviceDepth(d))} mm out of the board; the panel is {board.d} mm deep.</div>
+          ))}
+        </div>
+      )}
       {flow && flow.issues.length > 0 && (
         <div className="plumb-issues" role="status">
           {flow.issues.slice(0, 4).map((i, n) => (

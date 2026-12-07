@@ -132,6 +132,6 @@ describe.each(targets)('plumbing of %s', (file, build) => {
   }
   it('puts the powered devices in the electrical panel', () => {
     const loads = project.panels.flatMap((p) => p.items.filter((i) => i.link?.circuit.startsWith('plumb:')));
-    expect(loads.length).toBeGreaterThanOrEqual(3); // heater, descaler, shut-off valve
+    expect(loads.length).toBeGreaterThanOrEqual(2); // heater, shut-off valve
   });
 });

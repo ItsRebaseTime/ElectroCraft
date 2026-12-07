@@ -979,6 +979,8 @@ export interface PlumbNode {
   label?: string;
   /** Valves: open (default). */
   open?: boolean;
+  /** Waste exit only: outer diameter of the drain pipe that leaves (mm). */
+  dn?: number;
   /** Waste exit only: the waste goes on down (or up) in a stack to this exit of another floor plan. */
   stack?: { plan: string; node: string };
 }
@@ -1060,6 +1062,8 @@ export interface PlumbPanelPipe {
   /** Bends of a hand-drawn route (the stubs at the ports are added); missing = routed automatically. */
   nodes?: Vec[] | null;
   label?: string;
+  /** Two parts screwed straight together (no pipe between them): a joint that holds them as one. */
+  rigid?: true;
 }
 
 export interface PlumbPanel {
@@ -1072,6 +1076,8 @@ export interface PlumbPanel {
   devices: PlumbDevice[];
   pipes: PlumbPanelPipe[];
   notes: string;
+  /** The board: width, height and depth (mm), as the real panel is built. */
+  size?: { w: number; h: number; d: number };
 }
 
 /** Which conductor a wire belongs to, for visibility settings. */

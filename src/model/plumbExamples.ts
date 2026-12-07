@@ -2,7 +2,8 @@
 // A plan gets fixtures, one trunk pipe per service from the plumbing panel with a junction wherever a fixture branches off, and the
 // plumbing panel gets the usual chain: supply, isolation valve, electric shut-off valve, meter, backflow preventer, filter, pressure
 // reducer, descaler, manifold, water heater with its hot meter and manifold. The drains do not go to the panel: they run to a waste exit.
-import { createDevice, connectPorts, createPlumbPanel } from './plumbDevices';
+import { createDevice, connectPorts, createPlumbPanel, deviceSize, panelSize, portGeometry } from './plumbDevices';
+import { fitAdapters, screwOn } from './plumbAssembly';
 import { addAppliance, addNode, addPipe, addPlumbMarker, connectionOffset, fixtureConnections, fixtureDn, markerOffset, nearestOnPipe, plumbingOf, splitPipe } from './plumbing';
 import { syncPlumbingLinks } from './plumbSync';
 import type { FloorPlan, PlumbDevice, PlumbPanel, PlumbPipe, PlumbService, Project, Vec } from './types';
@@ -125,45 +126,50 @@ export function buildPanelDevices(project: Project, panel: PlumbPanel, spec: Pan
     if (msg) throw new Error(`${panel.name}: ${a.kind}.${ap} -> ${b.kind}.${bp}: ${msg}`);
   };
 
-  // pipe ends of the plans: a column on the right, turned so their port faces the devices
-  const column = 1100;
+  // the board is built like a plant room wall: a row of threaded parts screwed together, brass nipples between them, pipes (press fittings
+  // on brass adapters) to the manifolds and to the pipes of the plans
+  panel.size = { w: 1900, h: 1400, d: 500 };
+  const column = 1650;
   const coldEnds = by('cold');
   const hotEnds = by('hot');
-  coldEnds.forEach((d, i) => Object.assign(d, { x: column, y: 20 + i * 44, rot: 180 as const }));
-  hotEnds.forEach((d, i) => Object.assign(d, { x: column, y: 170 + i * 44, rot: 180 as const }));
-
-  // cold: supply to the manifold
-  const inlet = add('inlet', 20, 40, { label: 'Mains' });
-  const ball = add('ball', 120, 48, { label: 'Main valve' });
-  const shut = add('evalve', 200, 48, { label: 'Leak shut-off' });
-  const meter = add('meter-cold', 290, 44, { label: 'Cold meter' });
-  const back = add('backflow', 370, 48);
-  const filter = add('filter-sediment', 450, 44);
-  const prv = add('prv', 540, 48, { params: { bar: 3 } });
-  const tee = add('tee', 640, 44);
-  const descaler = add('descaler', 700, 40, { label: 'Descaler' });
-  const manifoldC = add('manifold', 810, 20, { label: 'Cold manifold', params: { outlets: Math.max(2, coldEnds.length), thread: 'G 3/4" eurocone', flow: false } });
+  const baseline = 230;
+  const inlet = add('inlet', 20, baseline - 35, { label: 'Mains' });
+  const ball = add('ball', 200, 0, { label: 'Main valve' });
+  ball.y = Math.round(baseline - portGeometry(ball, 'a')!.at.y);
+  let last = ball;
+  const next = (kind: string, init: Partial<PlumbDevice> = {}, inPort = 'a', outPort = 'b') => {
+    const d = createDevice(kind, 0, 0, init);
+    screwOn(panel, last, outPort, d, inPort);
+    last = d;
+    return d;
+  };
+  next('evalve', { label: 'Leak shut-off' });
+  next('meter-cold', { label: 'Cold meter', params: { class: 'R160', nominal: 1.5 } });
+  next('backflow');
+  next('filter-sediment');
+  next('prv', { params: { bar: 3 } });
+  const tee = next('tee');
+  const manifoldC = next('manifold', { label: 'Cold manifold', params: { outlets: Math.max(2, coldEnds.length), thread: 'G 3/4"', inThread: 'G 3/4"', flow: false } }, 'in');
   link(inlet, 'out', ball, 'a', cold);
-  link(ball, 'b', shut, 'a', cold);
-  link(shut, 'b', meter, 'a', cold);
-  link(meter, 'b', back, 'a', cold);
-  link(back, 'b', filter, 'a', cold);
-  link(filter, 'b', prv, 'a', cold);
-  link(prv, 'b', tee, 'a', cold);
-  link(tee, 'b', descaler, 'a', cold);
-  link(descaler, 'b', manifoldC, 'in', cold);
-  coldEnds.forEach((d, i) => link(manifoldC, `o${i + 1}`, d, 'p', { service: 'cold', material: 'pex-al', dn: 26 }));
+  // the pipes of the plans on the outlets of the manifold, level with them
+  const outletY = (m: PlumbDevice, i: number) => portGeometry(m, `o${i + 1}`)!.at.y;
+  coldEnds.forEach((d, i) => Object.assign(d, { x: column, y: Math.round(outletY(manifoldC, i) - 15), rot: 180 as const }));
+  coldEnds.forEach((d, i) => link(manifoldC, `o${i + 1}`, d, 'p', { service: 'cold', material: 'pex-al', dn: 25 }));
 
-  // hot: from the tee through the heater to its own manifold
-  const heater = add('heater', 700, 130, { label: 'Water heater', params: { litres: spec.litres, energy: 'Electric', watts: spec.litres > 100 ? 3000 : 2000 } });
-  const hmeter = add('meter-hot', 830, 190, { label: 'Hot meter' });
-  const manifoldH = add('manifold', 940, 150, { label: 'Hot manifold', params: { outlets: Math.max(2, hotEnds.length), thread: 'G 3/4" eurocone', flow: false } });
+  // hot: from the tee down to the heater, then its meter and its own manifold screwed on
+  const heater = add('heater', tee.x - 120, 620, { label: 'Water heater', params: { litres: spec.litres, energy: 'Electric', watts: spec.litres > 100 ? 3000 : 2000 } });
   link(tee, 'c', heater, 'cold', cold);
+  const hmeter = add('meter-hot', 0, 0, { label: 'Hot meter', params: { class: 'R160', nominal: 1.5 } });
+  hmeter.x = heater.x + deviceSize(heater).w + 160;
+  hmeter.y = Math.round(portGeometry(heater, 'hot')!.at.y - portGeometry(hmeter, 'a')!.at.y);
   link(heater, 'hot', hmeter, 'a', hot);
-  link(hmeter, 'b', manifoldH, 'in', hot);
+  const manifoldH = createDevice('manifold', 0, 0, { label: 'Hot manifold', params: { outlets: Math.max(2, hotEnds.length), thread: 'G 3/4"', inThread: 'G 3/4"', flow: false } });
+  screwOn(panel, hmeter, 'b', manifoldH, 'in');
+  hotEnds.forEach((d, i) => Object.assign(d, { x: column, y: Math.round(outletY(manifoldH, i) - 15), rot: 180 as const }));
   hotEnds.forEach((d, i) => link(manifoldH, `o${i + 1}`, d, 'p', { service: 'hot', material: 'copper', dn: 22 }));
 
   addHeatingToPanel(project, panel);
+  fitAdapters(panel);
   void spec;
 }
 
@@ -211,18 +217,21 @@ export function addHeatingToPanel(project: Project, panel: PlumbPanel) {
   };
   const flows = heatEnds.filter((d) => /supply/i.test(linkedLabel(project, d)));
   const returns = heatEnds.filter((d) => !flows.includes(d));
-  const column = 1100;
-  const src = add('heatsrc', 20, 330, { label: 'Heat pump' });
-  const mf = add('manifold', 200, 300, { label: 'Heating flow', params: { outlets: Math.max(2, flows.length), thread: 'G 3/4" eurocone', flow: false } });
-  const mr = add('manifold', 200, 450, { label: 'Heating return', params: { outlets: Math.max(2, returns.length), thread: 'G 3/4" eurocone', flow: false } });
+  const column = 1650;
+  const size = panelSize(panel);
+  if (size.w < 1900 || size.h < 1400) panel.size = { w: Math.max(size.w, 1900), h: Math.max(size.h, 1400), d: Math.max(size.d, 500) };
+  const src = add('heatsrc', 40, 1000, { label: 'Heat pump' });
+  const mf = add('manifold', 700, 800, { label: 'Heating flow', params: { outlets: Math.max(2, flows.length), thread: 'G 3/4"', inThread: 'G 1"', flow: false } });
+  const mr = add('manifold', 700, 800 + deviceSize(mf).h + 40, { label: 'Heating return', params: { outlets: Math.max(2, returns.length), thread: 'G 3/4"', inThread: 'G 1"', flow: false } });
   link(src, 'flow', mf, 'in');
   link(src, 'return', mr, 'in');
   flows.forEach((d, i) => {
-    Object.assign(d, { x: column, y: 330 + i * 44, rot: 180 as const });
+    Object.assign(d, { x: column, y: Math.round(portGeometry(mf, `o${i + 1}`)!.at.y - 15), rot: 180 as const });
     link(mf, `o${i + 1}`, d, 'p');
   });
   returns.forEach((d, i) => {
-    Object.assign(d, { x: column, y: 480 + i * 44, rot: 180 as const });
+    Object.assign(d, { x: column, y: Math.round(portGeometry(mr, `o${i + 1}`)!.at.y - 15), rot: 180 as const });
     link(mr, `o${i + 1}`, d, 'p');
   });
+  fitAdapters(panel);
 }
