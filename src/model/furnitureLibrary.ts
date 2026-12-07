@@ -179,6 +179,34 @@ export const FURNITURE: FurnitureDef[] = [
     { appliance: 'kitchen-sink' },
   ),
 
+  // ---------------------------------------------------------------- plant: too big for a plumbing panel, so it stands on the floor plan
+  def(
+    'water-heater', 'Water heater (tank)', 'Climate',
+    [dim('width', 450, 300, 800, 10), dim('depth', 450, 300, 800, 10), dim('height', 900, 400, 2000, 10), num('litres', 'Volume (L, for the plumbing)', 80, 5, 1000, 5)],
+    [cyl('tank', 0, 40, 0, 'width', 'height-40', WHITE), cyl('base', 'width*0.05', 0, 'depth*0.05', 'width*0.9', 40, DARK), box('cover', 'width*0.3', 'height-120', 'depth-8', 'width*0.4', 80, 8, DARK)],
+    [need('wh-cold', 'cold', 'width*0.3', 120, { note: 'cold in, with safety group' }), need('wh-hot', 'hot', 'width*0.7', 120, { note: 'hot out' }), need('wh-power', 'power', 'width/2', 400, { note: 'heater supply', dedicated: true })],
+    { appliance: 'water-heater' },
+  ),
+  def(
+    'heat-pump', 'Heat pump (outdoor unit)', 'Climate',
+    [dim('width', 1100, 700, 1600, 10), dim('depth', 450, 350, 800, 10), dim('height', 900, 600, 1400, 10)],
+    [box('body', 0, 150, 0, 'width', 'height-150', 'depth', '#d9dde0'), box('fan', 'width*0.1', 'height*0.2', 'depth', 'width*0.55', 'height*0.6', 6, DARK), box('feet', 0, 0, 0, 'width', 150, 'depth', DARK)],
+    [need('hp-power', 'power', 'width/2', 600, { note: 'heat pump supply', dedicated: true }), need('hp-waste', 'waste', 'width*0.9', 100, { note: 'condensate drain' })],
+    { fixed: true },
+  ),
+  def(
+    'storage-tank', 'Storage tank', 'Climate',
+    [dim('width', 650, 400, 1200, 10), dim('depth', 650, 400, 1200, 10), dim('height', 1500, 800, 2400, 10), num('litres', 'Volume (L)', 500, 50, 5000, 10)],
+    [cyl('tank', 0, 0, 0, 'width', 'height', '#9aa5b1')],
+    [need('tank-cold', 'cold', 'width*0.3', 300, { note: 'inlet' }), need('tank-hot', 'hot', 'width*0.7', 300, { note: 'outlet' })],
+  ),
+  def(
+    'softener', 'Water softener', 'Climate',
+    [dim('width', 480, 350, 700, 10), dim('depth', 350, 300, 600, 10), dim('height', 900, 600, 1400, 10)],
+    [cyl('resin', 0, 0, 0, 'depth', 'height', '#2563eb'), box('brine', 'depth+10', 0, 0, 'width-depth-10', 'height*0.55', 'depth', '#9ca3af')],
+    [need('sf-cold', 'cold', 'depth/2', 600, { note: 'raw water in, soft water out' }), need('sf-waste', 'waste', 'width*0.8', 100, { note: 'regeneration drain' }), need('sf-power', 'power', 'width/2', 1000, { note: 'softener head', dedicated: true })],
+  ),
+
   // ---------------------------------------------------------------- bathroom
   def(
     'bath', 'Bath', 'Bathroom',

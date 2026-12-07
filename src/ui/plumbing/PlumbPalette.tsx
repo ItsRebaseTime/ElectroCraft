@@ -1,4 +1,5 @@
 import { addPlumbPanel } from './plumbActions';
+import { fitAdapters } from '../../model/plumbAssembly';
 import { autoRoutePlan } from '../floor/routeAction';
 import { paletteDevices, DEVICE_GROUPS } from '../../model/plumbDevices';
 import { APPLIANCES, PLUMB_DEVICE_KINDS, PLUMB_SERVICES, materialsFor, pipeMaterial } from '../../model/plumbing';
@@ -196,6 +197,9 @@ export function PlumbPalette({ onPicked }: { onPicked?: () => void }) {
             <PanelList onPicked={onPicked} inside />
             {panels.length > 0 && (
               <>
+                <button className="small" title="Every pipe that ends on a thread gets a brass to press adapter screwed on" onClick={() => useStore.getState().mutate((d) => { const p = d.plumbingPanels?.find((x) => x.id === (ui.panelId ?? panels[0].id)); if (p && fitAdapters(p) === 0) useStore.getState().notify('No pipe ends on a thread.'); })}>
+                  <Icon name="optimize" size={16} /> Fit adapters to the pipes
+                </button>
                 <PipeSpec />
                 {DEVICE_GROUPS.map((g) => (
                   <div className="group" key={g}>

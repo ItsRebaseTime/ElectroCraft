@@ -2161,7 +2161,8 @@ label.button-like {
 }
 
 /* ---- plumbing ---- */
-.plumb-issues {
+.plumb-issues,
+.plumb-depth {
   position: absolute;
   left: 12px;
   bottom: 44px;

@@ -95,7 +95,7 @@ export function Viewport3D({ build, preset, onPick, onHandleDrag, pickKeys = ['i
     let down: { x: number; y: number } | null = null;
     const canvas = renderer.domElement;
     // a handle (a bend of the selected cable) is dragged over the horizontal plane through it, the orbit controls stay out of it
-    let grabbed: { data: Record<string, unknown>; y: number } | null = null;
+    let grabbed: { data: Record<string, unknown>; y: number; z: number; vertical: boolean } | null = null;
     const rayAt = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
       const ray = new THREE.Raycaster();
@@ -120,9 +120,12 @@ export function Viewport3D({ build, preset, onPick, onHandleDrag, pickKeys = ['i
           }
         }
         if (!o || !hit) return;
-        grabbed = { data: o.userData.handle as Record<string, unknown>, y: hit!.point.y };
+        const data = o.userData.handle as Record<string, unknown>;
+        // a handle with plane 'xy' is dragged on the upright plane through it (a board on a wall): the callback gets x and y
+        const vertical = data.plane === 'xy';
+        grabbed = { data, y: hit!.point.y, z: hit!.point.z, vertical };
         controls.enabled = false;
-        dragCb.current(grabbed.data, hit!.point.x, hit!.point.z, 'start');
+        dragCb.current(grabbed.data, hit!.point.x, vertical ? hit!.point.y : hit!.point.z, 'start');
         e.stopPropagation();
       },
       true,
@@ -130,7 +133,8 @@ export function Viewport3D({ build, preset, onPick, onHandleDrag, pickKeys = ['i
     window.addEventListener('pointermove', (e) => {
       if (!grabbed) return;
       const p = new THREE.Vector3();
-      if (rayAt(e).ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -grabbed.y), p)) dragCb.current?.(grabbed.data, p.x, p.z, 'move');
+      const plane = grabbed.vertical ? new THREE.Plane(new THREE.Vector3(0, 0, 1), -grabbed.z) : new THREE.Plane(new THREE.Vector3(0, 1, 0), -grabbed.y);
+      if (rayAt(e).ray.intersectPlane(plane, p)) dragCb.current?.(grabbed.data, p.x, grabbed.vertical ? p.y : p.z, 'move');
     });
     window.addEventListener('pointerup', () => {
       if (!grabbed) return;

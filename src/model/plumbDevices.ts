@@ -102,7 +102,7 @@ export const PLUMB_DEVICES: PlumbDeviceDef[] = [
     params: [select('target', 'Goes to', ['Sewer', 'Septic tank', 'Pump pit', 'Soakaway'], 'Sewer'), dnParam(110)], part: (p) => `Waste connection Ø${num(p, 'dn', 110)}`,
   },
   {
-    id: 'heatsrc', name: 'Heat source (floor heating)', description: 'Boiler, heat pump or district heat: the flow and return of the floor heating.', group: 'Supply and drain', glyph: 'heater',
+    id: 'heatsrc', name: 'Heating connection (flow and return)', description: 'The flow and return of the floor heating where they leave the panel. The heat pump or boiler itself is too big for a panel: place it on the floor plan.', group: 'Supply and drain', glyph: 'heater',
     size: () => ({ w: 150, h: 120 }), ports: (p) => [{ id: 'flow', label: 'Flow', side: 'r', at: 0.3, service: 'heat', conn: T(spec(p, 'G 1"').id, 'm') }, { id: 'return', label: 'Return', side: 'r', at: 0.7, service: 'heat', conn: T(spec(p, 'G 1"').id, 'm') }], through: () => [],
     params: [numberParam('kw', 'Output', 6, 1, 60, 0.5, 'kW'), select('source', 'Source', ['Heat pump', 'Gas boiler', 'District heat', 'Electric boiler'], 'Heat pump'), threadParam('G 1"')], part: named('Heat source'),
   },
@@ -275,7 +275,7 @@ export const PLUMB_DEVICES: PlumbDeviceDef[] = [
     size: () => ({ w: 360, h: 100 }), ports: (p) => inline(T(spec(p, 'G 3/4"').id, 'f'), T(spec(p, 'G 3/4"').id, 'f')), through: pair(), params: [threadParam('G 3/4"'), ...power(30, 230)], power: { watts: 30, volts: 230 }, switchable: 'power', part: named('UV steriliser'),
   },
   {
-    id: 'softener', name: 'Water softener', description: 'Ion exchange softener with a salt tank; the regeneration brine goes to the drain.', group: 'Filters and treatment', glyph: 'softener',
+    id: 'softener', hidden: true, name: 'Water softener', description: 'Ion exchange softener with a salt tank; the regeneration brine goes to the drain.', group: 'Filters and treatment', glyph: 'softener',
     size: (p) => ({ w: 280, h: 480 + rnd(num(p, 'litres', 25) * 4) }),
     ports: (p) => [
       { id: 'in', label: 'In', side: 'l', at: 0.12, service: 'cold', conn: T(spec(p, 'G 1"').id, 'f') },
@@ -312,7 +312,7 @@ export const PLUMB_DEVICES: PlumbDeviceDef[] = [
   },
   // ---- heating and pumps
   {
-    id: 'heater', name: 'Water heater', description: 'Heats the cold water that comes in and gives it out hot (male G 3/4" nipples).', group: 'Heating and pumps', glyph: 'heater',
+    id: 'heater', hidden: true, name: 'Water heater', description: 'Heats the cold water that comes in and gives it out hot (male G 3/4" nipples).', group: 'Heating and pumps', glyph: 'heater',
     size: (p) => {
       const dia = Math.min(600, Math.max(300, rnd(Math.sqrt(num(p, 'litres', 80)) * 50)));
       return { w: dia, h: rnd((num(p, 'litres', 80) * 1e6) / (Math.PI * (dia / 2) ** 2)) + 160 };
@@ -337,7 +337,7 @@ export const PLUMB_DEVICES: PlumbDeviceDef[] = [
     ports: () => [{ id: 'a', label: 'A', side: 'b', at: 0.5, service: 'any', conn: T('G 3/4"', 'm') }], through: () => [], params: [numberParam('litres', 'Volume', 18, 2, 500, 1, 'L')], part: (p) => `Expansion vessel ${num(p, 'litres', 18)} L`,
   },
   {
-    id: 'tank', name: 'Storage tank', description: 'A buffer tank with an inlet and an outlet.', group: 'Heating and pumps', glyph: 'tank',
+    id: 'tank', hidden: true, name: 'Storage tank', description: 'A buffer tank with an inlet and an outlet.', group: 'Heating and pumps', glyph: 'tank',
     size: (p) => {
       const dia = rnd(Math.cbrt((2 * num(p, 'litres', 500) * 1e6) / Math.PI));
       return { w: dia, h: dia * 2 };
@@ -358,11 +358,11 @@ export const PLUMB_DEVICES: PlumbDeviceDef[] = [
     size: (p) => ({ w: rnd(num(p, 'dn', 110) * 2.6 + 40), h: rnd(num(p, 'dn', 110) * 1.6 + 40) }), ports: (p) => inline(sock(p, 110), sock(p, 110), 'waste'), through: pair(), params: [dnParam(110)], part: (p) => `Backwater valve Ø${num(p, 'dn', 110)}`,
   },
   {
-    id: 'grease', name: 'Grease separator', description: 'Keeps fat out of the drain.', group: 'Waste', glyph: 'grease',
+    id: 'grease', hidden: true, name: 'Grease separator', description: 'Keeps fat out of the drain.', group: 'Waste', glyph: 'grease',
     size: (p) => ({ w: 500, h: 300 + rnd(num(p, 'litres', 40) * 2) }), ports: (p) => inline(sock(p, 110), sock(p, 110), 'waste', 0.3), through: pair(), params: [dnParam(110), numberParam('litres', 'Volume', 40, 10, 2000, 1, 'L')], part: (p) => `Grease separator ${num(p, 'litres', 40)} L`,
   },
   {
-    id: 'lift-pump', name: 'Sewage lift pump', description: 'Pumps waste up to the drain when it lies lower.', group: 'Waste', glyph: 'pump',
+    id: 'lift-pump', hidden: true, name: 'Sewage lift pump', description: 'Pumps waste up to the drain when it lies lower.', group: 'Waste', glyph: 'pump',
     size: () => ({ w: 380, h: 420 }), ports: (p) => [{ id: 'a', label: 'In', side: 'l', at: 0.8, service: 'waste', conn: sock(p, 110) }, { id: 'b', label: 'Out', side: 'r', at: 0.2, service: 'waste', conn: sock(p, 50) }], through: pair(), params: [dnParam(110, 'Inlet'), ...power(400, 230)], power: { watts: 400, volts: 230 }, switchable: 'power', part: named('Sewage lift pump'),
   },
   // ---- made from the floor plan

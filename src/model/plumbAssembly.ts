@@ -3,7 +3,7 @@
 import { connLabel, FAMILY_MATERIAL, mates, pressFamily, PRESS_SIZES, thread, type Conn, type PressFamily } from './plumbConn';
 import { createDevice, deviceSize, devicePorts, portGeometry, portUsed } from './plumbDevices';
 import { plumbUid } from './plumbing';
-import type { PlumbDevice, PlumbPanel, PlumbPortRef, PlumbService, Vec } from './types';
+import type { PlumbDevice, PlumbPanel, PlumbPanelPipe, PlumbPortRef, PlumbService, Vec } from './types';
 
 export const portConn = (d: PlumbDevice, portId: string): Conn => devicePorts(d).find((p) => p.id === portId)?.conn ?? { t: 'any' };
 
@@ -179,4 +179,70 @@ export function screwOn(panel: PlumbPanel, prev: PlumbDevice, prevPort: string, 
   added.push(next);
   joinTouching(panel, new Set(added.map((d) => d.id)));
   return added;
+}
+
+const STUB = 30;
+const GRID = 10;
+
+/** The route of a pipe between two ports: out of each port by a stub, then straight across with at most two bends. */
+export function routePanelPipe(panel: PlumbPanel, p: PlumbPanelPipe): Vec[] | null {
+  const da = panel.devices.find((d) => d.id === p.from.device);
+  const db = panel.devices.find((d) => d.id === p.to.device);
+  const a = da && portGeometry(da, p.from.port);
+  const b = db && portGeometry(db, p.to.port);
+  if (!a || !b) return null;
+  const sa = { x: a.at.x + a.dir.x * STUB, y: a.at.y + a.dir.y * STUB };
+  const sb = { x: b.at.x + b.dir.x * STUB, y: b.at.y + b.dir.y * STUB };
+  const mid: Vec[] = [];
+  if (p.nodes && p.nodes.length) {
+    for (const n of p.nodes) mid.push(n);
+  } else if (sa.x !== sb.x && sa.y !== sb.y) {
+    // leave horizontally when the port faces sideways, else vertically; meet halfway
+    if (a.dir.x !== 0) {
+      const mx = Math.round((sa.x + sb.x) / 2 / GRID) * GRID;
+      mid.push({ x: mx, y: sa.y }, { x: mx, y: sb.y });
+    } else {
+      const my = Math.round((sa.y + sb.y) / 2 / GRID) * GRID;
+      mid.push({ x: sa.x, y: my }, { x: sb.x, y: my });
+    }
+  }
+  return [a.at, sa, ...mid, sb, b.at];
+}
+
+
+/**
+ * Moves a group of screwed together parts by (dx, dy) from where they were (`origin`), in 10 mm steps, the lead part kept on the board; a thread
+ * near the thread it screws into pulls the group onto it (`free`: no pulling). Returns whether it snapped.
+ */
+export function moveGroup(panel: PlumbPanel, origin: Map<string, Vec>, leadId: string, dx: number, dy: number, free = false): boolean {
+  const lead = panel.devices.find((d) => d.id === leadId);
+  const o = origin.get(leadId);
+  if (!lead || !o) return false;
+  const size = panel.size ?? { w: 800, h: 1000, d: 200 };
+  const ls = deviceSize(lead);
+  const mx = Math.min(Math.max(Math.round(dx / GRID) * GRID, -o.x), Math.max(0, size.w - ls.w) - o.x);
+  const my = Math.min(Math.max(Math.round(dy / GRID) * GRID, -o.y), Math.max(0, size.h - ls.h) - o.y);
+  for (const d of panel.devices) {
+    const p = origin.get(d.id);
+    if (p) {
+      d.x = p.x + mx;
+      d.y = p.y + my;
+    }
+  }
+  const v = free ? null : snapCluster(panel, new Set(origin.keys()));
+  if (v) for (const d of panel.devices) if (origin.has(d.id)) (d.x += v.x), (d.y += v.y);
+  return !!v;
+}
+
+/** A free place on the board for a new part (the first that does not touch another), or the top left corner when the board is full. */
+export function freeSpot(panel: PlumbPanel, kind: string): Vec {
+  const probe = createDevice(kind, 0, 0);
+  const s = deviceSize(probe);
+  const size = panel.size ?? { w: 800, h: 1000, d: 200 };
+  const hit = (x: number, y: number) => panel.devices.some((d) => {
+    const q = deviceSize(d);
+    return x < d.x + q.w + 20 && d.x < x + s.w + 20 && y < d.y + q.h + 20 && d.y < y + s.h + 20;
+  });
+  for (let y = 20; y + s.h <= size.h; y += 20) for (let x = 20; x + s.w <= size.w; x += 20) if (!hit(x, y)) return { x, y };
+  return { x: 0, y: 0 };
 }

@@ -31,6 +31,7 @@ import { useFurnitureUI } from './ui/furniture/furnitureState';
 
 const Panel3D = lazy(() => import('./ui/view3d/Panel3D'));
 const Floor3D = lazy(() => import('./ui/view3d/Floor3D'));
+const PlumbPanel3D = lazy(() => import('./ui/view3d/PlumbPanel3D'));
 
 export default function App() {
   const name = useStore((s) => s.project.name);
@@ -104,7 +105,7 @@ export default function App() {
             </aside>
             <main>
               {is3D ? (
-                <Suspense fallback={<div className="view3d-fail">Loading 3D view…</div>}>{view === 'panel' ? <Panel3D /> : <Floor3D />}</Suspense>
+                <Suspense fallback={<div className="view3d-fail">Loading 3D view…</div>}>{view === 'panel' ? <Panel3D /> : view === 'plumbing' && plumbMode === 'panel' ? <PlumbPanel3D /> : <Floor3D />}</Suspense>
               ) : view === 'plumbing' ? (
                 plumbMode === 'plan' ? <PlumbPlanEditor /> : <PlumbPanelEditor />
               ) : view === 'floor' ? (

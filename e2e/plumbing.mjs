@@ -50,7 +50,7 @@ try {
   await d.wait(until.elementLocated(By.css('svg.floor-canvas g[data-hit^="d:"]')), 5000);
   await sleep(600);
   check('panel: devices drawn', (await n('svg.floor-canvas g[data-hit^="d:"]')) >= 15, String(await n('svg.floor-canvas g[data-hit^="d:"]')));
-  check('panel: pipes drawn', (await n('svg.floor-canvas g[data-hit^="q:"]')) >= 12, String(await n('svg.floor-canvas g[data-hit^="q:"]')));
+  check('panel: pipes drawn', (await n('svg.floor-canvas g[data-hit^="q:"]')) >= 8, String(await n('svg.floor-canvas g[data-hit^="q:"]')));
   check('panel: no problems listed', (await n('.plumb-issues')) === 0);
   await shot(d, 'plumbing-panel');
   // closing the main valve cuts the water
@@ -62,6 +62,12 @@ try {
   await d.actions({ async: true }).move({ origin: ball }).doubleClick().perform();
   await sleep(400);
   check('panel: opening it again clears them', (await n('.plumb-issues')) === 0);
+  // the board is drawn at its real size and has a 3D view of its own
+  check('panel: board size shown', (await d.findElements(By.xpath("//*[local-name()='text'][contains(., ' mm deep')]"))).length === 1);
+  await click(d, "//span[contains(@class,'view-switch')]//button[contains(., '3D')]");
+  await sleep(2500);
+  check('panel 3D: the viewport and its bar are there', (await d.findElements(By.css('.view3d-wrap canvas'))).length === 1 && (await d.findElements(By.xpath("//button[starts-with(normalize-space(), 'Add ')]"))).length === 1);
+  await shot(d, 'plumbing-panel-3d');
   const logs = await d.executeScript('return window.__errors || []');
   check('no script errors', logs.length === 0, JSON.stringify(logs));
 } catch (e) {

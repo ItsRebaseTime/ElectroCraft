@@ -169,6 +169,7 @@ export const APPLIANCES: Appliance[] = [
   { id: 'dishwasher', label: 'Dishwasher', prefix: 'DW', flowLpm: 6, wasteLpm: 15, supply: 'valve', hot: false, supplyDn: 16, wasteDn: 40, valve: 'Angle valve 1/2" with check', trap: 'Trap with dishwasher spigot', supplyHeight: 500, wasteHeight: 400 },
   { id: 'utility-sink', label: 'Utility sink', prefix: 'US', flowLpm: 10, wasteLpm: 10, supply: 'faucet', hot: true, supplyDn: 16, wasteDn: 50, valve: 'Mixer tap, angle valves 1/2"', trap: 'Bottle trap', supplyHeight: 700, wasteHeight: 500 },
   { id: 'tap', label: 'Outdoor tap', prefix: 'OT', flowLpm: 12, wasteLpm: 0, supply: 'faucet', hot: false, supplyDn: 20, wasteDn: 50, valve: 'Frost-proof garden tap', trap: 'No trap', supplyHeight: 600, wasteHeight: 0 },
+  { id: 'water-heater', label: 'Water heater', prefix: 'WH', flowLpm: 12, wasteLpm: 0, supply: 'faucet', hot: true, supplyDn: 20, wasteDn: 50, valve: 'Isolation valves 3/4" with safety group', trap: 'No trap', supplyHeight: 200, wasteHeight: 0 },
   { id: 'floor-drain', label: 'Floor drain', prefix: 'FD', flowLpm: 0, wasteLpm: 15, supply: null, hot: false, supplyDn: 16, wasteDn: 50, valve: '', trap: 'Floor drain trap', supplyHeight: 0, wasteHeight: 0 },
   { id: 'other', label: 'Other (set it yourself)', prefix: 'X', flowLpm: 6, wasteLpm: 6, supply: 'faucet', hot: true, supplyDn: 16, wasteDn: 50, valve: 'Isolation valve', trap: 'Bottle trap', supplyHeight: 600, wasteHeight: 300 },
 ];

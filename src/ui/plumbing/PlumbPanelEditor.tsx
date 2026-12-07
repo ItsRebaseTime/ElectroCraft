@@ -1,19 +1,18 @@
 // Inside a plumbing panel: devices on a board, pipes between their ports, and (while simulating) the water in them.
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { connectPorts, createDevice, devicePorts, deviceSize, panelSize, plumbDef, portGeometry, portService, removeDevice, deviceTitle } from '../../model/plumbDevices';
-import { clusterOf, joinTouching, pipeSpecFor, rotateCluster, snapCluster, unjoin } from '../../model/plumbAssembly';
+import { clusterOf, joinTouching, pipeSpecFor, moveGroup, rotateCluster, routePanelPipe, snapCluster, unjoin } from '../../model/plumbAssembly';
 import { connLabel } from '../../model/plumbConn';
 import { deviceDepth } from '../../model/plumbModels';
 import { pipeMaterial, serviceInfo } from '../../model/plumbing';
 import { simulatePlumbing } from '../../model/plumbSim';
-import type { PlumbDevice, PlumbPanel, PlumbPanelPipe, PlumbService, Vec } from '../../model/types';
+import type { PlumbDevice, PlumbPanel, PlumbService, Vec } from '../../model/types';
 import { useStore } from '../../store/store';
 import { ModelFront } from './ModelFront';
 import { DeviceGlyph } from './PlumbGlyphs';
 import { NO_SEL, usePlumbUI } from './plumbState';
 import { useCanvasView } from './useCanvasView';
 
-const STUB = 30;
 const GRID = 10;
 type Hit = { kind: 'd' | 'port' | 'q'; id: string; port?: string };
 const hitOf = (t: EventTarget | null): Hit | null => {
@@ -28,31 +27,6 @@ const hitOf = (t: EventTarget | null): Hit | null => {
   }
   return null;
 };
-
-/** The route of a pipe between two ports: out of each port by a stub, then straight across with at most two bends. */
-export function routePanelPipe(panel: PlumbPanel, p: PlumbPanelPipe): Vec[] | null {
-  const da = panel.devices.find((d) => d.id === p.from.device);
-  const db = panel.devices.find((d) => d.id === p.to.device);
-  const a = da && portGeometry(da, p.from.port);
-  const b = db && portGeometry(db, p.to.port);
-  if (!a || !b) return null;
-  const sa = { x: a.at.x + a.dir.x * STUB, y: a.at.y + a.dir.y * STUB };
-  const sb = { x: b.at.x + b.dir.x * STUB, y: b.at.y + b.dir.y * STUB };
-  const mid: Vec[] = [];
-  if (p.nodes && p.nodes.length) {
-    for (const n of p.nodes) mid.push(n);
-  } else if (sa.x !== sb.x && sa.y !== sb.y) {
-    // leave horizontally when the port faces sideways, else vertically; meet halfway
-    if (a.dir.x !== 0) {
-      const mx = Math.round((sa.x + sb.x) / 2 / GRID) * GRID;
-      mid.push({ x: mx, y: sa.y }, { x: mx, y: sb.y });
-    } else {
-      const my = Math.round((sa.y + sb.y) / 2 / GRID) * GRID;
-      mid.push({ x: sa.x, y: my }, { x: sb.x, y: my });
-    }
-  }
-  return [a.at, sa, ...mid, sb, b.at];
-}
 
 export function PlumbPanelEditor() {
   const project = useStore((s) => s.project);
@@ -218,26 +192,10 @@ export function PlumbPanelEditor() {
       d.started = true;
     }
     edit((p) => {
+      if (!d.group) return;
       const lead = p.devices.find((x) => x.id === d.id);
-      if (!lead || !d.group) return;
-      const sz = panelSize(p);
-      const ls = deviceSize(lead);
-      let mx = Math.round(dx / GRID) * GRID;
-      let my = Math.round(dy / GRID) * GRID;
-      // the leader stays on the board
-      mx = Math.min(Math.max(mx, -d.ox), Math.max(0, sz.w - ls.w) - d.ox);
-      my = Math.min(Math.max(my, -d.oy), Math.max(0, sz.h - ls.h) - d.oy);
-      for (const x of p.devices) {
-        const o = d.group.get(x.id);
-        if (o) {
-          x.x = o.x + mx;
-          x.y = o.y + my;
-        }
-      }
-      // a thread near the thread it screws into pulls the group onto it (Alt: free)
-      const v = e.altKey ? null : snapCluster(p, new Set(d.group.keys()));
-      if (v) for (const x of p.devices) if (d.group.has(x.id)) (x.x += v.x), (x.y += v.y);
-      setSnapTo(v ? { x: lead.x, y: lead.y } : null);
+      const snapped = moveGroup(p, d.group, d.id!, dx, dy, e.altKey);
+      setSnapTo(snapped && lead ? { x: lead.x, y: lead.y } : null);
     }, false);
   };
   const onUp = () => {
@@ -355,7 +313,7 @@ export function PlumbPanelEditor() {
         {snapTo ? 'Release to screw the parts together.' : ui.portDraft ? 'Click another port to connect the pipe. Esc cancels.' : ui.tool === 'device' ? 'Click the board to place the device.' : 'Drag a part next to one it screws into: it snaps on and they move together (Alt + drag takes it off). Click a round port, then another, to connect a pipe (a square port is a thread: it needs an adapter). Double-click a valve to open or close it. R turns.'}
       </div>
       {tooDeep.length > 0 && (
-        <div className="plumb-issues" role="status" style={{ top: 'auto', bottom: 40 }}>
+        <div className="plumb-depth" role="status" style={{ top: 'auto', bottom: 40 }}>
           {tooDeep.slice(0, 3).map((d) => (
             <div key={d.id}>⚠ {deviceTitle(d)} stands {Math.round(deviceDepth(d))} mm out of the board; the panel is {board.d} mm deep.</div>
           ))}

@@ -728,6 +728,16 @@ The bar under the toolbar guides a project from the empty plan to the export: **
 - **6 Electrical panel** is the panel editor: the breakers, RCDs and other devices on the rails and the wires between them.
 - **7 Connections** and **8 Routing** work on the floor plan and see the cables and the pipes together.
 
+## Plumbing panel: real parts
+
+The plumbing panel is built like the real board. Its **size** (width x height x depth, mm) is set in the properties of the panel (standard sizes or your own); the board is drawn at that size, and a part that stands further out than the panel is deep gets a warning. Every device has its real size and a real connection on each port: a **thread** (ISO 228 "G" sizes, round = male, square = female), a **press end** for PEX, copper or stainless pipe, or a **drain socket**. Hover a port to see which.
+
+- **Parts that fit snap together.** Drag a part next to one it screws into (same thread size, male into female): it snaps on, a joint is made, and the parts then move and turn as one (Alt + drag takes a part off, *Detach* in the properties does the same). The same works in the **3D view** of the panel (stage 4, 3D): drag the parts on the board.
+- **Brass connectors** are in the palette: nipples (G 1/4" to 2", in the usual lengths from 30 to 300 mm: the length sets the distance between two devices), couplings, reducing bushes and sockets, unions, caps and plugs, and **press adapters** (brass thread to a PEX, copper or stainless pipe end).
+- **Pipes go on press ends.** A pipe to a threaded port is refused with the reason: put a brass to press adapter on it first. **Fit adapters to the pipes** in the palette screws an adapter on every pipe that ends on a thread.
+- **Big equipment is a floor plan object.** Water heaters, storage tanks, softeners and heat pumps do not fit in a panel: place them from *Climate* in the furniture of the floor plan (they come with their cold, hot, power and drain connections). The panel keeps what fits on a board: valves, manifolds, filters, meters, small pumps and vessels.
+- **The waste exit** has a drain diameter (32 to 315 mm, usually 110) in its properties.
+
 ## Review and export
 
 The **Review** group of the floor plan palette (stage 9) lists what is still open on the floor plan, each with the stage it belongs to: no walls yet, a heating zone without thermostat, suggested devices not accepted or rejected, outlets not connected to a cable, cables that end at no panel, fixtures without a pipe, drains that reach no waste exit, and links that are not routed yet. Click an entry to select the thing in the plan. The list shrinks as you work; it does not stop you from exporting.
