@@ -329,6 +329,8 @@ holes and no-go or heated zones are closed. It goes in stages, from what can lea
 3. **Cables from the thickest to the thinnest** (5 x 2.5 mm² before 3 x 1.5 mm², data last), in the walls and above the ceiling; the floor
    costs more. Routes keep off each other (a route that is there costs to cross).
 
+A pipe or duct always lies wholly inside what it runs in: its size decides how deep it lies under the floor or above the ceiling, and a wall thinner than the pipe (plus 10 mm) is not used (a drain of 110 mm does not go into a 100 mm wall; it starts and ends in the floor). Many cables in one wall are drawn on the plan as a bundle of lanes that overlap a little, not as a wide fan.
+
 *Auto-route* and *Unroute* are there for each kind (waste, cold, hot, power, lighting, network ...) and *Auto-route all* / *Unroute all*
 ask first. Auto-route only routes what is still a link; routes that exist stay, like in a PCB router, and are in the way of the next ones.
 Unroute takes a route back to a link. In 3D the walls turn see-through (*In the walls*) so the routes in them show. A cable or pipe

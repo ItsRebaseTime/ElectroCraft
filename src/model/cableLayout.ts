@@ -34,6 +34,9 @@ export const HOP_RADIUS = 5;
 
 const EPS = 0.01;
 
+/** Many cables in one wall are drawn as a bundle, not as a fan: from five lanes on the lanes move closer (they overlap a little, like a ribbon). */
+export const bundleGap = (gap: number, lanes: number): number => (lanes <= 5 ? gap : Math.max(gap * 0.44, Math.min(gap, (4 * gap) / (lanes - 1))));
+
 /** Same route without repeated points and without points in the middle of a straight stretch. */
 export function simplify(pts: Vec[]): Vec[] {
   const out: Vec[] = [];
@@ -121,9 +124,10 @@ function separateSlanted(lines: Vec[][], fixedLines: Vec[][], gap: number): Vec[
     const lanes = Math.max(...lane.values()) + 1;
     if (lanes < 2) continue;
     const hasFixed = members.some((m) => all[m].fixed);
+    const g = bundleGap(gap, lanes);
     for (const m of members) {
       if (all[m].fixed) continue;
-      const o = hasFixed ? lane.get(m)! * gap : (lane.get(m)! - (lanes - 1) / 2) * gap;
+      const o = hasFixed ? lane.get(m)! * g : (lane.get(m)! - (lanes - 1) / 2) * g;
       offset.set(`${all[m].line}:${all[m].i}`, o);
     }
   }
@@ -204,9 +208,10 @@ export function layoutCables(cables: CableLine[], gap = LANE_GAP, hopRadius = HO
       if (lanes < 2) continue;
       const pipe = members.find((m) => mine[m].line >= nMove);
       const mean = members.reduce((a, m) => a + mine[m].c, 0) / members.length;
+      const g = bundleGap(gap, lanes);
       for (const m of members) {
         if (mine[m].line >= nMove) continue;
-        const target = pipe !== undefined ? mine[pipe].c + lane.get(m)! * gap : mean + (lane.get(m)! - (lanes - 1) / 2) * gap;
+        const target = pipe !== undefined ? mine[pipe].c + lane.get(m)! * g : mean + (lane.get(m)! - (lanes - 1) / 2) * g;
         shift[mine[m].line][mine[m].i] = target - mine[m].c;
       }
     }

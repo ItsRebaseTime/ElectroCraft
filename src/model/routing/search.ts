@@ -17,6 +17,8 @@ export interface SearchOptions {
   mulF: number;
   mulW: number;
   mulC: number;
+  /** Walls thinner than this (mm) cannot be used: the pipe would show on their faces. */
+  minWall?: number;
   /** Extra cost of a node: a route there already (crossing, or sharing a trunk). */
   occupied?: (node: number) => number;
 }
@@ -129,6 +131,7 @@ export function findPath(L: Lattice, start: number, goal: number, o: SearchOptio
     const dec = decode(L, node);
     if (dec.layer === 'w') {
       const g = dec.g;
+      if (o.minWall && g.wall.thicknessMm < o.minWall) continue;
       for (let nd = 0; nd < (o.diag ? 8 : 4); nd++) {
         const [dc, dr] = DIRS[nd];
         if (o.gravity && dr > 0) continue;
@@ -160,6 +163,7 @@ export function findPath(L: Lattice, start: number, goal: number, o: SearchOptio
     }
     for (const l of L.links.get(node) ?? []) {
       if (blocked(l.to)) continue;
+      if (o.minWall && l.to >= 2 * nF && (decode(L, l.to) as { g: { wall: { thicknessMm: number } } }).g.wall.thicknessMm < o.minWall) continue;
       const toF = l.to < nF;
       const toC = !toF && l.to < 2 * nF;
       const fromF = node < nF;

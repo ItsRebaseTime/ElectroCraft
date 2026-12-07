@@ -86,7 +86,8 @@ export function sanitizePlanPlumbing(raw: unknown): PlanPlumbing | undefined {
       if (route) pipe.route = route;
       else pipe.routed = false;
     }
-    else if (bends.length) pipe.bends = bends;
+    // the bends are the drawing of the pipe on the plan: a routed pipe has them too (they are its route seen from above)
+    if (bends.length && pipe.routed !== false) pipe.bends = bends;
     if (typeof p.heightMm === 'number') pipe.heightMm = num(p.heightMm, -5000, 20_000, 0);
     if (typeof p.slopePct === 'number') pipe.slopePct = num(p.slopePct, 0, 20, 2);
     if (typeof p.ductH === 'number' && (pipe.material === 'duct-rect' || pipe.material === 'duct-flat')) pipe.ductH = num(p.ductH, 30, 600, 100);

@@ -7,10 +7,26 @@ import { reviewProject } from './review';
 import { flatWalls, flatOpenings } from './walls';
 import { pipeRoute3D } from './plumbRoute3d';
 import { floorBlockedAt } from './zones';
-import { routeSummary } from './routing/autoroute';
+import { pipePath } from './plumbing';
+import { autoRoute, dropStaleRoutes, pipeSize, routeSummary, segsTo3D, unroute } from './routing/autoroute';
+import { serializeProject } from './project';
+import { writeFileSync } from 'node:fs';
 
 const DIR = 'src/assets/examples/';
 const files = readdirSync(DIR).filter((f) => f.endsWith('.ec') && parseProject(readFileSync(DIR + f, 'utf8')).project.floorPlans.some((p) => p.circuits.some((c) => c.legs) || p.plumbing?.pipes.some((q) => q.route)));
+
+// WRITE_EXAMPLES=1: route the apartment and the house again (the routes follow the rules of the router as they are now)
+describe.skipIf(!process.env.WRITE_EXAMPLES)('the routes of the examples are written', () => {
+  it.each(['apartment.ec', 'house-floorplan.ec'])('%s', (f) => {
+    const { project } = parseProject(readFileSync(DIR + f, 'utf8'));
+    for (const plan of project.floorPlans) {
+      unroute(plan);
+      const r = autoRoute(project, plan);
+      expect(r.failed, f).toEqual([]);
+    }
+    writeFileSync(DIR + f, serializeProject(project) + '\n');
+  });
+});
 
 describe('the examples made with the stages', () => {
   it('include the modern house', () => expect(files).toContain('modern-house.ec'));
@@ -20,6 +36,38 @@ describe('the examples made with the stages', () => {
       it(`${plan.name}: everything is routed and the review has no problems`, () => {
         for (const t of routeSummary(plan)) expect(t.routed, t.type).toBe(t.total);
         expect(reviewProject(project).filter((c) => c.level === 'error')).toEqual([]);
+      });
+      it(`${plan.name}: no route is out of date, and every pipe lies wholly inside its wall, the floor or the ceiling`, () => {
+        expect(dropStaleRoutes(structuredClone(plan))).toEqual([]);
+        const flat = new Map(flatWalls(plan).map((w) => [w.id, w]));
+        const ceil = Math.max(...[...flat.values()].map((w) => (w.baseMm ?? 0) + w.heightMm));
+        const bad: string[] = [];
+        for (const p of (plan.plumbing?.pipes ?? []).filter((q) => q.route)) {
+          const size = pipeSize(p);
+          for (const s of p.route!) if (s.k === 'w' && flat.get(s.wall!)!.thicknessMm < size + 10) bad.push(`${p.id} (${size} mm) in a wall of ${flat.get(s.wall!)!.thicknessMm} mm`);
+          for (const q of segsTo3D(plan, flat, p.route!, p.service, size)) {
+            if (q.y > -size / 2 + 0.5 && p.route!.some((s) => s.k === 'f') && q.y < 0) bad.push(`${p.id} breaks the floor`);
+            if (q.y > ceil && q.y - size / 2 < ceil) bad.push(`${p.id} breaks the ceiling`);
+          }
+        }
+        expect(bad).toEqual([]);
+      });
+      it(`${plan.name}: pipes are drawn on the plan along their routes (no straight shortcuts across rooms)`, () => {
+        const flat = flatWalls(plan);
+        const slanted = flat.some((w) => Math.abs(w.x2 - w.x1) > 1 && Math.abs(w.y2 - w.y1) > 1 || w.bulge);
+        if (slanted) return;
+        const bad: string[] = [];
+        for (const p of (plan.plumbing?.pipes ?? []).filter((q) => q.route)) {
+          const path = pipePath(plan, p) ?? [];
+          for (let i = 1; i < path.length; i++) {
+            const dx = Math.abs(path[i].x - path[i - 1].x);
+            const dy = Math.abs(path[i].y - path[i - 1].y);
+            const len = Math.hypot(dx, dy);
+            // straight along an axis, or 45 degrees (a drain), or a short step (under 60 px) from a junction to the wall node of its route
+            if (len > 60 && dx > 3 && dy > 3 && Math.abs(dx - dy) > 3) bad.push(`${p.service} ${p.id}`);
+          }
+        }
+        expect(bad).toEqual([]);
       });
       it(`${plan.name}: routes stay in existing walls, inside their length and height, clear of doors and windows`, () => {
         const walls = new Map(flatWalls(plan).map((w) => [w.id, w]));

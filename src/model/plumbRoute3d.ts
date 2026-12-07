@@ -6,7 +6,7 @@ import { toWorld } from './floor3d';
 import { endPosition, fixtureHeight, markerOffset, pipePath, serviceInfo } from './plumbing';
 import { CLEARANCE, facePoint, nearestFace, routeCable3D } from './route3d';
 import { ceilingHeight, flatWalls } from './walls';
-import { segsTo3D } from './routing/autoroute';
+import { pipeSize, segsTo3D } from './routing/autoroute';
 import { hopOver, type Solid } from './crossings3d';
 import { planBounds } from './floor3d';
 import { mainPlumbMarker } from './plumbRiser';
@@ -63,7 +63,7 @@ export function pipeRoute3D(plan: FloorPlan, project: Pick<Project, 'floorPlans'
   if (!path) return null;
   // routed inside the building: in the wall, under the floor
   if (p.route?.length && p.routed !== false) {
-    const pts = segsTo3D(plan, new Map(flatWalls(plan).map((w) => [w.id, w])), p.route, p.service);
+    const pts = segsTo3D(plan, new Map(flatWalls(plan).map((w) => [w.id, w])), p.route, p.service, pipeSize(p));
     const a = endPosition(plan, p.a, p.service);
     const b = endPosition(plan, p.b, p.service);
     void a;

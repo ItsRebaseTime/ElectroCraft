@@ -33,6 +33,11 @@ export function cableSize(c: Pick<FloorCircuit, 'cable' | 'medium'>): number {
   return c.medium === 'coax' ? 0.6 : c.medium === 'network' ? 0.3 : c.medium === 'fiber' ? 0.1 : 0.5;
 }
 
+/** The outside size of a pipe or duct in mm (the greater side of a rectangular duct). */
+export const pipeSize = (p: Pick<PlumbPipe, 'dn' | 'ductH' | 'service'>): number => (isAir(p.service) && p.ductH ? Math.max(p.dn, p.ductH) : p.dn);
+/** The thinnest wall a pipe of that size can lie in without showing on either face. */
+export const wallNeeded = (size: number): number => size + 10;
+
 // ---------------------------------------------------------------- terminals
 
 const tol = (plan: FloorPlan) => mmToPx(plan, 260);
@@ -126,6 +131,18 @@ export function segsOnPlan(flat: Map<string, import('../types').FloorWall>, segs
   return out;
 }
 
+/** The route between its two ends, with a right-angled corner where an end is not in line with the route (a stub of a pipe is drawn square, not slanted across the room). */
+function withElbows(start: Vec, route: Vec[], end: Vec): Vec[] {
+  const out = [start, ...route, end];
+  const square = (a: Vec, b: Vec): Vec[] => (Math.abs(a.x - b.x) > 1 && Math.abs(a.y - b.y) > 1 ? [{ x: b.x, y: a.y }] : []);
+  if (route.length) {
+    const tail = square(route[route.length - 1], end);
+    out.splice(out.length - 1, 0, ...tail);
+    out.splice(1, 0, ...square(start, route[0]));
+  }
+  return out;
+}
+
 /** The corners of a polyline (collinear points dropped). */
 function corners(pts: Vec[]): Vec[] {
   const out: Vec[] = [];
@@ -139,14 +156,15 @@ function corners(pts: Vec[]): Vec[] {
 }
 
 /** The route in 3D (mm, x, height, z): wall pieces lie inside the wall (a lane across its thickness), floor pieces under the floor, ceiling pieces above the ceiling. */
-export function segsTo3D(plan: FloorPlan, flat: Map<string, import('../types').FloorWall>, segs: RouteSeg[], type: string): Vec3[] {
+export function segsTo3D(plan: FloorPlan, flat: Map<string, import('../types').FloorWall>, segs: RouteSeg[], type: string, size = 0): Vec3[] {
   const out: Vec3[] = [];
   const ceil = Math.max(1, ...[...flat.values()].map((w) => (w.baseMm ?? 0) + w.heightMm));
   const add = (x: number, y: number, z: number) => {
     const l = out[out.length - 1];
     if (!l || Math.hypot(l.x - x, l.y - y, l.z - z) > 0.5) out.push({ x, y, z });
   };
-  const lane = LANE[type] ?? 0;
+  // a pipe lies wholly inside what it runs in: its centre is a radius (and a little more) under the floor or above the ceiling, and in a wall its lane is limited so that it does not touch the faces
+  const depth = Math.max(40, size / 2 + 10);
   for (const s of segs) {
     for (const q of s.p) {
       if (s.k === 'w') {
@@ -156,8 +174,10 @@ export function segsTo3D(plan: FloorPlan, flat: Map<string, import('../types').F
         const t = Math.min(1, q[0] / len);
         const p = wallPointAt(w, t);
         const n = wallNormalAt(w, t);
+        const room = Math.max(0, w.thicknessMm / 2 - size / 2 - 4);
+        const lane = Math.max(-room, Math.min(room, LANE[type] ?? 0));
         add(pxToMm(plan, p.x) + n.x * lane, q[1], pxToMm(plan, p.y) + n.y * lane);
-      } else add(pxToMm(plan, q[0]), s.k === 'f' ? -40 : ceil + 40, pxToMm(plan, q[1]));
+      } else add(pxToMm(plan, q[0]), s.k === 'f' ? -depth : ceil + depth, pxToMm(plan, q[1]));
     }
   }
   return out;
@@ -253,9 +273,17 @@ export function autoRoute(project: Project, plan: FloorPlan, types?: RouteType[]
 
   const pipes = (plan.plumbing?.pipes ?? []).filter((p) => p.routed === false && want(p.service));
   const routePipe = (p: PlumbPipe) => {
-    const a = endTerminal(L, plan, p.a, p.service);
-    const b = endTerminal(L, plan, p.b, p.service);
-    const opt: SearchOptions = { ...(p.service === 'waste' ? WASTE_OPT : p.service === 'heat' ? HEAT_OPT : isAir(p.service) ? DUCT_OPT : PIPE_OPT), occupied: (n) => used(n, p.service) };
+    // a pipe too thick for a wall (it would show on the faces) keeps out of it: it starts and ends in the floor (a duct: in the ceiling) instead
+    const minWall = wallNeeded(pipeSize(p));
+    const inside = (id: number, e: PlumbEnd) => {
+      const d = decode(L, id);
+      if (d.layer !== 'w' || d.g.wall.thicknessMm >= minWall) return id;
+      const pos = endPosition(plan, e, p.service) ?? { x: d.g.wall.x1, y: d.g.wall.y1 };
+      return isAir(p.service) ? ceilingTerminal(L, pos) : floorTerminal(L, pos);
+    };
+    const a = inside(endTerminal(L, plan, p.a, p.service), p.a);
+    const b = inside(endTerminal(L, plan, p.b, p.service), p.b);
+    const opt: SearchOptions = { ...(p.service === 'waste' ? WASTE_OPT : p.service === 'heat' ? HEAT_OPT : isAir(p.service) ? DUCT_OPT : PIPE_OPT), minWall, occupied: (n) => used(n, p.service) };
     // a drain is routed from its higher end to its lower end: it only falls
     const swap = p.service === 'waste' && nodePos(L, b).h > nodePos(L, a).h;
     const path = swap ? findPath(L, b, a, opt) : findPath(L, a, b, opt);
@@ -266,7 +294,7 @@ export function autoRoute(project: Project, plan: FloorPlan, types?: RouteType[]
     p.route = segs;
     const start = endPosition(plan, p.a, p.service)!;
     const end = endPosition(plan, p.b, p.service)!;
-    const bends = corners([start, ...segsOnPlan(flat, segs), end]).slice(1, -1);
+    const bends = corners(withElbows(start, segsOnPlan(flat, segs), end)).slice(1, -1);
     if (bends.length) p.bends = bends.map((v) => ({ x: Math.round(v.x * 100) / 100, y: Math.round(v.y * 100) / 100 }));
     else delete p.bends;
     delete p.routed;
@@ -376,7 +404,8 @@ export function unroute(plan: FloorPlan, types?: RouteType[]): number {
  */
 export function dropStaleRoutes(plan: FloorPlan): string[] {
   const flat = new Map(flatWalls(plan).map((w) => [w.id, w]));
-  const tolPx = mmToPx(plan, 500);
+  // a terminal beside a door or window is moved along the wall to the nearest free node (up to 12 cells), so the ends may differ that much
+  const tolPx = mmToPx(plan, 1300);
   const near = (a: Vec | undefined, b: Vec | undefined) => !a || !b || Math.hypot(a.x - b.x, a.y - b.y) <= tolPx;
   const stale: string[] = [];
   for (const p of plan.plumbing?.pipes ?? []) {
