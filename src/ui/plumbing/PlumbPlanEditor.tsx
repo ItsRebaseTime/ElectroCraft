@@ -10,7 +10,7 @@ import { ObjectsLayer } from '../floor/ObjectsLayer';
 import { SuggestionsLayer } from '../floor/SuggestionsLayer';
 import { isGhost, linkStage, suggestionStage } from '../../model/stageGhost';
 import { StairsLayer } from '../floor/StairsLayer';
-import { activePlan, NONE, useFloorUI } from '../floor/floorState';
+import { activePlan, NONE, objVisibility, useFloorUI } from '../floor/floorState';
 import { useStore } from '../../store/store';
 import { FixtureSymbol } from './PlumbGlyphs';
 import { hopPaths, layoutCables, type LaidCable } from '../../model/cableLayout';
@@ -356,12 +356,12 @@ export function PlumbPlanEditor() {
           {plan.image ? <image href={plan.image.data} x={0} y={0} width={dims.w} height={dims.h} preserveAspectRatio="none" opacity={0.45} /> : <rect x={0} y={0} width={dims.w} height={dims.h} fill="url(#plumb-grid)" />}
           {plan.shapes.map((s) => (s.type === 'rect' ? <rect key={s.id} x={s.x} y={s.y} width={s.w} height={s.h} fill={s.fill === 'none' ? 'none' : s.fill} fillOpacity={s.fillOpacity * 0.5} stroke={s.stroke} strokeWidth={s.strokeWidth} opacity={0.5} pointerEvents="none" /> : s.type === 'line' ? <line key={s.id} x1={s.x} y1={s.y} x2={s.x + s.w} y2={s.y + s.h} stroke={s.stroke} strokeWidth={s.strokeWidth} opacity={0.5} pointerEvents="none" /> : s.type === 'text' ? <text key={s.id} x={s.x} y={s.y} fill={s.stroke} fontSize={s.fontSize ?? 28} opacity={0.5} pointerEvents="none">{s.text}</text> : null))}
           <g pointerEvents="none">
-            <WallsLayer plan={plan} k={k} selectedWalls={new Set()} selectedOpening={null} faded showHandles={false} ghost={null} />
+            {objVisibility(floorUI, plan.id, 'walls') !== 'hide' && <WallsLayer plan={plan} k={k} selectedWalls={new Set()} selectedOpening={null} faded={!project.stage || objVisibility(floorUI, plan.id, 'walls') === 'fade'} showHandles={false} ghost={null} />}
             <StairsLayer plan={plan} plans={project.floorPlans} k={k} selected={null} />
           </g>
           {/* what the pipes serve: the furniture, and the suggested water and drain connections to accept or reject (one workspace for the stage) */}
           <g pointerEvents="none">
-            <ObjectsLayer plan={plan} project={project} k={k} selected={null} faded handles={false} hidden={() => false} />
+            {objVisibility(floorUI, plan.id, 'objects') !== 'hide' && <ObjectsLayer plan={plan} project={project} k={k} selected={null} faded={!project.stage || objVisibility(floorUI, plan.id, 'objects') === 'fade'} handles={false} hidden={() => false} />}
           </g>
           {(plan.suggestions ?? []).some((q) => suggestionStage(q) === 3) && (
             <SuggestionsLayer

@@ -227,6 +227,8 @@ refused (the app is in beta, there is no migration).
 
 `stage` (optional, 1 to 9: 1 floor plan, 2 furniture, 3 plumbing devices, 4 plumbing panel, 5 electrical devices, 6 electrical panel, 7 connections, 8 routing, 9 review): the stage of the guided workflow the user is at. Missing means free editing.
 
+`visibility` (optional): what is shown, faded or hidden, for each stage: `{ "3": { "obj": { "<planId>/walls": "show" }, "layer": { "<planId>/<layerId>": "hide" } } }`; the key is the stage number (`0` = free editing) and only what differs from the defaults of the stage is saved (the things the stage makes and the cables are shown, the rest faded). Values are `show`, `fade` or `hide`.
+
 Plumbing: `service` can also be `heat` (floor heating, supply and return pipes of water zones) and a node can be `kind: "port"` (with `zone` and `port: "in" | "out"`): the connection of a water zone, made and moved by the program from the zone's `ports`.
 
 Zones: `filmWidthMm`, `filmCutMm` and `filmEdge` (film zones: the roll width, the length film is cut in, and the index of the edge the film is connected at) are optional; the loop of pipe or cable and the strips of film are worked out from the zone, not stored.

@@ -239,6 +239,8 @@ function buildPlan(plan: FloorPlan, o: FloorSceneOptions): THREE.Group {
       const y0 = layerY(plan.layers[0]?.id) + (d.mount === 'ceiling' ? ceil - r.height : d.mount === 'wall' ? ob.elevationMm ?? r.mountY : ob.elevationMm ?? 0);
       grp.position.set(w.x, y0, w.z);
       grp.rotation.y = (-ob.rot * Math.PI) / 180;
+      // faded: see-through, so what is behind it (cables, pipes) shows; the selected piece stays solid
+      if ((o.objVis(plan, 'objects') === 'fade' || o.objVis(plan, `obj:${ob.id}`) === 'fade') && !(o.selected.objects ?? []).includes(ob.id)) fadeGroup(grp, 0.3);
       g.add(grp);
       // a lamp that is on: its light is in the piece (the piece itself throws no shadow, so the light is not shut in by its shade)
       if (r.light && o.lit?.has(ob.id)) {
@@ -762,4 +764,21 @@ function mitredPiece(p: { s0: number; s1: number; y0: number; y1: number; cut0?:
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals();
   return g;
+}
+
+/** Make every mesh of a group see-through (its materials are copied: they may be shared). */
+function fadeGroup(g: THREE.Object3D, opacity: number) {
+  g.userData = { ...g.userData, noShadow: true };
+  g.traverse((n) => {
+    const m = n as THREE.Mesh;
+    if (!m.isMesh || !m.material) return;
+    const fade = (x: THREE.Material) => {
+      const c = x.clone();
+      c.transparent = true;
+      c.opacity = Math.min(c.opacity, opacity);
+      c.depthWrite = false;
+      return c;
+    };
+    m.material = Array.isArray(m.material) ? m.material.map(fade) : fade(m.material);
+  });
 }

@@ -57,6 +57,7 @@ export function FloorVisibility({ plan }: { plan: FloorPlan }) {
           <div className="wirevis">{row('image', 'Floor plan picture')}</div>
         </>
       )}
+      <p className="meta menu-pad">What is shown, faded or hidden is kept for each stage in the project file.</p>
       <div className="menu-heading">Layers</div>
       <FloorLayers plan={plan} />
       {kinds.length > 0 && <div className="menu-heading">Outlets</div>}
@@ -78,13 +79,24 @@ export function FloorVisibility({ plan }: { plan: FloorPlan }) {
       <div className="menu-pad">
         <button
           className="small"
-          title="Show every layer, kind and object again"
+          title="Show every layer, kind and object (solid) in this stage"
+          onClick={() => {
+            for (const key of ['image', 'walls', 'zones', 'objects', 'suggestions', 'panels', 'shapes', ...FLOOR_KINDS.map((k) => `kind:${k.id}`)]) ui.setObjVis(plan.id, key, 'show');
+            ui.clearObjVis(plan.id, 'obj:');
+            ui.setLayerVis(plan.id, plan.layers.map((l) => l.id), 'show');
+          }}
+        >
+          Show everything
+        </button>
+        <button
+          className="small"
+          title="Back to the usual for this stage: everything see-through except the cables"
           onClick={() => {
             ui.clearObjVis(plan.id);
             ui.setLayerVis(plan.id, plan.layers.map((l) => l.id), 'show');
           }}
         >
-          Show everything
+          Reset
         </button>
       </div>
     </div>

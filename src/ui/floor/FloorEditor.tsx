@@ -343,7 +343,7 @@ export function FloorEditor() {
     const m = selKind === 'marker' ? plan.panels.find((x) => x.id === selId) : undefined;
     const sh = selKind === 'shape' ? plan.shapes.find((x) => x.id === selId) : undefined;
     if ((sh && shapeVisibility(u, plan, sh) === 'hide') || (p && pointVisibility(u, plan, p) === 'hide') || (c && circuitVisibility(u, plan, c) === 'hide') || (m && markerVisibility(u, plan, m) === 'hide')) u.select(NONE);
-  }, [plan, selKind, selId, ui.layerVis, ui.objVis]);
+  }, [plan, selKind, selId, ui.layerVis, ui.objVis, ui.visStage]);
 
   // ---- keyboard
   useEffect(() => {

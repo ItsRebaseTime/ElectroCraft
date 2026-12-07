@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useStore } from '../../store/store';
 import { circuitLayer, pointLayer, planOf, shapeLayer, type FloorClip } from '../../model/floor';
 import type { ZoneKind } from '../../model/zones';
 import type { FloorCircuit, FloorPanelMarker, FloorPlan, FloorPoint, FloorShape, FloorShapeType, Project, Vec } from '../../model/types';
@@ -49,6 +50,10 @@ interface FloorUI {
   layerVis: Record<string, LayerVisibility>;
   /** Show / fade / hide of kinds of outlets, kinds of cables, the panels and single objects, keyed `planId/kind:socket`, `planId/medium:power`, `planId/panels`, `planId/obj:<id>`. */
   objVis: Record<string, LayerVisibility>;
+  /** In a stage everything but the cables is faded unless set otherwise; in free editing everything is shown. */
+  visStage: number;
+  /** Take the settings of the project's current stage (the stage changed, or another project was opened). */
+  loadVisibility: (project: Pick<Project, 'stage' | 'visibility'>) => void;
   /** The layer new outlets are placed on, per plan; none = the usual layer of each kind. */
   activeLayer: Record<string, string | undefined>;
   /** Wall tool: the end of the last wall drawn, where the next one starts (null = nothing started). */
@@ -116,6 +121,13 @@ export const useFloorUI = create<FloorUI>((set) => ({
   viewports: {},
   layerVis: {},
   objVis: {},
+  visStage: 0,
+  loadVisibility: (project) => {
+    loading = true;
+    const v = project.visibility?.[String(project.stage ?? 0)];
+    set({ objVis: { ...(v?.obj ?? {}) }, layerVis: { ...(v?.layer ?? {}) }, visStage: project.stage ?? 0 });
+    loading = false;
+  },
   activeLayer: {},
   scaleDraft: null,
   wallDraft: null,
@@ -149,13 +161,17 @@ export const useFloorUI = create<FloorUI>((set) => ({
   setLayerVis: (planId, layerIds, v) =>
     set((s) => {
       const next = { ...s.layerVis };
-      for (const id of layerIds) next[`${planId}/${id}`] = typeof v === 'string' ? v : (v[id] ?? 'show');
+      for (const id of layerIds) {
+        const val = typeof v === 'string' ? v : (v[id] ?? 'show');
+        if (val === 'show') delete next[`${planId}/${id}`];
+        else next[`${planId}/${id}`] = val;
+      }
       return { layerVis: next };
     }),
   setObjVis: (planId, key, v) =>
     set((s) => {
       const next = { ...s.objVis };
-      if (v === 'show') delete next[`${planId}/${key}`];
+      if (v === defaultVis(key, s.visStage)) delete next[`${planId}/${key}`];
       else next[`${planId}/${key}`] = v;
       return { objVis: next };
     }),
@@ -178,13 +194,24 @@ export function activePlan(project: Project, planId: string | null): FloorPlan |
 /** How a layer is shown right now. */
 export const layerVisibility = (s: Pick<FloorUI, 'layerVis'>, planId: string, layerId: string): LayerVisibility => s.layerVis[`${planId}/${layerId}`] ?? 'show';
 
-export const objVisibility = (s: Pick<FloorUI, 'objVis'>, planId: string, key: string): LayerVisibility => s.objVis[`${planId}/${key}`] ?? 'show';
+/** The stages in which each floor plan thing is the one being made (it is shown solid there). */
+const MADE_IN = (key: string): number[] =>
+  key === 'image' || key === 'walls' || key === 'zones' || key === 'shapes' ? [1] : key === 'objects' ? [2] : key === 'suggestions' ? [3, 5] : key === 'panels' || key.startsWith('kind:') ? [5] : [];
+
+/**
+ * What a thing is when nothing was set: in a stage the things of that stage are solid, the cables and pipes always, and everything
+ * else (what an earlier stage made) is faded, so the cables and pipes can be seen through the building. The settings of single cables
+ * and outlets (`obj:`) start as shown. Free editing (stage 0) shows everything.
+ */
+export const defaultVis = (key: string, stage: number): LayerVisibility => (!stage || key.startsWith('medium:') || key.startsWith('obj:') || MADE_IN(key).includes(stage) ? 'show' : 'fade');
+
+export const objVisibility = (s: Pick<FloorUI, 'objVis'> & { visStage?: number }, planId: string, key: string): LayerVisibility => s.objVis[`${planId}/${key}`] ?? defaultVis(key, s.visStage ?? 0);
 
 const RANK: Record<LayerVisibility, number> = { show: 0, fade: 1, hide: 2 };
 /** The most hidden of several settings. */
 export const worstVisibility = (...v: LayerVisibility[]): LayerVisibility => v.reduce((a, b) => (RANK[b] > RANK[a] ? b : a), 'show' as LayerVisibility);
 
-type VisState = Pick<FloorUI, 'layerVis' | 'objVis'>;
+type VisState = Pick<FloorUI, 'layerVis' | 'objVis'> & { visStage?: number };
 /** How an outlet is shown: its layer, its kind and the outlet itself all count; the most hidden wins. */
 export const pointVisibility = (s: VisState, plan: FloorPlan, p: FloorPoint): LayerVisibility =>
   worstVisibility(layerVisibility(s, plan.id, pointLayer(plan, p)), objVisibility(s, plan.id, `kind:${p.kind}`), objVisibility(s, plan.id, `obj:${p.id}`));
@@ -196,4 +223,23 @@ export const markerVisibility = (s: VisState, plan: FloorPlan, m: FloorPanelMark
 export const shapeVisibility = (s: VisState, plan: FloorPlan, sh: FloorShape): LayerVisibility =>
   worstVisibility(layerVisibility(s, plan.id, shapeLayer(plan, sh)), objVisibility(s, plan.id, 'shapes'), objVisibility(s, plan.id, `obj:${sh.id}`));
 /** The picture of the plan. */
-export const imageVisibility = (s: Pick<FloorUI, 'objVis'>, plan: FloorPlan): LayerVisibility => objVisibility(s, plan.id, 'image');
+export const imageVisibility = (s: Pick<FloorUI, 'objVis'> & { visStage?: number }, plan: FloorPlan): LayerVisibility => objVisibility(s, plan.id, 'image');
+
+// the visibility settings are saved in the project, for the stage it is at (what differs from the defaults only)
+let loading = false;
+useFloorUI.subscribe((s, prev) => {
+  if (loading || (s.objVis === prev.objVis && s.layerVis === prev.layerVis)) return;
+  const st = useStore.getState();
+  const key = String(st.project.stage ?? 0);
+  const obj = s.objVis;
+  const layer = s.layerVis;
+  const same = JSON.stringify(st.project.visibility?.[key] ?? {}) === JSON.stringify({ ...(Object.keys(obj).length ? { obj } : {}), ...(Object.keys(layer).length ? { layer } : {}) });
+  if (same) return;
+  st.mutate((d) => {
+    const vis = { ...(d.visibility ?? {}) };
+    if (Object.keys(obj).length || Object.keys(layer).length) vis[key] = { ...(Object.keys(obj).length ? { obj: { ...obj } } : {}), ...(Object.keys(layer).length ? { layer: { ...layer } } : {}) };
+    else delete vis[key];
+    if (Object.keys(vis).length) d.visibility = vis;
+    else delete d.visibility;
+  }, false);
+});

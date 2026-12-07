@@ -47,6 +47,10 @@ export default function App() {
     if (layoutKind === 'mobile') useFloorUI.getState().setView('floor');
     else showWorkspace(stage);
   }, [stage, created, layoutKind]);
+  // what is shown, faded or hidden is kept per stage in the project
+  useEffect(() => {
+    useFloorUI.getState().loadVisibility(useStore.getState().project);
+  }, [stage, created]);
   const plumbSelected = usePlumbUI((s) => s.selection.kind);
   const floorSelected = useFloorUI((s) => s.selection.kind);
 

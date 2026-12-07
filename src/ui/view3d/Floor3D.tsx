@@ -5,7 +5,7 @@ import { buildFloorScene } from '../../render3d/floorScene';
 import { ceilingHeight, mmToPx } from '../../model/walls';
 import { moveRouteBend } from '../../model/floor';
 import { useStore } from '../../store/store';
-import { activePlan, circuitVisibility, layerVisibility, NONE, objVisibility, pointVisibility, useFloorUI } from '../floor/floorState';
+import { activePlan, circuitVisibility, defaultVis, layerVisibility, NONE, objVisibility, pointVisibility, useFloorUI } from '../floor/floorState';
 import { usePlumbUI } from '../plumbing/plumbState';
 import { circuitMetres3D } from '../../model/route3d';
 import { Viewport3D, type ViewPreset, type WalkMode } from './Viewport3D';
@@ -48,15 +48,23 @@ export default function Floor3D() {
         lit: new Set(v.lit),
         selectedPipe: usePlumbUI.getState().selection.kind === 'pipe' ? usePlumbUI.getState().selection.id : null,
         panelDetail: v.panelDetail,
-        pointVis: (p, q) => pointVisibility(ui, p, q),
+        // walking: the outlets and switches can be clicked, so they are solid
+        pointVis: (p, q) => {
+          const x = pointVisibility(ui, p, q);
+          return walking && x === 'fade' ? 'show' : x;
+        },
         circuitVis: (p, q) => circuitVisibility(ui, p, q),
         layerVis: (p, l) => layerVisibility(ui, p.id, l),
-        objVis: (p, k) => objVisibility(ui, p.id, k),
+        // walking: the walls and the furniture are solid, unless hidden
+        objVis: (p, k) => {
+          const x = objVisibility(ui, p.id, k);
+          return walking && x === 'fade' && (k === 'walls' || k === 'objects') ? 'show' : x;
+        },
         selected: { walls: sel.kind === 'wall' ? ids : [], openings: sel.kind === 'opening' ? ids : [], markers: sel.kind === 'marker' ? ids : [], points: sel.kind === 'point' ? ids : [], circuits: sel.kind === 'circuit' ? ids : [], objects: sel.kind === 'object' ? ids : [], suggestions: sel.kind === 'suggestion' ? ids : [] },
         onChange: redraw,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [project, plan?.id, v.building, v.ceilings, v.floors, v.image, v.imageOpacity, v.roomLabels, v.spread, v.cutAt, v.outlets, v.cables, v.pipes, v.inWalls, walking, v.lit, v.panelDetail, plumbSel.id, ui.layerVis, ui.objVis, sel.kind, sel.id, sel.ids],
+    [project, plan?.id, v.building, v.ceilings, v.floors, v.image, v.imageOpacity, v.roomLabels, v.spread, v.cutAt, v.outlets, v.cables, v.pipes, v.inWalls, walking, v.lit, v.panelDetail, plumbSel.id, ui.layerVis, ui.objVis, ui.visStage, sel.kind, sel.id, sel.ids],
   );
   const onHandleDrag = useCallback((h: Record<string, unknown>, x: number, z: number, phase: 'start' | 'move' | 'end') => {
     if (phase === 'start') return void useStore.getState().checkpoint();
@@ -145,7 +153,7 @@ export default function Floor3D() {
           </>
         )}
         <label className="check" title="Show or hide the walls (Fade is in the View menu)">
-          <input type="checkbox" checked={objVisibility(ui, plan.id, 'walls') !== 'hide'} onChange={(e) => ui.setObjVis(plan.id, 'walls', e.target.checked ? 'show' : 'hide')} /> Walls
+          <input type="checkbox" checked={objVisibility(ui, plan.id, 'walls') !== 'hide'} onChange={(e) => ui.setObjVis(plan.id, 'walls', e.target.checked ? defaultVis('walls', ui.visStage) : 'hide')} /> Walls
         </label>
         <label className="check">
           <input type="checkbox" checked={v.floors} onChange={(e) => set({ floors: e.target.checked })} /> Floors

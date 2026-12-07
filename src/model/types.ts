@@ -509,6 +509,8 @@ export interface Project {
   furnitureDefs?: FurnitureDef[];
   /** The stage of the guided workflow the user is at (1 floor plan ... 9 review); missing = free editing, no guide. */
   stage?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+  /** What is shown, faded or hidden in each stage (key = the stage number, `0` = free editing). Only what differs from the defaults is saved: keys are `planId/layer` and `planId/object`. */
+  visibility?: Record<string, { obj?: Record<string, 'show' | 'fade' | 'hide'>; layer?: Record<string, 'show' | 'fade' | 'hide'> }>;
 }
 
 // ---------------------------------------------------------------- floor plans

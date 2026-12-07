@@ -214,6 +214,7 @@ export function parseProject(text: string): ParseResult {
     plumbingPanels: sanitizePlumbPanels((o as Partial<Project>).plumbingPanels),
     furnitureDefs: sanitizeFurnitureDefs((o as Partial<Project>).furnitureDefs),
     ...([1, 2, 3, 4, 5, 6, 7, 8, 9].includes(Number((o as Partial<Project>).stage)) ? { stage: Number((o as Partial<Project>).stage) as 1 } : {}),
+    ...sanitizeVisibility((o as Partial<Project>).visibility),
   };
   // the pipes and fixtures of each plan (the floor plan reader leaves them alone)
   const rawPlans = Array.isArray((o as Partial<Project>).floorPlans) ? ((o as Partial<Project>).floorPlans as { id?: unknown; plumbing?: unknown }[]) : [];
@@ -222,4 +223,24 @@ export function parseProject(text: string): ParseResult {
     if (plumbing) plan.plumbing = plumbing;
   }
   return { project, warnings };
+}
+
+const VIS = ['show', 'fade', 'hide'];
+function visMap(r: unknown): Record<string, 'show' | 'fade' | 'hide'> | undefined {
+  if (!r || typeof r !== 'object') return undefined;
+  const out: Record<string, 'show' | 'fade' | 'hide'> = {};
+  for (const [k, v] of Object.entries(r as Record<string, unknown>).slice(0, 2000)) if (k.length <= 120 && typeof v === 'string' && VIS.includes(v)) out[k] = v as 'show';
+  return Object.keys(out).length ? out : undefined;
+}
+/** The visibility settings of each stage: only known stages and values are kept. */
+function sanitizeVisibility(r: unknown): Pick<Project, 'visibility'> {
+  if (!r || typeof r !== 'object') return {};
+  const out: NonNullable<Project['visibility']> = {};
+  for (const [stage, v] of Object.entries(r as Record<string, unknown>)) {
+    if (!/^[0-9]$/.test(stage) || !v || typeof v !== 'object') continue;
+    const obj = visMap((v as { obj?: unknown }).obj);
+    const layer = visMap((v as { layer?: unknown }).layer);
+    if (obj || layer) out[stage] = { ...(obj ? { obj } : {}), ...(layer ? { layer } : {}) };
+  }
+  return Object.keys(out).length ? { visibility: out } : {};
 }
