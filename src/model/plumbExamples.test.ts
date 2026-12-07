@@ -27,7 +27,7 @@ const apartment = (p: Project) =>
         fixtures: [
           ['bath', 850, 110, 'BT1'], ['basin', 763, 322, 'WB1'], ['wc', 926, 322, 'WC1'],
           ['kitchen-sink', 1110, 97, 'KS1'], ['dishwasher', 1050, 97, 'DW1'],
-          ['washer', 1200, 575, 'WM1'], ['utility-sink', 1290, 575, 'US1'],
+          ['washer', 1200, 575, 'WM1'], ['utility-sink', 1290, 575, 'US1'], ['water-heater', 1110, 660, 'WH1'],
         ],
       },
     ],
@@ -49,7 +49,7 @@ const house = (p: Project) => {
         fixtures: [
           ['shower', 735, 475, 'SH1'], ['basin', 820, 475, 'WB1'], ['wc', 895, 475, 'WC1'],
           ['kitchen-sink', 620, 395, 'KS1'], ['dishwasher', 680, 395, 'DW1'],
-          ['washer', 780, 740, 'WM1'], ['tap', 900, 825, 'OT1'],
+          ['washer', 780, 740, 'WM1'], ['tap', 900, 825, 'OT1'], ['water-heater', 1040, 700, 'WH1'],
         ],
       },
       {
@@ -132,6 +132,6 @@ describe.each(targets)('plumbing of %s', (file, build) => {
   }
   it('puts the powered devices in the electrical panel', () => {
     const loads = project.panels.flatMap((p) => p.items.filter((i) => i.link?.circuit.startsWith('plumb:')));
-    expect(loads.length).toBeGreaterThanOrEqual(2); // heater, shut-off valve
+    expect(loads.length).toBeGreaterThanOrEqual(1); // the shut-off valve (the heater is on the plan: its supply is an outlet there)
   });
 });

@@ -1,5 +1,6 @@
 import { useFloorUI } from '../ui/floor/floorState';
 import { createProject, parseProject, serializeProject } from '../model/project';
+import { defaultStage } from '../model/workflow';
 import { loadExampleText } from './examples';
 import { useStore } from '../store/store';
 import { ask } from '../ui/dialogs';
@@ -29,6 +30,7 @@ export async function loadExample(id: string) {
     if (!text) throw new Error(`There is no example "${id}".`);
     const { project, warnings } = parseProject(text);
     forgetHandle();
+    project.stage = defaultStage(project);
     st.setProject(project, null);
     if (warnings.length) st.notify(warnings[0], 'error');
   } catch (e) {
@@ -43,6 +45,7 @@ export async function openProject() {
     const f = await openTextFile(EC_FILE);
     if (!f) return;
     const { project, warnings } = parseProject(f.text);
+    project.stage = defaultStage(project);
     st.setProject(project, f.name);
     st.notify(warnings.length ? `Opened with ${warnings.length} warning${warnings.length > 1 ? 's' : ''}: ${warnings[0]}` : `Opened ${f.name}`, warnings.length ? 'error' : 'info');
   } catch (e) {

@@ -1,15 +1,16 @@
 // Inside a plumbing panel: devices on a board, pipes between their ports, and (while simulating) the water in them.
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { connectPorts, createDevice, devicePorts, deviceSize, panelSize, plumbDef, portGeometry, portService, removeDevice, deviceTitle } from '../../model/plumbDevices';
-import { clusterOf, joinTouching, pipeSpecFor, moveGroup, rotateCluster, routePanelPipe, snapCluster, unjoin } from '../../model/plumbAssembly';
+import { clusterOf, joinTouching, pipeSpecFor, moveGroup, pipeCollisions, pipeLayers, rotateCluster, routePanelPipe, snapCluster, unjoin } from '../../model/plumbAssembly';
 import { connLabel } from '../../model/plumbConn';
 import { deviceDepth } from '../../model/plumbModels';
+import { AXIS_Z } from '../../model/plumbDevices';
 import { pipeMaterial, serviceInfo } from '../../model/plumbing';
 import { simulatePlumbing } from '../../model/plumbSim';
 import type { PlumbDevice, PlumbPanel, PlumbService, Vec } from '../../model/types';
 import { useStore } from '../../store/store';
 import { ModelFront } from './ModelFront';
-import { DeviceGlyph } from './PlumbGlyphs';
+import { PipeEndGlyph } from './PlumbGlyphs';
 import { NO_SEL, usePlumbUI } from './plumbState';
 import { useCanvasView } from './useCanvasView';
 
@@ -216,6 +217,8 @@ export function PlumbPanelEditor() {
   };
 
   const board = panelSize(panel);
+  const layers = pipeLayers(panel, AXIS_Z);
+  const through = pipeCollisions(panel);
   const tooDeep = panel.devices.filter((d) => !d.link && deviceDepth(d) > board.d);
   const draftDevice = ui.portDraft && panel.devices.find((d) => d.id === ui.portDraft!.device);
   const draftGeo = draftDevice && portGeometry(draftDevice, ui.portDraft!.port);
@@ -237,7 +240,7 @@ export function PlumbPanelEditor() {
             {board.w} x {board.h} mm, {board.d} mm deep
           </text>
 
-          {panel.pipes.filter((p) => !p.rigid).map((p) => {
+          {[...panel.pipes.filter((p) => !p.rigid)].sort((a, b) => (layers.layer[a.id] ?? 0) - (layers.layer[b.id] ?? 0)).map((p) => {
             const path = routePanelPipe(panel, p);
             if (!path) return null;
             const info = serviceInfo(p.service);
@@ -250,10 +253,11 @@ export function PlumbPanelEditor() {
             return (
               <g key={p.id} data-hit={`q:${p.id}`}>
                 <polyline points={pts} fill="none" stroke="transparent" strokeWidth={14} pointerEvents="stroke" />
+                {(layers.layer[p.id] ?? 0) > 0 && <polyline points={pts} fill="none" stroke="#f8fafc" strokeWidth={w + 6} strokeLinejoin="round" strokeLinecap="butt" pointerEvents="none" />}
                 <polyline points={pts} fill="none" stroke={selected ? '#1d4ed8' : info.color} strokeWidth={w} strokeLinejoin="round" strokeLinecap="round" opacity={flow && !wet && p.service !== 'waste' && !lpm ? 0.35 : 1} pointerEvents="none" />
                 {(wet || lpm) && <polyline points={pts} fill="none" stroke="#ffffff" strokeOpacity={0.7} strokeWidth={Math.max(1.2, w / 3)} strokeDasharray="6 18" className="plumb-flow" pointerEvents="none" />}
                 <text x={m.x + 4} y={m.y - 6} fontSize={12} fill={info.color} stroke="#f8fafc" strokeWidth={3} paintOrder="stroke" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
-                  {pipeMaterial(p.material).short} Ø{p.dn}{lpm ? ` · ${lpm.toFixed(0)} L/min` : ''}
+                  {pipeMaterial(p.material).short} Ø{p.dn}{(layers.layer[p.id] ?? 0) > 0 ? ` over (${layers.layer[p.id]})` : ''}{lpm ? ` · ${lpm.toFixed(0)} L/min` : ''}
                 </text>
               </g>
             );
@@ -272,7 +276,7 @@ export function PlumbPanelEditor() {
               <g key={d.id}>
                 <g transform={`translate(${d.x} ${d.y}) rotate(${rot} ${sz.w / 2} ${sz.h / 2}) translate(${rot === 90 || rot === 270 ? (sz.w - base.w) / 2 : 0} ${rot === 90 || rot === 270 ? (sz.h - base.h) / 2 : 0})`} data-hit={`d:${d.id}`} style={{ cursor: 'move' }}>
                   <rect x={-3} y={-3} width={base.w + 6} height={base.h + 6} rx={6} fill={selected ? '#dbeafe' : 'transparent'} stroke={selected ? '#1d4ed8' : 'none'} strokeWidth={1.6} />
-                  {d.link ? <DeviceGlyph glyph={def.glyph} w={base.w} h={base.h} d={d} /> : <ModelFront d={d} h={base.h} />}
+                  {d.link ? <PipeEndGlyph w={base.w} h={base.h} d={d} /> : <ModelFront d={d} h={base.h} />}
                   {lpm !== undefined && def.meter && <text x={base.w / 2} y={base.h + 26} fontSize={12} textAnchor="middle" fill="#1d4ed8" fontFamily="Helvetica, Arial, sans-serif">{lpm.toFixed(0)} L/min</text>}
                   <title>{`${deviceTitle(d)}${def.switchable ? ' (double-click to switch)' : ''}`}</title>
                 </g>
@@ -312,8 +316,11 @@ export function PlumbPanelEditor() {
       <div className="floor-hint">
         {snapTo ? 'Release to screw the parts together.' : ui.portDraft ? 'Click another port to connect the pipe. Esc cancels.' : ui.tool === 'device' ? 'Click the board to place the device.' : 'Drag a part next to one it screws into: it snaps on and they move together (Alt + drag takes it off). Click a round port, then another, to connect a pipe (a square port is a thread: it needs an adapter). Double-click a valve to open or close it. R turns.'}
       </div>
-      {tooDeep.length > 0 && (
+      {(tooDeep.length > 0 || through.length > 0) && (
         <div className="plumb-depth" role="status" style={{ top: 'auto', bottom: 40 }}>
+          {through.slice(0, 2).map((c) => (
+            <div key={c.pipe + c.device}>⚠ A pipe runs through {deviceTitle(panel.devices.find((d) => d.id === c.device)!)}: move the part or the pipe bends.</div>
+          ))}
           {tooDeep.slice(0, 3).map((d) => (
             <div key={d.id}>⚠ {deviceTitle(d)} stands {Math.round(deviceDepth(d))} mm out of the board; the panel is {board.d} mm deep.</div>
           ))}

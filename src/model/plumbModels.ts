@@ -52,6 +52,8 @@ interface Ctx {
   h: number;
   p: Record<string, ParamValue>;
   on: boolean;
+  /** The meter of hot water has a red dial and band, cold a blue one. */
+  accent: string;
   /** Height (up) of the line the pipe runs on at the left or right side, and the thread of the device. */
   yc: number;
   S: ReturnType<typeof thread>;
@@ -78,13 +80,17 @@ function arm(c: Ctx, q: Ctx['ports'][number], dia: number, color: string): MPart
 const recipes: Record<string, (c: Ctx) => MPart[]> = {
   ball: (c) => {
     const xc = c.w / 2;
-    const top = c.yc + c.S.hex * 0.55;
+    // a long spindle carries the lever well above the body, so a hand gets round the pipe
+    const top = c.yc + c.S.hex * 1.3;
     return [
       cx(0, c.w, c.yc, c.S.hex * 0.98, BRASS),
       ...ends(c),
-      cy(xc, c.yc, top - c.yc + 6, 9, CHROME),
+      cy(xc, c.yc, c.S.hex * 0.5, c.S.hex * 0.5, BRASS_D),
+      cy(xc, c.yc + c.S.hex * 0.5, top - c.yc - c.S.hex * 0.5 + 4, 9, CHROME),
+      cy(xc, top - 2, 6, 14, CHROME),
       // the lever lies along the pipe while the valve is open and across it (towards you) while it is closed
-      c.on ? box(xc - c.w * 0.45, top + 2, AXIS_Z - 5, c.w * 0.9, 6, 10, RED) : box(xc - 5, top + 2, AXIS_Z, 10, 6, c.S.hex * 1.5, RED),
+      c.on ? box(xc - c.w * 0.45, top + 2, AXIS_Z - 6, c.w * 0.9, 6, 12, RED) : box(xc - 6, top + 2, AXIS_Z, 12, 6, c.S.hex * 1.6, RED),
+      c.on ? box(xc - c.w * 0.45 - 4, top, AXIS_Z - 7, 10, 10, 14, BLACK) : box(xc - 7, top, AXIS_Z + c.S.hex * 1.6 - 4, 14, 10, 10, BLACK),
     ];
   },
   check: (c) => [cx(0, c.w, c.yc, c.S.hex * 0.98, BRASS), ...ends(c), cy(c.w / 2, c.yc, c.S.hex * 0.62, c.S.hex * 0.8, BRASS_D), cy(c.w / 2, c.yc + c.S.hex * 0.6, 5, c.S.hex * 0.9, BRASS)],
@@ -155,18 +161,20 @@ const recipes: Record<string, (c: Ctx) => MPart[]> = {
   descaler: (c) => [cx(0, c.w, c.yc, 22, CHROME), box(c.w * 0.1, c.yc - 28, AXIS_Z - 28, c.w * 0.8, 56, 56, BLACK), cx(c.w * 0.42, 10, c.yc + 14, 8, '#22c55e', AXIS_Z + 29)],
   dosing: (c) => [box(20, 0, 8, c.w - 20, c.h * 0.78, 130, GREY), cy(c.w * 0.55, c.h * 0.78, c.h * 0.22, 60, BLUE, 70), ...c.ports.map((q) => hx(q.side === 'l' ? 0 : c.w - 14, 14, q.y, c.S.hex, BRASS)), cx(0, c.w, c.ports[0]?.y ?? c.yc, 18, BRASS)],
   meter: (c) => {
-    const dial = 58;
+    // the dial stands on a neck above the body and in front of it, so all of it shows
+    const dial = 64;
+    const cyDial = c.h - dial / 2 - 2;
     return [
       cx(0, c.w, c.yc, c.S.od * 0.95, BRASS),
       hx(0, 18, c.yc, c.S.hex, BRASS_D),
       hx(c.w - 18, 18, c.yc, c.S.hex, BRASS_D),
       cx(c.w * 0.18, c.w * 0.64, c.yc, 52, BRASS),
-      cy(c.w / 2, c.yc, c.h - dial / 2 - c.yc, 26, BRASS),
-      cz(c.w / 2, c.h - dial / 2, AXIS_Z - 12, 28, dial, BLUE),
-      cz(c.w / 2, c.h - dial / 2, AXIS_Z + 16, 3, dial * 0.8, WHITE),
+      cx(c.w * 0.18, 6, c.yc, 56, c.accent),
+      cy(c.w / 2, c.yc, cyDial - c.yc, 26, BRASS),
+      cz(c.w / 2, cyDial, AXIS_Z + 8, 26, dial, c.accent),
+      cz(c.w / 2, cyDial, AXIS_Z + 33, 3, dial * 0.8, WHITE),
     ];
-  },
-  sensor: (c) => [cx(0, c.w, c.yc, c.S.od * 0.95, BRASS), ...ends(c), box(c.w / 2 - 22, c.yc + 6, AXIS_Z - 22, 44, c.h - c.yc - 6, 44, BLACK)],
+  },  sensor: (c) => [cx(0, c.w, c.yc, c.S.od * 0.95, BRASS), ...ends(c), box(c.w / 2 - 22, c.yc + 6, AXIS_Z - 22, 44, c.h - c.yc - 6, 44, BLACK)],
   gauge: (c) => [cy(c.w / 2, 0, 22, 14, BRASS), hy(c.w / 2, 0, 12, 17, BRASS), cz(c.w / 2, c.h - 32, AXIS_Z - 14, 24, 63, CHROME), cz(c.w / 2, c.h - 32, AXIS_Z + 10, 3, 54, WHITE)],
   heater: (c) => {
     const r = c.w / 2;
@@ -240,7 +248,7 @@ export function deviceParts(d: Dev): MPart[] {
   const first = ports.find((q) => q.side === 'l' || q.side === 'r') ?? ports[0];
   const conn0 = def.ports(d.params)[0]?.conn;
   const S = conn0?.t === 'thread' ? thread(conn0.size) : thread(str(d.params, 'thread', 'G 3/4"'));
-  const ctx: Ctx = { w, h, p: d.params, on: d.on !== false, yc: first?.y ?? h / 2, S, ports };
+  const ctx: Ctx = { w, h, p: d.params, on: d.on !== false, accent: d.kind === 'meter-hot' ? RED : BLUE, yc: first?.y ?? h / 2, S, ports };
   const r = recipes[GLYPH_RECIPE[d.kind] ?? d.kind] ?? (() => [cx(0, w, ctx.yc, Math.min(h, 30), GREY)]);
   return r(ctx);
 }

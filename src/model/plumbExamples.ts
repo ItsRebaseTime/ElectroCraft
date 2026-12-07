@@ -40,7 +40,8 @@ export function buildPlanPlumbing(project: Project, panelId: string, spec: PlanP
     return addAppliance(plan, kind, x, y, label);
   }).flat();
   for (const service of ['cold', 'hot', 'waste'] as const) {
-    const users = fixtures.filter((f) => fixtureConnections(f).some((c) => c.service === service));
+    // a water heater gives the hot water: its hot pipe goes to the panel on its own, the other hot users share the trunk
+    const users = fixtures.filter((f) => fixtureConnections(f).some((c) => c.service === service) && !(service === 'hot' && f.appliance === 'water-heater'));
     if (!users.length) continue;
     const port = { x: marker.x + markerOffset(service, R * 1.2).x, y: marker.y + markerOffset(service, R * 1.2).y };
     const conn = (f: (typeof users)[number]) => ({ x: f.x + connectionOffset(service, R).x, y: f.y + connectionOffset(service, R).y });
@@ -94,6 +95,10 @@ export function buildPlanPlumbing(project: Project, panelId: string, spec: PlanP
       }
     }
   }
+  for (const h of fixtures.filter((f) => f.appliance === 'water-heater')) {
+    const hot = addPipe(plan, 'hot', { marker: marker.id }, { fixture: h.id, service: 'hot' }, [], SPEC.hot.trunk);
+    if (typeof hot === 'string') throw new Error(hot);
+  }
 }
 
 export interface PanelSpec {
@@ -131,7 +136,8 @@ export function buildPanelDevices(project: Project, panel: PlumbPanel, spec: Pan
   panel.size = { w: 1900, h: 1400, d: 500 };
   const column = 1650;
   const coldEnds = by('cold');
-  const hotEnds = by('hot');
+  const hotEnds = by('hot').filter((d) => d.params.src !== true);
+  const srcEnd = ends.find((d) => d.params.src === true);
   const baseline = 230;
   const inlet = add('inlet', 20, baseline - 35, { label: 'Mains' });
   const ball = add('ball', 200, 0, { label: 'Main valve' });
@@ -148,7 +154,6 @@ export function buildPanelDevices(project: Project, panel: PlumbPanel, spec: Pan
   next('backflow');
   next('filter-sediment');
   next('prv', { params: { bar: 3 } });
-  const tee = next('tee');
   const manifoldC = next('manifold', { label: 'Cold manifold', params: { outlets: Math.max(2, coldEnds.length), thread: 'G 3/4"', inThread: 'G 3/4"', flow: false } }, 'in');
   link(inlet, 'out', ball, 'a', cold);
   // the pipes of the plans on the outlets of the manifold, level with them
@@ -156,13 +161,13 @@ export function buildPanelDevices(project: Project, panel: PlumbPanel, spec: Pan
   coldEnds.forEach((d, i) => Object.assign(d, { x: column, y: Math.round(outletY(manifoldC, i) - 15), rot: 180 as const }));
   coldEnds.forEach((d, i) => link(manifoldC, `o${i + 1}`, d, 'p', { service: 'cold', material: 'pex-al', dn: 25 }));
 
-  // hot: from the tee down to the heater, then its meter and its own manifold screwed on
-  const heater = add('heater', tee.x - 120, 620, { label: 'Water heater', params: { litres: spec.litres, energy: 'Electric', watts: spec.litres > 100 ? 3000 : 2000 } });
-  link(tee, 'c', heater, 'cold', cold);
-  const hmeter = add('meter-hot', 0, 0, { label: 'Hot meter', params: { class: 'R160', nominal: 1.5 } });
-  hmeter.x = heater.x + deviceSize(heater).w + 160;
-  hmeter.y = Math.round(portGeometry(heater, 'hot')!.at.y - portGeometry(hmeter, 'a')!.at.y);
-  link(heater, 'hot', hmeter, 'a', hot);
+  // hot: the pipe of the water heater on the plan comes in, through the hot meter, onto its own manifold
+  const hmeter = add('meter-hot', 400, 0, { label: 'Hot meter', params: { class: 'R160', nominal: 1.5 } });
+  hmeter.y = 700;
+  if (srcEnd) {
+    Object.assign(srcEnd, { x: 20, y: Math.round(portGeometry(hmeter, 'a')!.at.y) - 15 });
+    link(srcEnd, 'p', hmeter, 'a', hot);
+  }
   const manifoldH = createDevice('manifold', 0, 0, { label: 'Hot manifold', params: { outlets: Math.max(2, hotEnds.length), thread: 'G 3/4"', inThread: 'G 3/4"', flow: false } });
   screwOn(panel, hmeter, 'b', manifoldH, 'in');
   hotEnds.forEach((d, i) => Object.assign(d, { x: column, y: Math.round(outletY(manifoldH, i) - 15), rot: 180 as const }));

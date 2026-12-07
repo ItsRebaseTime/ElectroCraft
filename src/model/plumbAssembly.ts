@@ -246,3 +246,89 @@ export function freeSpot(panel: PlumbPanel, kind: string): Vec {
   for (let y = 20; y + s.h <= size.h; y += 20) for (let x = 20; x + s.w <= size.w; x += 20) if (!hit(x, y)) return { x, y };
   return { x: 0, y: 0 };
 }
+
+// ---------------------------------------------------------------- pipes that cross
+
+const segDist = (p: Vec, q: Vec, r: Vec, s: Vec): number => {
+  const cross = (a: Vec, b: Vec, c: Vec) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+  const d1 = cross(r, s, p);
+  const d2 = cross(r, s, q);
+  const d3 = cross(p, q, r);
+  const d4 = cross(p, q, s);
+  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return 0; // they cross
+  const pt = (a: Vec, b: Vec, c: Vec) => {
+    const l2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
+    const t = l2 ? Math.max(0, Math.min(1, ((c.x - a.x) * (b.x - a.x) + (c.y - a.y) * (b.y - a.y)) / l2)) : 0;
+    return Math.hypot(c.x - (a.x + t * (b.x - a.x)), c.y - (a.y + t * (b.y - a.y)));
+  };
+  return Math.min(pt(p, q, r), pt(p, q, s), pt(r, s, p), pt(r, s, q));
+};
+
+/** How close two pipes come on the board, mm between their surfaces (0 or less: they cross or touch). */
+function pipeGap(a: Vec[], da: number, b: Vec[], db: number): number {
+  let best = Infinity;
+  for (let i = 0; i + 1 < a.length; i++) for (let j = 0; j + 1 < b.length; j++) best = Math.min(best, segDist(a[i], a[i + 1], b[j], b[j + 1]));
+  return best - (da + db) / 2;
+}
+
+export interface PipeLayers {
+  /** Layer of each pipe: 0 runs on the pipe axis, a pipe that has to cross another goes over it on the next layer. */
+  layer: Record<string, number>;
+  /** Height of each layer above the board, mm: far enough apart that pipes of different layers never touch. */
+  z: number[];
+}
+
+/**
+ * Pipes never go through each other. Pipes are laid in one plane; where two would cross (or run into each other) one of them goes on
+ * top of the other, on the next layer. The layers are the colours of a greedy colouring of the pipes that meet.
+ */
+export function pipeLayers(panel: PlumbPanel, axisZ: number): PipeLayers {
+  const pipes = panel.pipes.filter((p) => !p.rigid);
+  const paths = new Map(pipes.map((p) => [p.id, routePanelPipe(panel, p)] as const));
+  const layer: Record<string, number> = {};
+  for (const p of pipes) {
+    const mine = paths.get(p.id);
+    if (!mine) continue;
+    const used = new Set<number>();
+    for (const q of pipes) {
+      const other = paths.get(q.id);
+      if (q.id === p.id || !other || layer[q.id] === undefined) continue;
+      if (pipeGap(mine, p.dn, other, q.dn) < 2) used.add(layer[q.id]);
+    }
+    let l = 0;
+    while (used.has(l)) l++;
+    layer[p.id] = l;
+  }
+  const levels = Math.max(-1, ...Object.values(layer)) + 1;
+  const z = [axisZ];
+  for (let l = 1; l < levels; l++) {
+    const widest = (k: number) => Math.max(0, ...pipes.filter((p) => layer[p.id] === k).map((p) => p.dn));
+    z.push(z[l - 1] + (widest(l - 1) + widest(l)) / 2 + 6);
+  }
+  return { layer, z };
+}
+
+/** Devices a pipe runs through (not the two it ends on): their names. A pipe goes round a device, not through it. */
+export function pipeCollisions(panel: PlumbPanel): { pipe: string; device: string }[] {
+  const out: { pipe: string; device: string }[] = [];
+  for (const p of panel.pipes) {
+    if (p.rigid) continue;
+    const path = routePanelPipe(panel, p);
+    if (!path) continue;
+    for (const d of panel.devices) {
+      if (d.id === p.from.device || d.id === p.to.device || d.link) continue;
+      const s = deviceSize(d);
+      const r = { x0: d.x + 2, y0: d.y + 2, x1: d.x + s.w - 2, y1: d.y + s.h - 2 };
+      const inside = (v: Vec) => v.x > r.x0 && v.x < r.x1 && v.y > r.y0 && v.y < r.y1;
+      const hits = path.some((v, i) => {
+        if (i === 0) return false;
+        const a = path[i - 1];
+        // sample the segment: pipes run along the grid, so a few steps are enough
+        const n = Math.max(2, Math.ceil(Math.hypot(v.x - a.x, v.y - a.y) / 10));
+        return Array.from({ length: n + 1 }, (_, k) => ({ x: a.x + ((v.x - a.x) * k) / n, y: a.y + ((v.y - a.y) * k) / n })).some(inside);
+      });
+      if (hits) out.push({ pipe: p.id, device: d.id });
+    }
+  }
+  return out;
+}

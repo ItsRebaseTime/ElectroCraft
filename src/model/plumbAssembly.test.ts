@@ -137,3 +137,43 @@ describe('big equipment stands on the floor plan', () => {
     expect(allFurniture(createProject()).some((f) => f.id === 'heat-pump')).toBe(true);
   });
 });
+
+import { pipeCollisions, pipeLayers } from './plumbAssembly';
+import { AXIS_Z } from './plumbDevices';
+
+describe('pipes that cross', () => {
+  it('lie on separate layers, far enough apart that they never touch', () => {
+    const panel = createPlumbPanel('P');
+    // two pipes that must cross: a on top left to bottom right, b the other way
+    const a1 = dev(panel, 'cap', 100, 100);
+    const a2 = dev(panel, 'cap', 500, 500);
+    const b1 = dev(panel, 'cap', 500, 100);
+    const b2 = dev(panel, 'cap', 100, 500);
+    const spec = { service: 'cold' as const, material: 'pex-al', dn: 20 };
+    expect(connectPorts(panel, { device: a1.id, port: 'a' }, { device: a2.id, port: 'a' }, spec)).toBeNull();
+    expect(connectPorts(panel, { device: b1.id, port: 'a' }, { device: b2.id, port: 'a' }, spec)).toBeNull();
+    const l = pipeLayers(panel, AXIS_Z);
+    const layers = Object.values(l.layer).sort();
+    expect(layers).toEqual([0, 1]);
+    expect(l.z[1] - l.z[0]).toBeGreaterThanOrEqual(20 + 4); // two pipes of 20 mm: their surfaces clear each other
+  });
+  it('pipes that do not meet all stay on the first layer', () => {
+    const panel = createPlumbPanel('P');
+    const a1 = dev(panel, 'cap', 100, 100);
+    const a2 = dev(panel, 'cap', 500, 100);
+    const b1 = dev(panel, 'cap', 100, 400);
+    const b2 = dev(panel, 'cap', 500, 400);
+    const spec = { service: 'cold' as const, material: 'pex-al', dn: 20 };
+    connectPorts(panel, { device: a1.id, port: 'a' }, { device: a2.id, port: 'a' }, spec);
+    connectPorts(panel, { device: b1.id, port: 'a' }, { device: b2.id, port: 'a' }, spec);
+    expect(Object.values(pipeLayers(panel, AXIS_Z).layer)).toEqual([0, 0]);
+  });
+  it('names the device a pipe runs through', () => {
+    const panel = createPlumbPanel('P');
+    const a = dev(panel, 'cap', 100, 300);
+    const b = dev(panel, 'cap', 700, 300);
+    const wall = dev(panel, 'filter-sediment', 350, 150);
+    connectPorts(panel, { device: a.id, port: 'a' }, { device: b.id, port: 'a' }, { service: 'cold', material: 'pex-al', dn: 20 });
+    expect(pipeCollisions(panel).map((c) => c.device)).toContain(wall.id);
+  });
+});

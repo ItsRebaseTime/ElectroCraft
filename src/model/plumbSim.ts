@@ -26,6 +26,8 @@ const key = (device: string, port: string) => `${device}:${port}`;
 
 /** A pipe of a plan that carries the waste away from the panel (it is marked so, or it goes to a waste exit). */
 export const leavesPanel = (d: PlumbDevice): boolean => !!d.link && d.params.out === true;
+/** A pipe of a plan that brings water in: the hot pipe of a heater on the plan. */
+export const bringsWater = (d: PlumbDevice): boolean => !!d.link && d.params.src === true;
 
 /** The pipe of a floor plan that a device of the panel stands for, with its demand in L/min. */
 function linkedDemand(project: Project, d: PlumbDevice): { service: PlumbService; lpm: number; name: string } | null {
@@ -58,7 +60,7 @@ export function simulatePlumbing(project: Project, panel: PlumbPanel): PlumbFlow
   for (const d of panel.devices) for (const [a, b] of devicePassages(d)) link(key(d.id, a), key(d.id, b), { device: d.id });
 
   // water from the supplies
-  const supplies = [...panel.devices.filter((d) => d.kind === 'inlet' && d.on).map((d) => key(d.id, 'out')), ...panel.devices.filter((d) => d.kind === 'heatsrc' && d.on).flatMap((d) => [key(d.id, 'flow'), key(d.id, 'return')])];
+  const supplies = [...panel.devices.filter((d) => d.kind === 'inlet' && d.on).map((d) => key(d.id, 'out')), ...panel.devices.filter((d) => d.kind === 'heatsrc' && d.on).flatMap((d) => [key(d.id, 'flow'), key(d.id, 'return')]), ...panel.devices.filter(bringsWater).map((d) => key(d.id, 'p'))];
   // the waste leaves through an outlet device, or through a waste pipe of the plan that leaves the panel (to a waste exit or other pipes)
   const drains = [...panel.devices.filter((d) => d.kind === 'outlet').map((d) => key(d.id, 'in')), ...panel.devices.filter(leavesPanel).map((d) => key(d.id, 'p'))];
   const queue = [...supplies];
@@ -76,7 +78,7 @@ export function simulatePlumbing(project: Project, panel: PlumbPanel): PlumbFlow
   for (const d of panel.devices) {
     const need = linkedDemand(project, d);
     if (d.link && leavesPanel(d) && !panel.pipes.some((p) => p.from.device === d.id || p.to.device === d.id)) flow.issues.push({ device: d.id, text: `${deviceName(d)}: the waste pipe that leaves the panel is not connected to anything in it.` });
-    if (!d.link || leavesPanel(d)) continue;
+    if (!d.link || leavesPanel(d) || bringsWater(d)) continue;
     const start = key(d.id, 'p');
     if (!need) {
       flow.issues.push({ device: d.id, text: `${deviceName(d)}: its pipe is no longer on a floor plan.` });

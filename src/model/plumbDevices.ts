@@ -107,7 +107,7 @@ export const PLUMB_DEVICES: PlumbDeviceDef[] = [
     params: [numberParam('kw', 'Output', 6, 1, 60, 0.5, 'kW'), select('source', 'Source', ['Heat pump', 'Gas boiler', 'District heat', 'Electric boiler'], 'Heat pump'), threadParam('G 1"')], part: named('Heat source'),
   },
   // ---- valves (female thread both ends)
-  inlineFF('ball', 'Ball valve', 'Brass isolation valve with a lever; click it to open or close.', 'ball', 'Valves', { len: 1, h: 1.9 }, 'G 3/4"', [], { switchable: 'valve' }),
+  inlineFF('ball', 'Ball valve', 'Brass isolation valve with a lever; click it to open or close.', 'ball', 'Valves', { len: 1, h: 3.2 }, 'G 3/4"', [], { switchable: 'valve' }),
   inlineFF('check', 'Check valve', 'Lets water pass one way only (a to b).', 'check', 'Valves', { len: 0.9, h: 1.6 }, 'G 3/4"', [], { switchable: 'valve' }),
   inlineFF('backflow', 'Backflow preventer', 'Stops used water flowing back into the mains.', 'backflow', 'Valves', { len: 1.8, h: 2.2 }, 'G 3/4"', [], { switchable: 'valve' }),
   inlineFF('prv', 'Pressure reducing valve', 'Brings the pressure down to the set value.', 'prv', 'Valves', { len: 1.2, h: 2.4 }, 'G 3/4"', [numberParam('bar', 'Set pressure', 3, 0.5, 8, 0.1, 'bar')], { switchable: 'valve' }),
@@ -295,7 +295,7 @@ export const PLUMB_DEVICES: PlumbDeviceDef[] = [
   // ---- meters and sensors
   ...(['cold', 'hot'] as const).map((svc) => ({
     id: `meter-${svc}`, name: `Water meter (${svc})`, description: `Counts the ${svc} water that passes: the threaded ends are male, the length follows the size.`, group: 'Meters and sensors' as const, glyph: 'meter' as const,
-    size: (p: Record<string, ParamValue>) => ({ w: meterSpec(p).len, h: 100 }), ports: (p: Record<string, ParamValue>) => inline(T(meterSpec(p).thread, 'm'), T(meterSpec(p).thread, 'm')), through: pair(),
+    size: (p: Record<string, ParamValue>) => ({ w: meterSpec(p).len, h: 140 }), ports: (p: Record<string, ParamValue>) => inline(T(meterSpec(p).thread, 'm'), T(meterSpec(p).thread, 'm')), through: pair(),
     params: [select('class', 'Class', ['R160', 'R250', 'R315'], 'R160'), select('nominal', 'Qn', [1.5, 2.5, 3.5, 6, 10, 15], 2.5, 'm³/h')], meter: svc, part: (p: Record<string, ParamValue>) => `${svc === 'cold' ? 'Cold' : 'Hot'} water meter Qn ${num(p, 'nominal', 2.5)}`,
   })),
   {
@@ -368,7 +368,7 @@ export const PLUMB_DEVICES: PlumbDeviceDef[] = [
   // ---- made from the floor plan
   {
     id: 'pipe-end', name: 'Pipe from the plan', description: 'Where a pipe of the floor plan arrives at this panel.', group: 'Linked', glyph: 'pipeend', hidden: true, size: () => ({ w: 170, h: 30 }),
-    ports: () => [{ id: 'p', label: '', side: 'r', at: 0.5, service: 'any', conn: { t: 'any' } }], through: () => [], params: [{ key: 'out', label: 'Waste leaves the panel here (to the waste exit or to other pipes)', type: 'boolean', default: false }], part: named('Pipe connection'),
+    ports: () => [{ id: 'p', label: '', side: 'r', at: 0.5, service: 'any', conn: { t: 'any' } }], through: () => [], params: [{ key: 'out', label: 'Waste leaves the panel here (to the waste exit or to other pipes)', type: 'boolean', default: false }, { key: 'src', label: 'Hot water comes in here (from a water heater on the floor plan)', type: 'boolean', default: false }], part: named('Pipe connection'),
   },
 ];
 

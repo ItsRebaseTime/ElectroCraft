@@ -8,6 +8,8 @@ import { useFloorUI } from './ui/floor/floorState';
 import { offerImport } from './ui/modules/moduleState';
 import './styles.css';
 
+import { defaultStage } from './model/workflow';
+
 const KEY = 'homecraft.autosave';
 
 // Restore the last session (autosaved in this browser / webview); on a first start open the default example project
@@ -28,7 +30,11 @@ async function restore() {
   try {
     const id = wanted && listExamples().some((e) => e.id === wanted) ? wanted : defaultExampleId();
     const text = id ? await loadExampleText(id) : null;
-    if (text) st.setProject(parseProject(text).project, null, false);
+    if (text) {
+      const { project } = parseProject(text);
+      project.stage = defaultStage(project);
+      st.setProject(project, null, false);
+    }
   } catch {
     /* no usable example: the empty project the store starts with */
   }

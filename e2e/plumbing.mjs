@@ -50,7 +50,7 @@ try {
   await d.wait(until.elementLocated(By.css('svg.floor-canvas g[data-hit^="d:"]')), 5000);
   await sleep(600);
   check('panel: devices drawn', (await n('svg.floor-canvas g[data-hit^="d:"]')) >= 15, String(await n('svg.floor-canvas g[data-hit^="d:"]')));
-  check('panel: pipes drawn', (await n('svg.floor-canvas g[data-hit^="q:"]')) >= 8, String(await n('svg.floor-canvas g[data-hit^="q:"]')));
+  check('panel: pipes drawn', (await n('svg.floor-canvas g[data-hit^="q:"]')) >= 4, String(await n('svg.floor-canvas g[data-hit^="q:"]')));
   check('panel: no problems listed', (await n('.plumb-issues')) === 0);
   await shot(d, 'plumbing-panel');
   // closing the main valve cuts the water

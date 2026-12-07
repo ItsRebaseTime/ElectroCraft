@@ -51,7 +51,13 @@ export const toolInStage = (stage: Stage | undefined, tool: string) => !stage ||
 /** Parts of the window a stage has no use for: the project tree and the module library belong to the electrical panel, the PDF export to the review. */
 export const showsTree = (stage: Stage | undefined) => !stage || stage === STAGE.electricalPanel;
 export const showsModules = showsTree;
-export const showsExport = (stage: Stage | undefined) => !stage || stage === STAGE.review;
+export const showsExport = (stage: Stage | undefined) => !stage || stage === STAGE.review || stage === STAGE.electricalPanel;
+/** The stage a project opens in when it was saved without one: the guided bar is always on. A board only: its panel; a building: the review. */
+export function defaultStage(project: Project): Stage {
+  if (project.stage) return project.stage;
+  if (!project.floorPlans.length) return project.panels.some((p) => p.items.length) ? STAGE.electricalPanel : STAGE.floor;
+  return STAGE.review;
+}
 export const stageInfo = (n: Stage): StageInfo => STAGES[n - 1];
 
 export interface ChecklistItem {

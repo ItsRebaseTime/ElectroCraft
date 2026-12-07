@@ -1,7 +1,7 @@
 // A plumbing panel as a 3D scene (millimetres; x to the right, y up, z out of the board towards the viewer): the board in its enclosure, every
 // device as the solid of its model, the pipes between them as tubes. The layout is the one of the flat editor.
 import * as THREE from 'three';
-import { routePanelPipe } from '../model/plumbAssembly';
+import { pipeLayers, routePanelPipe } from '../model/plumbAssembly';
 import { AXIS_Z, deviceSize, panelSize } from '../model/plumbDevices';
 import { deviceParts, type MPart } from '../model/plumbModels';
 import { pipeMaterial, serviceInfo } from '../model/plumbing';
@@ -85,7 +85,8 @@ export function buildPlumbPanelScene(panel: PlumbPanel, opts: { selected?: { dev
     root.add(g);
   }
 
-  // pipes: tubes at the height of the pipe axis, with a ball at every bend
+  // pipes: tubes at the height of the pipe axis, with a ball at every bend; a pipe that crosses another goes over it on a higher layer
+  const layers = pipeLayers(panel, AXIS_Z);
   for (const p of panel.pipes) {
     if (p.rigid) continue;
     const path = routePanelPipe(panel, p);
@@ -95,7 +96,17 @@ export function buildPlumbPanelScene(panel: PlumbPanel, opts: { selected?: { dev
     const color = new THREE.Color(mat.tint === '#e8ecef' || mat.tint === '#c7ced6' ? serviceInfo(p.service).color : mat.tint);
     const m = new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: p.material === 'copper' || p.material === 'stainless' ? 0.7 : 0.05, emissive: sel ? 0x2563eb : 0x000000, emissiveIntensity: sel ? 0.4 : 0 });
     const r = p.dn / 2;
-    const pts = path.map((q) => new THREE.Vector3(q.x, -q.y, AXIS_Z));
+    // the stubs at the ports stay on the axis; the run between them lies on the layer of the pipe
+    const lz = layers.z[layers.layer[p.id] ?? 0] ?? AXIS_Z;
+    const flat = path.map((q) => new THREE.Vector3(q.x, -q.y, lz));
+    // the rise to the layer is short and right after the stub, so it does not cut across the pipes of the layers below
+    let pts = flat;
+    if (lz !== AXIS_Z && flat.length >= 4) {
+      const rise = (from: THREE.Vector3, toward: THREE.Vector3) => from.clone().add(toward.clone().sub(from).normalize().multiplyScalar(Math.min(25, from.distanceTo(toward) / 2))).setZ(lz);
+      const first = flat[1].clone().setZ(AXIS_Z);
+      const last = flat[flat.length - 2].clone().setZ(AXIS_Z);
+      pts = [flat[0].clone().setZ(AXIS_Z), first, rise(first, flat[2]), ...flat.slice(2, -2), rise(last, flat[flat.length - 3]), last, flat[flat.length - 1].clone().setZ(AXIS_Z)];
+    } else pts = flat.map((v) => v.clone().setZ(AXIS_Z));
     const g = new THREE.Group();
     for (let i = 0; i + 1 < pts.length; i++) {
       const a = pts[i];
