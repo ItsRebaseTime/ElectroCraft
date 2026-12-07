@@ -10,7 +10,7 @@ try {
   await d.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', readFileSync('src/assets/examples/modern-house.ec', 'utf8'));
   await d.get('http://localhost:4173/');
   await sleep(2500);
-  await (await d.findElement(By.xpath("//nav[@class='stagebar']//button[contains(., 'HVAC')]"))).click();
+  await (await d.findElement(By.xpath("//nav[@class='stagebar']//button[contains(., 'Routing')]"))).click();
   await sleep(1500);
-  writeFileSync(process.env.OUT + '/hvac.png', await d.takeScreenshot(), 'base64');
+  writeFileSync(process.env.OUT + '/routing.png', await d.takeScreenshot(), 'base64');
 } finally { await d.quit(); }

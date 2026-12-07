@@ -53,4 +53,26 @@ describe('cable layout', () => {
     const mids = out.map((o) => o.pts[1].y);
     expect(new Set(mids).size).toBe(3);
   });
+
+  it('cables along a slanted wall take lanes side by side too', () => {
+    const out = layoutCables([line('a', [0, 0], [100, 100]), line('b', [20, 20], [80, 80])]);
+    const dist = (pts: { x: number; y: number }[], q: { x: number; y: number }) => Math.abs((pts[1].x - pts[0].x) * (q.y - pts[0].y) - (pts[1].y - pts[0].y) * (q.x - pts[0].x)) / Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    const a = out[0].pts;
+    const b = out[1].pts;
+    expect(Math.min(...b.map((q) => dist(a.length > 1 ? a : a, q)))).toBeGreaterThanOrEqual(7);
+  });
+
+  it('a cable that runs along a pipe in the same wall moves aside, the pipe stays', () => {
+    const pipe = [{ x: 0, y: 100 }, { x: 100, y: 100 }];
+    const out = layoutCables([line('a', [10, 100], [90, 100])], undefined, undefined, [pipe]);
+    const ys = out[0].pts.map((q) => q.y);
+    expect(Math.max(...ys.map((y) => Math.abs(y - 100)))).toBeGreaterThanOrEqual(7);
+  });
+
+  it('a cable along a slanted pipe moves aside too', () => {
+    const pipe = [{ x: 0, y: 0 }, { x: 100, y: 100 }];
+    const out = layoutCables([line('a', [20, 20], [80, 80])], undefined, undefined, [pipe]);
+    const q = out[0].pts[Math.floor(out[0].pts.length / 2)];
+    expect(Math.abs(q.x - q.y) / Math.SQRT2).toBeGreaterThanOrEqual(6);
+  });
 });

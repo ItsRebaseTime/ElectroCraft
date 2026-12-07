@@ -28,7 +28,7 @@ export interface LaidCable {
 }
 
 /** Space between neighbouring cables, in plan pixels. */
-export const LANE_GAP = 8;
+export const LANE_GAP = 10;
 /** Radius of the arch of a hop, in plan pixels. */
 export const HOP_RADIUS = 5;
 
@@ -77,9 +77,101 @@ function segmentsOf(lines: Vec[][]): Seg[] {
 const apart = (a: { line: number; i: number }, b: { line: number; i: number }) => a.line !== b.line || Math.abs(a.i - b.i) > 1;
 
 /** Give overlapping stretches of different groups lanes side by side. */
+/** Stretches that are neither horizontal nor vertical (a slanted or curved wall): parallel ones that lie on each other move to lanes side by side. */
+function separateSlanted(lines: Vec[][], fixedLines: Vec[][], gap: number): Vec[][] {
+  interface S { line: number; i: number; a: Vec; b: Vec; d: Vec; n: Vec; c: number; lo: number; hi: number; fixed: boolean }
+  const all: S[] = [];
+  const add = (pts: Vec[], line: number, fixed: boolean) => {
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [a, b] = [pts[i], pts[i + 1]];
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      if (len < 3 || Math.abs(a.x - b.x) < EPS || Math.abs(a.y - b.y) < EPS) continue; // axis aligned: done above
+      let d = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
+      if (d.x < 0 || (d.x === 0 && d.y < 0)) d = { x: -d.x, y: -d.y }; // one direction for both ways along the line
+      const n = { x: -d.y, y: d.x };
+      const t = [a.x * d.x + a.y * d.y, b.x * d.x + b.y * d.y];
+      all.push({ line, i, a, b, d, n, c: a.x * n.x + a.y * n.y, lo: Math.min(...t), hi: Math.max(...t), fixed });
+    }
+  };
+  lines.forEach((pts, li) => add(pts, li, false));
+  fixedLines.forEach((pts, li) => add(pts, lines.length + li, true));
+  if (!all.length) return lines;
+  const conflict = (x: S, y: S) => !(x.fixed && y.fixed) && apart(x, y) && Math.abs(x.d.x * y.d.y - x.d.y * y.d.x) < 0.03 && Math.abs(x.c - (x.n.x * y.n.x + x.n.y * y.n.y >= 0 ? y.c : -y.c)) < gap * 1.2 && Math.min(x.hi, y.hi) - Math.max(x.lo, y.lo) > 2;
+  const offset = new Map<string, number>(); // `${line}:${i}` -> how far along its normal
+  const parent = all.map((_, i) => i);
+  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (conflict(all[i], all[j])) parent[find(i)] = find(j);
+  const comps = new Map<number, number[]>();
+  all.forEach((_, i) => comps.set(find(i), [...(comps.get(find(i)) ?? []), i]));
+  for (const members of comps.values()) {
+    if (members.length < 2) continue;
+    const ordered = [...members].sort((x, y) => Number(all[y].fixed) - Number(all[x].fixed) || all[x].lo - all[y].lo || all[x].line - all[y].line);
+    const lane = new Map<number, number>();
+    for (const m of ordered) {
+      if (all[m].fixed) {
+        lane.set(m, 0);
+        continue;
+      }
+      const taken = new Set<number>();
+      for (const o of ordered) if (lane.has(o) && conflict(all[m], all[o])) taken.add(lane.get(o)!);
+      let l = 0;
+      while (taken.has(l)) l++;
+      lane.set(m, l);
+    }
+    const lanes = Math.max(...lane.values()) + 1;
+    if (lanes < 2) continue;
+    const hasFixed = members.some((m) => all[m].fixed);
+    for (const m of members) {
+      if (all[m].fixed) continue;
+      const o = hasFixed ? lane.get(m)! * gap : (lane.get(m)! - (lanes - 1) / 2) * gap;
+      offset.set(`${all[m].line}:${all[m].i}`, o);
+    }
+  }
+  if (!offset.size) return lines;
+  // rebuild the routes: each moved stretch is its line moved along its normal; a vertex is where its two stretches meet
+  return lines.map((pts, li) => {
+    if (pts.length < 2 || !pts.some((_, i) => offset.has(`${li}:${i}`))) return pts;
+    const seg = (i: number) => {
+      const o = offset.get(`${li}:${i}`) ?? 0;
+      const [a, b] = [pts[i], pts[i + 1]];
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const d = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
+      const sgn = (() => { const dd = a.x < b.x || (a.x === b.x && a.y < b.y) ? 1 : -1; return dd; })();
+      const n = { x: -d.y * sgn, y: d.x * sgn }; // the normal of the line as it was stored (direction made positive)
+      return { p: { x: a.x + n.x * o, y: a.y + n.y * o }, d };
+    };
+    const out: Vec[] = [];
+    pts.forEach((p, j) => {
+      if (j === 0) {
+        out.push({ ...p });
+        if (offset.has(`${li}:0`)) out.push(seg(0).p);
+      } else if (j === pts.length - 1) {
+        if (offset.has(`${li}:${j - 1}`)) {
+          const s1 = seg(j - 1);
+          out.push({ x: s1.p.x + s1.d.x * Math.hypot(pts[j].x - pts[j - 1].x, pts[j].y - pts[j - 1].y), y: s1.p.y + s1.d.y * Math.hypot(pts[j].x - pts[j - 1].x, pts[j].y - pts[j - 1].y) });
+        }
+        out.push({ ...p });
+      } else {
+        const s1 = seg(j - 1);
+        const s2 = seg(j);
+        const det = s1.d.x * s2.d.y - s1.d.y * s2.d.x;
+        if (Math.abs(det) < 1e-6) out.push(offset.has(`${li}:${j}`) ? s2.p : s1.p);
+        else {
+          const t = ((s2.p.x - s1.p.x) * s2.d.y - (s2.p.y - s1.p.y) * s2.d.x) / det;
+          out.push({ x: s1.p.x + s1.d.x * t, y: s1.p.y + s1.d.y * t });
+        }
+      }
+    });
+    return simplify(out);
+  });
+}
+
 export function layoutCables(cables: CableLine[], gap = LANE_GAP, hopRadius = HOP_RADIUS, fixed: Vec[][] = []): LaidCable[] {
   const lines = cables.map((c) => simplify(c.pts));
-  const segs = segmentsOf(lines);
+  // what cannot move (pipes) also takes a lane: a cable that runs along a pipe in the same wall moves aside, it is not drawn over it
+  const fixedLines = fixed.map((p) => simplify(p));
+  const nMove = lines.length;
+  const segs = segmentsOf([...lines, ...fixedLines]);
   const shift = lines.map((pts) => pts.slice(0, -1).map(() => 0)); // per stretch: how far it moves across itself
 
   // overlapping stretches in line with one another form a component; each stretch of it takes a lane
@@ -87,15 +179,20 @@ export function layoutCables(cables: CableLine[], gap = LANE_GAP, hopRadius = HO
     const mine = segs.filter((s) => s.horizontal === horizontal);
     const parent = mine.map((_, i) => i);
     const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
-    const conflict = (a: Seg, b: Seg) => apart(a, b) && Math.abs(a.c - b.c) < gap * 0.6 && Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo) > 2;
+    const conflict = (a: Seg, b: Seg) => !(a.line >= nMove && b.line >= nMove) && apart(a, b) && Math.abs(a.c - b.c) < gap * 1.2 && Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo) > 2;
     for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) if (conflict(mine[i], mine[j])) parent[find(i)] = find(j);
     const comps = new Map<number, number[]>();
     mine.forEach((_, i) => comps.set(find(i), [...(comps.get(find(i)) ?? []), i]));
     for (const members of comps.values()) {
       if (members.length < 2) continue;
-      const ordered = [...members].sort((x, y) => mine[x].lo - mine[y].lo || mine[x].line - mine[y].line);
+      // the pipes first: they keep lane 0, the cables take the lanes beside them
+      const ordered = [...members].sort((x, y) => Number(mine[y].line >= nMove) - Number(mine[x].line >= nMove) || mine[x].lo - mine[y].lo || mine[x].line - mine[y].line);
       const lane = new Map<number, number>();
       for (const m of ordered) {
+        if (mine[m].line >= nMove) {
+          lane.set(m, 0);
+          continue;
+        }
         const taken = new Set<number>();
         for (const o of ordered) if (lane.has(o) && conflict(mine[m], mine[o])) taken.add(lane.get(o)!);
         // a stretch of the same group as an earlier one that is next to it takes its lane
@@ -105,9 +202,11 @@ export function layoutCables(cables: CableLine[], gap = LANE_GAP, hopRadius = HO
       }
       const lanes = Math.max(...lane.values()) + 1;
       if (lanes < 2) continue;
+      const pipe = members.find((m) => mine[m].line >= nMove);
       const mean = members.reduce((a, m) => a + mine[m].c, 0) / members.length;
       for (const m of members) {
-        const target = mean + (lane.get(m)! - (lanes - 1) / 2) * gap;
+        if (mine[m].line >= nMove) continue;
+        const target = pipe !== undefined ? mine[pipe].c + lane.get(m)! * gap : mean + (lane.get(m)! - (lanes - 1) / 2) * gap;
         shift[mine[m].line][mine[m].i] = target - mine[m].c;
       }
     }
@@ -142,6 +241,10 @@ export function layoutCables(cables: CableLine[], gap = LANE_GAP, hopRadius = HO
     });
     return simplify(out);
   });
+
+  // stretches along slanted or curved walls: the same, side by side
+  const apartSlanted = separateSlanted(shifted, fixedLines, gap);
+  for (let i = 0; i < shifted.length; i++) shifted[i] = apartSlanted[i];
 
   // where a horizontal stretch crosses a vertical one of another group, it hops over
   const after = segmentsOf(shifted);
