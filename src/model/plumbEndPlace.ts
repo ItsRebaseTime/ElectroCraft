@@ -28,7 +28,8 @@ export interface EndPlace {
 export const WALL_REACH_MM = 250;
 
 export function endPlace(plan: FloorPlan, f: PlumbFixture, service: PlumbService): EndPlace {
-  const h = fixtureHeight(f);
+  // a drain only falls: it leaves the fixture at its height or at the floor run (120 mm), whichever is higher
+  const h = service === 'waste' ? Math.max(fixtureHeight(f), 120) : fixtureHeight(f);
   const hasWalls = Array.isArray((plan as { walls?: unknown }).walls);
   const w = toWorld(plan, f);
   const near = hasWalls ? nearestFace(plan, w, WALL_REACH_MM) : null;

@@ -3,7 +3,8 @@
 // to the connection of a fixture and of the plumbing panel. The pipes of an upper floor go on, down or up, to the panel, and the
 // waste of a waste exit on an upper floor goes down in a stack to an exit of a lower floor.
 import { toWorld } from './floor3d';
-import { endPosition, fixtureHeight, markerOffset, pipePath, serviceInfo } from './plumbing';
+import { endPlace } from './plumbEndPlace';
+import { fixtureHeight, markerOffset, pipePath, serviceInfo } from './plumbing';
 import { CLEARANCE, facePoint, nearestFace, routeCable3D } from './route3d';
 import { ceilingHeight, flatWalls } from './walls';
 import { pipeSize, segsTo3D } from './routing/autoroute';
@@ -64,10 +65,17 @@ export function pipeRoute3D(plan: FloorPlan, project: Pick<Project, 'floorPlans'
   // routed inside the building: in the wall, under the floor
   if (p.route?.length && p.routed !== false) {
     const pts = segsTo3D(plan, new Map(flatWalls(plan).map((w) => [w.id, w])), p.route, p.service, pipeSize(p));
-    const a = endPosition(plan, p.a, p.service);
-    const b = endPosition(plan, p.b, p.service);
-    void a;
-    void b;
+    // the pipe goes on to the fitting where it comes out of the wall (the router stops at the nearest node of its lattice)
+    const fit = (e: PlumbEnd): Vec3 | null => {
+      if (!('fixture' in e)) return null;
+      const f = plan.plumbing?.fixtures.find((x) => x.id === e.fixture);
+      return f ? endPlace(plan, f, e.service).world : null;
+    };
+    const fa = fit(p.a);
+    const fb = fit(p.b);
+    // a drain only falls: the stub to its fitting is never lower than the first stretch of the pipe (the lattice rounds heights to 50 mm); the 3D end sits where the pipe stops
+    if (fa && pts.length) pts.unshift(p.service === 'waste' ? { ...fa, y: Math.max(fa.y, pts[0].y) } : { ...fa });
+    if (fb && pts.length) pts.push(p.service === 'waste' ? { ...fb, y: Math.max(fb.y, pts[pts.length - 1].y) } : { ...fb });
     return pts.length > 1 ? pts : null;
   }
   const { run } = runOf(plan, p.service, p.heightMm);

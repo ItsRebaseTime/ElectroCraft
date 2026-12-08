@@ -50,7 +50,9 @@ describe('routing inside the building', () => {
     expect(p.bends?.length ?? 0).toBeGreaterThanOrEqual(0);
     // the 3D route lies inside the wall (centre 100 px = 1000 mm, thickness 150 mm) and under the floor
     const pts = pipeRoute3D(plan, project, p)!;
-    const first = pts[0];
+    // the first point is the fitting on the face of the wall (75 mm + 12 mm from its middle); the pipe then lies in the wall
+    expect(Math.abs(pts[0].x - 1000)).toBeLessThanOrEqual(90);
+    const first = pts[1];
     expect(Math.abs(first.x - 1000)).toBeLessThanOrEqual(80);
     expect(Math.min(...pts.map((q) => q.y))).toBeLessThan(0);
     // the biggest bend of a drain is 45 degrees: no change of direction of 90 degrees in the floor

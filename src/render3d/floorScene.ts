@@ -571,6 +571,15 @@ function addPlumbing(g: THREE.Group, plan: FloorPlan, o: FloorSceneOptions) {
     let n = 0;
     for (const c of fixtureConnections(f)) {
       const e = endPlace(plan, f, c.service);
+      // where the pipe that is joined to this end really stops: the disc sits there, so the pipe and its end are one piece
+      for (const q of pl.pipes) {
+        const side = 'fixture' in q.a && q.a.fixture === f.id && q.a.service === c.service ? 'a' : 'fixture' in q.b && q.b.fixture === f.id && q.b.service === c.service ? 'b' : null;
+        if (!side) continue;
+        const pts = pipeRoute3D(plan, o.project, q);
+        const q0 = pts ? (side === 'a' ? pts[0] : pts[pts.length - 1]) : null;
+        if (q0 && Math.hypot(q0.x - e.world.x, q0.z - e.world.z) < 80) e.world = { x: q0.x, y: q0.y, z: q0.z };
+        break;
+      }
       const dn = fixtureEnd(f, c.service)?.dn ?? 16;
       const col = new THREE.Color(serviceInfo(c.service).color);
       const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 });
