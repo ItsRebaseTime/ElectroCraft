@@ -1,12 +1,28 @@
 import type * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { floorKind, FLOOR_MEDIA, mediumInfo, pointLayer } from '../model/floor';
-import { roomElevations, type FaceElevation } from '../model/wallLayout';
-import type { FloorMedium, FloorPlan, Project } from '../model/types';
+import { roomElevations, type ElevationPipeEnd, type FaceElevation } from '../model/wallLayout';
+import { serviceInfo } from '../model/plumbing';
+import type { FloorMedium, FloorPlan, PlumbService, Project } from '../model/types';
 import { openingEnds, flatOpenings, flatWalls, type Room } from '../model/walls';
 import { toWorld } from '../model/floor3d';
 
+/** The kinds of pipe end the sheets can show: water, heating, waste and the ducts of the ventilation. */
+export type PipeGroup = 'cold' | 'hot' | 'heat' | 'waste' | 'air';
+export const PIPE_GROUPS: { id: PipeGroup; label: string }[] = [
+  { id: 'cold', label: 'Cold water' },
+  { id: 'hot', label: 'Hot water' },
+  { id: 'heat', label: 'Heating' },
+  { id: 'waste', label: 'Waste' },
+  { id: 'air', label: 'Ventilation ducts' },
+];
+export const pipeGroupOf = (s: PlumbService): PipeGroup => (s.startsWith('air') ? 'air' : (s as PipeGroup));
+
 export interface WallLayoutOptions {
+  /** The ends of the pipes at the devices (valves, mixers, traps), which kinds, and what is written next to them (type, thread, diameter). */
+  pipeEnds: boolean;
+  pipeGroups: Record<PipeGroup, boolean>;
+  pipeEndLabels: boolean;
   /** Draw the cables on the walls, and which media. */
   wires: boolean;
   media: Record<FloorMedium, boolean>;
@@ -34,6 +50,9 @@ export interface WallLayoutOptions {
 }
 
 export const DEFAULT_WALL_LAYOUT_OPTIONS: WallLayoutOptions = {
+  pipeEnds: true,
+  pipeGroups: { cold: true, hot: true, heat: true, waste: true, air: true },
+  pipeEndLabels: true,
   wires: true,
   media: { power: true, lighting: true, network: true, coax: true, audio: true, fiber: true, phone: true, other: true },
   outlets: true,
@@ -98,6 +117,50 @@ function Dim({ x1, y1, x2, y2, text, vertical }: { x1: number; y1: number; x2: n
       <text x={(x1 + x2) / 2} y={(y1 + y2) / 2} fontSize={FS} fill={INK} stroke="none" fontFamily={FONT} textAnchor="middle" transform={vertical ? `rotate(-90 ${(x1 + x2) / 2 - 30} ${(y1 + y2) / 2})` : undefined} dy={vertical ? -30 : -30} dx={vertical ? -30 : 0}>
         {text}
       </text>
+    </g>
+  );
+}
+
+/** The ends of the pipes on a wall: a ring for a female thread, a full dot for a male one, a bigger circle for a waste socket; the type, thread and diameter beside it. */
+function PipeEnds({ ends, labels, Y }: { ends: ElevationPipeEnd[]; labels: boolean; Y: (v: number) => number }) {
+  const sorted = [...ends].sort((a, b) => a.s - b.s);
+  // the labels of a hot end go left of it and of a cold end right of it, so the two (150 mm apart) do not write over each other; the rest are
+  // centred below, and a label that would overlap one already there goes a line lower
+  const placed: { x0: number; x1: number; line: number }[] = [];
+  return (
+    <g fontFamily={FONT}>
+      {sorted.map((q) => {
+        const color = serviceInfo(q.service).color;
+        const waste = q.service === 'waste';
+        const r = waste ? Math.max(28, q.dn / 2) : 24;
+        const male = q.fitting.startsWith('Male');
+        const tag = labels ? `${q.label}${q.thread ? ' ' + q.thread + (male ? ' M' : ' F') : ''} Ø${q.dn}` : '';
+        const size = FS * 0.7;
+        const w = tag.length * size * 0.56 + size * 0.5;
+        const anchor: 'start' | 'middle' | 'end' = q.service === 'hot' ? 'end' : q.service === 'cold' ? 'start' : 'middle';
+        const x = q.s + (anchor === 'end' ? -r - 14 : anchor === 'start' ? r + 14 : 0);
+        const x0 = anchor === 'end' ? x - w : anchor === 'start' ? x : x - w / 2;
+        let line = 0;
+        while (placed.some((o) => o.line === line && x0 < o.x1 + 20 && x0 + w > o.x0 - 20)) line++;
+        if (labels) placed.push({ x0, x1: x0 + w, line });
+        const ty = Y(q.y) + r + size * 1.4 + line * size * 1.5;
+        return (
+          <g key={q.id}>
+            <circle cx={q.s} cy={Y(q.y)} r={r + 6} fill="#ffffff" />
+            <circle cx={q.s} cy={Y(q.y)} r={r} fill={waste || male ? color : '#ffffff'} stroke={color} strokeWidth={waste ? 8 : 12} />
+            {!waste && !male && <circle cx={q.s} cy={Y(q.y)} r={r * 0.35} fill={color} />}
+            {labels && (
+              <g>
+                <rect x={x0} y={ty - size * 0.95} width={w} height={size * 1.3} rx={size * 0.2} fill="#ffffff" fillOpacity={0.85} />
+                <text x={anchor === 'end' ? x - size * 0.25 : anchor === 'start' ? x + size * 0.25 : x} y={ty} fontSize={size} textAnchor={anchor} fill={color} fontWeight="bold">
+                  {tag}
+                </text>
+              </g>
+            )}
+            <title>{`${q.device}: ${q.text} (${q.fitting}), ${Math.round(q.y)} mm above the floor`}</title>
+          </g>
+        );
+      })}
     </g>
   );
 }
@@ -243,6 +306,7 @@ function Elevation({ e, o, project }: { e: FaceElevation; o: WallLayoutOptions; 
               {(o.outletLabels || o.outletHeights) && <Tag x={q.s} y={Y(q.y) - 80} size={FS * 0.8} text={[o.outletLabels ? q.label + (q.count > 1 ? ` x${q.count}` : '') : '', o.outletHeights ? `${fmt(q.y)}` : ''].filter(Boolean).join('  ')} />}
             </g>
           ))}
+      {o.pipeEnds && <PipeEnds ends={e.pipeEnds.filter((q) => o.pipeGroups[pipeGroupOf(q.service)])} labels={o.pipeEndLabels} Y={Y} />}
       <ElevationDims e={e} o={o} />
       {o.dimensions && (
         <>
@@ -390,6 +454,13 @@ function nearEdge(poly: { x: number; z: number }[], p: { x: number; z: number },
   return false;
 }
 
+/** The kinds of pipe end on a list of elevations, for the legend. */
+function pipeGroupsUsed(els: FaceElevation[], o: WallLayoutOptions): PipeGroup[] {
+  const used = new Set<PipeGroup>();
+  for (const e of els) for (const q of e.pipeEnds) if (o.pipeGroups[pipeGroupOf(q.service)]) used.add(pipeGroupOf(q.service));
+  return PIPE_GROUPS.filter((g) => used.has(g.id)).map((g) => g.id);
+}
+
 /** The media that appear in a list of elevations, for the legend. */
 function mediaUsed(els: FaceElevation[], o: WallLayoutOptions): FloorMedium[] {
   const used = new Set<FloorMedium>();
@@ -445,7 +516,8 @@ export function roomSheet(project: Project, plan: FloorPlan, room: Room, o: Wall
     maxX = Math.max(maxX, x0 + Math.max(...world.map(s)) + 300);
   }
   const legendMedia = o.legend ? mediaUsed(els, o) : [];
-  const legendH = legendMedia.length ? 400 : 0;
+  const legendPipes = o.legend && o.pipeEnds ? pipeGroupsUsed(els, o) : [];
+  const legendH = legendMedia.length + legendPipes.length ? 400 : 0;
   const width = Math.max(maxX - minX + 2 * pad, 6000);
   const height = maxY - minY + titleH + 2 * pad + legendH;
   const ox = pad - minX + (width - (maxX - minX + 2 * pad)) / 2;
@@ -473,13 +545,21 @@ export function roomSheet(project: Project, plan: FloorPlan, room: Room, o: Wall
           <line key={i} x1={x} y1={0} x2={x} y2={Hmax} stroke={INK} strokeWidth={14} />
         ))}
       </g>
-      {legendMedia.length > 0 && (
+      {legendMedia.length + legendPipes.length > 0 && (
         <g transform={`translate(${pad} ${height - pad / 2 - 150})`} fontFamily={FONT} fontSize={FS}>
           {legendMedia.map((id, i) => (
             <g key={id} transform={`translate(${i * 1700} 0)`}>
               <rect width={90} height={90} rx={12} fill={mediumInfo(id).color} />
               <text x={130} y={80} fill={INK}>
                 {mediumInfo(id).label}
+              </text>
+            </g>
+          ))}
+          {legendPipes.map((g, i) => (
+            <g key={g} transform={`translate(${(legendMedia.length + i) * 1700} 0)`}>
+              <circle cx={45} cy={45} r={32} fill="#ffffff" stroke={serviceInfo(g === 'air' ? 'air-supply' : g).color} strokeWidth={12} />
+              <text x={130} y={80} fill={INK}>
+                {PIPE_GROUPS.find((x) => x.id === g)!.label}
               </text>
             </g>
           ))}

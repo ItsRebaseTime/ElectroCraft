@@ -185,15 +185,22 @@ export function buildLattice(plans: FloorPlan[], plan: FloorPlan): Lattice {
 }
 
 /** The node of a wall nearest to a place on the wall face, at a height; unblocked when it can be (a device beside a door). */
-export function wallTerminal(L: Lattice, p: Vec, heightMm: number, tolPx: number): number | null {
-  let best: { g: WallGrid; s: number; d: number } | null = null;
+export function wallTerminal(L: Lattice, p: Vec, heightMm: number, tolPx: number, shiftMm = 0): number | null {
+  let best: { g: WallGrid; s: number; d: number; side: 1 | -1 } | null = null;
   for (const g of L.walls) {
     const n = nearestOnWall(g.wall, p);
     const surface = n.dist - mmToPx(L.plan, g.wall.thicknessMm) / 2;
-    if (surface <= tolPx && (!best || n.dist < best.d)) best = { g, s: n.t * g.len, d: n.dist };
+    if (surface <= tolPx && (!best || n.dist < best.d)) {
+      // which face: the side the point is on, the one that faces the room is +1 when it is on the normal (-uy, ux) of the wall
+      const ux = g.wall.x2 - g.wall.x1;
+      const uy = g.wall.y2 - g.wall.y1;
+      const side: 1 | -1 = (p.x - n.point.x) * -uy + (p.y - n.point.y) * ux >= 0 ? 1 : -1;
+      best = { g, s: n.t * g.len, d: n.dist, side };
+    }
   }
   if (!best) return null;
-  const col = Math.round(best.s / GRID);
+  // a hot end is on the left of its device and a cold end on the right as you face the wall: along the wall that is the other way on the far face
+  const col = Math.round((best.s + best.side * shiftMm) / GRID);
   const row = Math.round((heightMm - best.g.base) / GRID);
   return freeNear(L, best.g, col, row);
 }

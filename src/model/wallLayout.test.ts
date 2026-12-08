@@ -74,3 +74,94 @@ describe('wall elevations of a room', () => {
     expect(els.every((e) => e.outlets.length === 0)).toBe(true);
   });
 });
+
+import { addFixture, addAppliance } from './plumbing';
+import { DEFAULT_WALL_LAYOUT_OPTIONS, roomSheet } from '../render/WallLayout';
+import { fixtureEnds, threadForDn } from './plumbEnds';
+
+describe('the pipe ends at the devices on a wall', () => {
+  it('a mixer has its hot end on the left and its cold end on the right as you face the wall, 150 mm apart, on every wall', () => {
+    const p = house();
+    // a basin on the top wall (the room is below it) and one on the bottom wall (the room is above it)
+    const top = addFixture(p, 'faucet', 250, 14, 'basin', 'WB1');
+    const bottom = addFixture(p, 'faucet', 250, 386, 'basin', 'WB2');
+    const els = roomElevations(p, createProject(), detectRooms(p)[0]);
+    for (const fx of [top, bottom]) {
+      const e = els.find((x) => x.pipeEnds.some((q) => q.fixture === fx.id))!;
+      const hot = e.pipeEnds.find((q) => q.fixture === fx.id && q.service === 'hot')!;
+      const cold = e.pipeEnds.find((q) => q.fixture === fx.id && q.service === 'cold')!;
+      expect(cold.s - hot.s, fx.label).toBeCloseTo(150, 5);
+      expect((hot.s + cold.s) / 2, fx.label).toBeCloseTo(2500, 0); // centred on the device
+      expect(hot).toMatchObject({ thread: 'G 1/2"', dn: 16 });
+      expect(hot.fitting).toMatch(/Wall elbow/);
+    }
+  });
+
+  it('fittings: a washing machine G 3/4", a sink trap 50 mm, a WC socket 110 mm, a radiator valve G 1/2"', () => {
+    const p = house();
+    const wm = addFixture(p, 'valve', 100, 14, 'washer')!;
+    expect(fixtureEnds(wm)).toEqual([expect.objectContaining({ service: 'cold', thread: 'G 3/4"' })]);
+    const siphon = addFixture(p, 'siphon', 150, 14, 'kitchen-sink');
+    expect(fixtureEnds(siphon)[0]).toMatchObject({ service: 'waste', dn: 50, label: 'Waste' });
+    expect(fixtureEnds(siphon)[0].fitting).toMatch(/socket/i);
+    const wc = addAppliance(p, 'wc', 300, 14).find((f) => f.kind === 'siphon')!;
+    expect(fixtureEnds(wc)[0]).toMatchObject({ dn: 110 });
+    expect(threadForDn(16)).toBe('G 1/2"');
+    expect(threadForDn(20)).toBe('G 3/4"');
+    expect(threadForDn(32)).toBe('G 1 1/4"');
+  });
+
+  it('the sheet shows them with their type, thread and diameter when asked, and leaves them out when not', () => {
+    const p = house();
+    addFixture(p, 'faucet', 250, 14, 'basin', 'WB1');
+    const project = createProject();
+    project.floorPlans.push(p);
+    const room = detectRooms(p)[0];
+    const on = roomSheet(project, p, room, { ...DEFAULT_WALL_LAYOUT_OPTIONS });
+    expect(on.svg).toContain('Hot G 1/2&quot; F');
+    expect(on.svg).toContain('Cold G 1/2&quot; F');
+    const off = roomSheet(project, p, room, { ...DEFAULT_WALL_LAYOUT_OPTIONS, pipeEnds: false });
+    expect(off.svg).not.toContain('Hot G 1/2');
+    const hotOnly = roomSheet(project, p, room, { ...DEFAULT_WALL_LAYOUT_OPTIONS, pipeGroups: { cold: false, hot: true, heat: false, waste: false, air: false } });
+    expect(hotOnly.svg).toContain('Hot G 1/2');
+    expect(hotOnly.svg).not.toContain('Cold G 1/2');
+  });
+});
+
+import { autoRoute } from './routing/autoroute';
+import { addNode, addPipe, addPlumbMarker } from './plumbing';
+import { createPlumbPanel } from './plumbDevices';
+import { pipeRoute3D } from './plumbRoute3d';
+import { nearestFace } from './route3d';
+import type { PlumbPipe } from './types';
+
+describe('the routes reach the ends where the fittings are', () => {
+  it.each([[14, 'the top wall'], [386, 'the bottom wall']])('the hot pipe of a mixer on %s arrives left of its cold pipe, within the grid of the router', (y) => {
+    const p = house();
+    const project = createProject();
+    project.floorPlans.push(p);
+    const panel = createPlumbPanel('W');
+    project.plumbingPanels = [panel];
+    const marker = addPlumbMarker(p, panel.id, 440, 200);
+    const fx = addFixture(p, 'faucet', 250, y, 'basin', 'WB1');
+    addNode(p, 'exit', 'waste', 300, 200);
+    const hot = addPipe(p, 'hot', { fixture: fx.id, service: 'hot' }, { marker: marker.id }, [], { dn: 16 }, true) as PlumbPipe;
+    const cold = addPipe(p, 'cold', { fixture: fx.id, service: 'cold' }, { marker: marker.id }, [], { dn: 16 }, true) as PlumbPipe;
+    expect(autoRoute(project, p, ['hot', 'cold']).failed).toEqual([]);
+    const [room] = detectRooms(p);
+    const el = roomElevations(p, project, room).find((e) => e.pipeEnds.some((q) => q.fixture === fx.id))!;
+    const elevS = (pipe: PlumbPipe) => {
+      const pt = pipeRoute3D(p, project, pipe)![0];
+      // the lane across the thickness of the wall may put a point on either side of its middle: the side that faces the room decides the direction
+      const near = nearestFace(p, { x: pt.x, z: pt.z }, 400)!;
+      const side = roomWalls(p, room).find((w) => w.wallId === near.face.wall.id)!.side;
+      return side === 1 ? near.s : el.lengthMm - near.s;
+    };
+    const hotS = elevS(hot);
+    const coldS = elevS(cold);
+    expect(hotS).toBeLessThan(coldS);
+    const ends = el.pipeEnds.filter((q) => q.fixture === fx.id);
+    expect(Math.abs(hotS - ends.find((q) => q.service === 'hot')!.s)).toBeLessThanOrEqual(100);
+    expect(Math.abs(coldS - ends.find((q) => q.service === 'cold')!.s)).toBeLessThanOrEqual(100);
+  });
+});

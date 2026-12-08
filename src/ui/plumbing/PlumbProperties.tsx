@@ -9,6 +9,7 @@ import { deviceDepth } from '../../model/plumbModels';
 import { plumbingBom, type BomLine } from '../../model/plumbBom';
 import { simulatePlumbing } from '../../model/plumbSim';
 import { analyseDucts } from '../../model/ducts';
+import { fixtureEnds } from '../../model/plumbEnds';
 import { APPLIANCES, PLUMB_SERVICES, isAir, applianceOf, deviceInfo, fixtureConnections, fixtureDn, fixtureHeight, fixtureValve, setAppliance, fixtureFlow, materialsFor, pipeMaterial, JOINTS, nearestSize, pipeMetres, serviceInfo, setPipeMaterial, removeFixture, removeNode, removePipe, removePlumbMarker, pipePath, wasteWithoutExit } from '../../model/plumbing';
 import type { FloorPlan, ParamDef, PlumbDevice, PlumbNode, PlumbPanel, PlumbService, Project } from '../../model/types';
 import { useStore } from '../../store/store';
@@ -206,6 +207,12 @@ function FixtureProps({ plan, id }: { plan: FloorPlan; id: string }) {
         <TextField value={f.note ?? ''} onCommit={(v) => set({ note: v.slice(0, 200) || undefined })} />
       </Field>
       <p className="meta">Connections: {fixtureConnections(f).map((c) => c.label.toLowerCase()).join(', ')}. Start a pipe from a coloured dot.</p>
+      <div className="group-head static">Pipe ends in the wall</div>
+      {fixtureEnds(f).map((e) => (
+        <p key={e.service} className="meta" style={{ margin: '2px 0' }} title={e.fitting}>
+          {e.text} at {Math.round(e.heightMm)} mm{e.dxMm ? `, ${e.dxMm < 0 ? 'left' : 'right'} of the middle (${Math.abs(e.dxMm) * 2} mm apart)` : ''}
+        </p>
+      ))}
       <button
         className="danger"
         onClick={() => {

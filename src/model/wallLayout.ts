@@ -4,7 +4,8 @@ import { floorKind, mediumInfo, pointCount } from './floor';
 import { enclosureRect } from './geometry';
 import { circuitRoutes3D, faceFrame, nearestFace, pointHeightMm, type Face } from './route3d';
 import { toWorld } from './floor3d';
-import type { FloorMedium, FloorPlan, Project } from './types';
+import { fixtureEnds } from './plumbEnds';
+import type { FloorMedium, FloorPlan, PlumbService, Project } from './types';
 import { flatOpenings, pointInPolygon, pxToMm, wallLengthMm, flatWalls, type Room } from './walls';
 
 export interface ElevationOpening {
@@ -27,6 +28,21 @@ export interface ElevationOutlet {
   s: number;
   y: number;
   count: number;
+}
+/** The end of a pipe that comes out of the wall to meet a device (a valve, a mixer, a trap). */
+export interface ElevationPipeEnd {
+  /** The fixture and which of its ends. */
+  id: string;
+  fixture: string;
+  device: string;
+  service: PlumbService;
+  label: string;
+  s: number;
+  y: number;
+  fitting: string;
+  thread?: string;
+  dn: number;
+  text: string;
 }
 export interface ElevationCable {
   circuitId: string;
@@ -55,6 +71,7 @@ export interface FaceElevation {
   thicknessMm: number;
   openings: ElevationOpening[];
   outlets: ElevationOutlet[];
+  pipeEnds: ElevationPipeEnd[];
   cables: ElevationCable[];
   panels: ElevationPanel[];
   /** The ends of the stretch on the floor, in plan mm: where the elevation starts (a) and ends (b), as seen from inside the room. */
@@ -117,7 +134,7 @@ export function roomElevations(plan: FloorPlan, project: Pick<Project, 'panels'>
     const ud = { x: (w2.x - w1.x) / wl, z: (w2.z - w1.z) / wl };
     const pa = { x: w1.x + ud.x * from, z: w1.z + ud.z * from };
     const pb = { x: w1.x + ud.x * to, z: w1.z + ud.z * to };
-    const el: FaceElevation = { wallId, label: letter(i), lengthMm: L, baseMm: base, topMm: base + wall.heightMm, thicknessMm: wall.thicknessMm, openings: [], outlets: [], cables: [], panels: [], a: side === 1 ? pa : pb, b: side === 1 ? pb : pa };
+    const el: FaceElevation = { wallId, label: letter(i), lengthMm: L, baseMm: base, topMm: base + wall.heightMm, thicknessMm: wall.thicknessMm, openings: [], outlets: [], pipeEnds: [], cables: [], panels: [], a: side === 1 ? pa : pb, b: side === 1 ? pb : pa };
     for (const o of flatOpenings(plan).filter((q) => q.wallId === wallId)) {
       // seen from the side that faces the room, the wall runs the other way when that is the far side
       const c = o.t * Lfull;
@@ -133,6 +150,18 @@ export function roomElevations(plan: FloorPlan, project: Pick<Project, 'panels'>
       const kind = floorKind(p.kind);
       if (near.s < from - 1 || near.s > to + 1) continue;
       el.outlets.push({ id: p.id, label: p.label, kind: kind.id, kindLabel: kind.label, medium: kind.medium, s: near.s, y: pointHeightMm(plan, p), count: pointCount(p) });
+    }
+    // the ends of the pipes at the devices on this wall: hot on the left, cold on the right as you face the wall
+    for (const fx of plan.plumbing?.fixtures ?? []) {
+      const w = toWorld(plan, fx);
+      const near = nearestFace(plan, w, 250);
+      if (!near || near.face.wall.id !== wallId || near.face.side !== side) continue;
+      if (!pointInPolygon(room.polygon, fx) && !nearPolygon(room, fx, wall.thicknessMm / 1000 * (plan.pxPerM > 0 ? plan.pxPerM : 50) + 25)) continue;
+      for (const e of fixtureEnds(fx)) {
+        const along = near.s + side * e.dxMm;
+        if (along < from - 1 || along > to + 1) continue;
+        el.pipeEnds.push({ id: `${fx.id}:${e.service}`, fixture: fx.id, device: fx.label, service: e.service, label: e.label, s: along, y: e.heightMm, fitting: e.fitting, ...(e.thread ? { thread: e.thread } : {}), dn: e.dn, text: e.text });
+      }
     }
     for (const mk of plan.panels) {
       const panel = project.panels.find((q) => q.id === mk.panelId);
@@ -171,6 +200,7 @@ export function roomElevations(plan: FloorPlan, project: Pick<Project, 'panels'>
     const shift = (v: number) => v - from;
     for (const o of el.openings) [o.s0, o.s1] = [shift(o.s0), shift(o.s1)];
     for (const o of el.outlets) o.s = shift(o.s);
+    for (const o of el.pipeEnds) o.s = shift(o.s);
     for (const q of el.panels) [q.s0, q.s1] = [shift(q.s0), shift(q.s1)];
     for (const c of el.cables) for (const line of c.lines) for (const q of line) q.s = shift(q.s);
     // seen from inside the room the wall's start is on the left only when the room is on the + side; otherwise mirror it
@@ -178,6 +208,7 @@ export function roomElevations(plan: FloorPlan, project: Pick<Project, 'panels'>
       const flip = (v: number) => L - v;
       for (const o of el.openings) [o.s0, o.s1] = [flip(o.s1), flip(o.s0)];
       for (const o of el.outlets) o.s = flip(o.s);
+      for (const o of el.pipeEnds) o.s = flip(o.s);
       for (const q of el.panels) [q.s0, q.s1] = [flip(q.s1), flip(q.s0)];
       for (const c of el.cables) for (const line of c.lines) for (const q of line) q.s = flip(q.s);
     }

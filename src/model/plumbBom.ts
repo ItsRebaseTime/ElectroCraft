@@ -2,6 +2,7 @@
 // tees, wyes, crosses, reducers, adapters between materials, connections to fixtures and panels), plus the devices of the panels.
 import { plumbDef } from './plumbDevices';
 import { ductDims } from './ducts';
+import { fixtureEnds } from './plumbEnds';
 import { JOINTS, PLUMB_SERVICES, isAir, applianceOf, fixtureDn, fixtureName, fixtureValve, markerEnd, pipeMaterial, pipePath, pipesAt, polyLength, serviceInfo } from './plumbing';
 import { mainPlumbMarker, riserMm } from './plumbRiser';
 import { stackInfo } from './plumbRoute3d';
@@ -83,6 +84,13 @@ export function plumbingBom(project: Project): BomLine[] {
     for (const f of pl.fixtures) {
       if (!pipesAt(pl, { fixture: f.id }).length) continue;
       add('Fixture devices', `${fixtureValve(f)} (${applianceOf(f).label.toLowerCase()}, Ø${fixtureDn(f)})`, 1, 'pcs', f.kind === 'siphon' ? 'waste' : undefined);
+    }
+    // where each pipe comes out of the wall: the fitting for the valve, the mixer or the trap
+    for (const f of pl.fixtures) {
+      for (const e of fixtureEnds(f)) {
+        if (!pipesAt(pl, { fixture: f.id }).some((p) => p.service === e.service)) continue;
+        add('Connections', e.thread ? `${e.fitting}, ${e.thread} (${e.label.toLowerCase()}, ${applianceOf(f).label.toLowerCase()})` : `${e.fitting} Ø${e.dn} (${applianceOf(f).label.toLowerCase()})`, 1, 'pcs', e.service);
+      }
     }
     void fixtureName;
     for (const n of pl.nodes) {

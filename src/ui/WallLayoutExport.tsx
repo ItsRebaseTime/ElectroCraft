@@ -3,12 +3,13 @@ import { buildWallLayoutPdf, DEFAULT_WALL_PDF_OPTIONS, type WallPdfOptions } fro
 import { PDF_FILE, saveFile } from '../io/files';
 import { FLOOR_MEDIA } from '../model/floor';
 import { detectRooms } from '../model/walls';
-import { DEFAULT_WALL_LAYOUT_OPTIONS, type WallLayoutOptions } from '../render/WallLayout';
+import { DEFAULT_WALL_LAYOUT_OPTIONS, PIPE_GROUPS, type WallLayoutOptions } from '../render/WallLayout';
+import { serviceInfo } from '../model/plumbing';
 import { useStore } from '../store/store';
 import { Icon } from './Icon';
 import { activePlan, useFloorUI } from './floor/floorState';
 
-type Flag = keyof Omit<WallLayoutOptions, 'media'>;
+type Flag = keyof Omit<WallLayoutOptions, 'media' | 'pipeGroups'>;
 const FLAGS: [Flag, string][] = [
   ['planView', 'Floor and ceiling (hinged on the longest wall)'],
   ['dimensions', 'Wall lengths and heights'],
@@ -17,6 +18,8 @@ const FLAGS: [Flag, string][] = [
   ['outlets', 'Outlets and switches'],
   ['outletLabels', 'Outlet labels'],
   ['outletHeights', 'Outlet heights'],
+  ['pipeEnds', 'Pipe ends at the devices (valves, mixers, traps)'],
+  ['pipeEndLabels', 'Their type, thread and diameter'],
   ['wires', 'Cables'],
   ['cableLabels', 'Cable names'],
   ['panels', 'Panels'],
@@ -121,6 +124,15 @@ export function WallLayoutExport({ onClose }: { onClose: () => void }) {
               <label key={m.id} className="check">
                 <input type="checkbox" checked={opts.media[m.id]} onChange={(e) => setOpts({ ...opts, media: { ...opts.media, [m.id]: e.target.checked } })} />
                 <span className="swatch" style={{ background: m.color }} aria-hidden /> {m.label}
+              </label>
+            ))}
+          </fieldset>
+          <fieldset>
+            <legend>Kinds of pipe end</legend>
+            {PIPE_GROUPS.map((g) => (
+              <label key={g.id} className="check">
+                <input type="checkbox" checked={opts.pipeGroups[g.id]} disabled={!opts.pipeEnds} onChange={(e) => setOpts({ ...opts, pipeGroups: { ...opts.pipeGroups, [g.id]: e.target.checked } })} />
+                <span className="swatch" style={{ background: serviceInfo(g.id === 'air' ? 'air-supply' : g.id).color }} aria-hidden /> {g.label}
               </label>
             ))}
           </fieldset>

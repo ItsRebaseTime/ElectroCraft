@@ -8,6 +8,7 @@ import { endHeight, RUN_HEIGHT } from '../plumbRoute3d';
 import { wallNormalAt, wallPointAt } from '../wallGeom';
 import { ceilingHeight, flatWalls, mmToPx, pxToMm } from '../walls';
 import { buildLattice, ceilingTerminal, decode, floorTerminal, GRID, nodePos, wallTerminal, type Lattice } from './lattice';
+import { fixtureEnd } from '../plumbEnds';
 import { wasteFlow } from './flow';
 import { findPath, type SearchOptions } from './search';
 import type { FloorCircuit, FloorMedium, FloorPlan, FloorPoint, PlumbEnd, PlumbPipe, PlumbService, Project, RouteSeg, Vec } from '../types';
@@ -58,7 +59,9 @@ function endTerminal(L: Lattice, plan: FloorPlan, e: PlumbEnd, service: PlumbSer
     const pos = endPosition(plan, e, service)!;
     // a duct ends in the ceiling (a diffuser, the spigot of a unit) unless its connection is on a wall
     if (isAir(service) && fixtureHeight(f) >= 2300) return ceilingTerminal(L, { x: f.x, y: f.y });
-    return wallTerminal(L, { x: f.x, y: f.y }, Math.max(fixtureHeight(f), service === 'waste' ? RUN_HEIGHT.waste : 0), tol(plan)) ?? floorTerminal(L, pos);
+    // the end of the pipe is where the fitting comes out of the wall: a hot end left of the device, a cold end right of it (150 mm apart)
+    const shift = fixtureEnd(f, service)?.dxMm ?? 0;
+    return wallTerminal(L, { x: f.x, y: f.y }, Math.max(fixtureHeight(f), service === 'waste' ? RUN_HEIGHT.waste : 0), tol(plan), shift) ?? floorTerminal(L, pos);
   }
   if ('node' in e) {
     const n = pl.nodes.find((x) => x.id === e.node)!;

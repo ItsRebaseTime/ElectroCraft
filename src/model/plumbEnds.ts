@@ -1,0 +1,67 @@
+// The ends of the pipes where they come out of the wall to meet a device: a pipe is mounted inside the wall and a fitting stands out of it for
+// the valve, the mixer or the trap. A hot and a cold end of one mixer are 150 mm apart, hot on the left and cold on the right as you face the wall
+// (the EU habit, G 1/2" each); a washing machine takes one G 3/4" valve end, a sink trap a socket of 50 mm, a WC a socket of 110 mm.
+import { applianceOf, fixtureConnections, fixtureDn, fixtureHeight, serviceInfo } from './plumbing';
+import type { PlumbFixture, PlumbService } from './types';
+
+export interface PipeEnd {
+  service: PlumbService;
+  /** Hot, Cold, Flow, Return, Waste, Air. */
+  label: string;
+  /** Where it is along the wall, mm from the middle of the device, to the right as you face the wall (hot -75, cold +75). */
+  dxMm: number;
+  /** Height of the fitting above the floor, mm. */
+  heightMm: number;
+  /** What stands out of the wall: the fitting. */
+  fitting: string;
+  /** The thread (G 1/2" and so on), when it has one. */
+  thread?: string;
+  /** The nominal diameter, mm: the pipe it takes (the outer diameter of a waste socket). */
+  dn: number;
+  /** One line for a drawing: "Hot, wall elbow G 1/2" F, Ø16". */
+  text: string;
+}
+
+/** Distance between the hot and the cold end of a mixer, mm (EU). */
+export const MIXER_CENTRES_MM = 150;
+
+/** The thread that goes with a pipe: 16 mm and under G 1/2", 20 mm G 3/4", up to 26 mm G 1", then G 1 1/4" and over. */
+export function threadForDn(dn: number): string {
+  return dn <= 18 ? 'G 1/2"' : dn <= 22 ? 'G 3/4"' : dn <= 28 ? 'G 1"' : dn <= 36 ? 'G 1 1/4"' : 'G 1 1/2"';
+}
+
+const SERVICE_LABEL: Partial<Record<PlumbService, string>> = { cold: 'Cold', hot: 'Hot', waste: 'Waste', heat: 'Heating' };
+
+/** What the fixture is: the ends of the pipes that reach the device, with their fitting and place. */
+export function fixtureEnds(f: PlumbFixture): PipeEnd[] {
+  const app = applianceOf(f);
+  const services = fixtureConnections(f);
+  const mixer = f.kind === 'faucet' && services.length === 2;
+  const out: PipeEnd[] = [];
+  for (const c of services) {
+    const dn = f.kind === 'siphon' || c.service === 'waste' ? (typeof f.dn === 'number' ? f.dn : app.wasteDn) : fixtureDn(f);
+    const height = fixtureHeight(f);
+    let label = SERVICE_LABEL[c.service] ?? serviceInfo(c.service).label;
+    let fitting: string;
+    let thread: string | undefined;
+    let dx = 0;
+    if (c.service === 'waste') {
+      fitting = dn >= 90 ? 'Waste socket (push-fit), for the WC outlet' : 'Waste socket (push-fit)';
+      if (app.id === 'dishwasher' || app.id === 'washer') fitting = 'Waste spigot for the hose connector';
+    } else if (serviceInfo(c.service).id.startsWith('air')) {
+      fitting = 'Duct spigot';
+      label = serviceInfo(c.service).label;
+    } else {
+      thread = app.id === 'washer' || app.id === 'dishwasher' ? 'G 3/4"' : app.id === 'water-heater' || app.id === 'tap' ? 'G 3/4"' : app.id === 'furnace' || app.id === 'heat-pump' || app.id === 'heat-interface' ? 'G 1"' : threadForDn(dn);
+      fitting = app.id === 'water-heater' || app.id === 'furnace' || app.id === 'heat-pump' || app.id === 'heat-interface' ? 'Male nipple' : app.id === 'radiator' ? 'Wall elbow for the radiator valve (female)' : app.id === 'shower' || app.id === 'bath' ? 'Wall elbow for the mixer eccentrics (female)' : 'Wall elbow (female)';
+      if (c.service === 'heat') label = f.source?.need && /return/.test(f.source.need) ? 'Return' : 'Flow';
+      if (mixer) dx = c.service === 'hot' ? -MIXER_CENTRES_MM / 2 : MIXER_CENTRES_MM / 2;
+    }
+    const gender = fitting.startsWith('Male') ? 'M' : fitting.includes('female') || fitting.includes('(female)') || fitting.startsWith('Wall elbow') ? 'F' : '';
+    out.push({ service: c.service, label, dxMm: dx, heightMm: height, fitting, ...(thread ? { thread } : {}), dn, text: [label, thread ? `${thread}${gender ? ' ' + gender : ''}` : fitting.toLowerCase(), `Ø${dn}`].join(', ') });
+  }
+  return out;
+}
+
+/** The end of a fixture for a service (or null). */
+export const fixtureEnd = (f: PlumbFixture, service: PlumbService): PipeEnd | null => fixtureEnds(f).find((e) => e.service === service) ?? null;

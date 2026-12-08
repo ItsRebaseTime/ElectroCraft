@@ -40,6 +40,15 @@ toolbar; the left list switches between **Plan pipes** and **Plumbing panel**.
 Pipes must match their connection (a waste pipe cannot go to a cold connection), and a connection takes one pipe: branch with a
 junction instead.
 
+## Pipe ends at the devices
+
+Every connection of a device has an **end**: where the pipe comes out of the wall (see *Wall layouts* in the user guide). The end says what stands
+out of the wall (a female wall elbow for a valve or a mixer, a male nipple for a water heater or a furnace, a waste socket, a duct spigot), its thread
+(G 1/2" for a 16 mm pipe, G 3/4" for 20 mm and for washing machines and water heaters, G 1" for 26 mm and for furnaces and heat pumps) and its
+diameter, and where it is: a **mixer** (hot and cold of one faucet) has its hot end 75 mm to the left and its cold end 75 mm to the right of the
+middle of the device as you face the wall (150 mm apart, the EU habit). The routes of the hot and the cold pipe start at these two places, the
+fittings are in the parts list, and the wall layout sheets can show them.
+
 ## Materials and joints
 
 | Supply (cold / hot) | Waste |
