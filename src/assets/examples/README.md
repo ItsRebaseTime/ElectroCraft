@@ -24,12 +24,12 @@ button in the toolbar, *Example projects...* in the phone menu) under a name mad
 | `modern-house.ec` | a house made with the ten stages of the workflow (built by `exampleModern.test.ts` with `WRITE_EXAMPLES=1`): an arc wall, a water heated floor with a no-go hole and a film heated bathroom with its thermostat, 19 pieces of furniture, a ventilation unit with heat recovery with its supply and extract diffusers and wall hoods, a heat pump with Ethernet and its heating pipes, suggested devices accepted, the connections arranged and everything routed inside the walls, under the floor and above the ceiling; it opens in stage 10 (review) |
 | `sample-house.ec` | a flat (single phase) and a workshop (three phase) |
 | `us-sample-house.ec` | a US load center, split-phase |
-| `equipment-catalogue.ec` | every built-in device and shipped module: a *Generic* panel (the basic devices in their pole configurations, the module library, N / PE bars and a patch panel), a *Generic US* load center, and one panel per manufacturer folder of the module library (*Shelly*) |
+| `equipment-catalogue.ec` | every built-in device and shipped module: a *Generic* panel (the basic devices in their pole configurations, the module library, N / PE bars and a patch panel), a *Generic US* load center, and one panel per manufacturer folder of the module library (*Shelly*); a **Showroom** floor plan with every piece of furniture and equipment in one large room (rows by category, each named); and a **Plumbing components** plumbing panel with every plumbing device in rows by group. The two are made by `catalogueShowroom.test.ts` (`WRITE_EXAMPLES=1 npx vitest run src/model/catalogueShowroom.test.ts`) and the tests fail when a furniture definition or a plumbing device is missing from them |
 | `multi-section-board.ec` | two enclosures side by side with N and PE bars |
 | `custom-module.ec` | a project with a custom module |
 | `relay-circuits.ec`, `relay-indicator.ec` | relay and impulse relay modules in demo circuits |
 
-**The catalogue must stay complete.** `npm test` fails when a built-in device or a shipped module is missing from
+**The catalogue must stay complete.** (After adding furniture or a plumbing device, run the generator above.) `npm test` fails when a built-in device or a shipped module is missing from
 `equipment-catalogue.ec`, or when a manufacturer folder has no panel of its own (a panel named like the folder, holding every module
 of it). After adding a module or a manufacturer, open the catalogue, add the new devices (to the *Generic* panel, or to a new panel named
 after the folder) and save it over the file.

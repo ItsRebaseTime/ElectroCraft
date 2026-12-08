@@ -5,7 +5,7 @@
   "author": "",
   "revision": "A",
   "created": "2026-11-18T20:40:21.485Z",
-  "modified": "2026-11-30T17:56:15.472Z",
+  "modified": "2026-12-08T16:06:07.732Z",
   "settings": {
     "markingStandard": "iec81346",
     "phaseColors": {
@@ -2575,5 +2575,1300 @@
   ],
   "modules": [],
   "connectors": [],
-  "floorPlans": []
+  "floorPlans": [
+    {
+      "id": "fjh8ssju",
+      "name": "Showroom",
+      "layers": [
+        {
+          "id": "floor",
+          "name": "Floor"
+        },
+        {
+          "id": "walls",
+          "name": "Walls"
+        },
+        {
+          "id": "ceiling",
+          "name": "Ceiling"
+        }
+      ],
+      "shapes": [
+        {
+          "id": "si6afyxa",
+          "type": "text",
+          "x": 125,
+          "y": 135,
+          "w": 0,
+          "h": 0,
+          "stroke": "#111827",
+          "strokeWidth": 3,
+          "fill": "none",
+          "fillOpacity": 0.25,
+          "layer": "walls",
+          "text": "BEDROOM",
+          "fontSize": 18
+        },
+        {
+          "id": "suvo5eqh",
+          "type": "text",
+          "x": 125,
+          "y": 335,
+          "w": 0,
+          "h": 0,
+          "stroke": "#111827",
+          "strokeWidth": 3,
+          "fill": "none",
+          "fillOpacity": 0.25,
+          "layer": "walls",
+          "text": "LIVING ROOM",
+          "fontSize": 18
+        },
+        {
+          "id": "syd1yw0y",
+          "type": "text",
+          "x": 125,
+          "y": 480,
+          "w": 0,
+          "h": 0,
+          "stroke": "#111827",
+          "strokeWidth": 3,
+          "fill": "none",
+          "fillOpacity": 0.25,
+          "layer": "walls",
+          "text": "DINING AND OFFICE",
+          "fontSize": 18
+        },
+        {
+          "id": "s2axglor",
+          "type": "text",
+          "x": 125,
+          "y": 625,
+          "w": 0,
+          "h": 0,
+          "stroke": "#111827",
+          "strokeWidth": 3,
+          "fill": "none",
+          "fillOpacity": 0.25,
+          "layer": "walls",
+          "text": "KITCHEN",
+          "fontSize": 18
+        },
+        {
+          "id": "sa59fgn5",
+          "type": "text",
+          "x": 125,
+          "y": 758,
+          "w": 0,
+          "h": 0,
+          "stroke": "#111827",
+          "strokeWidth": 3,
+          "fill": "none",
+          "fillOpacity": 0.25,
+          "layer": "walls",
+          "text": "BATHROOM",
+          "fontSize": 18
+        },
+        {
+          "id": "scr88zng",
+          "type": "text",
+          "x": 125,
+          "y": 903,
+          "w": 0,
+          "h": 0,
+          "stroke": "#111827",
+          "strokeWidth": 3,
+          "fill": "none",
+          "fillOpacity": 0.25,
+          "layer": "walls",
+          "text": "CLIMATE",
+          "fontSize": 18
+        },
+        {
+          "id": "scqqcr28",
+          "type": "text",
+          "x": 125,
+          "y": 1035,
+          "w": 0,
+          "h": 0,
+          "stroke": "#111827",
+          "strokeWidth": 3,
+          "fill": "none",
+          "fillOpacity": 0.25,
+          "layer": "walls",
+          "text": "LIGHTING",
+          "fontSize": 18
+        },
+        {
+          "id": "shgvq7qr",
+          "type": "text",
+          "x": 125,
+          "y": 1155,
+          "w": 0,
+          "h": 0,
+          "stroke": "#111827",
+          "strokeWidth": 3,
+          "fill": "none",
+          "fillOpacity": 0.25,
+          "layer": "walls",
+          "text": "HVAC",
+          "fontSize": 18
+        },
+        {
+          "id": "sgtwqk1f",
+          "type": "text",
+          "x": 125,
+          "y": 1300,
+          "w": 0,
+          "h": 0,
+          "stroke": "#111827",
+          "strokeWidth": 3,
+          "fill": "none",
+          "fillOpacity": 0.25,
+          "layer": "walls",
+          "text": "SOLAR",
+          "fontSize": 18
+        }
+      ],
+      "w": 2225,
+      "h": 1589,
+      "pxPerM": 50,
+      "points": [],
+      "panels": [],
+      "circuits": [],
+      "objects": [
+        {
+          "id": "or3oj7pj",
+          "def": "bed",
+          "x": 165,
+          "y": 215,
+          "rot": 0,
+          "label": "Bed"
+        },
+        {
+          "id": "o5uvbqqu",
+          "def": "dresser",
+          "x": 265,
+          "y": 215,
+          "rot": 0,
+          "label": "Chest of drawers"
+        },
+        {
+          "id": "o96lyms9",
+          "def": "nightstand",
+          "x": 336.25,
+          "y": 215,
+          "rot": 0,
+          "label": "Nightstand"
+        },
+        {
+          "id": "odtsvb6r",
+          "def": "wardrobe",
+          "x": 427.5,
+          "y": 215,
+          "rot": 0,
+          "label": "Wardrobe"
+        },
+        {
+          "id": "oyjo3epj",
+          "def": "armchair",
+          "x": 146.25,
+          "y": 387.5,
+          "rot": 0,
+          "label": "Armchair"
+        },
+        {
+          "id": "o30q3j1l",
+          "def": "bookshelf",
+          "x": 222.5,
+          "y": 387.5,
+          "rot": 0,
+          "label": "Bookshelf"
+        },
+        {
+          "id": "o430yijl",
+          "def": "coffee-table",
+          "x": 305,
+          "y": 387.5,
+          "rot": 0,
+          "label": "Coffee table"
+        },
+        {
+          "id": "osj59v08",
+          "def": "sofa",
+          "x": 417.5,
+          "y": 387.5,
+          "rot": 0,
+          "label": "Sofa"
+        },
+        {
+          "id": "ozlgnrg2",
+          "def": "tv-unit",
+          "x": 542.5,
+          "y": 387.5,
+          "rot": 0,
+          "label": "TV unit"
+        },
+        {
+          "id": "owkshxuy",
+          "def": "chair",
+          "x": 136.25,
+          "y": 532.5,
+          "rot": 0,
+          "label": "Chair"
+        },
+        {
+          "id": "o61apdfm",
+          "def": "desk",
+          "x": 217.5,
+          "y": 532.5,
+          "rot": 0,
+          "label": "Desk"
+        },
+        {
+          "id": "obtunaik",
+          "def": "dining-table",
+          "x": 327.5,
+          "y": 532.5,
+          "rot": 0,
+          "label": "Dining table"
+        },
+        {
+          "id": "oejuhv3j",
+          "def": "base-cabinet",
+          "x": 140,
+          "y": 671.25,
+          "rot": 0,
+          "label": "Base cabinet"
+        },
+        {
+          "id": "ocvdth53",
+          "def": "dishwasher",
+          "x": 205,
+          "y": 671.25,
+          "rot": 0,
+          "label": "Dishwasher"
+        },
+        {
+          "id": "o2qu4spj",
+          "def": "fridge",
+          "x": 270,
+          "y": 671.25,
+          "rot": 0,
+          "label": "Fridge-freezer"
+        },
+        {
+          "id": "o4lnkf9e",
+          "def": "hob",
+          "x": 335,
+          "y": 671.25,
+          "rot": 0,
+          "label": "Hob"
+        },
+        {
+          "id": "os7bc9ot",
+          "def": "kitchen-sink",
+          "x": 415,
+          "y": 671.25,
+          "rot": 0,
+          "label": "Kitchen sink unit"
+        },
+        {
+          "id": "o1egrvm4",
+          "def": "oven",
+          "x": 494.88,
+          "y": 671.25,
+          "rot": 0,
+          "label": "Oven (built in)"
+        },
+        {
+          "id": "ofhrhvc3",
+          "def": "tall-cabinet",
+          "x": 559.75,
+          "y": 671.25,
+          "rot": 0,
+          "label": "Tall cabinet"
+        },
+        {
+          "id": "obktirh0",
+          "def": "wall-cabinet",
+          "x": 624.75,
+          "y": 671.25,
+          "rot": 0,
+          "label": "Wall cabinet"
+        },
+        {
+          "id": "ou7n9uhq",
+          "def": "washer",
+          "x": 689.75,
+          "y": 671.25,
+          "rot": 0,
+          "label": "Washing machine"
+        },
+        {
+          "id": "o8aroo96",
+          "def": "bath",
+          "x": 167.5,
+          "y": 810,
+          "rot": 0,
+          "label": "Bath"
+        },
+        {
+          "id": "ofbw67p7",
+          "def": "shower",
+          "x": 267.5,
+          "y": 810,
+          "rot": 0,
+          "label": "Shower cabin"
+        },
+        {
+          "id": "om85vwm8",
+          "def": "basin",
+          "x": 340,
+          "y": 810,
+          "rot": 0,
+          "label": "Wash basin with vanity"
+        },
+        {
+          "id": "ov1zbal1",
+          "def": "wc",
+          "x": 399.25,
+          "y": 810,
+          "rot": 0,
+          "label": "WC"
+        },
+        {
+          "id": "oonl669j",
+          "def": "storage-tank",
+          "x": 141.25,
+          "y": 948.75,
+          "rot": 0,
+          "label": "Storage tank"
+        },
+        {
+          "id": "oovwc36b",
+          "def": "water-heater",
+          "x": 203.75,
+          "y": 948.75,
+          "rot": 0,
+          "label": "Water heater (tank)"
+        },
+        {
+          "id": "o15e568w",
+          "def": "softener",
+          "x": 262,
+          "y": 948.75,
+          "rot": 0,
+          "label": "Water softener"
+        },
+        {
+          "id": "oq1mxahw",
+          "def": "ceiling-light",
+          "x": 135,
+          "y": 1075,
+          "rot": 0,
+          "label": "Ceiling light"
+        },
+        {
+          "id": "omieh8lt",
+          "def": "lamp-floor",
+          "x": 188.75,
+          "y": 1075,
+          "rot": 0,
+          "label": "Floor lamp"
+        },
+        {
+          "id": "onprwu3c",
+          "def": "led-strip",
+          "x": 307.5,
+          "y": 1075,
+          "rot": 0,
+          "label": "LED strip in a profile"
+        },
+        {
+          "id": "o38gjy6v",
+          "def": "pendant",
+          "x": 427.5,
+          "y": 1075,
+          "rot": 0,
+          "label": "Pendant lamp"
+        },
+        {
+          "id": "o35oet02",
+          "def": "spots",
+          "x": 519.75,
+          "y": 1075,
+          "rot": 0,
+          "label": "Spotlights (row)"
+        },
+        {
+          "id": "ovigbc8m",
+          "def": "lamp-table",
+          "x": 608.25,
+          "y": 1075,
+          "rot": 0,
+          "label": "Table lamp"
+        },
+        {
+          "id": "oe0lw20q",
+          "def": "hvac-ac-cassette",
+          "x": 146,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Air conditioner (ceiling cassette)"
+        },
+        {
+          "id": "oerb94t2",
+          "def": "hvac-ac-split",
+          "x": 224.5,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Air conditioner (wall unit)"
+        },
+        {
+          "id": "oqor7t2s",
+          "def": "hvac-ac-outdoor",
+          "x": 302,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Air conditioner / split outdoor unit"
+        },
+        {
+          "id": "o62neu5g",
+          "def": "hvac-diffuser-supply",
+          "x": 362,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Ceiling diffuser (supply air)"
+        },
+        {
+          "id": "oqulokie",
+          "def": "hvac-diffuser-extract",
+          "x": 407,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Ceiling valve (extract air)"
+        },
+        {
+          "id": "o78vvf0m",
+          "def": "hvac-chimney",
+          "x": 457,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Chimney (flue shaft)"
+        },
+        {
+          "id": "oqqw45ao",
+          "def": "hvac-radiator-column",
+          "x": 513.5,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Column radiator (cast iron / steel)"
+        },
+        {
+          "id": "otgkjb65",
+          "def": "hvac-duct-fan",
+          "x": 568,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Duct fan (in-line)"
+        },
+        {
+          "id": "olveao05",
+          "def": "hvac-exhaust-hood",
+          "x": 617.25,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Exhaust air hood"
+        },
+        {
+          "id": "oe5sg3hk",
+          "def": "hvac-furnace-gas",
+          "x": 673.5,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Gas furnace (condensing boiler, floor standing)"
+        },
+        {
+          "id": "onef5keb",
+          "def": "hvac-heat-pump-outdoor",
+          "x": 751,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Heat pump (air to water, outdoor unit)"
+        },
+        {
+          "id": "o3htraqs",
+          "def": "hvac-heat-pump-indoor",
+          "x": 828.5,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Heat pump (indoor / hydraulic unit)"
+        },
+        {
+          "id": "owyyq437",
+          "def": "hvac-furnace-oil",
+          "x": 894.75,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Oil furnace (boiler with burner)"
+        },
+        {
+          "id": "ok2rhby8",
+          "def": "hvac-intake",
+          "x": 952.25,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Outside air intake grille"
+        },
+        {
+          "id": "osmdthk0",
+          "def": "hvac-radiator",
+          "x": 1013.5,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Panel radiator"
+        },
+        {
+          "id": "oqt7x6ri",
+          "def": "hvac-furnace-pellet",
+          "x": 1088.5,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Pellet furnace (boiler with hopper)"
+        },
+        {
+          "id": "oxjewb27",
+          "def": "hvac-radiator-towel",
+          "x": 1156,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Towel radiator (bathroom)"
+        },
+        {
+          "id": "o7428w8j",
+          "def": "hvac-hrv-floor",
+          "x": 1218.5,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Ventilation unit with heat recovery (floor standing)"
+        },
+        {
+          "id": "oi8pg6j2",
+          "def": "hvac-hrv-ceiling",
+          "x": 1293.5,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Ventilation unit with heat recovery (in the ceiling)"
+        },
+        {
+          "id": "oy871ltc",
+          "def": "hvac-wall-fan",
+          "x": 1358,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Wall fan (bathroom, kitchen)"
+        },
+        {
+          "id": "or2f53ep",
+          "def": "hvac-grille-wall",
+          "x": 1405,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Wall grille (supply or extract)"
+        },
+        {
+          "id": "oofdvy14",
+          "def": "hvac-boiler-wall",
+          "x": 1457.5,
+          "y": 1207.5,
+          "rot": 0,
+          "label": "Wall hung gas boiler"
+        },
+        {
+          "id": "o70ue2jr",
+          "def": "solar-ac-box",
+          "x": 132.5,
+          "y": 1335.75,
+          "rot": 0,
+          "label": "AC junction box (microinverters)"
+        },
+        {
+          "id": "on7qkb1y",
+          "def": "solar-battery",
+          "x": 190,
+          "y": 1335.75,
+          "rot": 0,
+          "label": "Home battery (stack)"
+        },
+        {
+          "id": "ogpep3rm",
+          "def": "solar-inverter-hybrid",
+          "x": 253,
+          "y": 1335.75,
+          "rot": 0,
+          "label": "Solar inverter (hybrid, with battery port)"
+        },
+        {
+          "id": "o85wkjfo",
+          "def": "solar-inverter-string",
+          "x": 313.5,
+          "y": 1335.75,
+          "rot": 0,
+          "label": "Solar inverter (string)"
+        }
+      ],
+      "walls": [
+        {
+          "id": "wp1vi31y",
+          "x1": 63,
+          "y1": 63,
+          "x2": 2038,
+          "y2": 63,
+          "thicknessMm": 150,
+          "heightMm": 2500
+        },
+        {
+          "id": "whjcfnl5",
+          "x1": 2038,
+          "y1": 63,
+          "x2": 2038,
+          "y2": 1464,
+          "thicknessMm": 150,
+          "heightMm": 2500
+        },
+        {
+          "id": "wjycjhdz",
+          "x1": 2038,
+          "y1": 1464,
+          "x2": 63,
+          "y2": 1464,
+          "thicknessMm": 150,
+          "heightMm": 2500
+        },
+        {
+          "id": "wvoln27n",
+          "x1": 63,
+          "y1": 1464,
+          "x2": 63,
+          "y2": 63,
+          "thicknessMm": 150,
+          "heightMm": 2500
+        }
+      ],
+      "openings": [
+        {
+          "id": "o2wsp8dg",
+          "wallId": "wjycjhdz",
+          "kind": "door",
+          "t": 0.500253164556962,
+          "widthMm": 900,
+          "heightMm": 2100,
+          "sillMm": 0,
+          "swing": "right"
+        }
+      ],
+      "rooms": [
+        {
+          "id": "showroom",
+          "x": 1050,
+          "y": 73,
+          "name": "Showroom"
+        }
+      ]
+    }
+  ],
+  "plumbingPanels": [
+    {
+      "id": "wp04qphlq",
+      "name": "Plumbing components",
+      "code": "",
+      "floor": "Ground floor",
+      "room": "Showroom",
+      "devices": [
+        {
+          "id": "d41ncgkz",
+          "kind": "inlet",
+          "x": 120,
+          "y": 175,
+          "params": {
+            "source": "Mains",
+            "bar": 3,
+            "dn": 32
+          },
+          "on": true,
+          "label": "Water supply"
+        },
+        {
+          "id": "dgiay6xy",
+          "kind": "outlet",
+          "x": 340,
+          "y": 166,
+          "params": {
+            "target": "Sewer",
+            "dn": 110
+          },
+          "on": true,
+          "label": "Waste outlet"
+        },
+        {
+          "id": "du2ndu5e",
+          "kind": "heatsrc",
+          "x": 560,
+          "y": 150,
+          "params": {
+            "kw": 6,
+            "source": "Heat pump",
+            "thread": "G 1\""
+          },
+          "on": true,
+          "label": "Heating connection (flow and return)"
+        },
+        {
+          "id": "d9lo4vne",
+          "kind": "ball",
+          "x": 120,
+          "y": 390,
+          "params": {
+            "thread": "G 3/4\""
+          },
+          "on": true,
+          "label": "Ball valve"
+        },
+        {
+          "id": "dq7xtxxt",
+          "kind": "check",
+          "x": 306,
+          "y": 416,
+          "params": {
+            "thread": "G 3/4\""
+          },
+          "on": true,
+          "label": "Check valve"
+        },
+        {
+          "id": "dlljoml7",
+          "kind": "backflow",
+          "x": 485,
+          "y": 406,
+          "params": {
+            "thread": "G 3/4\""
+          },
+          "on": true,
+          "label": "Backflow preventer"
+        },
+        {
+          "id": "dlz7hdn9",
+          "kind": "prv",
+          "x": 724,
+          "y": 403,
+          "params": {
+            "thread": "G 3/4\"",
+            "bar": 3
+          },
+          "on": true,
+          "label": "Pressure reducing valve"
+        },
+        {
+          "id": "dsel8lay",
+          "kind": "evalve",
+          "x": 923,
+          "y": 396,
+          "params": {
+            "thread": "G 3/4\"",
+            "type": "Motorised ball valve",
+            "normal": "closed",
+            "volts": 24,
+            "watts": 10,
+            "powerPanel": ""
+          },
+          "on": true,
+          "label": "Electric valve"
+        },
+        {
+          "id": "d6qpjye5",
+          "kind": "mixing",
+          "x": 1142,
+          "y": 390,
+          "params": {
+            "thread": "G 3/4\"",
+            "tempC": 40
+          },
+          "on": true,
+          "label": "Thermostatic mixing valve"
+        },
+        {
+          "id": "dea6h6wf",
+          "kind": "diverter",
+          "x": 1371,
+          "y": 390,
+          "params": {
+            "thread": "G 3/4\""
+          },
+          "on": true,
+          "label": "Diverter valve (3-way)"
+        },
+        {
+          "id": "dx1yqufg",
+          "kind": "manifold",
+          "x": 120,
+          "y": 612,
+          "params": {
+            "outlets": 4,
+            "thread": "G 3/4\"",
+            "inThread": "G 1\"",
+            "valves": "None",
+            "closed": "",
+            "volts": 24,
+            "powerPanel": "",
+            "flow": false
+          },
+          "on": true,
+          "label": "Manifold (collector)"
+        },
+        {
+          "id": "d0icfiin",
+          "kind": "header",
+          "x": 350,
+          "y": 622,
+          "params": {
+            "inlets": 3,
+            "dn": 50
+          },
+          "on": true,
+          "label": "Waste header"
+        },
+        {
+          "id": "d3m4wf76",
+          "kind": "nipple",
+          "x": 120,
+          "y": 956,
+          "params": {
+            "thread": "G 3/4\"",
+            "length": 50
+          },
+          "on": true,
+          "label": "Brass nipple"
+        },
+        {
+          "id": "dzaycm7t",
+          "kind": "coupling",
+          "x": 261,
+          "y": 956,
+          "params": {
+            "thread": "G 3/4\""
+          },
+          "on": true,
+          "label": "Brass coupling (socket)"
+        },
+        {
+          "id": "dlpeny71",
+          "kind": "bushing",
+          "x": 410,
+          "y": 952,
+          "params": {
+            "thread": "G 1\"",
+            "to": "G 3/4\""
+          },
+          "on": true,
+          "label": "Reducing bush"
+        },
+        {
+          "id": "d82v4a8m",
+          "kind": "reducer",
+          "x": 555,
+          "y": 952,
+          "params": {
+            "thread": "G 1\"",
+            "to": "G 3/4\""
+          },
+          "on": true,
+          "label": "Reducing socket"
+        },
+        {
+          "id": "dw7ko8iq",
+          "kind": "adapter",
+          "x": 715,
+          "y": 956,
+          "params": {
+            "mat": "PEX / multilayer",
+            "dn": 20,
+            "thread": "G 3/4\"",
+            "gender": "male"
+          },
+          "on": true,
+          "label": "Press adapter (brass to pipe)"
+        },
+        {
+          "id": "dlzpgmf7",
+          "kind": "union",
+          "x": 886,
+          "y": 953,
+          "params": {
+            "thread": "G 3/4\""
+          },
+          "on": true,
+          "label": "Union"
+        },
+        {
+          "id": "dx6w97zj",
+          "kind": "cap",
+          "x": 1067,
+          "y": 956,
+          "params": {
+            "thread": "G 3/4\"",
+            "gender": "female"
+          },
+          "on": true,
+          "label": "End cap / plug"
+        },
+        {
+          "id": "ddemzssi",
+          "kind": "bend",
+          "x": 120,
+          "y": 1140,
+          "params": {
+            "thread": "G 3/4\"",
+            "angle": 90
+          },
+          "on": true,
+          "label": "Bend"
+        },
+        {
+          "id": "durz58am",
+          "kind": "tee",
+          "x": 294,
+          "y": 1140,
+          "params": {
+            "thread": "G 3/4\"",
+            "branch": "G 3/4\""
+          },
+          "on": true,
+          "label": "Tee"
+        },
+        {
+          "id": "dsrlwbm8",
+          "kind": "wye",
+          "x": 488,
+          "y": 1112,
+          "params": {
+            "dn": 50
+          },
+          "on": true,
+          "label": "Wye (45° branch)"
+        },
+        {
+          "id": "dlu38lb1",
+          "kind": "cross",
+          "x": 768,
+          "y": 1130,
+          "params": {
+            "thread": "G 3/4\""
+          },
+          "on": true,
+          "label": "Cross"
+        },
+        {
+          "id": "d5fytqd4",
+          "kind": "filter-sediment",
+          "x": 120,
+          "y": 1482,
+          "params": {
+            "micron": 20,
+            "housing": "10\"",
+            "thread": "G 3/4\""
+          },
+          "on": true,
+          "label": "Sediment filter"
+        },
+        {
+          "id": "dvvnyudl",
+          "kind": "filter-carbon",
+          "x": 350,
+          "y": 1482,
+          "params": {
+            "housing": "10\"",
+            "thread": "G 3/4\""
+          },
+          "on": true,
+          "label": "Carbon filter"
+        },
+        {
+          "id": "dfj1b0ed",
+          "kind": "filter-backwash",
+          "x": 580,
+          "y": 1467,
+          "params": {
+            "micron": 90,
+            "thread": "G 1\""
+          },
+          "on": true,
+          "label": "Self-cleaning filter"
+        },
+        {
+          "id": "dwgb0tnk",
+          "kind": "strainer",
+          "x": 850,
+          "y": 1591,
+          "params": {
+            "thread": "G 3/4\"",
+            "mesh": 400
+          },
+          "on": true,
+          "label": "Y-strainer"
+        },
+        {
+          "id": "dzhpavoz",
+          "kind": "uv",
+          "x": 1043,
+          "y": 1582,
+          "params": {
+            "thread": "G 3/4\"",
+            "volts": 230,
+            "watts": 30,
+            "powerPanel": ""
+          },
+          "on": true,
+          "label": "UV steriliser"
+        },
+        {
+          "id": "d907s4t4",
+          "kind": "softener",
+          "x": 1523,
+          "y": 1342,
+          "params": {
+            "litres": 25,
+            "thread": "G 1\"",
+            "volts": 230,
+            "watts": 8,
+            "powerPanel": ""
+          },
+          "on": true,
+          "label": "Water softener"
+        },
+        {
+          "id": "dii2l2dj",
+          "kind": "descaler",
+          "x": 1923,
+          "y": 1592,
+          "params": {
+            "volts": 230,
+            "watts": 10,
+            "powerPanel": ""
+          },
+          "on": true,
+          "label": "Electromagnetic descaler"
+        },
+        {
+          "id": "d49ghcbs",
+          "kind": "dosing",
+          "x": 2193,
+          "y": 1517,
+          "params": {
+            "thread": "G 1/2\"",
+            "additive": "Polyphosphate"
+          },
+          "on": true,
+          "label": "Dosing unit"
+        },
+        {
+          "id": "df6p2pl3",
+          "kind": "meter-cold",
+          "x": 120,
+          "y": 2042,
+          "params": {
+            "class": "R160",
+            "nominal": 2.5
+          },
+          "on": true,
+          "label": "Water meter (cold)"
+        },
+        {
+          "id": "d75azxro",
+          "kind": "meter-hot",
+          "x": 370,
+          "y": 2042,
+          "params": {
+            "class": "R160",
+            "nominal": 2.5
+          },
+          "on": true,
+          "label": "Water meter (hot)"
+        },
+        {
+          "id": "d35w2zyj",
+          "kind": "meter-waste",
+          "x": 620,
+          "y": 2047,
+          "params": {
+            "principle": "Ultrasonic clamp-on",
+            "volts": 24,
+            "watts": 5,
+            "powerPanel": ""
+          },
+          "on": true,
+          "label": "Waste flow meter"
+        },
+        {
+          "id": "dgfd2iyw",
+          "kind": "flow-sensor",
+          "x": 960,
+          "y": 2072,
+          "params": {
+            "thread": "G 1/2\"",
+            "output": "Pulse",
+            "volts": 24,
+            "watts": 2,
+            "powerPanel": ""
+          },
+          "on": true,
+          "label": "Flow sensor (electronic)"
+        },
+        {
+          "id": "d32h3be8",
+          "kind": "gauge",
+          "x": 1170,
+          "y": 2067,
+          "params": {
+            "range": 10
+          },
+          "on": true,
+          "label": "Pressure gauge"
+        },
+        {
+          "id": "d0cmlj8o",
+          "kind": "heater",
+          "x": 120,
+          "y": 2650,
+          "params": {
+            "litres": 80,
+            "energy": "Electric",
+            "volts": 230,
+            "watts": 2000,
+            "powerPanel": ""
+          },
+          "on": true,
+          "label": "Water heater"
+        },
+        {
+          "id": "dcwh1nax",
+          "kind": "pump-booster",
+          "x": 687,
+          "y": 2870,
+          "params": {
+            "thread": "G 1 1/4\"",
+            "volts": 230,
+            "watts": 750,
+            "powerPanel": ""
+          },
+          "on": true,
+          "label": "Booster pump"
+        },
+        {
+          "id": "dckn6uc5",
+          "kind": "pump-circ",
+          "x": 1067,
+          "y": 2915,
+          "params": {
+            "thread": "G 1 1/2\"",
+            "volts": 230,
+            "watts": 40,
+            "powerPanel": ""
+          },
+          "on": true,
+          "label": "Circulation pump"
+        },
+        {
+          "id": "d2jctc1u",
+          "kind": "vessel",
+          "x": 1317,
+          "y": 2810,
+          "params": {
+            "litres": 18
+          },
+          "on": true,
+          "label": "Expansion vessel"
+        },
+        {
+          "id": "dy232k85",
+          "kind": "tank",
+          "x": 1707,
+          "y": 2302,
+          "params": {
+            "thread": "G 1 1/4\"",
+            "litres": 500
+          },
+          "on": true,
+          "label": "Storage tank"
+        },
+        {
+          "id": "d4sujibl",
+          "kind": "trap",
+          "x": 120,
+          "y": 3918,
+          "params": {
+            "dn": 50
+          },
+          "on": true,
+          "label": "Trap (siphon)"
+        },
+        {
+          "id": "desq0wkx",
+          "kind": "cleanout",
+          "x": 420,
+          "y": 3901,
+          "params": {
+            "dn": 110
+          },
+          "on": true,
+          "label": "Clean-out (inspection)"
+        },
+        {
+          "id": "d6hlxnb6",
+          "kind": "backwater",
+          "x": 812,
+          "y": 3890,
+          "params": {
+            "dn": 110
+          },
+          "on": true,
+          "label": "Backwater valve"
+        },
+        {
+          "id": "dfj13hes",
+          "kind": "grease",
+          "x": 1258,
+          "y": 3808,
+          "params": {
+            "dn": 110,
+            "litres": 40
+          },
+          "on": true,
+          "label": "Grease separator"
+        },
+        {
+          "id": "dg7fkfof",
+          "kind": "lift-pump",
+          "x": 1878,
+          "y": 3788,
+          "params": {
+            "dn": 110,
+            "volts": 230,
+            "watts": 400,
+            "powerPanel": ""
+          },
+          "on": true,
+          "label": "Sewage lift pump"
+        }
+      ],
+      "pipes": [],
+      "notes": "Every component of the plumbing panel, in rows by group. Copy what you need.",
+      "size": {
+        "w": 4000,
+        "h": 4000,
+        "d": 400
+      }
+    }
+  ],
+  "furnitureDefs": []
 }
