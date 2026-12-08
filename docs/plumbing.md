@@ -7,6 +7,7 @@ toolbar; the left list switches between **Plan pipes** and **Plumbing panel**.
 ## On the plan
 
 * **Pipe ends:** every connection of a device is a small circle with an arrow, coloured by the water: cold blue, hot red, heating orange, waste brown, air grey. The arrow points into the circle for a supply (or a return into a heat source) and out of it for a drain or a flow. There are no valve, faucet or siphon items to place; the fittings of the ends are in the wall layouts and the parts list. Say what is **connected to** a device in its properties (wash basin, sink, shower, bath, WC, washing machine and so on): diameter, flow and height follow from it.
+* **Junctions join two pipes or more.** A junction is a tee (three pipes) or a bend or coupling (two). One that would be left with a single pipe, for example after you delete a pipe, is removed together with that dead-end pipe; one with none is removed. Files that contain such junctions are cleaned when opened, and the review reports any that remain.
 * **Pipes: link first, route afterwards.** Choose the service (cold, hot, waste), the material and the diameter, pick the **Pipe**
   tool, click a free connection and then the connection, junction, plumbing panel or **pipe** it goes to. This only *links*: a thin
   dashed straight line, in 2D and in 3D. A pipe that is started or ended on a pipe splits it with a **junction**, so a pipe can branch as

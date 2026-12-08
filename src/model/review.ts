@@ -61,6 +61,10 @@ export function reviewPlan(project: Project, plan: FloorPlan): Check[] {
       const piped = needs.filter((n) => pl.pipes.some((p) => [p.a, p.b].some((e) => 'fixture' in e && e.fixture === f.id && (!('service' in e) || e.service === n.service))));
       if (needs.length && !piped.length) add({ level: 'warn', stage: STAGE.connections, text: `${applianceOf(f).label} ${f.label ?? ''} has no pipe connected${where}.`.replace('  ', ' ') });
     }
+    for (const n of pl.nodes.filter((q) => q.kind === 'junction')) {
+      const count = pl.pipes.filter((p) => ('node' in p.a && p.a.node === n.id) || ('node' in p.b && p.b.node === n.id)).length;
+      if (count < 2) add({ level: 'error', stage: STAGE.connections, text: `A pipe junction joins ${count === 0 ? 'no pipe' : 'only one pipe'}${where}: a junction needs at least two.` });
+    }
     for (const n of pl.nodes.filter((q) => q.kind === 'port')) if (!pl.pipes.some((p) => ('node' in p.a && p.a.node === n.id) || ('node' in p.b && p.b.node === n.id))) add({ level: 'warn', stage: STAGE.connections, text: `${n.label ?? 'Floor heating connection'} is not piped to a plumbing panel${where}.`, ...(n.zone ? { select: { kind: 'zone' as const, id: n.zone } } : {}) });
     if (pl.pipes.length) for (const f of wasteWithoutExit(pl)) add({ level: 'error', stage: STAGE.connections, text: `${applianceOf(f).label} ${f.label ?? ''}: the drain reaches no waste exit${where}.`.replace('  ', ' ') });
   }

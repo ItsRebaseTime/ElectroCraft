@@ -17,3 +17,20 @@ describe('heat pump ends', () => {
     expect(r.dxMm - f.dxMm).toBe(150);
   });
 });
+import { addNode, addPipe, plumbingOf, pruneJunctions, removePipe, splitPipe, addFixture } from './plumbing';
+import { createFloorPlan } from './floor';
+describe('the junction rule', () => {
+  it('a junction never keeps fewer than two pipes', () => {
+    const plan = createFloorPlan('t');
+    const exit = addNode(plan, 'exit', 'waste', 500, 0);
+    const f = addFixture(plan, 'siphon', 0, 0, 'basin');
+    const p = addPipe(plan, 'waste', { fixture: f.id, service: 'waste' }, { node: exit.id }, [], { dn: 50 }, true)!;
+    const j = splitPipe(plan, (p as { id: string }).id, { x: 250, y: 0 })!;
+    expect(pruneJunctions(plumbingOf(plan))).toBe(false);
+    const tail = plumbingOf(plan).pipes.find((q) => 'node' in q.b && q.b.node === exit.id)!;
+    removePipe(plan, tail.id);
+    // one pipe is left at the junction: the junction and that pipe go
+    expect(plumbingOf(plan).nodes.some((n) => n.id === j.id)).toBe(false);
+    expect(plumbingOf(plan).pipes).toEqual([]);
+  });
+});

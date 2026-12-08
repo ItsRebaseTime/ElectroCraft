@@ -434,9 +434,33 @@ export function removePipe(plan: FloorPlan, pipeId: string) {
   dropLoneNodes(pl);
 }
 
-/** Junctions with no pipe left are removed (inline devices stay where they are while they have a pipe). */
+/**
+ * The rule for junctions: a junction joins at least two pipes (a bend or a coupling) and usually three (a tee). One with none is removed; one
+ * with a single pipe is a dead end that joins nothing, so it is removed together with that pipe, and so on along the line until every junction
+ * left has two or more. Returns whether anything was removed.
+ */
+export function pruneJunctions(pl: PlanPlumbing): boolean {
+  let changed = false;
+  for (let again = true; again; ) {
+    again = false;
+    for (const n of pl.nodes) {
+      if (n.kind !== 'junction') continue;
+      const at = pipesAt(pl, { node: n.id });
+      if (at.length >= 2) continue;
+      const gone = new Set(at.map((p) => p.id));
+      pl.pipes = pl.pipes.filter((p) => !gone.has(p.id));
+      pl.nodes = pl.nodes.filter((x) => x.id !== n.id);
+      again = changed = true;
+      break;
+    }
+  }
+  return changed;
+}
+
+/** Nodes with no pipe left are removed (a junction needs two, see pruneJunctions). */
 function dropLoneNodes(pl: PlanPlumbing) {
   pl.nodes = pl.nodes.filter((n) => pipesAt(pl, { node: n.id }).length > 0);
+  pruneJunctions(pl);
 }
 
 /**

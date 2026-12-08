@@ -2,7 +2,7 @@
 import { DRAIN_SIZES } from './plumbConn';
 import { createPlumbPanel, DEFAULT_PANEL_SIZE, defaultDeviceParams, devicePorts, plumbDef } from './plumbDevices';
 import { sanitizeSegs } from './routing/sanitize';
-import { applianceKind, fixtureConnections, isDeviceKind, nextFixtureLabel, pipeSpec, plumbUid } from './plumbing';
+import { pruneJunctions, applianceKind, fixtureConnections, isDeviceKind, nextFixtureLabel, pipeSpec, plumbUid } from './plumbing';
 import type { PlanPlumbing, PlumbDevice, PlumbEnd, PlumbFixture, PlumbMarker, PlumbNode, PlumbPanel, PlumbPanelPipe, PlumbPipe, PlumbService, ParamValue, Vec } from './types';
 
 const SERVICES: PlumbService[] = ['cold', 'hot', 'waste', 'heat', 'air-fresh', 'air-supply', 'air-extract', 'air-exhaust'];
@@ -94,6 +94,8 @@ export function sanitizePlanPlumbing(raw: unknown): PlanPlumbing | undefined {
     if (typeof p.label === 'string' && p.label) pipe.label = p.label.slice(0, 40);
     out.pipes.push(pipe);
   }
+  // a junction joins two pipes or more: one that joins fewer is dropped
+  pruneJunctions(out);
   return out.fixtures.length || out.nodes.length || out.pipes.length || out.markers.length ? out : undefined;
 }
 
