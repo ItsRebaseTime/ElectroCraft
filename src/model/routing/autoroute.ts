@@ -312,6 +312,7 @@ export function autoRoute(project: Project, plan: FloorPlan, types?: RouteType[]
     report.routed++;
   };
   for (const stage of [['waste'], ['heat'], WATER, AIR] as RouteType[][]) for (const p of pipes.filter((q) => stage.includes(q.service))) routePipe(p);
+  snapJunctions(plan, flat);
 
   const circuits = plan.circuits.filter((c) => c.routed === false && want(c.medium)).sort((x, y) => cableSize(y) - cableSize(x));
   for (const c of circuits) {
@@ -376,6 +377,43 @@ function writeCircuit(plan: FloorPlan, flat: Map<string, import('../types').Floo
   }
   delete c.routed;
   delete c.auto;
+}
+
+/**
+ * A junction is where its routed pipes meet: the router brings them to the nearest free node of the lattice, which can be a few decimetres from
+ * where the junction was put. Move the junction there (and bring the bends of its pipes along), so no junction is drawn off its pipes.
+ */
+function snapJunctions(plan: FloorPlan, flat: Map<string, import('../types').FloorWall>) {
+  const pl = plan.plumbing;
+  if (!pl) return;
+  const k = mmToPx(plan, 1);
+  for (const nd of pl.nodes) {
+    const ends: Vec[] = [];
+    const mine: PlumbPipe[] = [];
+    for (const q of pl.pipes) {
+      const a = 'node' in q.a && q.a.node === nd.id;
+      const b = 'node' in q.b && q.b.node === nd.id;
+      if ((!a && !b) || !q.route?.length || q.routed === false) continue;
+      const pts = segsOnPlan(flat, q.route);
+      if (!pts.length) continue;
+      ends.push(a ? pts[0] : pts[pts.length - 1]);
+      mine.push(q);
+    }
+    if (!ends.length) continue;
+    const c = ends[0];
+    // all its pipes meet at one point, and it is not where the junction is drawn
+    if (ends.some((e) => Math.hypot(e.x - c.x, e.y - c.y) > 1.5) || Math.hypot(c.x - nd.x, c.y - nd.y) <= 3 * k * 10) continue;
+    nd.x = Math.round(c.x * 100) / 100;
+    nd.y = Math.round(c.y * 100) / 100;
+    for (const q of mine) {
+      const start = endPosition(plan, q.a, q.service);
+      const end = endPosition(plan, q.b, q.service);
+      if (!start || !end) continue;
+      const bends = corners(withElbows(start, segsOnPlan(flat, q.route!), end)).slice(1, -1);
+      if (bends.length) q.bends = bends.map((v) => ({ x: Math.round(v.x * 100) / 100, y: Math.round(v.y * 100) / 100 }));
+      else delete q.bends;
+    }
+  }
 }
 
 const unroutePipe = (p: PlumbPipe) => {
