@@ -9,7 +9,9 @@ import { DEFAULT_RENDER_OPTIONS } from '../model/types';
 import { circuitRoutes3D, faceFrame, facePoint, nearestFace, pointHeightMm } from '../model/route3d';
 import { layoutCables3D } from '../model/cableLayout3d';
 import { hopOver } from '../model/crossings3d';
-import { fixtureHeight } from '../model/plumbing';
+import { fixtureConnections, serviceInfo } from '../model/plumbing';
+import { endFlow, fixtureEnd } from '../model/plumbEnds';
+import { endPlace } from '../model/plumbEndPlace';
 import { nodePoint3D, pipeColor, pipeRoute3D, pipeSolids, planMid, hoppedPipeRoute, stackRoute3D, stackInfo } from '../model/plumbRoute3d';
 import type { FloorCircuit, FloorPlan, FloorPoint, Project } from '../model/types';
 import { inPolygon, slabOpenings, stairRise, stairSteps } from '../model/stairs';
@@ -560,59 +562,49 @@ function addPlumbing(g: THREE.Group, plan: FloorPlan, o: FloorSceneOptions) {
   const RUN = -1;
   const pl = plan.plumbing;
   if (!pl) return;
-  // the devices: a valve, a faucet or a siphon at the height of its connection, on the face of the wall it stands at (or on a post)
+  // the ends of the pipes at the devices: a disc in the colour of the water on the wall face, where the fitting comes out, with an arrow along
+  // the way the water goes (into the device for a supply, out of it for a drain or a return), pointing out of the wall
   for (const f of pl.fixtures) {
-    const w = toWorld(plan, f);
-    const h = f.kind === 'siphon' ? Math.max(fixtureHeight(f), 120) : fixtureHeight(f);
-    const near = nearestFace(plan, w, 250);
-    const at = near ? facePoint(near.face, near.s, h) : { x: w.x, y: h, z: w.z };
-    const grp = new THREE.Group();
-    grp.position.set(at.x, at.y, at.z);
-    if (near) grp.rotation.y = -Math.atan2(near.face.u.z, near.face.u.x);
-    const chrome = new THREE.MeshStandardMaterial({ color: f.kind === 'siphon' ? 0xa8adb3 : 0xd5dbe0, roughness: 0.25, metalness: 0.7 });
-    const mark = new THREE.MeshStandardMaterial({ color: f.kind === 'valve' && f.service === 'hot' ? 0xd93025 : 0x1d6fd6, roughness: 0.5 });
-    if (f.kind === 'valve') {
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(24, 24, 80, 14), chrome);
-      body.rotation.z = Math.PI / 2;
-      const handle = new THREE.Mesh(new THREE.BoxGeometry(14, 14, 70), mark);
-      handle.position.set(0, 34, 0);
-      grp.add(body, handle);
-    } else if (f.kind === 'faucet') {
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(26, 30, 70, 14), chrome);
-      const spout = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 140, 10), chrome);
-      spout.rotation.z = Math.PI / 2;
-      spout.position.set(60, 40, 0);
-      const knob1 = new THREE.Mesh(new THREE.SphereGeometry(16, 10, 8), new THREE.MeshStandardMaterial({ color: 0x1d6fd6 }));
-      knob1.position.set(-30, 20, 0);
-      grp.add(base, spout, knob1);
-      if (f.hot !== false) {
-        const knob2 = new THREE.Mesh(new THREE.SphereGeometry(16, 10, 8), new THREE.MeshStandardMaterial({ color: 0xd93025 }));
-        knob2.position.set(30, 20, 0);
-        grp.add(knob2);
-      }
-    } else {
-      const u = new THREE.Mesh(new THREE.TorusGeometry(40, 17, 8, 16, Math.PI), chrome);
-      u.rotation.z = Math.PI;
-      u.position.set(0, -10, 0);
-      const up = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 80, 10), chrome);
-      up.position.set(-40, 30, 0);
-      const out = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 40, 10), chrome);
-      out.position.set(40, 10, 0);
-      grp.add(u, up, out);
+    let top = 0;
+    let cx = 0;
+    let cz = 0;
+    let n = 0;
+    for (const c of fixtureConnections(f)) {
+      const e = endPlace(plan, f, c.service);
+      const dn = fixtureEnd(f, c.service)?.dn ?? 16;
+      const col = new THREE.Color(serviceInfo(c.service).color);
+      const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 });
+      const grp = new THREE.Group();
+      grp.position.set(e.world.x, e.world.y, e.world.z);
+      // the group's +Y axis is the way the fitting points: out of the wall
+      grp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(e.normal.x, 0, e.normal.y).normalize());
+      const rad = Math.max(22, dn * 0.7);
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, 8, 24), mat);
+      disc.position.y = 4;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 4, 6, 24), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }));
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 8;
+      const into = endFlow(f, c.service) === 'in';
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 70, 8), mat);
+      const head = new THREE.Mesh(new THREE.ConeGeometry(14, 28, 12), mat);
+      // in: the arrow comes out of the wall towards the device (+Y); out: it goes into the wall (-Y), tip at the disc
+      shaft.position.y = 8 + 35;
+      head.position.y = into ? 8 + 70 + 14 : 8 + 14;
+      head.rotation.x = into ? 0 : Math.PI;
+      if (!into) shaft.position.y = 8 + 28 + 35;
+      grp.add(disc, ring, shaft, head);
+      grp.traverse((o3) => {
+        o3.userData = { fixtureId: f.id };
+      });
+      g.add(grp);
+      top = Math.max(top, e.world.y);
+      cx += e.world.x;
+      cz += e.world.z;
+      n++;
     }
-    grp.traverse((o3) => {
-      o3.userData = { fixtureId: f.id };
-    });
-    g.add(grp);
-    if (!near && at.y > 60) {
-      // away from a wall the device stands on a post (the appliance it belongs to)
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, at.y, 8), new THREE.MeshStandardMaterial({ color: 0x9aa3ab, roughness: 0.6 }));
-      post.position.set(at.x, at.y / 2, at.z);
-      post.userData = { fixtureId: f.id };
-      g.add(post);
-    }
+    if (!n) continue;
     const tag = label(f.label, null, 500);
-    tag.position.set(at.x, at.y + 150, at.z);
+    tag.position.set(cx / n, top + 150, cz / n);
     g.add(tag);
   }
   for (const m of pl.markers) {

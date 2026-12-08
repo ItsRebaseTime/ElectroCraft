@@ -1,5 +1,6 @@
 // Plumbing: the pipe materials (metric, outer diameters), the fixtures of a floor plan and the pipe network drawn on it.
 // Pure helpers on the project data; the plumbing panels are in plumbDevices.ts, the flow in plumbSim.ts.
+import { endPlace } from './plumbEndPlace';
 import type { PlanPlumbing, PlumbEnd, PlumbFixture, PlumbMarker, PlumbNode, PlumbPipe, PlumbService, FloorPlan, Vec } from './types';
 
 const rid = () => Math.random().toString(36).slice(2, 9);
@@ -324,8 +325,8 @@ export function endPosition(plan: FloorPlan, e: PlumbEnd, service: PlumbService)
   if ('fixture' in e) {
     const f = pl.fixtures.find((x) => x.id === e.fixture);
     if (!f) return null;
-    const o = connectionOffset(e.service);
-    return { x: f.x + o.x, y: f.y + o.y };
+    // where the fitting comes out of the wall (or beside a device away from the walls)
+    return endPlace(plan, f, e.service).pos;
   }
   if ('node' in e) {
     const n = pl.nodes.find((x) => x.id === e.node);

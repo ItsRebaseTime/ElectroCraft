@@ -3,7 +3,8 @@
 import { STAGE } from '../../model/stageNo';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { planSize } from '../../model/floor';
-import { addNode, addPipe, addPlumbMarker, connectionOffset, endPosition, fixtureConnections, fixtureDn, fixtureName, markerOffset, pipePath, plumbingOf, removeFixture, removeNode, removePipe, removePlumbMarker, serviceInfo, splitPipe, SYMBOL_R, pipeMaterial, connectionFree } from '../../model/plumbing';
+import { endPlace } from '../../model/plumbEndPlace';
+import { addNode, addPipe, addPlumbMarker, endPosition, fixtureConnections, fixtureDn, fixtureName, markerOffset, pipePath, plumbingOf, removeFixture, removeNode, removePipe, removePlumbMarker, serviceInfo, splitPipe, SYMBOL_R, pipeMaterial, connectionFree } from '../../model/plumbing';
 import { mainPlumbMarker } from '../../model/plumbRiser';
 import type { FloorPlan, PlumbEnd, PlumbNode, PlumbService, Project, Vec } from '../../model/types';
 import { WallsLayer } from '../floor/WallsLayer';
@@ -178,6 +179,8 @@ export function PlumbPlanEditor() {
         const item = hit.kind === 'x' ? pl?.fixtures.find((f) => f.id === hit.id) : hit.kind === 'n' ? pl?.nodes.find((n) => n.id === hit.id) : pl?.markers.find((m) => m.id === hit.id);
         if (!item) return;
         u.select({ kind: hit.kind === 'x' ? 'fixture' : hit.kind === 'n' ? 'node' : 'marker', id: hit.id });
+        // the ends of a floor plan object are where the object puts them: they follow it and cannot be moved by hand
+        if (hit.kind === 'x' && (item as { source?: { object?: string } }).source?.object) return;
         drag.current = { type: 'move', hit, sx: e.clientX, sy: e.clientY, ox: item.x, oy: item.y, started: false };
         (e.target as Element).setPointerCapture?.(e.pointerId);
       } else if (hit?.kind === 'sg') {
@@ -493,13 +496,15 @@ export function PlumbPlanEditor() {
                   <circle r={rr * 1.35} fill="transparent" stroke={selected ? '#1d4ed8' : 'none'} strokeWidth={rr * 0.12} strokeDasharray={`${rr * 0.3} ${rr * 0.2}`} />
                 </g>
                 {fixtureConnections(f).map((c) => {
-                  const o = connectionOffset(c.service, rr);
-                  const len = Math.hypot(o.x, o.y) || 1;
+                  // exactly where the fitting comes out of the wall, and pointing out of it: the pipe arrives from inside the wall
+                  const pl2 = endPlace(plan, f, c.service);
+                  const o = { x: pl2.pos.x - f.x, y: pl2.pos.y - f.y };
+                  const dirOut = { x: -pl2.normal.x, y: -pl2.normal.y };
                   const used = !connectionFree(plumbingOf(plan), f.id, c.service);
                   const col = serviceInfo(c.service).color;
                   return (
                     <g key={c.service} transform={`translate(${o.x} ${o.y})`} data-hit={`c:${f.id}:${c.service}`} style={{ cursor: 'crosshair' }}>
-                      <EndSymbol r={rr * 0.42} color={col} flow={endFlow(f, c.service)} dir={{ x: o.x / len, y: o.y / len }} used={used} />
+                      <EndSymbol r={rr * 0.42} color={col} flow={endFlow(f, c.service)} dir={dirOut} used={used} />
                       <circle r={rr * 0.8} fill="transparent" />
                       <title>{`${f.label} ${c.label.toLowerCase()}: ${endFlow(f, c.service) === 'in' ? 'comes in' : 'goes out'}`}</title>
                     </g>
@@ -539,7 +544,7 @@ export function PlumbPlanEditor() {
         </g>
       </svg>
       <div className="floor-hint">
-        {ui.tool === 'pipe' ? (draft ? 'Click the connection, junction, panel or pipe it goes to. It is a dashed link until you press Route. Esc = cancel.' : 'Click a coloured connection of a fixture, a panel or a pipe to start.') : ui.tool === 'marker' ? 'Click the plan to place the plumbing panel.' : ui.tool === 'exit' ? 'Click the plan where the waste leaves the building (sewer, septic tank, soakaway). Then pipe the drains to it.' : ui.tool === 'select' ? 'Drag fixtures, junctions and panels; select a pipe to move its bends. Start a pipe from a coloured dot.' : 'Click a pipe to put it there.'}
+        {ui.tool === 'pipe' ? (draft ? 'Click the connection, junction, panel or pipe it goes to. It is a dashed link until you press Route. Esc = cancel.' : 'Click a coloured connection of a fixture, a panel or a pipe to start.') : ui.tool === 'marker' ? 'Click the plan to place the plumbing panel.' : ui.tool === 'exit' ? 'Click the plan where the waste leaves the building (sewer, septic tank, soakaway). Then pipe the drains to it.' : ui.tool === 'select' ? 'Drag junctions and panels (the ends of a floor plan object stay where the object puts them); select a pipe to move its bends. Start a pipe from a coloured dot.' : 'Click a pipe to put it there.'}
       </div>
     </div>
   );
