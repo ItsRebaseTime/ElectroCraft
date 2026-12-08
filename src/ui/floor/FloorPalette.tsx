@@ -20,6 +20,7 @@ import { activePlan, objVisibility, selectedIds, useFloorUI, type FloorTool } fr
 import { FloorLayers } from './FloorLayers';
 import { VisCycle } from './FloorVisibility';
 import { ReviewGroup } from './ReviewGroup';
+import { HeatingGroup } from './HeatingGroup';
 import { optimizeCables } from './optimizeAction';
 
 /** The tools of the floor plan; shared by the toolbar and the phone layout. */
@@ -333,6 +334,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
               </div>
             )}
 
+            {inStage(STAGE.hvac) && <HeatingGroup plan={plan} />}
             {inStage(STAGE.hvac) && (
               <div className="group">
                 <div className="group-head static">

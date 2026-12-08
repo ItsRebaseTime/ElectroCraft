@@ -485,6 +485,8 @@ export interface ProjectSettings {
   phaseColors: Record<'L1' | 'L2' | 'L3', string>;
   /** Conductor colours of US panels (NEC practice: black, red, blue). */
   usPhaseColors: Record<'L1' | 'L2' | 'L3', string>;
+  /** How well the building is insulated: the heat load per m2 of floor the heating checks use (missing = standard). */
+  insulation?: 'old' | 'standard' | 'good' | 'passive';
 }
 
 export interface Project {

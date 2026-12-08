@@ -34,6 +34,16 @@ const legs = (h: string | number, t: number, color: string, w = 'width', d = 'de
   box('leg4', `${w}-${t}`, 0, `${d}-${t}`, t, h, t, color),
 ];
 
+/** A furnace (boiler with its burner): connects to the heating pipes, the power, a condensate drain and a flue to a chimney. */
+const furnace = (id: string, name: string, w: number, d: number, h: number, kw: number, color: string, fuel: string): FurnitureDef =>
+  def(
+    id, name, 'HVAC',
+    [dim('width', w, 400, 1200, 10), dim('depth', d, 400, 1200, 10), dim('height', h, 600, 2000, 10), num('kw', 'Output (kW)', kw, 8, 120, 1), num('flue', 'Flue diameter', 130, 60, 300, 10)],
+    [box('body', 0, 60, 0, 'width', 'height-60', 'depth', color), box('feet', 20, 0, 20, 'width-40', 60, 'depth-40', DARK), box('door', 20, 200, 'depth-10', 'width-40', 'height-300', 10, '#f4f5f6'), box('display', 'width*0.35', 'height-160', 'depth-10', 'width*0.3', 60, 10, DARK), cyl('flue', 'width-flue-40', 'height-200', 40, 'flue', 200, '#9ca3af')],
+    [need(`${fuel}-power`, 'power', 'width/2', 500, { note: 'furnace supply (burner, pump, controls)', dedicated: true }), need(`${fuel}-flow`, 'heat', 'width*0.3', 200, { note: 'heating flow' }), need(`${fuel}-return`, 'heat', 'width*0.5', 200, { note: 'heating return' }), need(`${fuel}-waste`, 'waste', 'width*0.8', 60, { note: 'condensate drain and safety valve drain' })],
+    { fixed: true, appliance: 'furnace' },
+  );
+
 export const FURNITURE: FurnitureDef[] = [
   // ---------------------------------------------------------------- bedroom
   def(
@@ -309,10 +319,41 @@ export const FURNITURE: FurnitureDef[] = [
   ),
   def(
     'hvac-radiator', 'Panel radiator', 'HVAC',
-    [dim('width', 800, 400, 2000, 100), dim('depth', 100, 60, 160, 10), dim('height', 600, 300, 900, 50)],
+    [dim('width', 800, 400, 2400, 100), dim('depth', 100, 60, 160, 10), dim('height', 600, 300, 900, 50), choice('type', 'Panels (type)', 22, [[11, 'Type 11: one panel'], [21, 'Type 21: panel and fins'], [22, 'Type 22: two panels and fins'], [33, 'Type 33: three panels']])],
     [box('panel', 0, 0, 0, 'width', 'height', 'depth', '#f3f4f6'), box('fins', 0, 0, 'depth-8', 'width', 'height', 8, '#e5e7eb')],
     [need('rad-flow', 'heat', 'width*0.95', 60, { note: 'radiator flow' }), need('rad-return', 'heat', 'width*0.05', 60, { note: 'radiator return' })],
     { mount: 'wall', mountY: '150', appliance: 'radiator' },
+  ),
+  def(
+    'hvac-radiator-column', 'Column radiator (cast iron / steel)', 'HVAC',
+    [count('sections', 'Sections', 10, 3, 30), dim('width', 460, 140, 1400, 10, 'sections*46'), dim('depth', 160, 100, 240, 10), dim('height', 600, 300, 1000, 50)],
+    [box('feet', 0, 0, 0, 'width', 60, 'depth', DARK), box('body', 0, 60, 0, 'width', 'height-60', 'depth', '#e9e7e2'), box('rib', 3, 60, 'depth-6', 40, 'height-60', 6, '#cfcbc3', { repeat: { n: 'sections', dx: '46' } })],
+    [need('col-flow', 'heat', 'width-30', 80, { note: 'radiator flow' }), need('col-return', 'heat', 30, 80, { note: 'radiator return' })],
+    { mount: 'floor', appliance: 'radiator' },
+  ),
+  def(
+    'hvac-radiator-towel', 'Towel radiator (bathroom)', 'HVAC',
+    [dim('width', 500, 400, 800, 50), dim('depth', 80, 50, 120, 10), dim('height', 1200, 700, 1800, 50)],
+    [box('rails', 0, 0, 0, 'width', 'height', 'depth', '#e5e7eb'), box('bars', 'width*0.05', 'height*0.05', 'depth*0.3', 'width*0.9', 'height*0.9', 'depth*0.4', '#cbd5e1')],
+    [need('tow-flow', 'heat', 'width*0.9', 60, { note: 'towel radiator flow' }), need('tow-return', 'heat', 'width*0.1', 60, { note: 'towel radiator return' })],
+    { mount: 'wall', mountY: '300', appliance: 'radiator' },
+  ),
+  furnace('hvac-furnace-gas', 'Gas furnace (condensing boiler, floor standing)', 600, 650, 1000, 24, '#e7e9ec', 'gas'),
+  furnace('hvac-furnace-oil', 'Oil furnace (boiler with burner)', 650, 850, 1100, 28, '#d6d9dd', 'oil'),
+  furnace('hvac-furnace-pellet', 'Pellet furnace (boiler with hopper)', 800, 900, 1400, 20, '#cfd3d8', 'pellet'),
+  def(
+    'hvac-boiler-wall', 'Wall hung gas boiler', 'HVAC',
+    [dim('width', 400, 350, 500, 10), dim('depth', 300, 250, 400, 10), dim('height', 700, 600, 900, 10), num('kw', 'Output (kW)', 24, 8, 45, 1), num('flue', 'Flue diameter', 80, 60, 200, 10)],
+    [box('body', 0, 0, 0, 'width', 'height', 'depth', WHITE), box('display', 'width*0.35', 'height*0.8', 'depth-6', 'width*0.3', 60, 6, DARK), cyl('flue', 'width/2-flue/2', 'height-200', 'depth/2-flue/2', 'flue', 200, '#9ca3af')],
+    [need('wb-power', 'power', 'width/2', 400, { note: 'boiler supply', dedicated: true }), need('wb-flow', 'heat', 'width*0.3', 0, { side: 'front', note: 'heating flow' }), need('wb-return', 'heat', 'width*0.5', 0, { side: 'front', note: 'heating return' }), need('wb-waste', 'waste', 'width*0.8', 0, { side: 'front', note: 'condensate drain' })],
+    { mount: 'wall', mountY: '1300', appliance: 'furnace' },
+  ),
+  def(
+    'hvac-chimney', 'Chimney (flue shaft)', 'HVAC',
+    [dim('width', 400, 200, 800, 10), dim('depth', 400, 200, 800, 10), dim('height', 2500, 2000, 3500, 10), num('flue', 'Flue diameter', 150, 80, 300, 10)],
+    [box('shaft', 0, 0, 0, 'width', 'height', 'depth', '#b9a58d'), cyl('flue', 'width/2-flue/2', 0, 'depth/2-flue/2', 'flue', 'height', '#6b7280')],
+    [],
+    { fixed: true },
   ),
 
   // ---------------------------------------------------------------- bathroom

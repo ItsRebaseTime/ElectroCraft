@@ -3,6 +3,7 @@
 // Nothing is built until the user accepts a suggestion (or all of them). Running it again moves what moved and keeps what was decided.
 import { addFloorPoint } from './floor';
 import { furnitureDef, objectFront, objectsOf, resolveFurniture } from './furniture';
+import { heatFlowLpm } from './heating';
 import { addFixture, applianceKind } from './plumbing';
 import { nearestOnWall, wallPointAt } from './wallGeom';
 import { detectRooms, flatOpenings, flatWalls, mmToPx, parentWallId, pointInPolygon, pxToMm, wallLengthMm } from './walls';
@@ -383,6 +384,8 @@ export function acceptSuggestion(project: Project, plan: FloorPlan, id: string):
   if (s.kind !== 'cold' && s.kind !== 'waste') f.service = s.kind as Exclude<typeof s.kind, 'cold' | 'waste'> as NonNullable<typeof f.service>;
   if (height !== undefined) f.heightMm = height;
   if (source) f.source = source;
+  // heating: the pipes are sized by the heat of the radiator or the furnace
+  if (s.kind === 'heat' && obj) f.flowLpm = heatFlowLpm(project, obj);
   s.status = 'accepted';
   s.made = { fixtures: [f.id] };
   return null;

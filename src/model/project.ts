@@ -206,6 +206,7 @@ export function parseProject(text: string): ParseResult {
       markingStandard: o.settings?.markingStandard === 'simple' ? 'simple' : 'iec81346',
       phaseColors: { ...DEFAULT_PHASE_COLORS, ...(o.settings?.phaseColors ?? {}) },
       usPhaseColors: { ...DEFAULT_US_PHASE_COLORS, ...(o.settings?.usPhaseColors ?? {}) },
+      ...(['old', 'standard', 'good', 'passive'].includes(o.settings?.insulation as string) ? { insulation: o.settings!.insulation } : {}),
     },
     panels: panels.length ? panels : [createPanel('Main panel')],
     modules,

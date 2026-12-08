@@ -2,6 +2,7 @@
 // lists the checks with a way to jump to the stage and the thing, and saves the rows as CSV.
 import { suggestionStage } from './stageGhost';
 import { ductIssues } from './ducts';
+import { heatingIssues } from './heating';
 import { circuitOf, circuitPoints, floorKind, mediumInfo, pointCount, pointMedia } from './floor';
 import { circuitMetres3D } from './route3d';
 import { routeSummary, ROUTE_TYPE_LABEL } from './routing/autoroute';
@@ -60,6 +61,7 @@ export function reviewPlan(project: Project, plan: FloorPlan): Check[] {
     if (pl.pipes.length) for (const f of wasteWithoutExit(pl)) add({ level: 'error', stage: 8, text: `${applianceOf(f).label} ${f.label ?? ''}: the drain reaches no waste exit${where}.`.replace('  ', ' ') });
   }
   for (const i of ductIssues(project, plan)) add({ level: 'warn', stage: 8, text: `${i.text}${where}` });
+  for (const i of heatingIssues(project, plan)) add({ level: 'warn', stage: 2, text: `${i.text}${where}`, ...(i.object ? { select: { kind: 'object' as const, id: i.object } } : {}) });
   for (const t of routeSummary(plan)) if (t.routed < t.total) add({ level: 'warn', stage: 9, text: `${t.total - t.routed} of ${t.total} ${ROUTE_TYPE_LABEL[t.type].toLowerCase()} are only links${where}.` });
   return out;
 }

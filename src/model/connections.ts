@@ -141,6 +141,14 @@ function arrangeHeating(plan: FloorPlan, out: ConnectResult) {
   }
 }
 
+/** The flow or the return of a heating connection, from the need it was made from. */
+const heatSide = (f: PlumbFixture): 'Supply' | 'Return' | null => {
+  const n = f.source?.need;
+  return !n ? null : /return/.test(n) ? 'Return' : /flow|supply/.test(n) ? 'Supply' : null;
+};
+/** A furnace or heat pump gives heat to the panel: its pipes go to it, they are not branches of the radiators' trunks. */
+const isHeatSource = (f: PlumbFixture) => f.appliance === 'furnace' || f.appliance === 'heat-pump';
+
 const pipesAtNode = (pipes: PlumbPipe[], id: string) => pipes.some((p) => endTouches(p.a, { node: id }) || endTouches(p.b, { node: id }));
 
 function arrangePipes(project: Project, plan: FloorPlan, out: ConnectResult) {
@@ -149,6 +157,8 @@ function arrangePipes(project: Project, plan: FloorPlan, out: ConnectResult) {
   arrangeHeating(plan, out);
   for (const service of ['waste', 'cold', 'hot', 'heat', ...AIR_SERVICES] as PlumbService[]) {
     const air = isAir(service);
+    // a central radiator system (no water floor heating on the plan) is a two-pipe tree
+    const central = !(plan.zones ?? []).some((z) => z.kind === 'heat-water');
     // the ports of a ventilation unit are the roots of its ducts; every other fixture of the duct is a leaf
     // a duct fan is two ports: the one towards the unit is a leaf like any other, the one towards the rooms starts a tree of its own
     const isRoot = (f: PlumbFixture) => f.appliance === 'hvac-unit' || (f.appliance === 'duct-fan' && !!f.source?.need?.endsWith('-in'));
@@ -187,8 +197,11 @@ function arrangePipes(project: Project, plan: FloorPlan, out: ConnectResult) {
         const dd = dist(r.at, d.at);
         if (!best || dd < best.d) best = { kind: 'root', root: r, d: dd };
       }
-      // heating pipes go to the panel one by one (a tee in a heated floor would stand in a keep-out area)
-      for (const p of service === 'heat' || toUnit ? [] : pl.pipes.filter((q) => q.service === service && q.auto && q.routed === false)) {
+      // heating pipes go to the panel one by one when the floor is heated (a tee in a heated floor would stand in a keep-out area); radiators
+      // of a plan without water floor heating branch off a trunk of their own side (flow or return): a two-pipe system
+      const side = heatSide(d.f);
+      const branch = service === 'heat' ? (central && side && !isHeatSource(d.f) ? pl.pipes.filter((q) => q.service === 'heat' && q.auto && q.routed === false && q.label === side) : []) : toUnit ? [] : pl.pipes.filter((q) => q.service === service && q.auto && q.routed === false);
+      for (const p of branch) {
         const n = nearestOnPipe(plan, p, d.at);
         // a branch leaves a trunk only where that is clearly nearer than the root, and not at the very end of the trunk
         if (n && n.dist < (best?.d ?? Infinity) - 0.5) best = { kind: 'pipe', pipe: p, point: n.point, d: n.dist };
@@ -204,10 +217,11 @@ function arrangePipes(project: Project, plan: FloorPlan, out: ConnectResult) {
       const res = addPipe(plan, service, d.end, to, [], spec, true);
       if (typeof res === 'string') continue;
       res.auto = true;
+      if (service === 'heat' && side) res.label = side;
       out.pipes++;
     }
     if (air) sizeDucts(project, plan, service);
-    else if (service !== 'heat') sizePipes(plan, service, roots.map((r) => r.end));
+    else sizePipes(plan, service, roots.map((r) => r.end));
   }
 }
 
@@ -253,9 +267,10 @@ function sizePipes(plan: FloorPlan, service: PlumbService, roots: PlumbEnd[]) {
       const dn = beyond.length >= 3 ? Math.max(big, 75) : big;
       p.dn = nearestSize(p.material, dn);
     } else {
-      const lpm = simultaneousFlow(beyond.map((f) => fixtureFlow(f)));
+      // water: not every tap runs at once; heating: every radiator runs, at a speed that is quiet
+      const lpm = service === 'heat' ? beyond.reduce((a, f) => a + fixtureFlow(f), 0) : simultaneousFlow(beyond.map((f) => fixtureFlow(f)));
       const sizes = pipeMaterial(p.material).sizes;
-      p.dn = sizes.find((s) => velocity(lpm, p.material, s) <= 1.5) ?? sizes[sizes.length - 1];
+      p.dn = sizes.find((s) => velocity(lpm, p.material, s) <= (service === 'heat' ? 0.8 : 1.5)) ?? sizes[sizes.length - 1];
     }
   }
 }
