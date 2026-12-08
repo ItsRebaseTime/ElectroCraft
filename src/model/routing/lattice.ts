@@ -5,7 +5,7 @@ import { planSize } from '../floor';
 import { slabOpenings } from '../stairs';
 import { nearestOnWall, wallPointAt } from '../wallGeom';
 import { ceilingHeight, flatOpenings, flatWalls, mmToPx, pointInPolygon, pxToMm, wallLengthMm, wallOutline } from '../walls';
-import { floorBlockedAt } from '../zones';
+import { floorBlockReason } from '../zones';
 import type { FloorPlan, FloorWall, Vec } from '../types';
 
 export const GRID = 100;
@@ -33,6 +33,8 @@ export interface Lattice {
   total: number;
   /** Nodes nobody may use. */
   blocked: Uint8Array;
+  /** The floor nodes that only the floor heating of a zone blocks (a drain, below the screed, may use them). */
+  heated: Uint8Array;
   /** Floor and ceiling nodes under a wall (crossing a wall that way costs extra). */
   underWall: Uint8Array;
   /** Fixed links between nodes: a wall to the floor and the ceiling, a wall to the wall it meets. */
@@ -88,7 +90,7 @@ export function buildLattice(plans: FloorPlan[], plan: FloorPlan): Lattice {
     off += g.cols * g.rows;
     return g;
   });
-  const L: Lattice = { plan, W, H, ceil, walls, total: off, blocked: new Uint8Array(off), underWall: new Uint8Array(W * H), links: new Map() };
+  const L: Lattice = { plan, W, H, ceil, walls, total: off, blocked: new Uint8Array(off), heated: new Uint8Array(off), underWall: new Uint8Array(W * H), links: new Map() };
   const link = (a: number, b: number, cost: number) => {
     (L.links.get(a) ?? L.links.set(a, []).get(a)!).push({ to: b, cost });
     (L.links.get(b) ?? L.links.set(b, []).get(b)!).push({ to: a, cost });
@@ -123,7 +125,11 @@ export function buildLattice(plans: FloorPlan[], plan: FloorPlan): Lattice {
     }
   }
   if (plan.zones?.length) {
-    for (let iy = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++) if (floorBlockedAt(plan, { x: mmToPx(plan, ix * GRID), y: mmToPx(plan, iy * GRID) })) L.blocked[floorNode(L, ix, iy)] = 1;
+    for (let iy = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++) {
+      const why = floorBlockReason(plan, { x: mmToPx(plan, ix * GRID), y: mmToPx(plan, iy * GRID) });
+      if (why) L.blocked[floorNode(L, ix, iy)] = 1;
+      if (why === 'heated') L.heated[floorNode(L, ix, iy)] = 1;
+    }
   }
 
   // the cells under walls (not under a door or an opening)

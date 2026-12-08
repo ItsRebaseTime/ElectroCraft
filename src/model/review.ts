@@ -4,6 +4,7 @@ import { suggestionStage } from './stageGhost';
 import { ductIssues } from './ducts';
 import { heatingIssues } from './heating';
 import { layoutIssues } from './furnitureLayout';
+import { drainIssues } from './routing/drains';
 import { solarIssues, stringCableMetres } from './solarCheck';
 import { microModel, panelModel } from './solarLibrary';
 import { circuitOf, circuitPoints, floorKind, mediumInfo, pointCount, pointMedia } from './floor';
@@ -64,6 +65,7 @@ export function reviewPlan(project: Project, plan: FloorPlan): Check[] {
     if (pl.pipes.length) for (const f of wasteWithoutExit(pl)) add({ level: 'error', stage: STAGE.connections, text: `${applianceOf(f).label} ${f.label ?? ''}: the drain reaches no waste exit${where}.`.replace('  ', ' ') });
   }
   for (const i of ductIssues(project, plan)) add({ level: 'warn', stage: STAGE.connections, text: `${i.text}${where}` });
+  for (const i of drainIssues(project, plan)) add({ level: 'error', stage: STAGE.routing, text: `${i.text}${where}` });
   for (const i of layoutIssues(project, plan)) add({ level: 'warn', stage: STAGE.furniture, text: `${i.text}${where}`, ...(i.object ? { select: { kind: 'object' as const, id: i.object } } : {}) });
   for (const i of heatingIssues(project, plan)) add({ level: 'warn', stage: STAGE.hvac, text: `${i.text}${where}`, ...(i.object ? { select: { kind: 'object' as const, id: i.object } } : {}) });
   for (const t of routeSummary(plan)) if (t.routed < t.total) add({ level: 'warn', stage: STAGE.routing, text: `${t.total - t.routed} of ${t.total} ${ROUTE_TYPE_LABEL[t.type].toLowerCase()} are only links${where}.` });

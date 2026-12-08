@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest';
 import { parseProject } from './project';
 import { reviewProject } from './review';
 import { flatWalls, flatOpenings } from './walls';
-import { pipeRoute3D } from './plumbRoute3d';
 import { floorBlockedAt } from './zones';
 import { pipePath } from './plumbing';
+import { drainIssues } from './routing/drains';
 import { dropStaleRoutes, pipeSize, routeSummary, segsTo3D } from './routing/autoroute';
 
 const DIR = 'src/assets/examples/';
@@ -90,13 +90,9 @@ describe('the examples made with the stages', () => {
         }
         expect(inside).toEqual([]);
       });
-      it(`${plan.name}: drains only fall, heating pipes end at a zone`, () => {
-        for (const p of (plan.plumbing?.pipes ?? []).filter((q) => q.service === 'waste' && q.route)) {
-          const ys = (pipeRoute3D(plan, project, p) ?? []).map((q) => q.y);
-          // it only falls from its higher end; the only rise allowed is the last bit up out of the floor into a wall at floor level (200 mm)
-          const rise = (dir: 1 | -1) => ys.reduce((a, y, i) => (i && (y - ys[i - 1]) * dir > 1 ? a + (y - ys[i - 1]) * dir : a), 0);
-          expect(Math.min(rise(1), rise(-1)), p.id).toBeLessThanOrEqual(200);
-        }
+      it(`${plan.name}: the waste never rises, heating pipes end at a zone`, () => {
+        // the waste never rises, followed from every fixture to the exit
+        expect(drainIssues(project, plan).map((i) => i.text)).toEqual([]);
         for (const p of (plan.plumbing?.pipes ?? []).filter((q) => q.service === 'heat' && (plan.zones ?? []).some((z) => z.kind === 'heat-water'))) {
           const ports = [p.a, p.b].map((e) => ('node' in e ? plan.plumbing!.nodes.find((n) => n.id === e.node) : undefined));
           // a heating pipe ends at a floor heating zone, or at the connection of a heat pump or radiator

@@ -115,8 +115,17 @@ export function zoneAt(plan: FloorPlan, p: Vec): FloorZone | undefined {
  * water); a film heated floor can be crossed. Inside a zone it is the zone at that place that counts (a no-go hole in a heated floor).
  */
 export function floorBlockedAt(plan: FloorPlan, p: Vec): boolean {
+  return floorBlockReason(plan, p) !== null;
+}
+
+/**
+ * Why a place of the floor is blocked: a no-go area (nothing passes), or the floor heating of a zone (which a drain, deeper than the screed
+ * the heating lies in, does pass). `null` = free.
+ */
+export function floorBlockReason(plan: FloorPlan, p: Vec): 'nogo' | 'heated' | null {
   const z = zoneAt(plan, p);
-  return !!z && !zoneKind(z.kind).crossable;
+  if (!z || zoneKind(z.kind).crossable) return null;
+  return z.kind === 'nogo' ? 'nogo' : 'heated';
 }
 
 // ---------------------------------------------------------------- ports on the edge (water zones)

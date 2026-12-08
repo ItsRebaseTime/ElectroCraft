@@ -320,10 +320,13 @@ changed; routed cables and pipes, and circuits you edited, stay. *Clear automati
 *Route inside the building* turns the dashed links into real routes: **in the walls, under the floor and above the ceiling**, not on the
 surface. The router works on a grid of places 100 mm apart in every wall (along it and up it), under the floor and above the ceiling; walls
 join where they meet, a wall to the floor along its base and to the ceiling along its top; doors and windows (with 15 cm round them), stair
-holes and no-go or heated zones are closed. It goes in stages, from what can least bend to what can most:
+holes and no-go or heated zones are closed (to everything but the drains, which pass under heated floors). It goes in stages, from what can least bend to what can most:
 
 1. **Drains first.** A drain only falls: it goes down a wall and along the floor, never up, never into the ceiling, never from the floor
-   into a wall. It bends at 45° where it can and takes a 90° bend only when there is no other way (wall to floor is two 45° bends).
+   into a wall. The direction is the way the waste flows (from the fixtures through the junctions to the waste exit), not the heights of
+   the ends of one pipe; the junctions and the exit lie on the floor layer, the lowest level, so from every fixture the height can only
+   fall or stay level. A drain lies below the screed, so it passes under floor heating (water or cable zones); a no-go area and a stair
+   hole still stop it. The Review reports a drain that rises (an error). It bends at 45° where it can and takes a 90° bend only when there is no other way (wall to floor is two 45° bends).
 2. **Water pipes** (cold and hot) with as few bends as possible, under the floor and in the walls, never in the ceiling void.
 3. **Cables from the thickest to the thinnest** (5 x 2.5 mm² before 3 x 1.5 mm², data last), in the walls and above the ceiling; the floor
    costs more. Routes keep off each other (a route that is there costs to cross).

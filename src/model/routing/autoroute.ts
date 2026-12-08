@@ -8,6 +8,7 @@ import { endHeight, RUN_HEIGHT } from '../plumbRoute3d';
 import { wallNormalAt, wallPointAt } from '../wallGeom';
 import { ceilingHeight, flatWalls, mmToPx, pxToMm } from '../walls';
 import { buildLattice, ceilingTerminal, decode, floorTerminal, GRID, nodePos, wallTerminal, type Lattice } from './lattice';
+import { wasteFlow } from './flow';
 import { findPath, type SearchOptions } from './search';
 import type { FloorCircuit, FloorMedium, FloorPlan, FloorPoint, PlumbEnd, PlumbPipe, PlumbService, Project, RouteSeg, Vec } from '../types';
 
@@ -17,7 +18,7 @@ const WATER: RouteType[] = ['cold', 'hot'];
 const AIR: RouteType[] = ['air-fresh', 'air-supply', 'air-extract', 'air-exhaust'];
 
 const PIPE_OPT: SearchOptions = { gravity: false, diag: false, noCeiling: true, bend90: 120, bend45: 60, mulF: 1, mulW: 1, mulC: 1 };
-const WASTE_OPT: SearchOptions = { gravity: true, diag: true, noCeiling: true, bend90: 700, bend45: 50, mulF: 1, mulW: 1.05, mulC: 1 };
+const WASTE_OPT: SearchOptions = { gravity: true, underZones: true, diag: true, noCeiling: true, bend90: 700, bend45: 50, mulF: 1, mulW: 1.05, mulC: 1 };
 const HEAT_OPT: SearchOptions = { gravity: false, diag: false, noCeiling: true, bend90: 400, bend45: 200, mulF: 0.7, mulW: 1.8, mulC: 1 };
 // ducts are big: they lie in the ceiling void, never in a wall or under the floor unless there is no other way
 const DUCT_OPT: SearchOptions = { gravity: false, diag: false, noCeiling: false, bend90: 200, bend45: 100, mulF: 8, mulW: 4, mulC: 0.5 };
@@ -61,7 +62,8 @@ function endTerminal(L: Lattice, plan: FloorPlan, e: PlumbEnd, service: PlumbSer
   }
   if ('node' in e) {
     const n = pl.nodes.find((x) => x.id === e.node)!;
-    if (n.kind === 'exit' || n.kind === 'port') return floorTerminal(L, n);
+    // the junctions and the exit of a drain are all on the floor layer, the lowest level: from every fixture the waste can only fall or stay level
+    if (n.kind === 'exit' || n.kind === 'port' || service === 'waste') return floorTerminal(L, n);
     if (isAir(service)) return ceilingTerminal(L, n);
     return wallTerminal(L, n, n.heightMm ?? RUN_HEIGHT[service], tol(plan)) ?? floorTerminal(L, n);
   }
@@ -273,6 +275,7 @@ export function autoRoute(project: Project, plan: FloorPlan, types?: RouteType[]
     for (const n of path) (occ.get(n) ?? occ.set(n, new Set()).get(n)!).add(type);
   };
 
+  const flow = wasteFlow(plan);
   const pipes = (plan.plumbing?.pipes ?? []).filter((p) => p.routed === false && want(p.service));
   const routePipe = (p: PlumbPipe) => {
     // a pipe too thick for a wall (it would show on the faces) keeps out of it: it starts and ends in the floor (a duct: in the ceiling) instead
@@ -286,8 +289,10 @@ export function autoRoute(project: Project, plan: FloorPlan, types?: RouteType[]
     const a = inside(endTerminal(L, plan, p.a, p.service), p.a);
     const b = inside(endTerminal(L, plan, p.b, p.service), p.b);
     const opt: SearchOptions = { ...(p.service === 'waste' ? WASTE_OPT : p.service === 'heat' ? HEAT_OPT : isAir(p.service) ? DUCT_OPT : PIPE_OPT), minWall, occupied: (n) => used(n, p.service) };
-    // a drain is routed from its higher end to its lower end: it only falls
-    const swap = p.service === 'waste' && nodePos(L, b).h > nodePos(L, a).h;
+    // a drain is routed from its upstream end to its downstream end (the way the waste flows to the exit), so that it only falls; a pipe that
+    // reaches no exit (the review reports it) goes from its higher end to its lower one
+    const aUp = flow.get(p.id);
+    const swap = p.service === 'waste' && (aUp !== undefined ? !aUp : nodePos(L, b).h > nodePos(L, a).h);
     const path = swap ? findPath(L, b, a, opt) : findPath(L, a, b, opt);
     if (!path) return report.failed.push(`${p.label || p.service + ' pipe'}: no way found`);
     let segs = pathToSegs(L, path);

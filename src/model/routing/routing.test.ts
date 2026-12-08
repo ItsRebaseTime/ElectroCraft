@@ -6,6 +6,8 @@ import { addOpening, addWall, flatWalls } from '../walls';
 import { addZone } from '../zones';
 import { circuitRoutes3D } from '../route3d';
 import { pipeRoute3D } from '../plumbRoute3d';
+import { wasteFlow } from './flow';
+import { drainIssues } from './drains';
 import { autoRoute, cableSize, dropStaleRoutes, routeLengthMm, routeSummary, segsTo3D, unroute } from './autoroute';
 import type { FloorPlan, PlumbPipe, Project } from '../types';
 
@@ -59,6 +61,46 @@ describe('routing inside the building', () => {
       const cos = (a[0] * b[0] + a[1] * b[1]) / (Math.hypot(...a) * Math.hypot(...b));
       expect(cos).toBeGreaterThan(-0.2);
     }
+  });
+
+  it('a drain with several junctions follows the flow to the exit: no pipe rises, whichever way round its ends are stored, and it passes under floor heating', () => {
+    const { project, plan } = house();
+    // a heated floor between the fixtures and the exit: a drain lies below the screed and passes under it
+    addZone(plan, 'heat-water', [{ x: 250, y: 150 }, { x: 550, y: 150 }, { x: 550, y: 450 }, { x: 250, y: 450 }], 'Heated');
+    const exit = addNode(plan, 'exit', 'waste', 650, 300);
+    const ends = [[120, 200], [120, 300], [120, 400]].map(([x, y]) => {
+      const f = addFixture(plan, 'siphon', x, y, 'basin');
+      f.heightMm = 500;
+      return f;
+    });
+    const j1 = addNode(plan, 'junction', 'waste', 150, 250);
+    const j2 = addNode(plan, 'junction', 'waste', 150, 350);
+    // the pipes are stored in different directions on purpose
+    addPipe(plan, 'waste', { node: exit.id }, { node: j1.id }, [], { dn: 110 }, true);
+    addPipe(plan, 'waste', { node: j2.id }, { node: j1.id }, [], { dn: 110 }, true);
+    addPipe(plan, 'waste', { fixture: ends[0].id, service: 'waste' }, { node: j1.id }, [], { dn: 50 }, true);
+    addPipe(plan, 'waste', { node: j2.id }, { fixture: ends[1].id, service: 'waste' }, [], { dn: 50 }, true);
+    addPipe(plan, 'waste', { fixture: ends[2].id, service: 'waste' }, { node: j2.id }, [], { dn: 50 }, true);
+    const r = autoRoute(project, plan, ['waste']);
+    expect(r.failed).toEqual([]);
+    expect(wasteFlow(plan).size).toBe(5);
+    expect(drainIssues(project, plan)).toEqual([]);
+    // the junctions are on the floor layer (under the floor), the fixtures are up in the wall
+    for (const p of plan.plumbing!.pipes) expect(Math.min(...(pipeRoute3D(plan, project, p) ?? []).map((q) => q.y))).toBeLessThan(0);
+  });
+
+  it('the check finds a drain that rises', () => {
+    const { project, plan } = house();
+    const exit = addNode(plan, 'exit', 'waste', 650, 300);
+    const j = addNode(plan, 'junction', 'waste', 300, 300);
+    const f = addFixture(plan, 'siphon', 120, 300, 'basin');
+    addPipe(plan, 'waste', { fixture: f.id, service: 'waste' }, { node: j.id }, [], { dn: 50 }, true);
+    const p2 = addPipe(plan, 'waste', { node: j.id }, { node: exit.id }, [], { dn: 110 }, true) as PlumbPipe;
+    autoRoute(project, plan, ['waste']);
+    expect(drainIssues(project, plan)).toEqual([]);
+    // the way to the exit made to climb: a piece in a wall at 600 mm after the junction
+    p2.route = [{ k: 'f', p: [[300, 300]] }, { k: 'w', wall: plan.walls![1].id, p: [[100, 600]] }];
+    expect(drainIssues(project, plan).some((i) => /rises/.test(i.text))).toBe(true);
   });
 
   it('keeps out of doors and windows in the wall, and out of a no-go area in the floor', () => {

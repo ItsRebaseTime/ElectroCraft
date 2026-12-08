@@ -17,6 +17,8 @@ export interface SearchOptions {
   mulF: number;
   mulW: number;
   mulC: number;
+  /** Waste: floor heating does not stop it (it lies below the screed). */
+  underZones?: boolean;
   /** Walls thinner than this (mm) cannot be used: the pipe would show on their faces. */
   minWall?: number;
   /** Extra cost of a node: a route there already (crossing, or sharing a trunk). */
@@ -28,8 +30,6 @@ const TRANS = 250;
 /** Cells (GRID each) of floor around a terminal that are free even in a keep-out zone. */
 const FREE_R = 5;
 const WALL_UNDER = 600;
-/** Height up to which a drain may still rise (the connections of fixtures at floor level), mm. */
-const FLOOR_LEVEL = 200;
 
 class Heap {
   private a: [number, number][] = [];
@@ -92,7 +92,7 @@ export function findPath(L: Lattice, start: number, goal: number, o: SearchOptio
       if (x >= 0 && y >= 0 && x < L.W && y < L.H) free.add(nodeAt(L, x, y));
     }
   }
-  const blocked = (n: number) => !!L.blocked[n] && !free.has(n);
+  const blocked = (n: number) => !!L.blocked[n] && !free.has(n) && !(o.underZones && L.heated[n]);
   const heap = new Heap();
   const s0 = start * NS + 8;
   dist[s0] = 0;
@@ -136,10 +136,10 @@ export function findPath(L: Lattice, start: number, goal: number, o: SearchOptio
       if (o.minWall && g.wall.thicknessMm < o.minWall) continue;
       for (let nd = 0; nd < (o.diag ? 8 : 4); nd++) {
         const [dc, dr] = DIRS[nd];
+        // a drain only falls: never up a wall
+        if (o.gravity && dr > 0) continue;
         const c = dec.col + dc;
         const r = dec.row + dr;
-        // a drain only falls, but the connection of a fixture at floor level may lie a hand's breadth above the floor (up to 200 mm)
-        if (o.gravity && dr > 0 && g.base + r * GRID > FLOOR_LEVEL) continue;
         if (c < 0 || r < 0 || c >= g.cols || r >= g.rows) continue;
         const to = wallNode(g, c, r);
         if (blocked(to)) continue;
@@ -173,8 +173,7 @@ export function findPath(L: Lattice, start: number, goal: number, o: SearchOptio
       const fromC = !fromF && node < 2 * nF;
       if (o.noCeiling && (toC || fromC)) continue;
       // a drain never goes up: not from the floor into a wall, not from a wall into the ceiling
-      // (a drain may come up out of the floor into a wall only at the very bottom of it: a connection at floor level)
-      if (o.gravity && ((fromF && !toF && !toC && nodePos(L, l.to).h > 150) || (!fromF && !fromC && toC))) continue;
+      if (o.gravity && ((fromF && !toF && !toC) || (!fromF && !fromC && toC))) continue;
       const layerChange = toF !== fromF || toC !== fromC;
       relax(node, l.to, 8, l.cost + (layerChange ? TRANS : 0) + (o.occupied?.(l.to) ?? 0), state);
     }
