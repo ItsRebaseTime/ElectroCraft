@@ -44,11 +44,16 @@ try {
   writeFileSync(`${OUT}/connections-2d.png`, await d.takeScreenshot(), 'base64');
   // delete one: select a link by its line (the first and the last point of its first stretch are both on it), press Delete
   const total = s.floorPlans[0].circuits.length;
+  // the middle of the first stretch of a link, on a place where the link itself is on top (not an outlet or a label over it)
   const pt = await d.executeScript(`
-    const g = document.querySelector('svg.floor-canvas g[data-hit^="c:"] polyline'); const L = g.getTotalLength ? g.getTotalLength() : 0;
-    const p0 = g.points.getItem(0), p1 = g.points.getItem(1); const svg = document.querySelector('svg.floor-canvas'); const r = svg.getBoundingClientRect();
-    const m = g.getScreenCTM(); const mx = (p0.x + p1.x) / 2, my = (p0.y + p1.y) / 2;
-    return [m.a * mx + m.c * my + m.e - (r.left + r.width / 2), m.b * mx + m.d * my + m.f - (r.top + r.height / 2)];`);
+    const svg = document.querySelector('svg.floor-canvas'); const r = svg.getBoundingClientRect();
+    for (const g of document.querySelectorAll('svg.floor-canvas g[data-hit^="c:"] polyline')) {
+      const p0 = g.points.getItem(0), p1 = g.points.getItem(1); const m = g.getScreenCTM(); const mx = (p0.x + p1.x) / 2, my = (p0.y + p1.y) / 2;
+      const sx = m.a * mx + m.c * my + m.e, sy = m.b * mx + m.d * my + m.f;
+      const top = document.elementFromPoint(sx, sy);
+      if (top && top.closest('g[data-hit^="c:"]')) return [sx - (r.left + r.width / 2), sy - (r.top + r.height / 2)];
+    }
+    return [0, 0];`);
   const svg = await d.findElement(By.css('svg.floor-canvas'));
   await d.actions({ async: true }).move({ origin: svg, x: Math.round(pt[0]), y: Math.round(pt[1]) }).click().perform();
   await sleep(300);
