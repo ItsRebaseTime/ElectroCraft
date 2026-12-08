@@ -7,7 +7,7 @@ export const DEFAULT_EXAMPLE = 'apartment';
 export interface ExampleInfo {
   /** File name without the extension; also what `?example=<id>` takes. */
   id: string;
-  /** Name shown in the menu, made from the file name: "us-sample-house" becomes "US sample house". */
+  /** Name shown in the menu, made from the file name: "old-house" becomes "Old house". */
   title: string;
 }
 

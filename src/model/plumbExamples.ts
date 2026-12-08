@@ -1,111 +1,18 @@
-// Builds the plumbing of the example projects (a dev tool: plumbExamples.test.ts runs it with WRITE_EXAMPLES=1 to rewrite the .ec files).
-// A plan gets fixtures, one trunk pipe per service from the plumbing panel with a junction wherever a fixture branches off, and the
-// plumbing panel gets the usual chain: supply, isolation valve, electric shut-off valve, meter, backflow preventer, filter, pressure
-// reducer, descaler, manifold, water heater with its hot meter and manifold. The drains do not go to the panel: they run to a waste exit.
-import { createDevice, connectPorts, createPlumbPanel, deviceSize, panelSize, portGeometry } from './plumbDevices';
+// The plumbing panel of the example homes: the usual chain of supply, isolation valve, electric shut-off valve, meter, backflow preventer,
+// filter, pressure reducer, manifold, the hot water from the heater of the plan with its hot meter and manifold, and the heating (the furnace,
+// heat pump or district heating unit of the plan, a pump and vessel, flow and return manifolds). The pipes of the plans arrive as pipe ends.
+import { createDevice, connectPorts, deviceSize, panelSize, portGeometry } from './plumbDevices';
 import { fitAdapters, screwOn } from './plumbAssembly';
-import { HEAT_SOURCES, addAppliance, addNode, addPipe, addPlumbMarker, connectionOffset, fixtureConnections, fixtureDn, markerOffset, nearestOnPipe, plumbingOf, splitPipe } from './plumbing';
-import { syncPlumbingLinks } from './plumbSync';
-import type { FloorPlan, PlumbDevice, PlumbPanel, PlumbPipe, PlumbService, Project, Vec } from './types';
-
-export interface PlanPlumbingSpec {
-  planId: string;
-  /** The panel marker (the board): its place on this plan. */
-  marker: Vec;
-  /** The y of the trunk line of each service on this plan. */
-  trunks: Record<'cold' | 'hot' | 'waste', number>;
-  fixtures: [kind: string, x: number, y: number, label?: string][];
-  /** Name of the waste exit that the drains of this plan lead to (default "Waste exit"). */
-  exitLabel?: string;
-  /** Where the waste exit stands (x on the trunk line); by default just beyond the easternmost drain. Put it on a wall. */
-  exitX?: number;
-}
-
-const R = 14;
-const SPEC: Record<'cold' | 'hot' | 'waste', { trunk: { material: string; dn: number }; branch: { material: string; dn: number } }> = {
-  cold: { trunk: { material: 'pex-al', dn: 26 }, branch: { material: 'pex-al', dn: 16 } },
-  hot: { trunk: { material: 'copper', dn: 22 }, branch: { material: 'pex', dn: 16 } },
-  waste: { trunk: { material: 'pvc-waste', dn: 110 }, branch: { material: 'pvc-waste', dn: 50 } },
-};
-
-function pipeAt(plan: FloorPlan, ids: Set<string>, at: Vec): PlumbPipe | undefined {
-  return plumbingOf(plan).pipes.filter((p) => ids.has(p.id)).find((p) => (nearestOnPipe(plan, p, at)?.dist ?? 9) < 0.6);
-}
-
-/** Fixtures, trunk pipes and branches of one plan. */
-export function buildPlanPlumbing(project: Project, panelId: string, spec: PlanPlumbingSpec) {
-  const plan = project.floorPlans.find((f) => f.id === spec.planId)!;
-  const marker = addPlumbMarker(plan, panelId, spec.marker.x, spec.marker.y);
-  const fixtures = spec.fixtures.map(([kind, x, y, label]) => {
-    return addAppliance(plan, kind, x, y, label);
-  }).flat();
-  for (const service of ['cold', 'hot', 'waste'] as const) {
-    // a water heater gives the hot water: its hot pipe goes to the panel on its own, the other hot users share the trunk
-    const users = fixtures.filter((f) => fixtureConnections(f).some((c) => c.service === service) && !(service === 'hot' && f.appliance === 'water-heater'));
-    if (!users.length) continue;
-    const port = { x: marker.x + markerOffset(service, R * 1.2).x, y: marker.y + markerOffset(service, R * 1.2).y };
-    const conn = (f: (typeof users)[number]) => ({ x: f.x + connectionOffset(service, R).x, y: f.y + connectionOffset(service, R).y });
-    const ty = spec.trunks[service];
-    // fixtures on both sides of the panel: one trunk runs to the far end of each side, from a junction at the corner of the first
-    const east = users.filter((f) => conn(f).x >= port.x);
-    const west = users.filter((f) => conn(f).x < port.x);
-    // the drains do not go to the panel: one trunk from the waste exit (just beyond the easternmost drain) to the westernmost one
-    const sides = service === 'waste' ? [users] : [east, west].filter((g) => g.length).sort((x, y) => y.length - x.length);
-    const pieces = new Set<string>();
-    let corner: Vec | null = null;
-    let exit: ReturnType<typeof addNode> | null = null;
-    let first = true;
-    for (const group of sides) {
-      const farX = service === 'waste' ? (spec.exitX ?? Math.max(...group.map((f) => conn(f).x)) + 45) : port.x;
-      const far = group.reduce((a, b) => (Math.abs(conn(b).x - farX) > Math.abs(conn(a).x - farX) ? b : a));
-      const fc = conn(far);
-      let trunk: PlumbPipe | string;
-      if (service === 'waste') {
-        // the waste does not go to the panel: it leaves through its own exit, which every side of the trunk starts from
-        if (!exit) {
-          exit = addNode(plan, 'exit', 'waste', farX, ty);
-          exit.label = spec.exitLabel ?? 'Waste exit';
-        }
-        trunk = addPipe(plan, service, { node: exit.id }, { fixture: far.id, service }, [{ x: fc.x, y: ty }], SPEC[service].trunk);
-        first = false;
-      } else if (first) {
-        const bends = [{ x: port.x, y: ty }, { x: fc.x, y: ty }];
-        corner = bends[bends.length - 2];
-        trunk = addPipe(plan, service, { marker: marker.id }, { fixture: far.id, service }, bends, SPEC[service].trunk);
-        first = false;
-      } else {
-        const host = pipeAt(plan, pieces, corner!);
-        if (!host) throw new Error(`no trunk at the corner ${corner!.x},${corner!.y}`);
-        const node = splitPipe(plan, host.id, corner!, 'junction')!;
-        for (const q of plumbingOf(plan).pipes) if (('node' in q.a && q.a.node === node.id) || ('node' in q.b && q.b.node === node.id)) pieces.add(q.id);
-        trunk = addPipe(plan, service, { node: node.id }, { fixture: far.id, service }, [{ x: fc.x, y: ty }], SPEC[service].trunk);
-      }
-      if (typeof trunk === 'string') throw new Error(trunk);
-      pieces.add(trunk.id);
-      for (const f of group) {
-        if (f === far) continue;
-        const c = conn(f);
-        const host = pipeAt(plan, pieces, { x: c.x, y: ty });
-        if (!host) throw new Error(`no trunk at ${c.x},${ty}`);
-        const node = splitPipe(plan, host.id, { x: c.x, y: ty }, 'junction')!;
-        for (const q of plumbingOf(plan).pipes) if (('node' in q.a && q.a.node === node.id) || ('node' in q.b && q.b.node === node.id)) pieces.add(q.id);
-        const dn = fixtureDn(f);
-        const branch = addPipe(plan, service, { fixture: f.id, service }, { node: node.id }, [], { material: SPEC[service].branch.material, dn });
-        if (typeof branch === 'string') throw new Error(branch);
-      }
-    }
-  }
-  for (const h of fixtures.filter((f) => f.appliance === 'water-heater')) {
-    const hot = addPipe(plan, 'hot', { marker: marker.id }, { fixture: h.id, service: 'hot' }, [], SPEC.hot.trunk);
-    if (typeof hot === 'string') throw new Error(hot);
-  }
-}
+import { HEAT_SOURCES } from './plumbing';
+import type { PlumbDevice, PlumbPanel, PlumbService, Project } from './types';
 
 export interface PanelSpec {
   name: string;
   code: string;
   room: string;
   litres: number;
+  /** Floor heating zones: a motorised valve on every outlet of the flow manifold. */
+  electricValves?: boolean;
 }
 
 /** The devices of a plumbing panel, connected, with the pipe ends of the plans. Call after the plans are built and the links synced. */
@@ -173,9 +80,8 @@ export function buildPanelDevices(project: Project, panel: PlumbPanel, spec: Pan
   hotEnds.forEach((d, i) => Object.assign(d, { x: column, y: Math.round(outletY(manifoldH, i) - 15), rot: 180 as const }));
   hotEnds.forEach((d, i) => link(manifoldH, `o${i + 1}`, d, 'p', { service: 'hot', material: 'copper', dn: 22 }));
 
-  addHeatingToPanel(project, panel);
+  addHeatingToPanel(project, panel, { electricValves: spec.electricValves });
   fitAdapters(panel);
-  void spec;
 }
 
 /** The label of the pipe a device of a panel stands for ("Supply" / "Return" for floor heating). */
@@ -186,17 +92,6 @@ function linkedLabel(project: Project, d: PlumbDevice): string {
   }
   return '';
 }
-
-/** The whole job for a project: plumbing on the given plans, one plumbing panel with its devices. */
-export function addExamplePlumbing(project: Project, spec: { panel: PanelSpec; plans: PlanPlumbingSpec[] }) {
-  const panel = createPlumbPanel(spec.panel.name, { code: spec.panel.code, room: spec.panel.room, floor: 'Ground floor' });
-  (project.plumbingPanels ??= []).push(panel);
-  for (const p of spec.plans) buildPlanPlumbing(project, panel.id, p);
-  syncPlumbingLinks(project);
-  buildPanelDevices(project, panel, spec.panel);
-  syncPlumbingLinks(project);
-}
-
 
 /** Is the pipe end of a panel the connection of a heat source on the plan (a furnace or a heat pump), and not of something that takes heat? */
 function fromHeatSource(project: Project, d: PlumbDevice): boolean {

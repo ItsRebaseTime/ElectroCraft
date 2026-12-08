@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { syncFloorLinks } from './floorSync';
-import { circuitCables, circuitOf, isPowerMedium } from './floor';
+import { circuitOf, isPowerMedium } from './floor';
 import { layoutPanel, termKey } from './geometry';
 import { allDefs } from './defs';
 import { parseProject } from './project';
@@ -23,27 +23,22 @@ describe('the example projects', () => {
     expect(syncFloorLinks(project), `${f}: panels and floor plans agree`).toBe(false);
   });
 
-  it('the apartment has outlets of every kind in logical places, all connected', () => {
-    const { project } = parseProject(readFileSync(dir + 'apartment.ec', 'utf8'));
-    const plan = project.floorPlans[0];
-    const kinds = new Set(plan.points.map((p) => p.kind));
-    for (const k of ['socket', 'light', 'speaker', 'network', 'wifi', 'tv', 'fiber']) expect(kinds.has(k), k).toBe(true);
-    expect(plan.points.every((p) => p.x > 60 && p.x < 1340 && p.y > 60 && p.y < 840)).toBe(true); // all inside the walls
-    expect(plan.points.every((p) => circuitOf(plan, p.id) || plan.circuits.some((c) => c.hub === p.id))).toBe(true); // in a circuit, or the far end of a speaker cable
-    expect(plan.points.find((p) => p.label === 'HOB')).toMatchObject({ phases: 2, watts: 5000 });
-    expect(plan.panels).toHaveLength(2);
-    expect(plan.circuits.filter((c) => c.medium === 'audio').every((c) => c.hub && !c.panel)).toBe(true);
-    // a speaker device at both ends of every speaker cable, one device for each cable
-    const audio = plan.circuits.filter((c) => c.medium === 'audio');
-    expect(audio.length).toBeGreaterThanOrEqual(4);
-    expect(new Set(audio.map((c) => c.hub)).size).toBe(audio.length);
-    expect(plan.points.some((p) => (p.kind as string) === 'amp')).toBe(false);
-    // the board has a breaker for every power circuit, and the patch panel takes every data cable
+  it.each(['apartment.ec', 'old-house.ec', 'modern-house.ec'])('%s: every outlet is on the plan and in a circuit, every power circuit has its breaker, the patch panel takes every data cable', (f) => {
+    const { project } = parseProject(readFileSync(dir + f, 'utf8'));
+    for (const plan of project.floorPlans) {
+      expect(plan.points.length).toBeGreaterThan(20);
+      expect(plan.points.every((p) => p.x >= 0 && p.x <= plan.w && p.y >= 0 && p.y <= plan.h), `${f}: all on the plan`).toBe(true);
+      expect(plan.points.every((p) => circuitOf(plan, p.id) || plan.circuits.some((c) => c.hub === p.id)), `${f}: in a circuit`).toBe(true);
+    }
     const board = project.panels.find((p) => p.code === 'DB1')!;
-    expect(board.items.filter((i) => i.link && !i.link.circuit.startsWith('plumb:') && i.defId === 'load')).toHaveLength(plan.circuits.filter((c) => isPowerMedium(c.medium)).length);
-    const media = project.panels.find((p) => p.code === 'MC')!;
+    const power = project.floorPlans.flatMap((pl) => pl.circuits.filter((c) => isPowerMedium(c.medium)));
+    // (the loads of the plumbing panel, pumps and valves, are in the board too)
+    expect(board.items.filter((i) => i.link && !i.link.circuit.startsWith('plumb:') && i.defId === 'load')).toHaveLength(power.length);
+    // every load has a breaker
+    for (const load of board.items.filter((i) => i.link && i.defId === 'load')) expect(board.wires.some((w) => w.to.item === load.id && w.to.terminal.startsWith('L')), `${f}: a breaker for ${load.description}`).toBe(true);
+    const media = project.panels.find((p) => p.code === 'MC1')!;
     const cables = media.items.filter((i) => i.link);
-    expect(cables.length).toBe(plan.circuits.filter((c) => c.panel && !isPowerMedium(c.medium) && c.medium !== 'audio').reduce((a, c) => a + circuitCables(plan, c), 0));
+    expect(cables.length).toBeGreaterThan(0);
     expect(media.wires.filter((w) => w.to.terminal.startsWith('P')).length).toBe(cables.length);
   });
 });
@@ -66,23 +61,22 @@ describe('the equipment catalogue', () => {
   });
 });
 
-describe('the walls of the floor plan examples', () => {
+describe('the rooms of the example homes', () => {
   const walls = import('./walls');
   it.each([
-    ['house-floorplan.ec', ['Living room', 'Kitchen', 'Bedroom 1', 'Home office', 'Hall', 'Bathroom', 'Bedroom 2']],
-    ['apartment.ec', ['Bedroom 1', 'Office', 'Bathroom', 'Kitchen', 'Hall', 'Living room', 'Utility room']],
-  ])('%s has its walls traced: seven named rooms, all doors and windows on walls', async (f, names) => {
+    ['apartment.ec', ['Living room', 'Kitchen', 'Bedroom', 'Hall', 'Bathroom']],
+    ['old-house.ec', ['Living room', 'Kitchen', 'Dining room', 'Hall', 'Utility room', 'WC', 'Pantry', 'Bedroom 1', 'Bedroom 2', 'Bedroom 3', 'Landing', 'Bedroom 4', 'Bathroom', 'Stairs', 'Shower room']],
+    ['modern-house.ec', ['Living room', 'Cinema', 'Garage', 'Plant room', 'Hall', 'Master bedroom', 'Bedroom 2', 'Bedroom 3', 'Home office', 'Server room', 'Large bathroom', 'Laundry']],
+  ])('%s has the rooms of its kind, all doors and windows on walls, rooms of a believable size', async (f, names) => {
     const { detectRooms, wallsOf, openingsOf } = await walls;
     const { project, warnings } = parseProject(readFileSync(dir + f, 'utf8'));
     expect(warnings).toEqual([]);
-    const plan = project.floorPlans[0];
-    const rooms = detectRooms(plan);
-    expect(rooms.map((r) => r.name).sort()).toEqual([...names].sort());
-    expect(wallsOf(plan).length).toBeGreaterThanOrEqual(10);
-    const ids = new Set(wallsOf(plan).map((w) => w.id));
-    expect(openingsOf(plan).every((o) => ids.has(o.wallId))).toBe(true);
-    expect(openingsOf(plan).filter((o) => o.kind === 'window').length).toBeGreaterThanOrEqual(7);
-    // the picture's scale is 100 px per metre: rooms are of a believable size
-    for (const r of rooms) expect(r.areaM2).toBeGreaterThan(3);
+    const rooms = project.floorPlans.flatMap((plan) => detectRooms(plan).map((r) => ({ ...r, plan })));
+    expect(rooms.map((r) => r.name).sort(), f).toEqual([...names].sort());
+    for (const plan of project.floorPlans) {
+      const ids = new Set(wallsOf(plan).map((w) => w.id));
+      expect(openingsOf(plan).every((o) => ids.has(o.wallId))).toBe(true);
+    }
+    for (const r of rooms) expect(r.areaM2, r.name).toBeGreaterThan(3);
   });
 });

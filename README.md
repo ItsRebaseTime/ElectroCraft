@@ -35,7 +35,7 @@ other device.
 
 ![Two sections side by side with N and PE bars](docs/images/sections.png)
 
-Try it with [multi-section-board.ec](src/assets/examples/multi-section-board.ec).
+
 
 ### Wire it up
 
@@ -88,7 +88,7 @@ steel, PVC, PE, cast iron and more, each with its joints. Put **valves and meter
 to a **plumbing panel**, a board with the supply and the waste, valves, manifolds, bends of any angle, adapters, filters, softeners,
 electromagnetic descalers, flow meters, pumps, a water heater and **electric valves that become loads in the electrical panel**.
 **Show the water** to see what flows where, and get a **parts list** with the fittings the drawing needs. The panel of a multi-storey
-house is one: the other floors have risers. See [Plumbing](docs/plumbing.md); the apartment and house examples have it.
+house is one: the other floors have risers. See [Plumbing](docs/plumbing.md); the old house example has it.
 
 ### See it in 3D
 
@@ -126,7 +126,7 @@ hidden like the wires in the panel view.
 
 ![The ceiling layer in focus](docs/images/floor-layers.png)
 
-The example **apartment** ([apartment.ec](src/assets/examples/apartment.ec), on the picture [apartment-floorplan.png](docs/examples/apartment-floorplan.png); it is the project the app opens on a first start) has every kind of outlet in a logical place: the lights of each room on a chain of their own, switched through an impulse relay in the board by a momentary switch inside the room at the door (on the side away from the hinges), sockets, a two-phase hob, an oven, a dishwasher and a washing machine, network, TV and fibre ports, a Wi-Fi access point, a living room receiver with four speakers, and the circuits wired to a three-phase main board and a media cabinet with a patch panel.
+The example **apartment** ([apartment.ec](src/assets/examples/apartment.ec); it is the project the app opens on a first start) is a one bedroom flat that was made with the stages: radiators from a district heating unit, outlets suggested from its furniture, every circuit wired to a breaker, every cable and pipe routed inside the walls. It has every kind of outlet in a logical place: the lights of each room on a chain of their own, switched through an impulse relay in the board by a momentary switch inside the room at the door (on the side away from the hinges), sockets, a two-phase hob, an oven, a dishwasher and a washing machine, network, TV and fibre ports, a Wi-Fi access point, a living room receiver with four speakers, and the circuits wired to a three-phase main board and a media cabinet with a patch panel.
 
 ![Selecting several outlets with a Ctrl+drag box, ready to copy and paste](docs/images/floor-selection.png)
 
@@ -134,7 +134,7 @@ The example **apartment** ([apartment.ec](src/assets/examples/apartment.ec), on 
 
 ![The apartment board in the panel planner: every circuit of the floor plan is a load wired to its breaker](docs/images/floor-panel-planner.png)
 
-The older [house-floorplan.ec](src/assets/examples/house-floorplan.ec) is a smaller example of the same workflow.
+The [old house](src/assets/examples/old-house.ec) (two storeys, a gas furnace with a chimney, radiators everywhere, four bedrooms and two bathrooms) and the [modern house](src/assets/examples/modern-house.ec) (flat roof with solar panels and batteries, a heat pump with floor heating in every room, a server room, a cinema) are larger examples of the same workflow.
 
 ### Organise a whole building
 

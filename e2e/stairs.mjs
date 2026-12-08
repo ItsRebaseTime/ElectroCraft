@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const BASE = process.env.URL ?? 'http://localhost:4173/';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const HOUSE = readFileSync(join(ROOT, 'src/assets/examples/house-floorplan.ec'), 'utf8');
+const HOUSE = readFileSync(join(ROOT, 'e2e/fixtures/house-floorplan.ec'), 'utf8');
 const SHOT = process.env.SHOT;
 const results = [];
 const check = (n, ok, x = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${x ? '  - ' + x : ''}`); };

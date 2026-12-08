@@ -81,3 +81,24 @@ export function addMarkers(project: Project, plan: FloorPlan, o: { electrical?: 
   void project;
   void mmToPx;
 }
+
+/**
+ * Pieces side by side along a wall, from `start` (m along the wall), each against it: `side` is the wall they stand on ('n' = the north wall of
+ * the room, y = `line`; 'w' = the west wall, x = `line`). Returns the objects and where the row ends (m).
+ */
+export function row(plan: FloorPlan, side: 'n' | 's' | 'e' | 'w', line: number, start: number, ids: (string | [string, Record<string, ParamValue>])[], gap = 0): { objects: FloorObject[]; end: number } {
+  let cursor = start;
+  const objects: FloorObject[] = [];
+  for (const it of ids) {
+    const [id, params] = Array.isArray(it) ? it : [it, undefined];
+    const r = resolveFurniture(def(id), params);
+    const w = r.width / 1000;
+    const c = cursor + w / 2;
+    // the middle of the piece stands half its depth (and half a wall) from the wall: that is where the snap to the wall looks
+    const off = r.depth / 2000 + 0.075;
+    const at: P = side === 'n' ? [c, line + off] : side === 's' ? [c, line - off] : side === 'w' ? [line + off, c] : [line - off, c];
+    objects.push(against(plan, id, at, params));
+    cursor += w + gap;
+  }
+  return { objects, end: cursor };
+}

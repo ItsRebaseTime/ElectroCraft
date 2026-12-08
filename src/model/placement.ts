@@ -1,12 +1,12 @@
 // Stage 3: where the sockets, switches, lights and water and drain connections go. The planner looks at every piece of furniture and
 // every room and puts a suggestion on the wall where a device belongs (behind the bed, beside the sofa, at the door, over the sink).
 // Nothing is built until the user accepts a suggestion (or all of them). Running it again moves what moved and keeps what was decided.
-import { addFloorPoint } from './floor';
+import { addFloorPoint, floorKind } from './floor';
 import { furnitureDef, objectFront, objectsOf, resolveFurniture } from './furniture';
 import { heatFlowLpm } from './heating';
 import { addFixture, applianceKind } from './plumbing';
 import { nearestOnWall, wallPointAt } from './wallGeom';
-import { detectRooms, flatOpenings, flatWalls, mmToPx, parentWallId, pointInPolygon, pxToMm, wallLengthMm } from './walls';
+import { ceilingHeight, detectRooms, flatOpenings, flatWalls, mmToPx, parentWallId, pointInPolygon, pxToMm, wallLengthMm } from './walls';
 import type { DeviceSuggestion, FloorObject, FloorPlan, FloorWall, NeedKind, Project, Vec } from './types';
 
 export const SUGGESTION_COLORS: Record<NeedKind, string> = {
@@ -364,6 +364,8 @@ export function acceptSuggestion(project: Project, plan: FloorPlan, id: string):
   if (kind) {
     const p = addFloorPoint(plan, kind, s.x, s.y, s.count);
     if (height !== undefined) p.heightMm = height;
+    // a supply on the ceiling (a projector, a ceiling unit): the outlet is there
+    else if (s.heightMm === 'ceiling' && floorKind(kind).height !== 'ceiling') p.heightMm = ceilingHeight(plan);
     if (source) p.source = source;
     p.note = s.note;
     s.status = 'accepted';

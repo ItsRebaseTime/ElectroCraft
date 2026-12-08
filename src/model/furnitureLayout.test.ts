@@ -48,7 +48,7 @@ describe('where furniture can stand', () => {
   it('furniture in the swing of the door, or tall furniture in front of a window, is flagged', () => {
     const { project, plan } = room();
     addObject(plan, def('sofa'), 350, 440); // in front of the door inside
-    expect(texts(project, plan).some((t) => /blocks a door/.test(t))).toBe(true);
+    expect(texts(project, plan).some((t) => /blocks the door/.test(t))).toBe(true);
     const { project: p2, plan: pl2 } = room();
     addObject(pl2, def('wardrobe'), 350, 130); // against the window wall, covering the window
     expect(texts(p2, pl2).some((t) => /window/.test(t))).toBe(true);

@@ -363,6 +363,50 @@ export const FURNITURE: FurnitureDef[] = [
     { fixed: true },
   ),
 
+  // ---------------------------------------------------------------- other: media, garage, kitchen island
+  def(
+    'kitchen-island', 'Kitchen island', 'Kitchen',
+    [dim('width', 2400, 1200, 4000, 100), dim('depth', 1000, 700, 1400, 50), dim('height', 900, 850, 950, 10)],
+    [box('base', 0, 0, 0, 'width', 'height-40', 'depth', WOOD), box('top', 0, 'height-40', 0, 'width', 40, 'depth', '#6b6f73')],
+    [need('island-power', 'power', 'width/2', 700, { side: 'front', count: 2, note: 'sockets on the side of the island' })],
+    { fixed: true },
+  ),
+  def(
+    'server-rack', 'Server rack (42U)', 'Other',
+    [dim('width', 600, 500, 800, 10), dim('depth', 1000, 600, 1200, 10), dim('height', 2000, 1000, 2200, 10)],
+    [box('frame', 0, 0, 0, 'width', 'height', 'depth', '#1f2937'), box('door', 20, 40, 'depth-8', 'width-40', 'height-80', 8, '#374151'), box('units', 'width*0.1', 'height*0.15', 'depth-12', 'width*0.8', 'height*0.6', 4, '#4b5563')],
+    [need('rack-power', 'power', 'width*0.3', 400, { side: 'back', count: 2, dedicated: true, note: 'two supplies (UPS and the rack)' }), need('rack-net', 'network', 'width*0.7', 1200, { side: 'back', count: 6, note: 'uplinks and patch to the media panel' }), need('rack-fibre', 'fiber', 'width*0.5', 1500, { side: 'back', note: 'fibre from the street' })],
+    { fixed: true },
+  ),
+  def(
+    'projector', 'Projector (ceiling)', 'Living room',
+    [dim('width', 420, 300, 600, 10), dim('depth', 320, 250, 500, 10), dim('height', 150, 100, 250, 10)],
+    [box('body', 0, 0, 0, 'width', 'height', 'depth', '#e5e7eb'), box('lens', 'width*0.1', 20, 'depth-8', 90, 90, 8, DARK)],
+    [need('proj-power', 'power', 'width/2', 'height', { side: 'top', note: 'projector supply' }), need('proj-net', 'network', 'width*0.7', 'height', { side: 'top', note: 'projector Ethernet and HDMI over network' })],
+    { mount: 'ceiling' },
+  ),
+  def(
+    'cinema-screen', 'Cinema screen (wall)', 'Living room',
+    [dim('width', 3000, 1800, 5000, 100), dim('depth', 100, 60, 200, 10), dim('height', 1700, 1000, 2400, 100)],
+    [box('frame', 0, 0, 0, 'width', 'height', 'depth', DARK), box('canvas', 40, 40, 'depth-4', 'width-80', 'height-80', 4, '#f3f4f6')],
+    [need('screen-power', 'power', 'width/2', 'height+100', { side: 'top', note: 'motor of the screen' })],
+    { mount: 'wall', mountY: '600' },
+  ),
+  def(
+    'ev-charger', 'EV charger (wall box)', 'Other',
+    [dim('width', 250, 200, 350, 10), dim('depth', 150, 100, 250, 10), dim('height', 400, 300, 500, 10), num('kw', 'Power (kW)', 11, 3, 22, 1)],
+    [box('body', 0, 0, 0, 'width', 'height', 'depth', '#e5e7eb'), box('strip', 'width*0.1', 'height*0.8', 'depth-4', 'width*0.8', 20, 4, '#16a34a')],
+    [need('ev-power', 'power', 'width/2', 'height+100', { side: 'top', note: 'charger supply (own breaker and RCD)', dedicated: true }), need('ev-net', 'network', 'width*0.8', 'height+100', { side: 'top', note: 'charger Ethernet (load management)' })],
+    { mount: 'wall', mountY: '1100' },
+  ),
+  def(
+    'car', 'Car', 'Other',
+    [dim('width', 1900, 1700, 2100, 10), dim('depth', 4600, 3600, 5500, 10), dim('height', 1500, 1300, 1900, 10)],
+    [box('body', 0, 250, 0, 'width', 'height-250', 'depth', '#9ca3af'), box('cabin', 'width*0.1', 'height*0.6', 'depth*0.25', 'width*0.8', 'height*0.4', 'depth*0.45', '#cbd5e1'), box('wheels', 0, 0, 'depth*0.1', 'width', 300, 'depth*0.8', DARK)],
+    [],
+    { fixed: true },
+  ),
+
   // ---------------------------------------------------------------- solar
   def(
     'solar-inverter-string', 'Solar inverter (string)', 'Solar',

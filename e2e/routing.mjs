@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 
 const BASE = process.env.URL ?? 'http://localhost:4173/';
 const OUT = process.env.E2E_OUT ?? `${tmpdir()}/homecraft-e2e/out`;
-const HOUSE = readFileSync(new URL('../src/assets/examples/house-floorplan.ec', import.meta.url), 'utf8');
+const HOUSE = readFileSync(new URL('fixtures/house-floorplan.ec', import.meta.url), 'utf8');
 const results = [];
 const check = (n, ok, x = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${x ? '  - ' + x : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

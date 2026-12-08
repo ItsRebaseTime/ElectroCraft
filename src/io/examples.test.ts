@@ -22,12 +22,13 @@ describe('example projects', () => {
     const { project } = parseProject((await loadExampleText(DEFAULT_EXAMPLE))!);
     expect(project.name).toBe('Apartment');
     expect(project.floorPlans).toHaveLength(1);
+    expect(project.name).toBe('Apartment');
   });
 
   it('titles are made from the file names', () => {
     expect(exampleTitle('apartment')).toBe('Apartment');
-    expect(exampleTitle('us-sample-house')).toBe('US sample house');
-    expect(exampleTitle('multi-section-board')).toBe('Multi section board');
+    expect(exampleTitle('old-house')).toBe('Old house');
+    expect(exampleTitle('us-load-center')).toBe('US load center');
     expect(exampleTitle('EU_house')).toBe('EU house');
   });
 });

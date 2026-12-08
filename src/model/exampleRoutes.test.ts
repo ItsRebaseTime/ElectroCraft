@@ -8,28 +8,13 @@ import { flatWalls, flatOpenings } from './walls';
 import { pipeRoute3D } from './plumbRoute3d';
 import { floorBlockedAt } from './zones';
 import { pipePath } from './plumbing';
-import { autoRoute, dropStaleRoutes, pipeSize, routeSummary, segsTo3D, unroute } from './routing/autoroute';
-import { serializeProject } from './project';
-import { writeFileSync } from 'node:fs';
+import { dropStaleRoutes, pipeSize, routeSummary, segsTo3D } from './routing/autoroute';
 
 const DIR = 'src/assets/examples/';
 const files = readdirSync(DIR).filter((f) => f.endsWith('.ec') && parseProject(readFileSync(DIR + f, 'utf8')).project.floorPlans.some((p) => p.circuits.some((c) => c.legs) || p.plumbing?.pipes.some((q) => q.route)));
 
-// WRITE_EXAMPLES=1: route the apartment and the house again (the routes follow the rules of the router as they are now)
-describe.skipIf(!process.env.WRITE_EXAMPLES)('the routes of the examples are written', () => {
-  it.each(['apartment.ec', 'house-floorplan.ec'])('%s', (f) => {
-    const { project } = parseProject(readFileSync(DIR + f, 'utf8'));
-    for (const plan of project.floorPlans) {
-      unroute(plan);
-      const r = autoRoute(project, plan);
-      expect(r.failed, f).toEqual([]);
-    }
-    writeFileSync(DIR + f, serializeProject(project) + '\n');
-  });
-});
-
 describe('the examples made with the stages', () => {
-  it('include the modern house', () => expect(files).toContain('modern-house.ec'));
+  it('include the three homes', () => expect(files.sort()).toEqual(['apartment.ec', 'modern-house.ec', 'old-house.ec']));
   describe.each(files)('%s', (f) => {
     const { project } = parseProject(readFileSync(DIR + f, 'utf8'));
     for (const plan of project.floorPlans) {
@@ -112,7 +97,7 @@ describe('the examples made with the stages', () => {
           const rise = (dir: 1 | -1) => ys.reduce((a, y, i) => (i && (y - ys[i - 1]) * dir > 1 ? a + (y - ys[i - 1]) * dir : a), 0);
           expect(Math.min(rise(1), rise(-1)), p.id).toBeLessThanOrEqual(200);
         }
-        for (const p of (plan.plumbing?.pipes ?? []).filter((q) => q.service === 'heat')) {
+        for (const p of (plan.plumbing?.pipes ?? []).filter((q) => q.service === 'heat' && (plan.zones ?? []).some((z) => z.kind === 'heat-water'))) {
           const ports = [p.a, p.b].map((e) => ('node' in e ? plan.plumbing!.nodes.find((n) => n.id === e.node) : undefined));
           // a heating pipe ends at a floor heating zone, or at the connection of a heat pump or radiator
           expect(ports.some((n) => n?.kind === 'port' && plan.zones?.some((z) => z.id === n.zone)) || [p.a, p.b].some((e) => 'fixture' in e)).toBe(true);

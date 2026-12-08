@@ -18,7 +18,7 @@ const o = new firefox.Options().addArguments('-headless').windowSize({ width: 16
 const d = await new Builder().forBrowser('firefox').setFirefoxOptions(o).build();
 try {
   // a project whose first circuit is only linked
-  const project = JSON.parse(readFileSync('src/assets/examples/house-floorplan.ec', 'utf8'));
+  const project = JSON.parse(readFileSync('e2e/fixtures/house-floorplan.ec', 'utf8'));
   const plan = project.floorPlans[0];
   const c = plan.circuits.find((x) => x.run && x.run.length) ?? plan.circuits[0];
   c.routed = false;

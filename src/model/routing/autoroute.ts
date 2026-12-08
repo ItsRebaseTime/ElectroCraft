@@ -6,7 +6,7 @@ import { markerBottomMm, markerTopMm, pointHeightMm, type Vec3 } from '../route3
 import { endPosition, fixtureHeight, isAir } from '../plumbing';
 import { endHeight, RUN_HEIGHT } from '../plumbRoute3d';
 import { wallNormalAt, wallPointAt } from '../wallGeom';
-import { flatWalls, mmToPx, pxToMm } from '../walls';
+import { ceilingHeight, flatWalls, mmToPx, pxToMm } from '../walls';
 import { buildLattice, ceilingTerminal, decode, floorTerminal, GRID, nodePos, wallTerminal, type Lattice } from './lattice';
 import { findPath, type SearchOptions } from './search';
 import type { FloorCircuit, FloorMedium, FloorPlan, FloorPoint, PlumbEnd, PlumbPipe, PlumbService, Project, RouteSeg, Vec } from '../types';
@@ -45,6 +45,8 @@ const tol = (plan: FloorPlan) => mmToPx(plan, 260);
 function pointTerminal(L: Lattice, plan: FloorPlan, p: FloorPoint): number {
   const kind = floorKind(p.kind);
   if (kind.height === 'ceiling' && p.heightMm === undefined) return ceilingTerminal(L, p);
+  // an outlet on the ceiling (the supply of a projector or a ceiling unit)
+  if (pointHeightMm(plan, p) >= ceilingHeight(plan) - 50) return ceilingTerminal(L, p);
   return wallTerminal(L, p, pointHeightMm(plan, p), tol(plan)) ?? floorTerminal(L, p);
 }
 

@@ -28,6 +28,8 @@ const TRANS = 250;
 /** Cells (GRID each) of floor around a terminal that are free even in a keep-out zone. */
 const FREE_R = 5;
 const WALL_UNDER = 600;
+/** Height up to which a drain may still rise (the connections of fixtures at floor level), mm. */
+const FLOOR_LEVEL = 200;
 
 class Heap {
   private a: [number, number][] = [];
@@ -134,9 +136,10 @@ export function findPath(L: Lattice, start: number, goal: number, o: SearchOptio
       if (o.minWall && g.wall.thicknessMm < o.minWall) continue;
       for (let nd = 0; nd < (o.diag ? 8 : 4); nd++) {
         const [dc, dr] = DIRS[nd];
-        if (o.gravity && dr > 0) continue;
         const c = dec.col + dc;
         const r = dec.row + dr;
+        // a drain only falls, but the connection of a fixture at floor level may lie a hand's breadth above the floor (up to 200 mm)
+        if (o.gravity && dr > 0 && g.base + r * GRID > FLOOR_LEVEL) continue;
         if (c < 0 || r < 0 || c >= g.cols || r >= g.rows) continue;
         const to = wallNode(g, c, r);
         if (blocked(to)) continue;

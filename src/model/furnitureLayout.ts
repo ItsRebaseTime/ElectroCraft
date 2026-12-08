@@ -98,7 +98,8 @@ export function layoutIssues(project: Project, plan: FloorPlan): LayoutIssue[] {
     const n = { x: -u.y, y: u.x };
     const c = { x: w.x1 + (w.x2 - w.x1) * op.t, y: w.y1 + (w.y2 - w.y1) * op.t };
     const half = px(op.widthMm) / 2;
-    const depth = op.kind === 'window' ? px(150) : px(op.widthMm);
+    // a swinging door needs its width in front of it; a window, a sliding door and an opening only a hand's breadth
+    const depth = op.kind === 'window' ? px(150) : op.kind === 'opening' || op.swing === 'none' ? px(300) : px(op.widthMm);
     for (const side of [1, -1]) {
       const area: Vec[] = [
         { x: c.x - u.x * half + n.x * side * px(w.thicknessMm / 2), y: c.y - u.y * half + n.y * side * px(w.thicknessMm / 2) },
@@ -107,10 +108,11 @@ export function layoutIssues(project: Project, plan: FloorPlan): LayoutIssue[] {
         { x: c.x - u.x * half + n.x * side * (px(w.thicknessMm / 2) + depth), y: c.y - u.y * half + n.y * side * (px(w.thicknessMm / 2) + depth) },
       ];
       for (const p of pieces) {
-        if (p.mount !== 'floor') continue;
+        if (p.mount === 'ceiling') continue;
+        if (op.kind === 'window' && p.mount !== 'floor') continue;
         // a window is only covered by what is a good half metre above its sill; a door by anything on the floor
         if (op.kind === 'window' && p.hi < op.sillMm + 500) continue;
-        if (polygonsOverlap(shrink(area, px(30)), shrink(p.poly, px(10)))) out.push({ text: op.kind === 'window' ? `${p.name} stands in front of a window.` : `${p.name} blocks a door.`, object: p.o.id });
+        if (polygonsOverlap(shrink(area, px(30)), shrink(p.poly, px(10)))) out.push({ text: op.kind === 'window' ? `${p.name} stands in front of a window.` : `${p.name} blocks the door at ${(c.x / plan.pxPerM).toFixed(1)}, ${(c.y / plan.pxPerM).toFixed(1)} m.`, object: p.o.id });
       }
     }
   }

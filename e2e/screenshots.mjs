@@ -17,14 +17,14 @@ rmSync(DL, { recursive: true, force: true });
 mkdirSync(DL, { recursive: true });
 mkdirSync(OUT, { recursive: true });
 
-const sample = readFileSync(join(ROOT, 'src/assets/examples/sample-house.ec'), 'utf8');
+const sample = readFileSync(join(ROOT, 'e2e/fixtures/sample-house.ec'), 'utf8');
 const catalogue = readFileSync(join(ROOT, 'src/assets/examples/equipment-catalogue.ec'), 'utf8');
-const usSample = readFileSync(join(ROOT, 'src/assets/examples/us-sample-house.ec'), 'utf8');
-const moduleExample = readFileSync(join(ROOT, 'src/assets/examples/custom-module.ec'), 'utf8');
-const sectionsExample = readFileSync(join(ROOT, 'src/assets/examples/multi-section-board.ec'), 'utf8');
-const indicatorExample = readFileSync(join(ROOT, 'src/assets/examples/relay-indicator.ec'), 'utf8');
+const usSample = readFileSync(join(ROOT, 'e2e/fixtures/us-sample-house.ec'), 'utf8');
+const moduleExample = readFileSync(join(ROOT, 'e2e/fixtures/custom-module.ec'), 'utf8');
+const sectionsExample = readFileSync(join(ROOT, 'e2e/fixtures/multi-section-board.ec'), 'utf8');
+const indicatorExample = readFileSync(join(ROOT, 'e2e/fixtures/relay-indicator.ec'), 'utf8');
 const floorExample = readFileSync(join(ROOT, 'src/assets/examples/apartment.ec'), 'utf8');
-const houseExample = readFileSync(join(ROOT, 'src/assets/examples/house-floorplan.ec'), 'utf8');
+const houseExample = readFileSync(join(ROOT, 'e2e/fixtures/house-floorplan.ec'), 'utf8');
 // a board of module-library units side by side on one rail (19 mm units butt against each other); [defId, width in mm, pole configuration]
 const railBoard = (name, devs, rail = 18) => {
   let slot = 0.5;

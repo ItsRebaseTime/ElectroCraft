@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { readFileSync } from 'node:fs';
 // the house without the furniture, zones and devices of its stages: the test draws its own
 const HOUSE = (() => {
-  const p = JSON.parse(readFileSync(new URL('../src/assets/examples/house-floorplan.ec', import.meta.url), 'utf8'));
+  const p = JSON.parse(readFileSync(new URL('fixtures/house-floorplan.ec', import.meta.url), 'utf8'));
   for (const pl of p.floorPlans) { delete pl.zones; delete pl.objects; delete pl.suggestions; pl.circuits = []; pl.points = []; delete pl.plumbing; }
   return JSON.stringify(p);
 })();

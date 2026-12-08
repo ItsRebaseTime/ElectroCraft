@@ -55,7 +55,7 @@ npm run test:e2e
 
 `node e2e/screenshots.mjs` regenerates the images in [images/](images), including the phone and device editor shots (it also
 needs `pdftoppm` from poppler).
-The example projects in [src/assets/examples](../src/assets/examples) are the inputs for those screenshots (and they ship with the app: see the README there). The end-to-end tests start from `sample-house.ec` (`e2e/fixtures.mjs`), since the app opens the apartment on a first start.
+The example projects in [src/assets/examples](../src/assets/examples) are the inputs for those screenshots (and they ship with the app: see the README there). The end-to-end tests start from a flat and a workshop board kept in [e2e/fixtures](../e2e/fixtures) (`e2e/fixtures.mjs`; they are the retired example projects, kept for the tests); the three example homes are built by code (`src/model/examples`, run with `WRITE_EXAMPLES=1`).
 
 ## Adding a device
 

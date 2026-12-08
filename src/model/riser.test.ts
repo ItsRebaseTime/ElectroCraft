@@ -5,7 +5,7 @@ import { mainMarkerOf } from './floor';
 import { parseProject } from './project';
 import { riserMetres, circuitRoutes3D } from './route3d';
 
-const house = () => parseProject(readFileSync('src/assets/examples/house-floorplan.ec', 'utf8')).project;
+const house = () => parseProject(readFileSync('src/assets/examples/old-house.ec', 'utf8')).project;
 
 describe('risers', () => {
   it('the marker on the lowest floor is the panel, the others are risers', () => {

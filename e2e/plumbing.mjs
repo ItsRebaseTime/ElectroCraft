@@ -18,7 +18,7 @@ const o = new firefox.Options().addArguments('-headless').windowSize({ width: 16
 const d = await new Builder().forBrowser('firefox').setFirefoxOptions(o).build();
 try {
   await d.get(BASE);
-  await d.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', readFileSync('src/assets/examples/house-floorplan.ec', 'utf8'));
+  await d.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', readFileSync('e2e/fixtures/house-floorplan.ec', 'utf8'));
   await d.get(BASE);
   await d.wait(until.elementLocated(By.css('.canvas')), 15000);
   await click(d, "//span[contains(@class,'view-switch')]//button[contains(., 'Plumbing')]");

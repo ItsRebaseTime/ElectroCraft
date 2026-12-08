@@ -419,7 +419,7 @@ mo.setPreference('general.useragent.override', IPHONE);
 const m = await new Builder().forBrowser('firefox').setFirefoxOptions(mo).build();
 try {
   await m.get(BASE);
-  await m.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', readFileSync(join(ROOT, 'src/assets/examples/house-floorplan.ec'), 'utf8'));
+  await m.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', readFileSync(join(ROOT, 'e2e/fixtures/house-floorplan.ec'), 'utf8'));
   await m.get(BASE);
   await m.navigate().refresh();
   await m.wait(until.elementLocated(By.css('.m-app')), 15000);

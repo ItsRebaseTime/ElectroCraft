@@ -64,8 +64,7 @@ a **floor** and a **room**. The Project tree groups panels by floor.
 
 ![Two sections side by side with N and PE bars](images/sections.png)
 
-  The example [examples/multi-section-board.ec](../src/assets/examples/multi-section-board.ec) shows a two-section board: a main switch and
-  RCD with N and PE bars along the top of the first section, and sixteen-module rails with bars along the bottom of the second.
+  A board of two sections has, for example, a main switch and RCD with N and PE bars along the top of the first section, and sixteen-module rails with bars along the bottom of the second.
   Adding or removing bars, rails or sections moves the supply and loads outside the enclosure out of the way.
 
 ## Floor plans
@@ -77,7 +76,7 @@ modules of the panel.
 
 ![The example apartment: outlets in every room, circuits in bundles to the main board (DB1) and the media cabinet (MC)](images/floor-plan.png)
 
-The pictures in this chapter show the example [apartment.ec](../src/assets/examples/apartment.ec): open it, or start from your own plan.
+The pictures in this chapter show an earlier version of the example [apartment.ec](../src/assets/examples/apartment.ec): open it, or start from your own plan.
 
 **1. Add a floor plan.** The picture button next to *Floor plan* on the left loads a PNG, JPEG or WebP picture (it is scaled
 down to fit in the project file); the plus button adds an empty sheet. A project can hold any number of floor plans, for
@@ -699,8 +698,7 @@ and meters), **Waveshare** (ESP32 / RP2350 relay, input and CAN / RS485 controll
 hardware revision a module of its own, so pick the one on the label), **Gledopto**, **Mean Well** and **Ubiquiti**. They are read-only; the copy
 button turns one into an editable project module. A placed unit carries the manufacturer and model for the equipment list of the exports.
 Units are not all a whole number of modules wide (a Shelly Pro 1 is 19 mm); such devices sit right against their neighbours on the rail.
-[examples/relay-circuits.ec](../src/assets/examples/relay-circuits.ec) wires up a control relay and an impulse relay, and
-[examples/relay-indicator.ec](../src/assets/examples/relay-indicator.ec) has a relay whose lamp changes colour while its coil is energised.
+The relay modules are in the equipment catalogue example (a control relay, an impulse relay, and a relay whose lamp changes colour while its coil is energised).
 
 ## Lights in 3D
 
@@ -804,7 +802,7 @@ shows the equipment that belongs to the open panel.
   can be changed in the project properties.
 * **Markings:** breakers show their space numbers (`1`, `2,4`), the main shows `MAIN`, the bars `N` and `G`.
 * **PDF:** a **panel schedule** page lists circuit, poles, breaker, description, wire gauge and the simulated load as a
-  percentage of the breaker rating. Try [examples/us-sample-house.ec](../src/assets/examples/us-sample-house.ec).
+  percentage of the breaker rating.
 
 ## URL options
 
