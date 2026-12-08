@@ -1,3 +1,4 @@
+import { STAGE } from '../../model/stageNo';
 import { goToStage } from '../workflow/StageBar';
 import { useState } from 'react';
 import { saveFile } from '../../io/files';
@@ -382,7 +383,7 @@ function MarkerProps({ plan, id }: { plan: FloorPlan; id: string }) {
       </Field>
       <p className="meta">Pipes end at the coloured dots: cold on the left, hot on the right, waste at the bottom. The same panel can stand on several floors: the one on the lowest floor is the panel, the others are risers.</p>
       <div className="row gap">
-        <button onClick={() => { if (useStore.getState().project.stage) goToStage(4); else ui.setMode('panel'); ui.setPanel(m.panelId); }}>
+        <button onClick={() => { if (useStore.getState().project.stage) goToStage(STAGE.plumbingPanel); else ui.setMode('panel'); ui.setPanel(m.panelId); }}>
           <Icon name="grid" size={16} /> Open the panel
         </button>
         <button

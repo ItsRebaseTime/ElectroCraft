@@ -1,5 +1,6 @@
 // The plumbing of a floor plan: fixtures, pipes (drawn from connection to connection, split by junctions), inline valves and meters,
 // and the places of the plumbing panels.
+import { STAGE } from '../../model/stageNo';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { planSize } from '../../model/floor';
 import { addFixture, addNode, addPipe, addPlumbMarker, connectionOffset, endPosition, fixtureConnections, fixtureDn, fixtureName, markerOffset, pipePath, plumbingOf, removeFixture, removeNode, removePipe, removePlumbMarker, serviceInfo, splitPipe, SYMBOL_R, pipeMaterial, connectionFree } from '../../model/plumbing';
@@ -363,9 +364,9 @@ export function PlumbPlanEditor() {
           <g pointerEvents="none">
             {objVisibility(floorUI, plan.id, 'objects') !== 'hide' && <ObjectsLayer plan={plan} project={project} k={k} selected={null} faded={!project.stage || objVisibility(floorUI, plan.id, 'objects') === 'fade'} handles={false} hidden={() => false} />}
           </g>
-          {(plan.suggestions ?? []).some((q) => suggestionStage(q) === 4) && (
+          {(plan.suggestions ?? []).some((q) => suggestionStage(q) === STAGE.plumbing) && (
             <SuggestionsLayer
-              plan={{ ...plan, suggestions: (plan.suggestions ?? []).filter((q) => suggestionStage(q) === 4) }}
+              plan={{ ...plan, suggestions: (plan.suggestions ?? []).filter((q) => suggestionStage(q) === STAGE.plumbing) }}
               k={k}
               selected={floorUI.selection.kind === 'suggestion' ? floorUI.selection.id : null}
               labels={vp.z >= 0.9}

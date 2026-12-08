@@ -28,8 +28,8 @@ describe('workflow', () => {
 
   it('keeps the stage in the file', () => {
     const { project } = make();
-    project.stage = 4;
-    expect(parseProject(serializeProject(project)).project.stage).toBe(4);
+    project.stage = STAGE.plumbing;
+    expect(parseProject(serializeProject(project)).project.stage).toBe(STAGE.plumbing);
     delete project.stage;
     expect(parseProject(serializeProject(project)).project.stage).toBeUndefined();
   });
@@ -60,7 +60,7 @@ describe('workflow', () => {
 
 describe('the stages', () => {
   it('put the plumbing before the electrical, each with its panel after it, and one workspace each', () => {
-    expect(STAGES.map((s) => s.name)).toEqual(['Floor plan', 'HVAC', 'Furniture', 'Plumbing devices', 'Plumbing panel', 'Electrical devices', 'Electrical panel', 'Connections', 'Routing', 'Review']);
+    expect(STAGES.map((s) => s.name)).toEqual(['Floor plan', 'Roof', 'HVAC', 'Furniture', 'Plumbing devices', 'Plumbing panel', 'Electrical devices', 'Electrical panel', 'Solar', 'Connections', 'Routing', 'Review']);
     expect(workspaceOf(STAGE.plumbing)).toEqual({ view: 'plumbing', plumbMode: 'plan' });
     expect(workspaceOf(STAGE.plumbingPanel)).toEqual({ view: 'plumbing', plumbMode: 'panel' });
     expect(workspaceOf(STAGE.electrical)).toEqual({ view: 'floor' });

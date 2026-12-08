@@ -58,11 +58,16 @@ const HISTORY = 100;
 /** Copy of the project to edit. Floor plan images are large and never edited in place, so they are shared, not copied. */
 function cloneProject(p: Project): Project {
   const images = p.floorPlans.map((f) => f.image);
-  const clone = structuredClone({ ...p, floorPlans: p.floorPlans.map((f) => ({ ...f, image: undefined })) }) as Project;
+  const roofImage = p.roof?.image;
+  const clone = structuredClone({ ...p, floorPlans: p.floorPlans.map((f) => ({ ...f, image: undefined })), ...(p.roof ? { roof: { ...p.roof, image: undefined } } : {}) }) as Project;
   clone.floorPlans.forEach((f, i) => {
     if (images[i]) f.image = images[i];
     else delete f.image;
   });
+  if (clone.roof) {
+    if (roofImage) clone.roof.image = roofImage;
+    else delete clone.roof.image;
+  }
   return clone;
 }
 let toastId = 0;

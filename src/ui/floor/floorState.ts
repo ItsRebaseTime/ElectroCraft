@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { useStore } from '../../store/store';
+import { STAGE } from '../../model/stageNo';
 import { circuitLayer, pointLayer, planOf, shapeLayer, type FloorClip } from '../../model/floor';
 import type { ZoneKind } from '../../model/zones';
 import type { FloorCircuit, FloorPanelMarker, FloorPlan, FloorPoint, FloorShape, FloorShapeType, Project, Vec } from '../../model/types';
@@ -22,7 +23,7 @@ export interface FloorViewport {
 
 interface FloorUI {
   /** Which workspace is shown: the panel planner or the floor plans. */
-  view: 'panel' | 'floor' | 'plumbing';
+  view: 'panel' | 'floor' | 'plumbing' | 'roof' | 'solar';
   planId: string | null;
   tool: FloorTool;
   /** Outlet kind placed by the point tool. */
@@ -75,7 +76,7 @@ interface FloorUI {
   stairKind: 'straight' | 'spiral';
   /** Two clicks of the scale tool, waiting for the real distance. */
   scaleDraft: { a: Vec; b?: Vec } | null;
-  setView: (v: 'panel' | 'floor' | 'plumbing') => void;
+  setView: (v: 'panel' | 'floor' | 'plumbing' | 'roof' | 'solar') => void;
   setPlan: (id: string | null) => void;
   setTool: (t: FloorTool) => void;
   setKind: (k: string) => void;
@@ -196,7 +197,7 @@ export const layerVisibility = (s: Pick<FloorUI, 'layerVis'>, planId: string, la
 
 /** The stages in which each floor plan thing is the one being made (it is shown solid there). */
 const MADE_IN = (key: string): number[] =>
-  key === 'image' || key === 'walls' || key === 'shapes' ? [1] : key === 'zones' ? [2] : key === 'objects' ? [2, 3] : key === 'suggestions' ? [2, 4, 6] : key === 'panels' || key.startsWith('kind:') ? [6] : [];
+  key === 'image' || key === 'walls' || key === 'shapes' ? [STAGE.floor] : key === 'zones' ? [STAGE.hvac] : key === 'objects' ? [STAGE.hvac, STAGE.furniture] : key === 'suggestions' ? [STAGE.hvac, STAGE.plumbing, STAGE.electrical] : key === 'panels' || key.startsWith('kind:') ? [STAGE.electrical] : [];
 
 /**
  * What a thing is when nothing was set: in a stage the things of that stage are solid, the cables and pipes always, and everything

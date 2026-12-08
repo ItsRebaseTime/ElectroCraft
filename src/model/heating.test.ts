@@ -11,6 +11,7 @@ import { autoRoute } from './routing/autoroute';
 import { addWall } from './walls';
 import { emitterWatts, heatingIssues, radiatorWatts, roomHeat } from './heating';
 import { reviewProject } from './review';
+import { STAGE } from './stageNo';
 import type { FloorPlan, Project } from './types';
 
 const def = (id: string) => builtinFurniture().find((d) => d.id === id)!;
@@ -97,7 +98,7 @@ describe('radiators and furnaces', () => {
     up.elevationMm = 2700;
     project.floorPlans.push(up);
     expect(heatingIssues(project, plan).some((i) => /stops under/.test(i.text))).toBe(true);
-    expect(reviewProject(project).some((c) => c.stage === 2 && /stops under/.test(c.text))).toBe(true);
+    expect(reviewProject(project).some((c) => c.stage === STAGE.hvac && /stops under/.test(c.text))).toBe(true);
     addObject(up, def('hvac-chimney'), 850, 450);
     expect(heatingIssues(project, plan).some((i) => /stops under/.test(i.text))).toBe(false);
   });

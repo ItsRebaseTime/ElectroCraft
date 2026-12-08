@@ -509,10 +509,56 @@ export interface Project {
   plumbingPanels?: PlumbPanel[];
   /** Pieces of furniture the user designed (the ones that come with the program are not saved). */
   furnitureDefs?: FurnitureDef[];
-  /** The stage of the guided workflow the user is at (1 floor plan ... 9 review); missing = free editing, no guide. */
-  stage?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+  /** The roof of the building: its surfaces with their real measures and heights (stage 2). */
+  roof?: Roof;
+  /** The stage of the guided workflow the user is at (1 floor plan ... 12 review); missing = free editing, no guide. */
+  stage?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
   /** What is shown, faded or hidden in each stage (key = the stage number, `0` = free editing). Only what differs from the defaults is saved: keys are `planId/layer` and `planId/object`. */
   visibility?: Record<string, { obj?: Record<string, 'show' | 'fade' | 'hide'>; layer?: Record<string, 'show' | 'fade' | 'hide'> }>;
+}
+
+// ---------------------------------------------------------------- roof
+
+/** A corner of the roof: where it is on the plan (mm, in the frame of the building: east, south) and how high it is above the eaves. */
+export interface RoofNode {
+  id: string;
+  x: number;
+  y: number;
+  /** Height above the eaves, mm. */
+  h: number;
+  /** The height was typed by the user (an eave node is 0): the solver keeps it. */
+  fixed?: boolean;
+}
+/** A surface of the roof: a polygon of nodes, flat or pitched. */
+export interface RoofFace {
+  id: string;
+  name?: string;
+  nodes: string[];
+  /** The angle of the surface with the horizontal, degrees, typed by the user; missing = what the heights give. */
+  pitchDeg?: number;
+  /** A flat roof: all its nodes are at the same height. */
+  flat?: boolean;
+}
+/** A real length typed by the user: the true length (along the slope) of an edge of a face (`a` to `b`), or a distance between two nodes of different faces that is not seen on the plan. */
+export interface RoofLength {
+  id: string;
+  a: string;
+  b: string;
+  mm: number;
+  /** A line drawn in 3D between two nodes (it is not an edge of a face). */
+  hidden?: boolean;
+}
+export interface Roof {
+  /** A picture of the roof from above, with its scale (px per metre) and where its top left corner is (mm). */
+  image?: { data: string; w: number; h: number; pxPerM: number; x: number; y: number };
+  nodes: RoofNode[];
+  faces: RoofFace[];
+  lengths: RoofLength[];
+  /** The roof covering: thickness (mm) and overhang beyond the walls (mm, used when drawing the roof from the walls). */
+  thicknessMm: number;
+  overhangMm: number;
+  /** Flat roof: the height of the parapet above the roof, mm. */
+  parapetMm?: number;
 }
 
 // ---------------------------------------------------------------- floor plans

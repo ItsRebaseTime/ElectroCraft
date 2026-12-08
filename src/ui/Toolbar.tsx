@@ -151,7 +151,7 @@ export function Toolbar() {
       </span>
 
       <div className="group">
-        {is3D ? null : view === 'plumbing' ? (
+        {is3D || view === 'roof' || view === 'solar' ? null : view === 'plumbing' ? (
           <>
             <PlumbTools />
           </>

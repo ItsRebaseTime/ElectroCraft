@@ -2,6 +2,7 @@ import { defaultParams, defaultPoleConfig, getDef, syncCustomModules } from './d
 import { sanitizeModule } from './customModule';
 import { DEFAULT_PHASE_COLORS, DEFAULT_US_PHASE_COLORS } from './colors';
 import { sanitizeFloorPlans } from './floor';
+import { sanitizeRoof } from './roofSanitize';
 import { sanitizeConnector } from './connectors';
 import { sanitizeFurnitureDefs } from './furnitureSanitize';
 import { sanitizePlanPlumbing, sanitizePlumbPanels } from './plumbSanitize';
@@ -214,8 +215,9 @@ export function parseProject(text: string): ParseResult {
     floorPlans: sanitizeFloorPlans((o as Partial<Project>).floorPlans),
     plumbingPanels: sanitizePlumbPanels((o as Partial<Project>).plumbingPanels),
     furnitureDefs: sanitizeFurnitureDefs((o as Partial<Project>).furnitureDefs),
-    ...([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(Number((o as Partial<Project>).stage)) ? { stage: Number((o as Partial<Project>).stage) as 1 } : {}),
+    ...([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(Number((o as Partial<Project>).stage)) ? { stage: Number((o as Partial<Project>).stage) as 1 } : {}),
     ...sanitizeVisibility((o as Partial<Project>).visibility),
+    ...sanitizeRoofOf((o as Partial<Project>).roof),
   };
   // the pipes and fixtures of each plan (the floor plan reader leaves them alone)
   const rawPlans = Array.isArray((o as Partial<Project>).floorPlans) ? ((o as Partial<Project>).floorPlans as { id?: unknown; plumbing?: unknown }[]) : [];
@@ -238,10 +240,15 @@ function sanitizeVisibility(r: unknown): Pick<Project, 'visibility'> {
   if (!r || typeof r !== 'object') return {};
   const out: NonNullable<Project['visibility']> = {};
   for (const [stage, v] of Object.entries(r as Record<string, unknown>)) {
-    if (!/^[0-9]$/.test(stage) || !v || typeof v !== 'object') continue;
+    if (!/^(0|[1-9]|1[0-2])$/.test(stage) || !v || typeof v !== 'object') continue;
     const obj = visMap((v as { obj?: unknown }).obj);
     const layer = visMap((v as { layer?: unknown }).layer);
     if (obj || layer) out[stage] = { ...(obj ? { obj } : {}), ...(layer ? { layer } : {}) };
   }
   return Object.keys(out).length ? { visibility: out } : {};
 }
+
+const sanitizeRoofOf = (r: unknown): Pick<Project, 'roof'> => {
+  const roof = sanitizeRoof(r);
+  return roof ? { roof } : {};
+};

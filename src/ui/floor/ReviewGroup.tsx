@@ -1,13 +1,14 @@
 import { CSV_FILE, saveFile } from '../../io/files';
 import { partsCsv, partsList, reviewPlan, type StageNo } from '../../model/review';
+import { STAGES } from '../../model/workflow';
 import { useStore } from '../../store/store';
 import type { FloorPlan } from '../../model/types';
 import { Icon } from '../Icon';
 import { useFloorUI } from './floorState';
 
-const STAGE: Record<StageNo, string> = { 1: 'Floor plan', 2: 'HVAC', 3: 'Furniture', 4: 'Plumbing devices', 5: 'Plumbing panel', 6: 'Electrical devices', 7: 'Electrical panel', 8: 'Connections', 9: 'Routing' };
+const STAGE: Record<StageNo, string> = Object.fromEntries(STAGES.map((s) => [s.no, s.name])) as Record<StageNo, string>;
 
-/** Stage 10: what is still open on this floor plan (click to find it) and the parts list as a CSV table. */
+/** The last stage: what is still open on this floor plan (click to find it) and the parts list as a CSV table. */
 export function ReviewGroup({ plan }: { plan: FloorPlan }) {
   const project = useStore((s) => s.project);
   const ui = useFloorUI();

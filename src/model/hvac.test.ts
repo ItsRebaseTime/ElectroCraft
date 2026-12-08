@@ -29,12 +29,13 @@ function house(): { project: Project; plan: FloorPlan } {
 
 describe('the HVAC stage', () => {
   it('comes right after the floor plan, and the heating zones are made in it', () => {
-    expect(STAGES[1].name).toBe('HVAC');
-    expect(STAGE.hvac).toBe(2);
-    expect(suggestionStage({ kind: 'air-supply' })).toBe(2);
-    expect(suggestionStage({ kind: 'heat' })).toBe(2);
-    expect(suggestionStage({ kind: 'cold' })).toBe(4);
-    expect(suggestionStage({ kind: 'power' })).toBe(6);
+    expect(STAGES[STAGE.hvac - 1].name).toBe('HVAC');
+    expect(STAGE.hvac).toBeGreaterThan(STAGE.floor);
+    expect(STAGE.hvac).toBeLessThan(STAGE.furniture);
+    expect(suggestionStage({ kind: 'air-supply' })).toBe(STAGE.hvac);
+    expect(suggestionStage({ kind: 'heat' })).toBe(STAGE.hvac);
+    expect(suggestionStage({ kind: 'cold' })).toBe(STAGE.plumbing);
+    expect(suggestionStage({ kind: 'power' })).toBe(STAGE.electrical);
   });
 
   it('a ventilation unit with its diffusers: ducts are suggested, accepted, arranged as trees from the unit ports and routed in the ceiling', () => {

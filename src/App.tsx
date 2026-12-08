@@ -11,6 +11,9 @@ import { useFloorUI } from './ui/floor/floorState';
 import { useView3D } from './ui/view3d/view3dState';
 import { ExportDialog } from './ui/ExportDialog';
 import { Palette } from './ui/Palette';
+import { RoofEditor } from './ui/roof/RoofEditor';
+import { RoofPalette } from './ui/roof/RoofPalette';
+import { RoofProperties } from './ui/roof/RoofProperties';
 import { PlumbPalette } from './ui/plumbing/PlumbPalette';
 import { PlumbProperties } from './ui/plumbing/PlumbProperties';
 import { PlumbPlanEditor } from './ui/plumbing/PlumbPlanEditor';
@@ -32,6 +35,7 @@ import { useFurnitureUI } from './ui/furniture/furnitureState';
 const Panel3D = lazy(() => import('./ui/view3d/Panel3D'));
 const Floor3D = lazy(() => import('./ui/view3d/Floor3D'));
 const PlumbPanel3D = lazy(() => import('./ui/view3d/PlumbPanel3D'));
+const Roof3D = lazy(() => import('./ui/view3d/Roof3D'));
 
 export default function App() {
   const name = useStore((s) => s.project.name);
@@ -101,20 +105,22 @@ export default function App() {
           <div className="main">
             <aside className="left">
               {showsTree(stage) && <ProjectTree />}
-              {view === 'plumbing' ? <PlumbPalette /> : view === 'floor' ? <FloorPalette /> : <Palette />}
+              {view === 'plumbing' ? <PlumbPalette /> : view === 'floor' ? <FloorPalette /> : view === 'roof' ? <RoofPalette /> : view === 'solar' ? null : <Palette />}
             </aside>
             <main>
               {is3D ? (
-                <Suspense fallback={<div className="view3d-fail">Loading 3D view…</div>}>{view === 'panel' ? <Panel3D /> : view === 'plumbing' && plumbMode === 'panel' ? <PlumbPanel3D /> : <Floor3D />}</Suspense>
+                <Suspense fallback={<div className="view3d-fail">Loading 3D view…</div>}>{view === 'panel' ? <Panel3D /> : view === 'plumbing' && plumbMode === 'panel' ? <PlumbPanel3D /> : view === 'roof' ? <Roof3D /> : <Floor3D />}</Suspense>
               ) : view === 'plumbing' ? (
                 plumbMode === 'plan' ? <PlumbPlanEditor /> : <PlumbPanelEditor />
               ) : view === 'floor' ? (
                 <FloorEditor />
-              ) : (
+              ) : view === 'roof' ? (
+                <RoofEditor />
+              ) : view === 'solar' ? null : (
                 <Editor />
               )}
             </main>
-            <aside className="right">{view === 'plumbing' ? (!plumbSelected && floorSelected === 'suggestion' ? <FloorProperties /> : <PlumbProperties />) : view === 'floor' ? <FloorProperties /> : <Properties />}</aside>
+            <aside className="right">{view === 'roof' ? <RoofProperties /> : view === 'solar' ? null : view === 'plumbing' ? (!plumbSelected && floorSelected === 'suggestion' ? <FloorProperties /> : <PlumbProperties />) : view === 'floor' ? <FloorProperties /> : <Properties />}</aside>
           </div>
         </div>
       )}

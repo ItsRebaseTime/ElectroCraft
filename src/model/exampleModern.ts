@@ -1,4 +1,5 @@
 // Builds the "modern house" example by running the stages of the workflow on code-made walls and furniture (used by exampleModern.test.ts).
+import { STAGE } from './stageNo';
 import { createFloorPlan, placeFloorPanel } from './floor';
 import { addObject, builtinFurniture, snapObjectToWall } from './furniture';
 import './furnitureLibrary';
@@ -122,7 +123,7 @@ export function addFloorPlan0(): { project: Project; report: Record<string, unkn
   syncPlumbingLinks(project);
   addHeatingToPanel(project, pp);
   syncPlumbingLinks(project);
-  project.stage = 10;
+  project.stage = STAGE.review;
   return { project, report: { badZones: bad, accepted, arranged, routed } };
 }
 

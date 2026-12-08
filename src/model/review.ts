@@ -11,10 +11,10 @@ import { fixtureConnections, wasteWithoutExit, applianceOf } from './plumbing';
 import { allFurniture, furnitureDef, objectsOf } from './furniture';
 import './furnitureLibrary';
 import { zoneAreaM2, zoneKind, zoneLoopMetres, zonesOf } from './zones';
+import { STAGE, type Stage } from './stageNo';
 import type { FloorPlan, Project } from './types';
 
-/** 1 floor plan, 2 furniture, 3 devices, 4 connections, 5 routing. */
-export type StageNo = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+export type StageNo = Stage;
 export interface Check {
   id: string;
   level: 'error' | 'warn';
@@ -29,40 +29,40 @@ export function reviewPlan(project: Project, plan: FloorPlan): Check[] {
   const out: Check[] = [];
   const add = (c: Omit<Check, 'plan' | 'id'>) => out.push({ ...c, plan: plan.id, id: `${plan.id}:${out.length}` });
   const where = ` (${plan.name})`;
-  if (!(plan.walls ?? []).length) add({ level: 'warn', stage: 1, text: `No walls drawn yet${where}.` });
+  if (!(plan.walls ?? []).length) add({ level: 'warn', stage: STAGE.floor, text: `No walls drawn yet${where}.` });
   for (const z of zonesOf(plan)) {
-    if (zoneKind(z.kind).thermostat && !(z.thermostat && plan.points.some((p) => p.id === z.thermostat))) add({ level: 'error', stage: 2, text: `${z.name} has no thermostat.`, select: { kind: 'zone', id: z.id } });
-    if (z.kind !== 'nogo' && zoneAreaM2(plan, z) <= 0.01) add({ level: 'warn', stage: 2, text: `${z.name} has no area left (its holes fill it).`, select: { kind: 'zone', id: z.id } });
+    if (zoneKind(z.kind).thermostat && !(z.thermostat && plan.points.some((p) => p.id === z.thermostat))) add({ level: 'error', stage: STAGE.hvac, text: `${z.name} has no thermostat.`, select: { kind: 'zone', id: z.id } });
+    if (z.kind !== 'nogo' && zoneAreaM2(plan, z) <= 0.01) add({ level: 'warn', stage: STAGE.hvac, text: `${z.name} has no area left (its holes fill it).`, select: { kind: 'zone', id: z.id } });
   }
   const defs = allFurniture(project);
-  for (const o of objectsOf(plan)) if (!furnitureDef(project, o.def) && !defs.some((d) => d.id === o.def)) add({ level: 'error', stage: 3, text: `${o.label}: its definition "${o.def}" is missing.`, select: { kind: 'object', id: o.id } });
-  for (const [st, label] of [[6, 'electrical'], [4, 'plumbing'], [2, 'heating and ventilation']] as const) {
+  for (const o of objectsOf(plan)) if (!furnitureDef(project, o.def) && !defs.some((d) => d.id === o.def)) add({ level: 'error', stage: STAGE.furniture, text: `${o.label}: its definition "${o.def}" is missing.`, select: { kind: 'object', id: o.id } });
+  for (const [st, label] of [[STAGE.electrical, 'electrical'], [STAGE.plumbing, 'plumbing'], [STAGE.hvac, 'heating and ventilation']] as const) {
     const open = (plan.suggestions ?? []).filter((s) => s.status === 'suggested' && suggestionStage(s) === st);
     if (open.length) add({ level: 'warn', stage: st, text: `${open.length} suggested ${label} device${open.length === 1 ? ' is' : 's are'} not accepted or rejected yet${where}.`, select: { kind: 'suggestion', id: open[0].id } });
   }
   for (const p of plan.points) {
     for (const m of pointMedia(p)) {
       // the speaker device at the far end of a speaker cable is connected through that cable
-      if (!circuitOf(plan, p.id, m) && !plan.circuits.some((c) => c.hub === p.id)) add({ level: 'warn', stage: 8, text: `${p.label} (${floorKind(p.kind).label}) is not connected (${mediumInfo(m).label.toLowerCase()}).`, select: { kind: 'point', id: p.id } });
+      if (!circuitOf(plan, p.id, m) && !plan.circuits.some((c) => c.hub === p.id)) add({ level: 'warn', stage: STAGE.connections, text: `${p.label} (${floorKind(p.kind).label}) is not connected (${mediumInfo(m).label.toLowerCase()}).`, select: { kind: 'point', id: p.id } });
     }
   }
   for (const c of plan.circuits) {
-    if (!c.panel && !c.hub) add({ level: 'warn', stage: 8, text: `${c.name} does not end at a panel.`, select: { kind: 'circuit', id: c.id } });
-    else if (circuitPoints(plan, c).length === 0) add({ level: 'warn', stage: 8, text: `${c.name} connects no outlets.`, select: { kind: 'circuit', id: c.id } });
+    if (!c.panel && !c.hub) add({ level: 'warn', stage: STAGE.connections, text: `${c.name} does not end at a panel.`, select: { kind: 'circuit', id: c.id } });
+    else if (circuitPoints(plan, c).length === 0) add({ level: 'warn', stage: STAGE.connections, text: `${c.name} connects no outlets.`, select: { kind: 'circuit', id: c.id } });
   }
   const pl = plan.plumbing;
   if (pl) {
     for (const f of pl.fixtures) {
       const needs = fixtureConnections(f);
       const piped = needs.filter((n) => pl.pipes.some((p) => [p.a, p.b].some((e) => 'fixture' in e && e.fixture === f.id && (!('service' in e) || e.service === n.service))));
-      if (needs.length && !piped.length) add({ level: 'warn', stage: 8, text: `${applianceOf(f).label} ${f.label ?? ''} has no pipe connected${where}.`.replace('  ', ' ') });
+      if (needs.length && !piped.length) add({ level: 'warn', stage: STAGE.connections, text: `${applianceOf(f).label} ${f.label ?? ''} has no pipe connected${where}.`.replace('  ', ' ') });
     }
-    for (const n of pl.nodes.filter((q) => q.kind === 'port')) if (!pl.pipes.some((p) => ('node' in p.a && p.a.node === n.id) || ('node' in p.b && p.b.node === n.id))) add({ level: 'warn', stage: 8, text: `${n.label ?? 'Floor heating connection'} is not piped to a plumbing panel${where}.`, ...(n.zone ? { select: { kind: 'zone' as const, id: n.zone } } : {}) });
-    if (pl.pipes.length) for (const f of wasteWithoutExit(pl)) add({ level: 'error', stage: 8, text: `${applianceOf(f).label} ${f.label ?? ''}: the drain reaches no waste exit${where}.`.replace('  ', ' ') });
+    for (const n of pl.nodes.filter((q) => q.kind === 'port')) if (!pl.pipes.some((p) => ('node' in p.a && p.a.node === n.id) || ('node' in p.b && p.b.node === n.id))) add({ level: 'warn', stage: STAGE.connections, text: `${n.label ?? 'Floor heating connection'} is not piped to a plumbing panel${where}.`, ...(n.zone ? { select: { kind: 'zone' as const, id: n.zone } } : {}) });
+    if (pl.pipes.length) for (const f of wasteWithoutExit(pl)) add({ level: 'error', stage: STAGE.connections, text: `${applianceOf(f).label} ${f.label ?? ''}: the drain reaches no waste exit${where}.`.replace('  ', ' ') });
   }
-  for (const i of ductIssues(project, plan)) add({ level: 'warn', stage: 8, text: `${i.text}${where}` });
-  for (const i of heatingIssues(project, plan)) add({ level: 'warn', stage: 2, text: `${i.text}${where}`, ...(i.object ? { select: { kind: 'object' as const, id: i.object } } : {}) });
-  for (const t of routeSummary(plan)) if (t.routed < t.total) add({ level: 'warn', stage: 9, text: `${t.total - t.routed} of ${t.total} ${ROUTE_TYPE_LABEL[t.type].toLowerCase()} are only links${where}.` });
+  for (const i of ductIssues(project, plan)) add({ level: 'warn', stage: STAGE.connections, text: `${i.text}${where}` });
+  for (const i of heatingIssues(project, plan)) add({ level: 'warn', stage: STAGE.hvac, text: `${i.text}${where}`, ...(i.object ? { select: { kind: 'object' as const, id: i.object } } : {}) });
+  for (const t of routeSummary(plan)) if (t.routed < t.total) add({ level: 'warn', stage: STAGE.routing, text: `${t.total - t.routed} of ${t.total} ${ROUTE_TYPE_LABEL[t.type].toLowerCase()} are only links${where}.` });
   return out;
 }
 

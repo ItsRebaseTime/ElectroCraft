@@ -1,4 +1,5 @@
 // The "modern house" example is built here by running the real stages (walls, zones, furniture, suggested devices, connections, routes).
+import { STAGE } from './stageNo';
 // Run with WRITE_EXAMPLES=1 to rebuild src/assets/examples/modern-house.ec, then check the diff.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -29,14 +30,14 @@ if (process.env.WRITE_EXAMPLES) {
     const plan = project.floorPlans[0];
     it('loads cleanly in the last stage', () => {
       expect(warnings).toEqual([]);
-      expect(project.stage).toBe(10);
+      expect(project.stage).toBe(STAGE.review);
     });
     it('has every thing the stages make', () => {
       expect(plan.walls!.some((w) => w.bulge)).toBe(true);
       expect(plan.zones!.map((z) => z.kind).sort()).toEqual(['heat-film', 'heat-water', 'nogo']);
       expect(plan.objects!.length).toBeGreaterThan(20);
       expect(plan.plumbing!.pipes.some((p) => p.service === 'air-supply')).toBe(true);
-      expect(plan.plumbing!.pipes.some((p) => p.service === 'heat' && p.label === undefined)).toBe(true);
+      expect(plan.plumbing!.pipes.some((p) => p.service === 'heat' && [p.a, p.b].some((e) => 'fixture' in e))).toBe(true);
       expect(plan.points.length).toBeGreaterThan(15);
       expect(plan.plumbing!.nodes.some((n) => n.kind === 'port')).toBe(true);
     });

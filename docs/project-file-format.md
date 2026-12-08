@@ -223,9 +223,13 @@ refused (the app is in beta, there is no migration).
 * Coordinates are millimetres: `x = 0` is the enclosure's left edge, `y = 0` the top of the first rail row, and `y` grows downward.
 
 
+## Roof
+
+`roof` (optional): `{ nodes, faces, lengths, thicknessMm, overhangMm, parapetMm?, image? }`. A **node** is a corner: `{ id, x, y, h, fixed? }` with `x` east and `y` south in mm in the frame of the building (the same as the offsets of the floor plans), `h` its height above the eaves in mm (`fixed`: typed by the user, the solver keeps it). A **face** is a roof surface: `{ id, name?, nodes: [ids in order], pitchDeg?, flat? }`. A **length** is a real measure: `{ id, a, b, mm, hidden? }`, the true length of an edge of a face, or (`hidden`) a distance between two corners that is not seen from above. The heights of the corners that are not `fixed` are solved from the pitches, flat faces and lengths (least squares). `image` is `{ data, w, h, pxPerM, x, y }`: a picture of the roof (a data URL) with its scale and the place of its top left corner in mm. The height of the eaves is the floor of the highest floor plan plus its ceiling and the slab.
+
 ## Stage
 
-`stage` (optional, 1 to 10: 1 floor plan, 2 HVAC, 3 furniture, 4 plumbing devices, 5 plumbing panel, 6 electrical devices, 7 electrical panel, 8 connections, 9 routing, 10 review): the stage of the guided workflow the user is at. Missing means free editing.
+`stage` (optional, 1 to 12: 1 floor plan, 2 roof, 3 HVAC, 4 furniture, 5 plumbing devices, 6 plumbing panel, 7 electrical devices, 8 electrical panel, 9 solar, 10 connections, 11 routing, 12 review): the stage of the guided workflow the user is at. Missing means free editing.
 
 `visibility` (optional): what is shown, faded or hidden, for each stage: `{ "3": { "obj": { "<planId>/walls": "show" }, "layer": { "<planId>/<layerId>": "hide" } } }`; the key is the stage number (`0` = free editing) and only what differs from the defaults of the stage is saved (the things the stage makes and the cables are shown, the rest faded). Values are `show`, `fade` or `hide`.
 
