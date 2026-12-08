@@ -634,12 +634,28 @@ function addPlumbing(g: THREE.Group, plan: FloorPlan, o: FloorSceneOptions) {
     tag.position.set(w.x, (m.heightMm ?? 1000) + 1100, w.z);
     g.add(tag);
   }
+  const routes3D = new Map<string, ReturnType<typeof pipeRoute3D>>();
+  const memo3D = (q: (typeof pl.pipes)[number]) => {
+    if (!routes3D.has(q.id)) routes3D.set(q.id, pipeRoute3D(plan, o.project, q));
+    return routes3D.get(q.id) ?? null;
+  };
   for (const n of pl.nodes) {
     const col = new THREE.Color(pipeColor(n.service));
     const pipe = pl.pipes.find((p) => ('node' in p.a && p.a.node === n.id) || ('node' in p.b && p.b.node === n.id));
     const r = Math.max(10, (pipe?.dn ?? 20) * (n.kind === 'junction' ? 0.8 : 1.2));
     const mesh = new THREE.Mesh(n.kind === 'junction' ? new THREE.SphereGeometry(r, 12, 8) : new THREE.BoxGeometry(r * 2.4, r * 2.4, r * 2.4), new THREE.MeshStandardMaterial({ color: n.kind === 'junction' ? col : 0xffffff, roughness: 0.5, emissive: col, emissiveIntensity: n.kind === 'junction' ? 0 : 0.35 }));
-    const at = nodePoint3D(plan, n);
+    // a routed junction sits where its pipes stop (the nearest node of the router's lattice), else where its place on the plan says
+    let at = nodePoint3D(plan, n);
+    for (const q of pl.pipes) {
+      const side = 'node' in q.a && q.a.node === n.id ? 'a' : 'node' in q.b && q.b.node === n.id ? 'b' : null;
+      if (!side || !q.route?.length || q.routed === false) continue;
+      const pts = memo3D(q);
+      const e = pts ? (side === 'a' ? pts[0] : pts[pts.length - 1]) : null;
+      if (e) {
+        at = e;
+        break;
+      }
+    }
     mesh.position.set(at.x, at.y, at.z);
     mesh.userData = { plumbNodeId: n.id };
     g.add(mesh);
