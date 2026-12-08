@@ -5,6 +5,7 @@ import './furnitureLibrary';
 import { toWorld } from './floor3d';
 import { detectRooms, pointInPolygon } from './walls';
 import { planAbove } from './stairs';
+import { HEAT_SOURCES } from './plumbing';
 import { zoneAreaM2, zoneKind, zonesOf } from './zones';
 import type { FloorObject, FloorPlan, Project, Vec } from './types';
 
@@ -35,7 +36,7 @@ export function emitterWatts(project: Pick<Project, 'furnitureDefs'>, o: FloorOb
 /** Output of a furnace or heat pump object in W (0 for other things). */
 export function sourceWatts(project: Pick<Project, 'furnitureDefs'>, o: FloorObject): number {
   const d = furnitureDef(project, o.def);
-  if (!d || (d.appliance !== 'furnace' && d.appliance !== 'heat-pump')) return 0;
+  if (!d || !HEAT_SOURCES.includes(d.appliance ?? '')) return 0;
   const v = paramValues(d, o.params);
   return (v.kw ?? 0) * 1000;
 }

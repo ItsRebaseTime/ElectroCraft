@@ -194,11 +194,14 @@ export const APPLIANCES: Appliance[] = [
   { id: 'wall-fan', label: 'Wall fan', prefix: 'WF', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 100, wasteDn: 32, valve: 'Duct spigot', trap: '', supplyHeight: 2200, wasteHeight: 0, airM3h: 60 },
   { id: 'duct-fan', label: 'Duct fan', prefix: 'DFN', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 125, wasteDn: 32, valve: 'Duct spigot', trap: '', supplyHeight: 2400, wasteHeight: 0, airM3h: 0 },
   { id: 'heat-pump', label: 'Heat pump', prefix: 'HP', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 32, wasteDn: 32, valve: 'Isolation valves with flexible hoses', trap: 'Condensate trap', supplyHeight: 300, wasteHeight: 100 },
+  { id: 'heat-interface', label: 'District heating unit', prefix: 'DH', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 25, wasteDn: 32, valve: 'Isolation valves and heat meter', trap: 'Safety valve drain', supplyHeight: 1000, wasteHeight: 0 },
   { id: 'furnace', label: 'Furnace (boiler)', prefix: 'FU', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 32, wasteDn: 32, valve: 'Isolation valves, safety group and flexible hoses', trap: 'Condensate neutraliser and trap', supplyHeight: 300, wasteHeight: 100 },
   { id: 'radiator', label: 'Radiator', prefix: 'RA', flowLpm: 0, wasteLpm: 0, supply: 'valve', hot: false, supplyDn: 16, wasteDn: 32, valve: 'Radiator valve and lockshield', trap: '', supplyHeight: 200, wasteHeight: 0 },
   { id: 'floor-drain', label: 'Floor drain', prefix: 'FD', flowLpm: 0, wasteLpm: 15, supply: null, hot: false, supplyDn: 16, wasteDn: 50, valve: '', trap: 'Floor drain trap', supplyHeight: 0, wasteHeight: 0 },
   { id: 'other', label: 'Other (set it yourself)', prefix: 'X', flowLpm: 6, wasteLpm: 6, supply: 'faucet', hot: true, supplyDn: 16, wasteDn: 50, valve: 'Isolation valve', trap: 'Bottle trap', supplyHeight: 600, wasteHeight: 300 },
 ];
+/** The appliances that give heat to the heating pipes: the plan's furnace, heat pump or district heating unit. */
+export const HEAT_SOURCES: readonly string[] = ['furnace', 'heat-pump', 'heat-interface'];
 export const applianceKind = (id?: string): Appliance => APPLIANCES.find((k) => k.id === id) ?? APPLIANCES[APPLIANCES.length - 1];
 /** Kept for the code that names things by their appliance. */
 export const applianceOf = (f: Pick<PlumbFixture, 'appliance'>): Appliance => applianceKind(f.appliance);

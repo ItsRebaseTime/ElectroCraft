@@ -7,7 +7,7 @@
 import { airSpeed, analyseDucts } from './ducts';
 import { addPointToCircuit, attachPanel, circuitOf, pointMedia, startFloorCircuit, removeFloorCircuit } from './floor';
 import { furnitureDef } from './furniture';
-import { AIR_SERVICES, isAir, serviceInfo, addPipe, endPosition, fixtureConnections, fixtureDn, fixtureFlow, fixturesBeyond, nearestOnPipe, nearestSize, pipeMaterial, removePipe, simultaneousFlow, splitPipe, velocity, endKey, endTouches, pipeSpec } from './plumbing';
+import { AIR_SERVICES, HEAT_SOURCES, isAir, serviceInfo, addPipe, endPosition, fixtureConnections, fixtureDn, fixtureFlow, fixturesBeyond, nearestOnPipe, nearestSize, pipeMaterial, removePipe, simultaneousFlow, splitPipe, velocity, endKey, endTouches, pipeSpec } from './plumbing';
 import { detectRooms, pointInPolygon } from './walls';
 import type { FloorCircuit, FloorMedium, FloorPlan, FloorPoint, Panel, PlumbEnd, PlumbFixture, PlumbPipe, PlumbService, Project, Vec } from './types';
 
@@ -147,7 +147,7 @@ const heatSide = (f: PlumbFixture): 'Supply' | 'Return' | null => {
   return !n ? null : /return/.test(n) ? 'Return' : /flow|supply/.test(n) ? 'Supply' : null;
 };
 /** A furnace or heat pump gives heat to the panel: its pipes go to it, they are not branches of the radiators' trunks. */
-const isHeatSource = (f: PlumbFixture) => f.appliance === 'furnace' || f.appliance === 'heat-pump';
+const isHeatSource = (f: PlumbFixture) => HEAT_SOURCES.includes(f.appliance ?? '');
 
 const pipesAtNode = (pipes: PlumbPipe[], id: string) => pipes.some((p) => endTouches(p.a, { node: id }) || endTouches(p.b, { node: id }));
 

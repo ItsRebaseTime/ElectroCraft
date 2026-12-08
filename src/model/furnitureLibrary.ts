@@ -349,6 +349,13 @@ export const FURNITURE: FurnitureDef[] = [
     { mount: 'wall', mountY: '1300', appliance: 'furnace' },
   ),
   def(
+    'hvac-district-unit', 'District heating unit (substation)', 'HVAC',
+    [dim('width', 500, 350, 700, 10), dim('depth', 250, 180, 400, 10), dim('height', 800, 500, 1100, 10), num('kw', 'Output (kW)', 12, 3, 100, 1)],
+    [box('body', 0, 0, 0, 'width', 'height', 'depth', '#d1d5db'), box('meter', 'width*0.1', 'height*0.6', 'depth-6', 'width*0.3', 120, 6, DARK), box('valves', 'width*0.55', 'height*0.2', 'depth-6', 'width*0.35', 200, 6, '#b45309')],
+    [need('dh-power', 'power', 'width/2', 'height+100', { side: 'top', note: 'controller and meter supply', dedicated: true }), need('dh-flow', 'heat', 'width*0.3', 0, { side: 'front', note: 'heating flow' }), need('dh-return', 'heat', 'width*0.6', 0, { side: 'front', note: 'heating return' })],
+    { mount: 'wall', mountY: '1000', appliance: 'heat-interface' },
+  ),
+  def(
     'hvac-chimney', 'Chimney (flue shaft)', 'HVAC',
     [dim('width', 400, 200, 800, 10), dim('depth', 400, 200, 800, 10), dim('height', 2500, 2000, 3500, 10), num('flue', 'Flue diameter', 150, 80, 300, 10)],
     [box('shaft', 0, 0, 0, 'width', 'height', 'depth', '#b9a58d'), cyl('flue', 'width/2-flue/2', 0, 'depth/2-flue/2', 'flue', 'height', '#6b7280')],
