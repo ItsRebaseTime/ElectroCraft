@@ -78,7 +78,12 @@ export function fixtureEnds(f: PlumbFixture): PipeEnd[] {
     } else {
       thread = app.id === 'washer' || app.id === 'dishwasher' ? 'G 3/4"' : app.id === 'water-heater' || app.id === 'tap' ? 'G 3/4"' : app.id === 'furnace' || app.id === 'heat-pump' || app.id === 'heat-interface' ? 'G 1"' : threadForDn(dn);
       fitting = app.id === 'water-heater' || app.id === 'furnace' || app.id === 'heat-pump' || app.id === 'heat-interface' ? 'Male nipple' : app.id === 'radiator' ? 'Wall elbow for the radiator valve (female)' : app.id === 'shower' || app.id === 'bath' ? 'Wall elbow for the mixer eccentrics (female)' : 'Wall elbow (female)';
-      if (c.service === 'heat') label = f.source?.need && /return/.test(f.source.need) ? 'Return' : 'Flow';
+      if (c.service === 'heat') {
+        const ret = !!f.source?.need && /return/.test(f.source.need);
+        label = ret ? 'Return' : 'Flow';
+        // the flow and the return of a heat source are two ends of one machine: flow on the left, return on the right, 150 mm apart
+        if (HEAT_SOURCES.includes(app.id)) dx = ret ? MIXER_CENTRES_MM / 2 : -MIXER_CENTRES_MM / 2;
+      }
       if (mixer) dx = c.service === 'hot' ? -MIXER_CENTRES_MM / 2 : MIXER_CENTRES_MM / 2;
     }
     const gender = fitting.startsWith('Male') ? 'M' : fitting.includes('female') || fitting.includes('(female)') || fitting.startsWith('Wall elbow') ? 'F' : '';
