@@ -13,7 +13,7 @@ import { StairsLayer } from '../floor/StairsLayer';
 import { activePlan, NONE, objVisibility, useFloorUI } from '../floor/floorState';
 import { useStore } from '../../store/store';
 import { FixtureSymbol } from './PlumbGlyphs';
-import { hopPaths, layoutCables, type LaidCable } from '../../model/cableLayout';
+import { hopPaths, type LaidCable } from '../../model/cableLayout';
 import { layoutPipes } from '../../model/plumbHops';
 import { circuitPaths } from '../../model/floor';
 import { NO_SEL, usePlumbUI } from './plumbState';
@@ -372,12 +372,12 @@ export function PlumbPlanEditor() {
             />
           )}
 
-          {/* the cables of the plan, faint, so that the crossings can be seen: a cable hops over a pipe */}
+          {/* the cables of the plan, faint, as routed */}
           {(() => {
             const circuits = plan.circuits.filter((c) => !isGhost(project, linkStage(c)));
             if (!circuits.length) return null;
             const items = circuits.flatMap((c) => circuitPaths(plan, c).map((pts, i) => ({ c, line: { group: `${c.id}:${i}`, pts } })));
-            const laid = layoutCables(items.map((x) => x.line), undefined, undefined, [...laidPipes.values()].map((l) => l.pts));
+            const laid: LaidCable[] = items.map((x) => ({ pts: x.line.pts, hops: [] }));
             return (
               <g pointerEvents="none" opacity={0.55}>
                 {laid.map((l, n) => (

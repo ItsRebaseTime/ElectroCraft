@@ -31,16 +31,10 @@ describe('crossings in 3D', () => {
 });
 
 describe('crossings in 2D', () => {
-  it('a cable hops over a pipe, a cold pipe over a drain, and a drain over nothing', async () => {
-    const { layoutCables } = await import('./cableLayout');
+  it('a cold pipe hops over a drain, and a drain over nothing', async () => {
     const { layoutPipes } = await import('./plumbHops');
     const { createFloorPlan } = await import('./floor');
     const { addPipe, addNode, addFixture, plumbingOf } = await import('./plumbing');
-    const cable = layoutCables([{ group: 'k', pts: [{ x: 0, y: 50 }, { x: 200, y: 50 }] }], undefined, undefined, [[{ x: 100, y: 0 }, { x: 100, y: 100 }]]);
-    expect(cable[0].hops.length).toBe(1);
-    // a vertical cable stretch hops over a horizontal pipe too
-    const vcable = layoutCables([{ group: 'k', pts: [{ x: 50, y: 0 }, { x: 50, y: 200 }] }], undefined, undefined, [[{ x: 0, y: 100 }, { x: 100, y: 100 }]]);
-    expect(vcable[0].hops[0].vertical).toBe(true);
     const plan = createFloorPlan('G');
     plan.pxPerM = 100;
     const w = addNode(plan, 'junction', 'waste', 0, 100);

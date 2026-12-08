@@ -39,6 +39,8 @@ try {
   console.log('bends:', JSON.stringify(routed.run ?? routed.bends ?? routed.nodes.filter((n) => 'x' in n)));
   const at = await d.executeScript(`
     const g = document.querySelector('svg.floor-canvas g[data-hit="c:${c.id}"]');
+    // cables are drawn as routed, so other cables and pipes may lie on top of this one: only this one takes clicks here
+    document.querySelectorAll('svg.floor-canvas [data-hit]').forEach((o) => { if (o !== g) [o, ...o.querySelectorAll('*')].forEach((e) => e.style.setProperty('pointer-events', 'none', 'important')); });
     const pl = g.querySelector('polyline:last-of-type'); const sv = pl.ownerSVGElement;
     const pts = pl.getAttribute('points').split(' ').map((q) => q.split(',').map(Number));
     for (let i = 1; i < pts.length; i++) for (let t = 0.05; t < 1; t += 0.05) {

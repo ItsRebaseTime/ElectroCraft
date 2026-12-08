@@ -16,7 +16,7 @@ import { SuggestionsLayer } from './SuggestionsLayer';
 import { rejectSuggestion } from '../../model/placement';
 import { addObject, furnitureDef, removeObject, resolveFurniture, snapObjectToNeighbour, snapObjectToWall } from '../../model/furniture';
 import { addZone, insertZoneNode, moveZone, moveZoneNode, moveZonePort, removeZone, removeZoneNode, zoneKind } from '../../model/zones';
-import { hopPaths, layoutCables } from '../../model/cableLayout';
+import { hopPaths } from '../../model/cableLayout';
 import { layoutPipes } from '../../model/plumbHops';
 import { isAir, serviceInfo } from '../../model/plumbing';
 import { StairsLayer } from './StairsLayer';
@@ -1305,9 +1305,10 @@ export function FloorEditor() {
           {/* cables: black outline; cables of different chains side by side, and a hop where one crosses another */}
           {(() => {
             const items = shownCircuits.flatMap((c) => circuitPaths(plan, c).map((pts, i) => ({ c, i, line: { group: `${c.id}:${i}`, pts } })));
-            // the pipes of the plan (when it has any) are laid out too: a cable hops over a pipe it crosses, and the pipes are drawn faintly
+            // cables are drawn as they are routed, seen from above: no lanes, no hops
+            const laid = items.map((x) => ({ pts: x.line.pts, hops: [] }));
+            // the pipes of the plan keep their own hops over each other, and are drawn faintly
             const pipeLaid = plan.plumbing?.pipes.length ? layoutPipes(plan) : null;
-            const laid = layoutCables(items.map((x) => x.line), undefined, undefined, pipeLaid ? [...pipeLaid.values()].map((l) => l.pts) : []);
             const laidOf = (c: FloorCircuit) => items.flatMap((x, n) => (x.c.id === c.id ? [{ i: x.i, laid: laid[n] }] : []));
             const body = shownCircuits.map((c) => {
               const info = mediumInfo(c.medium);
