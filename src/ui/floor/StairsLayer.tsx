@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { stairSteps, slabOpenings, stairRise, stepsOf } from '../../model/stairs';
 import type { FloorPlan, FloorStair } from '../../model/types';
 import { mmToPx } from '../../model/walls';
@@ -6,7 +7,7 @@ const FILL = '#d6d3d1';
 const EDGE = '#57534e';
 
 /** The stairs of a plan drawn from above (steps and an arrow up), and the openings the stairs of the floor below make in this floor. */
-export function StairsLayer({ plan, plans, k, selected }: { plan: FloorPlan; plans: FloorPlan[]; k: number; selected: string | null }) {
+function StairsLayerInner({ plan, plans, k, selected }: { plan: FloorPlan; plans: FloorPlan[]; k: number; selected: string | null }) {
   const px = (mm: number) => mmToPx(plan, mm);
   const pt = (p: { x: number; z: number }) => `${px(p.x)},${px(p.z)}`;
   const holes = slabOpenings(plans, plan).filter((o) => o.through === 'floor');
@@ -72,3 +73,6 @@ function StairView({ plan, plans, s, k, selected }: { plan: FloorPlan; plans: Fl
     </g>
   );
 }
+
+/** Drawn again only when the plan, the zoom or what it is given changes (not while the view is panned or something else on the plan changes). */
+export const StairsLayer = memo(StairsLayerInner);

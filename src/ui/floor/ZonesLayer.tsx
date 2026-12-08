@@ -1,10 +1,11 @@
+import { memo } from 'react';
 import type { FloorPlan, FloorZone, Project, Vec } from '../../model/types';
 import { portPosition, zoneDepth, zoneLayout, zoneKind, zonesOf } from '../../model/zones';
 
 const path = (nodes: Vec[]) => `M${nodes.map((p) => `${p.x},${p.y}`).join(' L')} Z`;
 
 /** Heating zones and no-go areas on the floor of the plan: the outer ones first, the ones inside them on top. */
-export function ZonesLayer({ plan, project, k, selected, handles, faded }: { plan: FloorPlan; project: Project; k: number; selected: string | null; handles: boolean; faded: boolean }) {
+function ZonesLayerInner({ plan, project, k, selected, handles, faded }: { plan: FloorPlan; project: Project; k: number; selected: string | null; handles: boolean; faded: boolean }) {
   const zones = [...zonesOf(plan)].sort((a, b) => zoneDepth(plan, a) - zoneDepth(plan, b));
   return (
     <g opacity={faded ? 0.3 : undefined}>
@@ -90,3 +91,6 @@ function ZoneFill({ plan, project, z, k, color }: { plan: FloorPlan; project: Pr
     );
   return null;
 }
+
+/** Drawn again only when the plan, the zoom or what it is given changes (not while the view is panned or something else on the plan changes). */
+export const ZonesLayer = memo(ZonesLayerInner);

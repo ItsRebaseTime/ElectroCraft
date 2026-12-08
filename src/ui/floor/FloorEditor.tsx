@@ -253,6 +253,19 @@ export function FloorEditor() {
   // into the store when the pan ends. `live` is the view while a pan is going on.
   const gRef = useRef<SVGGElement>(null);
   const live = useRef<FloorViewport | null>(null);
+  const commitTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** Show a view at once without rendering the plan (pan, zoom, pinch); `commitLive` keeps it. */
+  const showLive = useCallback((next: FloorViewport) => {
+    live.current = next;
+    vpRef.current = next;
+    gRef.current?.setAttribute('transform', `translate(${next.x} ${next.y}) scale(${next.z})`);
+  }, []);
+  const commitLive = useCallback(() => {
+    clearTimeout(commitTimer.current);
+    const done = live.current;
+    live.current = null;
+    if (done && planRef.current) useFloorUI.getState().setViewport(planRef.current.id, done);
+  }, []);
   const vp: FloorViewport = live.current ?? ((plan && ui.viewports[plan.id]) || { x: 0, y: 0, z: 1 });
   const vpRef = useRef(vp);
   vpRef.current = vp;
@@ -273,6 +286,8 @@ export function FloorEditor() {
   const fit = useCallback(() => {
     const p = planRef.current;
     if (!p || !size.w || !size.h) return;
+    clearTimeout(commitTimer.current);
+    live.current = null;
     const { w, h } = planSize(p);
     const pad = 24;
     const z = Math.min(MAX_Z, Math.max(MIN_Z, Math.min((size.w - 2 * pad) / w, (size.h - 2 * pad) / h)));
@@ -292,8 +307,14 @@ export function FloorEditor() {
     const z = Math.min(MAX_Z, Math.max(MIN_Z, v.z * factor));
     const px = cx - r.left;
     const py = cy - r.top;
-    useFloorUI.getState().setViewport(p.id, { z, x: px - ((px - v.x) / v.z) * z, y: py - ((py - v.y) / v.z) * z });
-  }, []);
+    // the picture zooms at once; the plan is drawn again at the new size when the zooming pauses (line widths and symbols follow the zoom)
+    showLive({ z, x: px - ((px - v.x) / v.z) * z, y: py - ((py - v.y) / v.z) * z });
+    clearTimeout(commitTimer.current);
+    commitTimer.current = setTimeout(() => {
+      if (dragRef.current) return; // a pan or pinch is going on: it commits when it ends
+      commitLive();
+    }, 140);
+  }, [showLive, commitLive]);
 
   useEffect(() => {
     const onFit = () => fit();
@@ -674,7 +695,7 @@ export function FloorEditor() {
       const py0 = mid0.y - r.top;
       const wx = (px0 - vp0.x) / vp0.z;
       const wy = (py0 - vp0.y) / vp0.z;
-      useFloorUI.getState().setViewport(plan.id, { z, x: mid.x - r.left - wx * z, y: mid.y - r.top - wy * z });
+      showLive({ z, x: mid.x - r.left - wx * z, y: mid.y - r.top - wy * z });
       return;
     }
     const u = uiRef.current;
@@ -829,10 +850,7 @@ export function FloorEditor() {
       const dy = e.clientY - d.sy;
       if (!d.moved && Math.hypot(dx, dy) < CLICK_SLOP) return;
       d.moved = true;
-      const next = { z: vpRef.current.z, x: d.vx + dx, y: d.vy + dy };
-      live.current = next;
-      vpRef.current = next;
-      gRef.current?.setAttribute('transform', `translate(${next.x} ${next.y}) scale(${next.z})`);
+      showLive({ z: vpRef.current.z, x: d.vx + dx, y: d.vy + dy });
     } else if (d.type === 'bend' || d.type === 'newbend') {
       const dx = e.clientX - d.sx;
       const dy = e.clientY - d.sy;
@@ -916,12 +934,8 @@ export function FloorEditor() {
     const down = downAt.current;
     dragRef.current = null;
     downAt.current = null;
-    // the pan ends: the view it came to is kept
-    if (live.current) {
-      const done = live.current;
-      live.current = null;
-      if (planRef.current) useFloorUI.getState().setViewport(planRef.current.id, done);
-    }
+    // the pan or pinch ends: the view it came to is kept
+    if (!pinch.current) commitLive();
     if (d?.type === 'move' && d.started && d.kind === 'point' && !d.group) {
       // an outlet dropped next to a frame joins it
       const at = planRef.current?.points.find((q) => q.id === d.id);
