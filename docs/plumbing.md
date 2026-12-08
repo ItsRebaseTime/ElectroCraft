@@ -6,13 +6,7 @@ toolbar; the left list switches between **Plan pipes** and **Plumbing panel**.
 
 ## On the plan
 
-* **Devices:** the plan has only three kinds, the points where pipes end: a **valve** (one supply, cold or hot), a **faucet** (cold and
-  hot, or cold only) and a **siphon** (the trap, for the waste). Their connections are drawn as small coloured dots: cold (blue, left),
-  hot (red, right) and waste (brown, bottom). Say what is **connected to** a device (wash basin, kitchen sink, shower, bath, WC, bidet,
-  urinal, washing machine, dishwasher, utility sink, outdoor tap, floor drain, or *Other*): the usual pipe diameter, valve (or trap)
-  type, flow and height follow, new pipes to the device take that diameter, and the pipes already there are resized when the appliance
-  is changed. Each of them can be set by hand in the properties for an unusual appliance. The valves, taps and traps are in the parts
-  list. A basin is a faucet and a siphon placed under it; files from before this are converted that way.
+* **Pipe ends:** every connection of a device is a small circle with an arrow, coloured by the water: cold blue, hot red, heating orange, waste brown, air grey. The arrow points into the circle for a supply (or a return into a heat source) and out of it for a drain or a flow. There are no valve, faucet or siphon items to place; the fittings of the ends are in the wall layouts and the parts list. Say what is **connected to** a device in its properties (wash basin, sink, shower, bath, WC, washing machine and so on): diameter, flow and height follow from it.
 * **Pipes: link first, route afterwards.** Choose the service (cold, hot, waste), the material and the diameter, pick the **Pipe**
   tool, click a free connection and then the connection, junction, plumbing panel or **pipe** it goes to. This only *links*: a thin
   dashed straight line, in 2D and in 3D. A pipe that is started or ended on a pipe splits it with a **junction**, so a pipe can branch as

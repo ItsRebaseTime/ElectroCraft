@@ -1,7 +1,7 @@
 // The ends of the pipes where they come out of the wall to meet a device: a pipe is mounted inside the wall and a fitting stands out of it for
 // the valve, the mixer or the trap. A hot and a cold end of one mixer are 150 mm apart, hot on the left and cold on the right as you face the wall
 // (the EU habit, G 1/2" each); a washing machine takes one G 3/4" valve end, a sink trap a socket of 50 mm, a WC a socket of 110 mm.
-import { applianceOf, fixtureConnections, fixtureDn, fixtureHeight, serviceInfo } from './plumbing';
+import { HEAT_SOURCES, applianceOf, fixtureConnections, fixtureDn, fixtureHeight, serviceInfo } from './plumbing';
 import type { PlumbFixture, PlumbService } from './types';
 
 export interface PipeEnd {
@@ -18,6 +18,8 @@ export interface PipeEnd {
   thread?: string;
   /** The nominal diameter, mm: the pipe it takes (the outer diameter of a waste socket). */
   dn: number;
+  /** Which way the water or air goes at this end, seen from the device: into it (a supply) or out of it (a drain, a return). */
+  flow: 'in' | 'out';
   /** One line for a drawing: "Hot, wall elbow G 1/2" F, Ø16". */
   text: string;
 }
@@ -31,6 +33,26 @@ export function threadForDn(dn: number): string {
 }
 
 const SERVICE_LABEL: Partial<Record<PlumbService, string>> = { cold: 'Cold', hot: 'Hot', waste: 'Waste', heat: 'Heating' };
+
+/** Which way the medium flows at a connection of a device, from the device's point of view: supplies go in, drains and returns come out. */
+export function endFlow(f: Pick<PlumbFixture, 'appliance' | 'source'>, service: PlumbService): 'in' | 'out' {
+  const need = f.source?.need ?? '';
+  const app = f.appliance ?? '';
+  if (service === 'waste') return 'out';
+  if (service === 'cold' || service === 'hot') return 'in';
+  if (service === 'heat') {
+    const ret = /return/.test(need);
+    // a furnace, heat pump or district unit gives its heat to the pipes: its flow goes out and its return comes in
+    return HEAT_SOURCES.includes(app) ? (ret ? 'in' : 'out') : ret ? 'out' : 'in';
+  }
+  // ducts
+  if (app === 'hvac-unit') return service === 'air-fresh' || service === 'air-extract' ? 'in' : 'out';
+  if (app === 'duct-fan') return /-out$/.test(need) ? 'out' : 'in';
+  if (service === 'air-supply') return 'in';
+  if (service === 'air-extract') return 'out';
+  // the hoods: fresh air comes in through the intake hood and goes out into the duct; the exhaust hood takes the duct's air out of the house
+  return service === 'air-fresh' ? 'out' : 'in';
+}
 
 /** What the fixture is: the ends of the pipes that reach the device, with their fitting and place. */
 export function fixtureEnds(f: PlumbFixture): PipeEnd[] {
@@ -58,7 +80,7 @@ export function fixtureEnds(f: PlumbFixture): PipeEnd[] {
       if (mixer) dx = c.service === 'hot' ? -MIXER_CENTRES_MM / 2 : MIXER_CENTRES_MM / 2;
     }
     const gender = fitting.startsWith('Male') ? 'M' : fitting.includes('female') || fitting.includes('(female)') || fitting.startsWith('Wall elbow') ? 'F' : '';
-    out.push({ service: c.service, label, dxMm: dx, heightMm: height, fitting, ...(thread ? { thread } : {}), dn, text: [label, thread ? `${thread}${gender ? ' ' + gender : ''}` : fitting.toLowerCase(), `Ø${dn}`].join(', ') });
+    out.push({ service: c.service, label, flow: endFlow(f, c.service), dxMm: dx, heightMm: height, fitting, ...(thread ? { thread } : {}), dn, text: [label, thread ? `${thread}${gender ? ' ' + gender : ''}` : fitting.toLowerCase(), `Ø${dn}`].join(', ') });
   }
   return out;
 }

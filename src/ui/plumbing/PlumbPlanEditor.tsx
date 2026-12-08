@@ -3,7 +3,7 @@
 import { STAGE } from '../../model/stageNo';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { planSize } from '../../model/floor';
-import { addFixture, addNode, addPipe, addPlumbMarker, connectionOffset, endPosition, fixtureConnections, fixtureDn, fixtureName, markerOffset, pipePath, plumbingOf, removeFixture, removeNode, removePipe, removePlumbMarker, serviceInfo, splitPipe, SYMBOL_R, pipeMaterial, connectionFree } from '../../model/plumbing';
+import { addNode, addPipe, addPlumbMarker, connectionOffset, endPosition, fixtureConnections, fixtureDn, fixtureName, markerOffset, pipePath, plumbingOf, removeFixture, removeNode, removePipe, removePlumbMarker, serviceInfo, splitPipe, SYMBOL_R, pipeMaterial, connectionFree } from '../../model/plumbing';
 import { mainPlumbMarker } from '../../model/plumbRiser';
 import type { FloorPlan, PlumbEnd, PlumbNode, PlumbService, Project, Vec } from '../../model/types';
 import { WallsLayer } from '../floor/WallsLayer';
@@ -13,7 +13,8 @@ import { isGhost, linkStage, suggestionStage } from '../../model/stageGhost';
 import { StairsLayer } from '../floor/StairsLayer';
 import { activePlan, NONE, objVisibility, useFloorUI } from '../floor/floorState';
 import { useStore } from '../../store/store';
-import { FixtureSymbol } from './PlumbGlyphs';
+import { EndSymbol } from './PlumbGlyphs';
+import { endFlow } from '../../model/plumbEnds';
 import { hopPaths, type LaidCable } from '../../model/cableLayout';
 import { layoutPipes } from '../../model/plumbHops';
 import { circuitPaths } from '../../model/floor';
@@ -222,14 +223,6 @@ export function PlumbPlanEditor() {
         drag.current = { type: 'pan', sx: e.clientX, sy: e.clientY, ox: vp.x, oy: vp.y, started: false };
         (e.target as Element).setPointerCapture?.(e.pointerId);
       }
-    } else if (u.tool === 'fixture') {
-      let id = '';
-      edit((p) => {
-        const f = addFixture(p, u.fixtureKind, at0.x, at0.y, u.appliance);
-        if (u.fixtureKind === 'valve' && u.valveService === 'hot') f.service = 'hot';
-        id = f.id;
-      });
-      u.select({ kind: 'fixture', id });
     } else if (u.tool === 'exit') {
       let id = '';
       edit((p) => {
@@ -496,14 +489,21 @@ export function PlumbPlanEditor() {
             return (
               <g key={f.id} transform={`translate(${f.x} ${f.y})`} style={{ cursor: ui.tool === 'select' ? 'move' : undefined }}>
                 <g data-hit={`x:${f.id}`}>
-                  <FixtureSymbol kind={f.kind} r={rr} selected={selected} service={f.kind === 'valve' ? f.service : f.hot === false ? 'cold-only' : undefined} />
-                  <circle r={rr * 1.1} fill="transparent" />
+                  {/* the device itself is not drawn: only where its pipes end, and the name */}
+                  <circle r={rr * 1.35} fill="transparent" stroke={selected ? '#1d4ed8' : 'none'} strokeWidth={rr * 0.12} strokeDasharray={`${rr * 0.3} ${rr * 0.2}`} />
                 </g>
                 {fixtureConnections(f).map((c) => {
                   const o = connectionOffset(c.service, rr);
+                  const len = Math.hypot(o.x, o.y) || 1;
                   const used = !connectionFree(plumbingOf(plan), f.id, c.service);
                   const col = serviceInfo(c.service).color;
-                  return <circle key={c.service} cx={o.x} cy={o.y} r={rr * 0.22} fill={used ? col : '#ffffff'} stroke={col} strokeWidth={rr * 0.12} data-hit={`c:${f.id}:${c.service}`} style={{ cursor: 'crosshair' }}><title>{`${f.label}: ${c.label.toLowerCase()} connection`}</title></circle>;
+                  return (
+                    <g key={c.service} transform={`translate(${o.x} ${o.y})`} data-hit={`c:${f.id}:${c.service}`} style={{ cursor: 'crosshair' }}>
+                      <EndSymbol r={rr * 0.42} color={col} flow={endFlow(f, c.service)} dir={{ x: o.x / len, y: o.y / len }} used={used} />
+                      <circle r={rr * 0.8} fill="transparent" />
+                      <title>{`${f.label} ${c.label.toLowerCase()}: ${endFlow(f, c.service) === 'in' ? 'comes in' : 'goes out'}`}</title>
+                    </g>
+                  );
                 })}
                 <text y={-rr * 1.5} fontSize={rr * 0.9} textAnchor="middle" fontWeight="bold" fill="#111827" stroke="#ffffff" strokeWidth={rr * 0.3} paintOrder="stroke" fontFamily="Helvetica, Arial, sans-serif" pointerEvents="none">
                   {f.label}
@@ -539,7 +539,7 @@ export function PlumbPlanEditor() {
         </g>
       </svg>
       <div className="floor-hint">
-        {ui.tool === 'pipe' ? (draft ? 'Click the connection, junction, panel or pipe it goes to. It is a dashed link until you press Route. Esc = cancel.' : 'Click a coloured connection of a fixture, a panel or a pipe to start.') : ui.tool === 'fixture' ? 'Click the plan to place a fixture.' : ui.tool === 'marker' ? 'Click the plan to place the plumbing panel.' : ui.tool === 'exit' ? 'Click the plan where the waste leaves the building (sewer, septic tank, soakaway). Then pipe the drains to it.' : ui.tool === 'select' ? 'Drag fixtures, junctions and panels; select a pipe to move its bends. Start a pipe from a coloured dot.' : 'Click a pipe to put it there.'}
+        {ui.tool === 'pipe' ? (draft ? 'Click the connection, junction, panel or pipe it goes to. It is a dashed link until you press Route. Esc = cancel.' : 'Click a coloured connection of a fixture, a panel or a pipe to start.') : ui.tool === 'marker' ? 'Click the plan to place the plumbing panel.' : ui.tool === 'exit' ? 'Click the plan where the waste leaves the building (sewer, septic tank, soakaway). Then pipe the drains to it.' : ui.tool === 'select' ? 'Drag fixtures, junctions and panels; select a pipe to move its bends. Start a pipe from a coloured dot.' : 'Click a pipe to put it there.'}
       </div>
     </div>
   );

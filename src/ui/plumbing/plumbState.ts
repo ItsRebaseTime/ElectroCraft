@@ -1,9 +1,9 @@
 import { create } from 'zustand';
 import { NONE, useFloorUI } from '../floor/floorState';
-import { DEFAULT_PIPE, PLUMB_SERVICES, type DeviceKind } from '../../model/plumbing';
+import { DEFAULT_PIPE, PLUMB_SERVICES } from '../../model/plumbing';
 import type { PlumbEnd, PlumbPortRef, PlumbService, Vec } from '../../model/types';
 
-export type PlumbTool = 'select' | 'pipe' | 'fixture' | 'junction' | 'valve' | 'meter' | 'check' | 'cleanout' | 'exit' | 'marker' | 'device' | 'pan';
+export type PlumbTool = 'select' | 'pipe' | 'junction' | 'valve' | 'meter' | 'check' | 'cleanout' | 'exit' | 'marker' | 'device' | 'pan';
 export type PlumbSelKind = 'fixture' | 'node' | 'pipe' | 'marker' | 'device' | 'ppipe' | null;
 export interface PlumbSelection {
   kind: PlumbSelKind;
@@ -22,9 +22,6 @@ interface PlumbUI {
   mode: 'plan' | 'panel';
   tool: PlumbTool;
   /** The device the fixture tool places (valve, faucet, siphon), what is connected to it, and which water a valve supplies. */
-  fixtureKind: DeviceKind;
-  appliance: string;
-  valveService: 'cold' | 'hot';
   deviceKind: string;
   /** The service a new pipe gets when it starts at a panel or a free point, and the material and diameter new pipes get per service. */
   service: PlumbService;
@@ -41,9 +38,6 @@ interface PlumbUI {
   viewports: Record<string, PlumbViewport>;
   setMode: (m: 'plan' | 'panel') => void;
   setTool: (t: PlumbTool) => void;
-  setFixtureKind: (k: DeviceKind) => void;
-  setApplianceKind: (k: string) => void;
-  setValveService: (s: 'cold' | 'hot') => void;
   setDeviceKind: (k: string) => void;
   setService: (s: PlumbService) => void;
   setSpec: (s: PlumbService, spec: { material: string; dn: number }) => void;
@@ -60,9 +54,6 @@ interface PlumbUI {
 export const usePlumbUI = create<PlumbUI>((set) => ({
   mode: 'plan',
   tool: 'select',
-  fixtureKind: 'faucet',
-  appliance: 'basin',
-  valveService: 'cold',
   deviceKind: 'ball',
   service: 'cold',
   spec: Object.fromEntries(PLUMB_SERVICES.map((s) => [s.id, { ...DEFAULT_PIPE[s.id] }])) as PlumbUI['spec'],
@@ -76,9 +67,6 @@ export const usePlumbUI = create<PlumbUI>((set) => ({
   viewports: {},
   setMode: (mode) => set({ mode, tool: 'select', selection: NO_SEL, pipeDraft: null, portDraft: null }),
   setTool: (tool) => set({ tool, pipeDraft: null, portDraft: null }),
-  setFixtureKind: (fixtureKind) => set({ fixtureKind, tool: 'fixture', pipeDraft: null }),
-  setApplianceKind: (appliance) => set({ appliance }),
-  setValveService: (valveService) => set({ valveService }),
   setDeviceKind: (deviceKind) => set({ deviceKind, tool: 'device', portDraft: null }),
   setService: (service) => set({ service }),
   setSpec: (s, spec) => set((st) => ({ spec: { ...st.spec, [s]: spec } })),

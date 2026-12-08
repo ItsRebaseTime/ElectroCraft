@@ -1,44 +1,31 @@
 // Drawings of the fixtures on the plan and of the devices of a plumbing panel (plain SVG, drawn from their size).
-import type { ReactNode } from 'react';
 import type { PlumbDevice } from '../../model/types';
 
 const INK = '#1f2937';
 
-/** A device of the plan (valve, faucet or siphon) in a box of `r` radius around (0, 0): no appliance is drawn, only the device itself. */
-export function FixtureSymbol({ kind, r, selected, service }: { kind: string; r: number; selected?: boolean; service?: string }) {
-  const sw = r * 0.1;
-  const ink = selected ? '#1d4ed8' : INK;
-  const common = { fill: '#ffffff', stroke: ink, strokeWidth: selected ? sw * 1.6 : sw };
-  let body: ReactNode;
-  if (kind === 'valve') {
-    // a valve: the bow-tie on a short pipe with a handle
-    body = (
-      <>
-        <line x1={-r * 0.9} y1={0} x2={r * 0.9} y2={0} stroke={ink} strokeWidth={sw} />
-        <path d={`M${-r * 0.55} ${-r * 0.45}L${r * 0.55} ${r * 0.45}V${-r * 0.45}L${-r * 0.55} ${r * 0.45}z`} {...common} fill={service === 'hot' ? '#fecaca' : '#dbeafe'} />
-        <path d={`M0 0V${-r * 0.85}M${-r * 0.35} ${-r * 0.85}h${r * 0.7}`} stroke={ink} strokeWidth={sw * 1.2} fill="none" />
-      </>
-    );
-  } else if (kind === 'siphon') {
-    // a trap: the U of the water seal
-    body = (
-      <>
-        <path d={`M${-r * 0.6} ${-r * 0.8}V${r * 0.1}a${r * 0.6} ${r * 0.6} 0 0 0 ${r * 1.2} 0V${-r * 0.35}h${r * 0.4}`} fill="none" stroke={ink} strokeWidth={sw * 1.5} strokeLinecap="round" />
-        <path d={`M${-r * 0.45} ${r * 0.1}a${r * 0.45} ${r * 0.45} 0 0 0 ${r * 0.9} 0z`} fill="#dbeafe" stroke="none" />
-      </>
-    );
-  } else {
-    // a faucet: the body with a spout, and a handle each for cold and hot
-    body = (
-      <>
-        <rect x={-r * 0.35} y={-r * 0.15} width={r * 0.7} height={r * 0.7} rx={r * 0.1} {...common} />
-        <path d={`M0 ${-r * 0.15}V${-r * 0.55}h${r * 0.7}v${r * 0.3}`} fill="none" stroke={ink} strokeWidth={sw * 1.4} strokeLinecap="round" />
-        <circle cx={-r * 0.6} cy={r * 0.05} r={r * 0.2} fill="#1d6fd6" stroke={ink} strokeWidth={sw * 0.6} />
-        {service !== 'cold-only' && <circle cx={r * 0.0 + r * 0.6} cy={r * 0.05} r={r * 0.2} fill="#d93025" stroke={ink} strokeWidth={sw * 0.6} />}
-      </>
-    );
-  }
-  return <g>{body}</g>;
+/**
+ * The end of a pipe at a device: a simple circle in the colour of what flows (blue cold, red hot, orange heating, brown waste) with an arrow that
+ * comes into the circle (a supply) or leaves it (a drain, a return). `dir` is the way from the device to the pipe (unit vector).
+ */
+export function EndSymbol({ r, color, flow, dir, used, selected }: { r: number; color: string; flow: 'in' | 'out'; dir: { x: number; y: number }; used: boolean; selected?: boolean }) {
+  const len = r * 1.7;
+  // the arrow lies along the way of the pipe: in = from the pipe side towards the circle, out = from the circle away to the pipe side
+  const [from, to] = flow === 'in' ? [r + len, r * 1.05] : [r * 1.05, r + len];
+  const p = (d: number) => ({ x: dir.x * d, y: dir.y * d });
+  const a = p(from);
+  const b = p(to);
+  const head = r * 0.5;
+  const sgn = to > from ? 1 : -1;
+  const side = { x: -dir.y, y: dir.x };
+  const h1 = { x: b.x - dir.x * head * sgn + side.x * head * 0.55, y: b.y - dir.y * head * sgn + side.y * head * 0.55 };
+  const h2 = { x: b.x - dir.x * head * sgn - side.x * head * 0.55, y: b.y - dir.y * head * sgn - side.y * head * 0.55 };
+  return (
+    <g pointerEvents="none">
+      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeWidth={r * 0.28} strokeLinecap="round" />
+      <path d={`M${h1.x} ${h1.y}L${b.x} ${b.y}L${h2.x} ${h2.y}`} fill="none" stroke={color} strokeWidth={r * 0.28} strokeLinecap="round" strokeLinejoin="round" />
+      <circle r={r} fill={used ? color : '#ffffff'} fillOpacity={used ? 0.25 : 1} stroke={selected ? '#1d4ed8' : color} strokeWidth={r * (selected ? 0.45 : 0.3)} />
+    </g>
+  );
 }
 
 /** The pipe of a floor plan that arrives at the panel: a dashed pill with its name (every other device is drawn from its model). */

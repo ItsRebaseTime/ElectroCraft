@@ -20,7 +20,7 @@ export const STAGES: StageInfo[] = [
   { no: 2, name: 'Roof', hint: 'Upload a picture of the roof from above, draw its surfaces with their real lengths and angles, and give the roof its heights in 3D.' },
   { no: 3, name: 'HVAC', hint: 'Place the furnace, heat pump, radiators, ventilation unit, diffusers, fans and air conditioners, and mark the floor heating zones; their pipes, ducts and cables are connected in the stages that follow.' },
   { no: 4, name: 'Furniture', hint: 'Place furniture and appliances. They snap to walls; their needs drive the next stages.' },
-  { no: 5, name: 'Plumbing devices', hint: 'Suggest the water and drain connections of the appliances, then accept or reject them. Place the waste exit, and the plumbing panel on the plan, yourself; draw pipes and add fixtures by hand if you like.' },
+  { no: 5, name: 'Plumbing devices', hint: 'Suggest the water and drain connections of the appliances, then accept or reject them. Place the waste exit, and the plumbing panel on the plan, yourself; draw pipes by hand if you like. Each pipe end is a circle with an arrow: blue cold, red hot, orange heating, brown waste; the arrow comes in for a supply and goes out for a drain or a return.' },
   { no: 6, name: 'Plumbing panel', hint: 'Fill the plumbing panel: the valves, manifolds, filters, meters and pumps where the pipes of the house come together.' },
   { no: 7, name: 'Electrical devices', hint: 'Suggest sockets, switches, lights and network outlets from the furniture and the rooms, then accept or reject them. Place the electrical panel on the plan yourself.' },
   { no: 8, name: 'Electrical panel', hint: 'Fill the electrical panel: the breakers, RCDs and other devices on its rails, and the wires between them.' },
