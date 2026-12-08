@@ -249,7 +249,11 @@ export function FloorEditor() {
   // where the pointer is over the plan, so that a paste lands there
   const pointerAt = useRef<Vec | null>(null);
 
-  const vp: FloorViewport = (plan && ui.viewports[plan.id]) || { x: 0, y: 0, z: 1 };
+  // Panning moves the drawing's transform directly (no React render of thousands of SVG elements per mouse move); the new view goes
+  // into the store when the pan ends. `live` is the view while a pan is going on.
+  const gRef = useRef<SVGGElement>(null);
+  const live = useRef<FloorViewport | null>(null);
+  const vp: FloorViewport = live.current ?? ((plan && ui.viewports[plan.id]) || { x: 0, y: 0, z: 1 });
   const vpRef = useRef(vp);
   vpRef.current = vp;
   const planRef = useRef(plan);
@@ -825,7 +829,10 @@ export function FloorEditor() {
       const dy = e.clientY - d.sy;
       if (!d.moved && Math.hypot(dx, dy) < CLICK_SLOP) return;
       d.moved = true;
-      useFloorUI.getState().setViewport(plan.id, { z: vpRef.current.z, x: d.vx + dx, y: d.vy + dy });
+      const next = { z: vpRef.current.z, x: d.vx + dx, y: d.vy + dy };
+      live.current = next;
+      vpRef.current = next;
+      gRef.current?.setAttribute('transform', `translate(${next.x} ${next.y}) scale(${next.z})`);
     } else if (d.type === 'bend' || d.type === 'newbend') {
       const dx = e.clientX - d.sx;
       const dy = e.clientY - d.sy;
@@ -909,6 +916,12 @@ export function FloorEditor() {
     const down = downAt.current;
     dragRef.current = null;
     downAt.current = null;
+    // the pan ends: the view it came to is kept
+    if (live.current) {
+      const done = live.current;
+      live.current = null;
+      if (planRef.current) useFloorUI.getState().setViewport(planRef.current.id, done);
+    }
     if (d?.type === 'move' && d.started && d.kind === 'point' && !d.group) {
       // an outlet dropped next to a frame joins it
       const at = planRef.current?.points.find((q) => q.id === d.id);
@@ -1215,7 +1228,7 @@ export function FloorEditor() {
             <path d="M40 0H0V40" fill="none" stroke="#c9d1d9" strokeWidth={1} />
           </pattern>
         </defs>
-        <g transform={`translate(${vp.x} ${vp.y}) scale(${vp.z})`}>
+        <g ref={gRef} transform={`translate(${vp.x} ${vp.y}) scale(${vp.z})`}>
           <rect x={0} y={0} width={w} height={h} fill="#ffffff" stroke="#9aa4af" strokeWidth={k} />
           {plan.image && picture !== 'hide' ? <image href={plan.image.data} x={0} y={0} width={w} height={h} preserveAspectRatio="none" opacity={picture === 'fade' ? 0.28 : undefined} /> : <rect x={0} y={0} width={w} height={h} fill="url(#floor-grid)" />}
 
