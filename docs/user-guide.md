@@ -382,7 +382,7 @@ and each kind of cable and outlet (power, network ... ) separately.
   (*Hot G 1/2" F Ø16*, *Waste Ø110*). A mixer (basin, sink, shower, bath) has its **hot end on the left and its cold end on the right as
   you face the wall, 150 mm apart** (G 1/2" wall elbows; a washing machine or a water heater takes G 3/4", a furnace or heat pump G 1", a sink
   trap a socket of 40 or 50 mm, a WC a socket of 110 mm). Switch the ends, their labels and each kind (cold, hot, heating, waste, ducts) on or
-  off in the export dialog; the legend names the kinds on the sheet. The router brings the hot and the cold pipe to these two places, and the
+  off in the export dialog; the legend names the kinds on the sheet. Like the outlets, the pipe ends get **dimension lines**: the distance from the nearest end of the wall, the height from the floor, and the 150 mm between the hot and the cold end of a mixer (*Dimension lines: pipe ends*). The router brings the hot and the cold pipe to these two places, and the
   properties of a device and the parts list give the same fittings.
 * **3D views of every room** and **of the whole floor** add pages with four pictures each (from two corners, from above and from the side;
   the walls are cut at 1.5 m so you can see in, and a room's page shows only that room).

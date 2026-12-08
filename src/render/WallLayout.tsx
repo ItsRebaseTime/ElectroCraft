@@ -23,6 +23,8 @@ export interface WallLayoutOptions {
   pipeEnds: boolean;
   pipeGroups: Record<PipeGroup, boolean>;
   pipeEndLabels: boolean;
+  /** Dimension lines for the pipe ends: height from the floor, distance from the wall end, and the 150 mm between the hot and the cold end of a mixer. */
+  pipeDims: boolean;
   /** Draw the cables on the walls, and which media. */
   wires: boolean;
   media: Record<FloorMedium, boolean>;
@@ -53,6 +55,7 @@ export const DEFAULT_WALL_LAYOUT_OPTIONS: WallLayoutOptions = {
   pipeEnds: true,
   pipeGroups: { cold: true, hot: true, heat: true, waste: true, air: true },
   pipeEndLabels: true,
+  pipeDims: true,
   wires: true,
   media: { power: true, lighting: true, network: true, coax: true, audio: true, fiber: true, phone: true, other: true },
   outlets: true,
@@ -169,9 +172,12 @@ const DIM_BASE = 330; // first dimension row below the floor line
 const DIM_STEP = 210;
 const DIM_LEVELS = 6;
 
+/** The pipe ends of a wall that get dimension lines. */
+const shownPipeEnds = (e: FaceElevation, o: WallLayoutOptions): ElevationPipeEnd[] => (o.pipeEnds && o.pipeDims ? e.pipeEnds.filter((q) => o.pipeGroups[pipeGroupOf(q.service)]) : []);
+
 /** The rows of horizontal dimensions below a wall: how much room they need under the floor line. */
 export function dimsHeight(e: FaceElevation, o: WallLayoutOptions): number {
-  const n = (o.deviceDims ? e.outlets.filter((q) => o.media[q.medium]).length : 0) + (o.openingDims ? e.openings.length : 0);
+  const n = (o.deviceDims ? e.outlets.filter((q) => o.media[q.medium]).length : 0) + (o.openingDims ? e.openings.length : 0) + shownPipeEnds(e, o).length;
   return n ? DIM_BASE + Math.min(n, DIM_LEVELS) * DIM_STEP : 0;
 }
 
@@ -226,6 +232,22 @@ function ElevationDims({ e, o }: { e: FaceElevation; o: WallLayoutOptions }) {
       horizontal(`h-${q.id}`, left ? 0 : L, q.s, Y(q.y) + 50, '#b45309');
       if (q.y > 120) out.push(<DimLine key={`v-${q.id}`} x1={q.s - 170} y1={Y(0)} x2={q.s - 170} y2={Y(q.y)} text={fmt(q.y)} vertical color="#b45309" />);
     }
+  }
+  // the pipe ends: the distance of each from the nearest end of the wall and its height, and the distance between the hot and the cold end of a mixer
+  const pipes = shownPipeEnds(e, o).sort((a, b) => a.s - b.s);
+  const mixed = new Set<string>();
+  for (const q of pipes) {
+    const color = serviceInfo(q.service).color;
+    const mate = q.service === 'hot' ? pipes.find((x) => x.fixture === q.fixture && x.service === 'cold') : undefined;
+    const left = (mate ? (q.s + mate.s) / 2 : q.s) <= L / 2;
+    if (mixed.has(q.id)) continue;
+    horizontal(`hp-${q.id}`, left ? 0 : L, q.s, Y(q.y) + 40, color);
+    if (mate) {
+      mixed.add(mate.id);
+      horizontal(`hm-${q.id}`, q.s, mate.s, Y(q.y) + 40, color);
+    }
+    if (q.y > 120) out.push(<DimLine key={`vp-${q.id}`} x1={q.s + 120} y1={Y(0)} x2={q.s + 120} y2={Y(q.y)} text={fmt(q.y)} vertical color={color} />);
+    // the other end of a pair is at the same height: one height line is enough
   }
   if (o.openingDims) {
     for (const q of [...e.openings].sort((a, b) => a.s0 - b.s0)) {

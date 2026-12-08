@@ -4,10 +4,11 @@
 import { addFloorPoint, floorKind } from './floor';
 import { furnitureDef, objectFront, objectsOf, resolveFurniture } from './furniture';
 import { heatFlowLpm } from './heating';
+import { fixtureEnds, MIXER_CENTRES_MM } from './plumbEnds';
 import { addFixture, applianceKind } from './plumbing';
 import { nearestOnWall, wallPointAt } from './wallGeom';
 import { ceilingHeight, detectRooms, flatOpenings, flatWalls, mmToPx, parentWallId, pointInPolygon, pxToMm, wallLengthMm } from './walls';
-import type { DeviceSuggestion, FloorObject, FloorPlan, FloorWall, NeedKind, Project, Vec } from './types';
+import type { DeviceSuggestion, PlumbFixture, FloorObject, FloorPlan, FloorWall, NeedKind, Project, Vec } from './types';
 
 export const SUGGESTION_COLORS: Record<NeedKind, string> = {
   power: '#e8710a',
@@ -110,6 +111,30 @@ function clearOfOpenings(plan: FloorPlan, wall: FloorWall, face: { x: number; y:
 }
 
 /** The suggestions the pieces of furniture ask for. */
+/**
+ * The ends of the pipes of a piece the way they are made, so that nobody has to think about them: the hot and the cold of a mixer on the back of
+ * the piece are 150 mm apart, hot on the left and cold on the right as you face the wall, around the middle of where the piece wants them; and
+ * every water and drain suggestion says which fitting stands out of the wall (thread, diameter).
+ */
+function standardEnds<N extends { id: string; kind: NeedKind; side: string; x: number; note?: string }>(needs: N[], appliance: string | undefined): N[] {
+  const out = needs.map((n) => ({ ...n }));
+  const cold = out.find((n) => n.kind === 'cold' && n.side === 'back');
+  const hot = out.find((n) => n.kind === 'hot' && n.side === 'back');
+  if (cold && hot) {
+    const mid = (cold.x + hot.x) / 2;
+    hot.x = mid - MIXER_CENTRES_MM / 2;
+    cold.x = mid + MIXER_CENTRES_MM / 2;
+  }
+  for (const n of out) {
+    if (n.kind !== 'cold' && n.kind !== 'hot' && n.kind !== 'waste' && n.kind !== 'heat') continue;
+    const service = n.kind;
+    const f = { id: '', x: 0, y: 0, label: '', appliance, kind: service === 'waste' ? 'siphon' : cold && hot ? 'faucet' : 'valve', ...(service === 'hot' || service === 'heat' ? { service } : {}), source: { need: n.id } } as PlumbFixture;
+    const e = fixtureEnds(f).find((q) => q.service === service);
+    if (e) n.note = [n.note, `fitting: ${e.fitting.toLowerCase()}${e.thread ? ` ${e.thread}` : ''}, Ø${e.dn}`].filter(Boolean).join(' - ');
+  }
+  return out;
+}
+
 function objectWants(project: Project, plan: FloorPlan): Want[] {
   const out: Want[] = [];
   const walls = flatWalls(plan);
@@ -124,7 +149,7 @@ function objectWants(project: Project, plan: FloorPlan): Want[] {
     const front = objectFront(o);
     const C: Vec = { x: o.x, y: o.y };
     const add = (p: Vec, k: number, q: Vec) => ({ x: p.x + q.x * k, y: p.y + q.y * k });
-    for (const n of r.needs) {
+    for (const n of standardEnds(r.needs, def.appliance)) {
       const along = mmToPx(plan, n.x);
       let P: Vec;
       let dir: Vec;

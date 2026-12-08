@@ -47,7 +47,7 @@ out of the wall (a female wall elbow for a valve or a mixer, a male nipple for a
 (G 1/2" for a 16 mm pipe, G 3/4" for 20 mm and for washing machines and water heaters, G 1" for 26 mm and for furnaces and heat pumps) and its
 diameter, and where it is: a **mixer** (hot and cold of one faucet) has its hot end 75 mm to the left and its cold end 75 mm to the right of the
 middle of the device as you face the wall (150 mm apart, the EU habit). The routes of the hot and the cold pipe start at these two places, the
-fittings are in the parts list, and the wall layout sheets can show them.
+fittings are in the parts list, and the wall layout sheets can show them with their dimensions. You do not have to place them: when the water and drain connections of a piece of furniture are suggested (the plumbing stage), the hot and the cold of a mixer come 150 mm apart, hot on the left, around the middle of the piece, each with the fitting (thread and diameter) in its note; accepting them makes the device with these ends, and the sheets dimension them from the wall.
 
 ## Materials and joints
 

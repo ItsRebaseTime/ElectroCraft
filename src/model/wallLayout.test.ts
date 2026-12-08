@@ -165,3 +165,21 @@ describe('the routes reach the ends where the fittings are', () => {
     expect(Math.abs(coldS - ends.find((q) => q.service === 'cold')!.s)).toBeLessThanOrEqual(100);
   });
 });
+
+describe('dimension lines for the pipe ends', () => {
+  it('a mixer gets its distance from the wall end, its height and the 150 mm between hot and cold; they can be switched off', () => {
+    const p = house();
+    addFixture(p, 'faucet', 250, 14, 'basin', 'WB1');
+    const project = createProject();
+    project.floorPlans.push(p);
+    const room = detectRooms(p)[0];
+    const base = { ...DEFAULT_WALL_LAYOUT_OPTIONS, planView: false, openingDims: false, deviceDims: false, dimensions: false };
+    const on = roomSheet(project, p, room, base).svg;
+    expect(on).toContain('>150<'); // between hot and cold
+    expect(on).toContain('>550<'); // height of the ends from the floor
+    expect(on).toContain('>2425<'); // from the left end of the wall to the hot end
+    const off = roomSheet(project, p, room, { ...base, pipeDims: false }).svg;
+    expect(off).not.toContain('>150<');
+    expect(off).not.toContain('>2425<');
+  });
+});

@@ -171,3 +171,23 @@ describe('electrical and plumbing devices are separate', () => {
     expect((plan.suggestions ?? []).some((s) => s.kind === 'power')).toBe(true);
   });
 });
+
+describe('the pipe ends of a piece are suggested the way they are made', () => {
+  it('hot and cold of a basin are 150 mm apart, hot on the left and cold on the right as you face the wall, with the fitting in the note', () => {
+    for (const [at, label] of [[{ x: 250, y: 60 }, 'on the north wall'], [{ x: 250, y: 340 }, 'on the south wall'], [{ x: 60, y: 200 }, 'on the west wall']] as const) {
+      const { project, plan } = room();
+      against(plan, 'basin', at);
+      placeDevices(project, plan, { rooms: false, domain: 'plumbing' });
+      const hot = plan.suggestions!.find((s) => s.kind === 'hot')!;
+      const cold = plan.suggestions!.find((s) => s.kind === 'cold')!;
+      expect(Math.hypot(hot.x - cold.x, hot.y - cold.y) * 10, label).toBeCloseTo(150, 0); // px to mm at 100 px per metre
+      // facing the wall from the room: on the north wall the right is east, on the south wall west, on the west wall north
+      const right = label.includes('north') ? cold.x - hot.x : label.includes('south') ? hot.x - cold.x : hot.y - cold.y;
+      expect(right, label).toBeGreaterThan(0);
+      expect(hot.note).toMatch(/G 1\/2"/);
+      expect(plan.suggestions!.find((s) => s.kind === 'waste')!.note).toMatch(/socket/);
+      acceptAllSuggestions(project, plan);
+      expect(plan.plumbing!.fixtures.some((f) => f.kind === 'faucet')).toBe(true);
+    }
+  });
+});

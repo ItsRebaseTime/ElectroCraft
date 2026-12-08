@@ -20,6 +20,7 @@ const FLAGS: [Flag, string][] = [
   ['outletHeights', 'Outlet heights'],
   ['pipeEnds', 'Pipe ends at the devices (valves, mixers, traps)'],
   ['pipeEndLabels', 'Their type, thread and diameter'],
+  ['pipeDims', 'Dimension lines: pipe ends (height from the floor, distance from the wall, 150 mm between hot and cold)'],
   ['wires', 'Cables'],
   ['cableLabels', 'Cable names'],
   ['panels', 'Panels'],
