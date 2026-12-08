@@ -832,3 +832,8 @@ Append these to the address to share or reproduce a view:
 | A pilot light does not light | Its top terminal must be on exactly one live phase and its bottom terminal on neutral, and the circuit must be energised. |
 | A load shows "Not powered" | It needs both a live phase (`L1`) and neutral (`N`) connected through closed devices. A 3-phase load needs three different phases. |
 | PDF text looks different from the screen | Intended: PDF text uses the embedded Liberation Sans font. |
+
+
+## Mounting rules
+
+Sockets, switches, outlets, lights and the ends of pipes follow rules, and the suggestions are placed by them: every one is on the face of a wall (never in the air), at least 100 mm from the end or corner of its wall and from the frame of a door or window, and clear of the other plates and pipe ends (a row of sockets is as wide as its count of plates); the lights of a ceiling are at least 400 mm apart and 150 mm from the walls (a socket by the data outlet of a ceiling unit only 150 mm). Accepting a suggestion slides the outlet along its wall to the nearest place that obeys them. The review lists what still breaks them (for example after you moved something by hand).

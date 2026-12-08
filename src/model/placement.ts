@@ -1,6 +1,7 @@
 // Stage 3: where the sockets, switches, lights and water and drain connections go. The planner looks at every piece of furniture and
 // every room and puts a suggestion on the wall where a device belongs (behind the bed, beside the sofa, at the door, over the sink).
 // Nothing is built until the user accepts a suggestion (or all of them). Running it again moves what moved and keeps what was decided.
+import { settlePoints } from './mounting';
 import { addFloorPoint, floorKind } from './floor';
 import { furnitureDef, objectFront, objectsOf, resolveFurniture } from './furniture';
 import { heatFlowLpm } from './heating';
@@ -395,6 +396,8 @@ export function acceptSuggestion(project: Project, plan: FloorPlan, id: string):
     p.note = s.note;
     s.status = 'accepted';
     s.made = { point: p.id };
+    // by the rules: off the edge of the wall, the frame of a door or window, and the plates and pipe ends there
+    settlePoints(plan, new Set([p.id]));
     return null;
   }
   // water and drain: the appliance of the piece sizes the pipes
@@ -424,6 +427,8 @@ export function acceptAllSuggestions(project: Project, plan: FloorPlan, kinds?: 
     if (s.status !== 'suggested' || (kinds && !kinds.includes(s.kind))) continue;
     acceptSuggestion(project, plan, s.id);
   }
+  // the points are placed one by one; the pipe ends of the devices accepted after them are in the way of some: settle them all again
+  settlePoints(plan, new Set((plan.suggestions ?? []).flatMap((s) => (s.status === 'accepted' && s.made?.point ? [s.made.point] : []))));
   return (plan.suggestions ?? []).filter((s) => s.status === 'accepted').length - before;
 }
 

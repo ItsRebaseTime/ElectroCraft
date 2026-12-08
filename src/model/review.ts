@@ -1,5 +1,6 @@
 // Stage 6: what is still open in a plan (checks) and what is in it (the parts list as rows). Pure functions of the project; the UI
 // lists the checks with a way to jump to the stage and the thing, and saves the rows as CSV.
+import { mountIssues } from './mounting';
 import { suggestionStage } from './stageGhost';
 import { ductIssues } from './ducts';
 import { heatingIssues } from './heating';
@@ -70,6 +71,7 @@ export function reviewPlan(project: Project, plan: FloorPlan): Check[] {
   }
   for (const i of ductIssues(project, plan)) add({ level: 'warn', stage: STAGE.connections, text: `${i.text}${where}` });
   for (const i of drainIssues(project, plan)) add({ level: 'error', stage: STAGE.routing, text: `${i.text}${where}` });
+  for (const i of mountIssues(plan)) add({ level: 'warn', stage: i.fixture ? STAGE.plumbing : STAGE.electrical, text: `${i.text}${where}`, ...(i.point ? { select: { kind: 'point' as const, id: i.point } } : {}) });
   for (const i of layoutIssues(project, plan)) add({ level: 'warn', stage: STAGE.furniture, text: `${i.text}${where}`, ...(i.object ? { select: { kind: 'object' as const, id: i.object } } : {}) });
   for (const i of heatingIssues(project, plan)) add({ level: 'warn', stage: STAGE.hvac, text: `${i.text}${where}`, ...(i.object ? { select: { kind: 'object' as const, id: i.object } } : {}) });
   for (const t of routeSummary(plan)) if (t.routed < t.total) add({ level: 'warn', stage: STAGE.routing, text: `${t.total - t.routed} of ${t.total} ${ROUTE_TYPE_LABEL[t.type].toLowerCase()} are only links${where}.` });

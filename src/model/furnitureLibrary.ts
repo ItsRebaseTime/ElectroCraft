@@ -40,7 +40,7 @@ const furnace = (id: string, name: string, w: number, d: number, h: number, kw: 
     id, name, 'HVAC',
     [dim('width', w, 400, 1200, 10), dim('depth', d, 400, 1200, 10), dim('height', h, 600, 2000, 10), num('kw', 'Output (kW)', kw, 8, 120, 1), num('flue', 'Flue diameter', 130, 60, 300, 10)],
     [box('body', 0, 60, 0, 'width', 'height-60', 'depth', color), box('feet', 20, 0, 20, 'width-40', 60, 'depth-40', DARK), box('door', 20, 200, 'depth-10', 'width-40', 'height-300', 10, '#f4f5f6'), box('display', 'width*0.35', 'height-160', 'depth-10', 'width*0.3', 60, 10, DARK), cyl('flue', 'width-flue-40', 'height-200', 40, 'flue', 200, '#9ca3af')],
-    [need(`${fuel}-power`, 'power', 'width/2', 500, { note: 'furnace supply (burner, pump, controls)', dedicated: true }), need(`${fuel}-flow`, 'heat', 'width*0.3', 200, { note: 'heating flow' }), need(`${fuel}-return`, 'heat', 'width*0.5', 200, { note: 'heating return' }), need(`${fuel}-waste`, 'waste', 'width*0.8', 60, { note: 'condensate drain and safety valve drain' })],
+    [need(`${fuel}-power`, 'power', 'width/2', 500, { note: 'furnace supply (burner, pump, controls)', dedicated: true }), need(`${fuel}-flow`, 'heat', 'width/2', 200, { note: 'heating flow' }), need(`${fuel}-return`, 'heat', 'width/2', 200, { note: 'heating return' }), need(`${fuel}-waste`, 'waste', 'width*0.8', 60, { note: 'condensate drain and safety valve drain' })],
     { fixed: true, appliance: 'furnace' },
   );
 
@@ -307,14 +307,14 @@ export const FURNITURE: FurnitureDef[] = [
     'hvac-heat-pump-outdoor', 'Heat pump (air to water, outdoor unit)', 'HVAC',
     [dim('width', 1100, 700, 1600, 10), dim('depth', 450, 350, 800, 10), dim('height', 900, 600, 1400, 10), choice('network', 'Ethernet', 1, [[0, 'None'], [1, 'Ethernet port (app / building management)']])],
     [box('body', 0, 150, 0, 'width', 'height-150', 'depth', '#d9dde0'), box('fan', 'width*0.1', 'height*0.2', 'depth-6', 'width*0.55', 'height*0.6', 6, DARK), box('feet', 0, 0, 0, 'width', 150, 'depth', DARK)],
-    [need('hp-power', 'power', 'width/2', 600, { note: 'heat pump supply', dedicated: true }), need('hp-net', 'network', 'width/2', 700, { show: 'network', note: 'heat pump Ethernet (app, smart grid)' }), need('hp-flow', 'heat', 'width*0.8', 200, { note: 'heating flow to the house' }), need('hp-return', 'heat', 'width*0.9', 200, { note: 'heating return from the house' }), need('hp-waste', 'waste', 'width*0.6', 100, { note: 'condensate drain' })],
+    [need('hp-power', 'power', 'width/2', 600, { note: 'heat pump supply', dedicated: true }), need('hp-net', 'network', 'width/2', 700, { show: 'network', note: 'heat pump Ethernet (app, smart grid)' }), need('hp-flow', 'heat', 'width/2', 200, { note: 'heating flow to the house' }), need('hp-return', 'heat', 'width/2', 200, { note: 'heating return from the house' }), need('hp-waste', 'waste', 'width*0.6', 100, { note: 'condensate drain' })],
     { fixed: true, appliance: 'heat-pump' },
   ),
   def(
     'hvac-heat-pump-indoor', 'Heat pump (indoor / hydraulic unit)', 'HVAC',
     [dim('width', 600, 500, 800, 10), dim('depth', 650, 500, 800, 10), dim('height', 1800, 900, 2100, 10), choice('network', 'Ethernet', 1, [[0, 'None'], [1, 'Ethernet port (app / building management)']])],
     [box('body', 0, 0, 0, 'width', 'height', 'depth', WHITE), box('display', 'width*0.35', 'height*0.8', 'depth-6', 'width*0.3', 80, 6, DARK), box('door', 10, 60, 'depth-6', 'width-20', 'height*0.6', 6, '#e4e7ea')],
-    [need('hpi-power', 'power', 'width/2', 400, { note: 'indoor unit supply (and the heating element)', dedicated: true }), need('hpi-net', 'network', 'width/2', 500, { show: 'network', note: 'heat pump Ethernet (app, smart grid)' }), need('hpi-flow', 'heat', 'width*0.3', 200, { note: 'heating flow' }), need('hpi-return', 'heat', 'width*0.5', 200, { note: 'heating return' }), need('hpi-cold', 'cold', 'width*0.7', 200, { note: 'cold water (filling the system)' }), need('hpi-waste', 'waste', 'width*0.9', 100, { note: 'safety valve drain' })],
+    [need('hpi-power', 'power', 'width/2', 400, { note: 'indoor unit supply (and the heating element)', dedicated: true }), need('hpi-net', 'network', 'width/2', 500, { show: 'network', note: 'heat pump Ethernet (app, smart grid)' }), need('hpi-flow', 'heat', 'width/2', 200, { note: 'heating flow' }), need('hpi-return', 'heat', 'width/2', 200, { note: 'heating return' }), need('hpi-cold', 'cold', 'width*0.7', 200, { note: 'cold water (filling the system)' }), need('hpi-waste', 'waste', 'width*0.9', 100, { note: 'safety valve drain' })],
     { appliance: 'heat-pump' },
   ),
   def(
@@ -345,14 +345,14 @@ export const FURNITURE: FurnitureDef[] = [
     'hvac-boiler-wall', 'Wall hung gas boiler', 'HVAC',
     [dim('width', 400, 350, 500, 10), dim('depth', 300, 250, 400, 10), dim('height', 700, 600, 900, 10), num('kw', 'Output (kW)', 24, 8, 45, 1), num('flue', 'Flue diameter', 80, 60, 200, 10)],
     [box('body', 0, 0, 0, 'width', 'height', 'depth', WHITE), box('display', 'width*0.35', 'height*0.8', 'depth-6', 'width*0.3', 60, 6, DARK), cyl('flue', 'width/2-flue/2', 'height-200', 'depth/2-flue/2', 'flue', 200, '#9ca3af')],
-    [need('wb-power', 'power', 'width/2', 400, { note: 'boiler supply', dedicated: true }), need('wb-flow', 'heat', 'width*0.3', 0, { side: 'front', note: 'heating flow' }), need('wb-return', 'heat', 'width*0.5', 0, { side: 'front', note: 'heating return' }), need('wb-waste', 'waste', 'width*0.8', 0, { side: 'front', note: 'condensate drain' })],
+    [need('wb-power', 'power', 'width/2', 400, { note: 'boiler supply', dedicated: true }), need('wb-flow', 'heat', 'width/2', 0, { side: 'front', note: 'heating flow' }), need('wb-return', 'heat', 'width/2', 0, { side: 'front', note: 'heating return' }), need('wb-waste', 'waste', 'width*0.8', 0, { side: 'front', note: 'condensate drain' })],
     { mount: 'wall', mountY: '1300', appliance: 'furnace' },
   ),
   def(
     'hvac-district-unit', 'District heating unit (substation)', 'HVAC',
     [dim('width', 500, 350, 700, 10), dim('depth', 250, 180, 400, 10), dim('height', 800, 500, 1100, 10), num('kw', 'Output (kW)', 12, 3, 100, 1)],
     [box('body', 0, 0, 0, 'width', 'height', 'depth', '#d1d5db'), box('meter', 'width*0.1', 'height*0.6', 'depth-6', 'width*0.3', 120, 6, DARK), box('valves', 'width*0.55', 'height*0.2', 'depth-6', 'width*0.35', 200, 6, '#b45309')],
-    [need('dh-power', 'power', 'width/2', 'height+100', { side: 'top', note: 'controller and meter supply', dedicated: true }), need('dh-flow', 'heat', 'width*0.3', 0, { side: 'front', note: 'heating flow' }), need('dh-return', 'heat', 'width*0.6', 0, { side: 'front', note: 'heating return' })],
+    [need('dh-power', 'power', 'width/2', 'height+100', { side: 'top', note: 'controller and meter supply', dedicated: true }), need('dh-flow', 'heat', 'width/2', 0, { side: 'front', note: 'heating flow' }), need('dh-return', 'heat', 'width/2', 0, { side: 'front', note: 'heating return' })],
     { mount: 'wall', mountY: '1000', appliance: 'heat-interface' },
   ),
   def(

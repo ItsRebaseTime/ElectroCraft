@@ -64,7 +64,7 @@ export function drawApartment(project: Project) {
   row(plan, 's', 6.8, 7.0, ['wc']);
   row(plan, 'e', 8.2, 5.4, [['hvac-radiator-towel', { width: 500, height: 1000 }]]);
   // hall: a radiator and the district heating unit
-  row(plan, 'w', 4.0, 4.7, [['hvac-radiator', { width: 600 }]]);
+  row(plan, 'w', 4.0, 4.5, [['hvac-radiator', { width: 600 }]]);
   row(plan, 'e', 5.8, 4.5, ['hvac-district-unit']);
   // hot water: an electric tank in the bathroom
   row(plan, 'w', 5.8, 4.45, ['water-heater']);

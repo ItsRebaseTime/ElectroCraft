@@ -1,6 +1,7 @@
 // The stages of the workflow run on a drawn home, in the order a user would: suggest the devices and accept them, connect, route.
 import { arrangeConnections } from '../connections';
 import { syncFloorLinks } from '../floorSync';
+import { settlePoints } from '../mounting';
 import { acceptSuggestion, placeDevices, rejectSuggestion } from '../placement';
 import { syncPlumbingLinks } from '../plumbSync';
 import { autoRoute, unroute } from '../routing/autoroute';
@@ -31,6 +32,8 @@ export function acceptDevices(project: Project, skip: (s: { need?: string; kind:
       else if (!acceptSuggestion(project, plan, s.id)) n++;
     }
   }
+  // by the rules: the outlets and lights off the edges, frames and each other (the whole plan: the homes are drawn by code)
+  for (const plan of project.floorPlans) settlePoints(plan);
   syncAll(project);
   return n;
 }

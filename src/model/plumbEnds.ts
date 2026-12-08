@@ -24,6 +24,10 @@ export interface PipeEnd {
   text: string;
 }
 
+/** The devices with one supply and one drain that stand at one wall, and how far apart the two ends are, mm. */
+const SUPPLY_AND_DRAIN = ['wc', 'urinal', 'washer', 'dishwasher'];
+const SUPPLY_DRAIN_SPREAD_MM = 200;
+
 /** Distance between the hot and the cold end of a mixer, mm (EU). */
 export const MIXER_CENTRES_MM = 150;
 
@@ -72,6 +76,7 @@ export function fixtureEnds(f: PlumbFixture): PipeEnd[] {
     if (c.service === 'waste') {
       fitting = dn >= 90 ? 'Waste socket (push-fit), for the WC outlet' : 'Waste socket (push-fit)';
       if (app.id === 'dishwasher' || app.id === 'washer') fitting = 'Waste spigot for the hose connector';
+      if (SUPPLY_AND_DRAIN.includes(app.id)) dx = SUPPLY_DRAIN_SPREAD_MM / 2;
     } else if (serviceInfo(c.service).id.startsWith('air')) {
       fitting = 'Duct spigot';
       label = serviceInfo(c.service).label;
@@ -85,6 +90,8 @@ export function fixtureEnds(f: PlumbFixture): PipeEnd[] {
         if (HEAT_SOURCES.includes(app.id)) dx = ret ? MIXER_CENTRES_MM / 2 : -MIXER_CENTRES_MM / 2;
       }
       if (mixer) dx = c.service === 'hot' ? -MIXER_CENTRES_MM / 2 : MIXER_CENTRES_MM / 2;
+      // a WC, a washing machine or a dishwasher has its supply and its drain side by side, 200 mm apart: the supply on the left
+      else if (SUPPLY_AND_DRAIN.includes(app.id)) dx = -SUPPLY_DRAIN_SPREAD_MM / 2;
     }
     const gender = fitting.startsWith('Male') ? 'M' : fitting.includes('female') || fitting.includes('(female)') || fitting.startsWith('Wall elbow') ? 'F' : '';
     out.push({ service: c.service, label, flow: endFlow(f, c.service), dxMm: dx, heightMm: height, fitting, ...(thread ? { thread } : {}), dn, text: [label, thread ? `${thread}${gender ? ' ' + gender : ''}` : fitting.toLowerCase(), `Ø${dn}`].join(', ') });
