@@ -3,6 +3,7 @@ import { sanitizeModule } from './customModule';
 import { DEFAULT_PHASE_COLORS, DEFAULT_US_PHASE_COLORS } from './colors';
 import { sanitizeFloorPlans } from './floor';
 import { sanitizeRoof } from './roofSanitize';
+import { sanitizeSolar } from './solarSanitize';
 import { sanitizeConnector } from './connectors';
 import { sanitizeFurnitureDefs } from './furnitureSanitize';
 import { sanitizePlanPlumbing, sanitizePlumbPanels } from './plumbSanitize';
@@ -218,6 +219,7 @@ export function parseProject(text: string): ParseResult {
     ...([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(Number((o as Partial<Project>).stage)) ? { stage: Number((o as Partial<Project>).stage) as 1 } : {}),
     ...sanitizeVisibility((o as Partial<Project>).visibility),
     ...sanitizeRoofOf((o as Partial<Project>).roof),
+    ...sanitizeSolarOf((o as Partial<Project>).solar, sanitizeRoof((o as Partial<Project>).roof)),
   };
   // the pipes and fixtures of each plan (the floor plan reader leaves them alone)
   const rawPlans = Array.isArray((o as Partial<Project>).floorPlans) ? ((o as Partial<Project>).floorPlans as { id?: unknown; plumbing?: unknown }[]) : [];
@@ -251,4 +253,9 @@ function sanitizeVisibility(r: unknown): Pick<Project, 'visibility'> {
 const sanitizeRoofOf = (r: unknown): Pick<Project, 'roof'> => {
   const roof = sanitizeRoof(r);
   return roof ? { roof } : {};
+};
+
+const sanitizeSolarOf = (r: unknown, roof: Project['roof']): Pick<Project, 'solar'> => {
+  const solar = sanitizeSolar(r, roof);
+  return solar ? { solar } : {};
 };

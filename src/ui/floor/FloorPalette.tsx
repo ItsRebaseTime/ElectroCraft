@@ -21,6 +21,7 @@ import { FloorLayers } from './FloorLayers';
 import { VisCycle } from './FloorVisibility';
 import { ReviewGroup } from './ReviewGroup';
 import { HeatingGroup } from './HeatingGroup';
+import { SolarModeSwitch } from '../solar/SolarPalette';
 import { optimizeCables } from './optimizeAction';
 
 /** The tools of the floor plan; shared by the toolbar and the phone layout. */
@@ -96,6 +97,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
 
   return (
     <section className="palette floor-palette">
+      {stage === STAGE.solar && <SolarModeSwitch />}
       <div className="panel-head">
         <h3>Floor plan</h3>
         {inStage(1) && <div className="row">
@@ -236,7 +238,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
               </div>
             )}
 
-            {inStage(STAGE.furniture, STAGE.hvac) && (
+            {inStage(STAGE.furniture, STAGE.hvac, STAGE.solar) && (
               <div className="group">
                 <div className="group-head static">
                   <Icon name="furniture" size={16} /> Furniture and appliances <span className="meta count">{(plan.objects?.length ?? 0) || ''}</span>
@@ -245,7 +247,7 @@ export function FloorPalette({ onPicked }: { onPicked?: () => void }) {
                 <p className="meta" style={{ margin: '2px 8px' }}>
                   Click one, then the plan. Near a wall it stands with its back against it. Sizes are changed in the properties.
                 </p>
-                {FURNITURE_CATEGORIES.filter((c) => !stage || (stage === STAGE.hvac ? c === 'HVAC' : c !== 'HVAC')).map((cat) => {
+                {FURNITURE_CATEGORIES.filter((c) => (stage === STAGE.hvac ? c === 'HVAC' : stage === STAGE.solar ? c === 'Solar' : c !== 'HVAC' && c !== 'Solar')).map((cat) => {
                   const list = allFurniture(project).filter((d) => d.category === cat);
                   if (!list.length) return null;
                   return (

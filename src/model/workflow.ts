@@ -48,7 +48,7 @@ export const FLOOR_TOOLS: Record<Stage, readonly string[]> = {
   6: ['select', 'pan'],
   7: ['select', 'pan', 'point', 'panel'],
   8: ['select', 'pan'],
-  9: ['select', 'pan'],
+  9: ['select', 'pan', 'object'],
   10: ['select', 'pan', 'circuit'],
   11: ['select', 'pan', 'optimize'],
   12: ['select', 'pan'],

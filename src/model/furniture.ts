@@ -148,7 +148,7 @@ export function registerBuiltinFurniture(defs: FurnitureDef[]) {
 export const builtinFurniture = (): FurnitureDef[] => builtins;
 export const allFurniture = (project: Pick<Project, 'furnitureDefs'>): FurnitureDef[] => [...builtins, ...(project.furnitureDefs ?? [])];
 export const furnitureDef = (project: Pick<Project, 'furnitureDefs'>, id: string): FurnitureDef | undefined => (project.furnitureDefs ?? []).find((d) => d.id === id) ?? builtins.find((d) => d.id === id);
-export const FURNITURE_CATEGORIES = ['Bedroom', 'Living room', 'Dining and office', 'Kitchen', 'Bathroom', 'Climate', 'Lighting', 'Other', 'HVAC'];
+export const FURNITURE_CATEGORIES = ['Bedroom', 'Living room', 'Dining and office', 'Kitchen', 'Bathroom', 'Climate', 'Lighting', 'Other', 'HVAC', 'Solar'];
 
 // ---------------------------------------------------------------- objects on a plan
 

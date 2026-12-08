@@ -511,6 +511,8 @@ export interface Project {
   furnitureDefs?: FurnitureDef[];
   /** The roof of the building: its surfaces with their real measures and heights (stage 2). */
   roof?: Roof;
+  /** Solar panels on the roof, their wiring to the inverters and where the building is (stage 9). */
+  solar?: SolarSystem;
   /** The stage of the guided workflow the user is at (1 floor plan ... 12 review); missing = free editing, no guide. */
   stage?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
   /** What is shown, faded or hidden in each stage (key = the stage number, `0` = free editing). Only what differs from the defaults is saved: keys are `planId/layer` and `planId/object`. */
@@ -559,6 +561,63 @@ export interface Roof {
   overhangMm: number;
   /** Flat roof: the height of the parapet above the roof, mm. */
   parapetMm?: number;
+}
+
+// ---------------------------------------------------------------- solar
+
+/** Where the building is and how it stands: the sun position and the light follow from it. */
+export interface SolarSite {
+  /** Degrees north (+) / south (-), and east (+) / west (-). */
+  lat: number;
+  lon: number;
+  /** The compass bearing of the top of the plan (clockwise from true north): 0 = the top of the plan is north. */
+  northDeg: number;
+  /** Reflection of the ground, 0 to 1. */
+  albedo: number;
+  /** Hours east of UTC for the clock time (missing = from the longitude). */
+  utcOffsetH?: number;
+  /** How much of the clear sky light arrives on average (weather): 1 = a clear sky, about 0.6 for a yearly average (missing = 1). */
+  sky?: number;
+}
+/** A solar panel on a roof surface: where its middle is on the plan (mm, like the roof corners). On a flat roof it stands on a rack with its own tilt and direction. */
+export interface SolarPanel {
+  id: string;
+  /** The roof face it lies on. */
+  face: string;
+  x: number;
+  y: number;
+  /** The model from the solar library. */
+  model: string;
+  /** Long side up the slope (portrait) or along it (landscape); missing = portrait. */
+  landscape?: boolean;
+  /** Flat roof rack: the tilt (degrees) and the direction the panel faces (degrees clockwise from the top of the plan). */
+  tiltDeg?: number;
+  facing?: number;
+}
+/** Panels in series on one input (MPPT) of a central inverter (a floor plan object); strings on the same input run in parallel. */
+export interface SolarString {
+  id: string;
+  /** Panels in order. */
+  panels: string[];
+  /** The inverter: the id of its floor plan object. */
+  inverter: string;
+  /** Which input of the inverter (0, 1, ...). */
+  mppt: number;
+}
+/** A microinverter under one or more panels; its AC output goes to the AC box or to the electrical panel. */
+export interface SolarMicro {
+  id: string;
+  /** The model from the solar library (1, 2 or 4 panels). */
+  model: string;
+  panels: string[];
+  /** The AC junction box or hybrid inverter (floor plan object) its AC cable ends at. */
+  acTo?: string;
+}
+export interface SolarSystem {
+  site: SolarSite;
+  panels: SolarPanel[];
+  strings: SolarString[];
+  micros: SolarMicro[];
 }
 
 // ---------------------------------------------------------------- floor plans

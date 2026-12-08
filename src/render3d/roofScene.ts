@@ -1,10 +1,13 @@
 // The roof in 3D: its surfaces over the building at the height of the eaves, the corners as small spheres that can be picked, the lines
 // measured between corners (dashed), the parapet of a flat roof and the chimneys that go up through it.
 import * as THREE from 'three';
-import { faceNodes, faceStats, roofBaseMm, roofEdges, roofHeightAt, roofNode, topPlan } from '../model/roof';
+import { faceNodes, faceStats, roofBaseMm, roofBounds, roofEdges, roofHeightAt, roofNode, topPlan } from '../model/roof';
 import { toWorld } from '../model/floor3d';
 import { furnitureDef, objectsOf, paramValues } from '../model/furniture';
 import '../model/furnitureLibrary';
+import { panelCorners } from '../model/solar';
+import { panelModel } from '../model/solarLibrary';
+import { sunVector, type Simulation } from '../model/solarSim';
 import type { Project, Roof } from '../model/types';
 
 export interface RoofSceneOptions {
@@ -14,6 +17,8 @@ export interface RoofSceneOptions {
   pickedNode: string | null;
   /** Corners as spheres that can be clicked. */
   nodes: boolean;
+  /** The solar panels coloured by what they give at the moment simulated, and the sun. */
+  solar?: { sim: Simulation | null; selected: string[] };
 }
 
 const mat = (color: THREE.ColorRepresentation, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, side: THREE.DoubleSide, ...extra });
@@ -119,6 +124,39 @@ export function buildRoofScene(o: RoofSceneOptions): THREE.Group {
       shaft.rotation.y = (-ob.rot * Math.PI) / 180;
       shaft.raycast = () => {};
       g.add(shaft);
+    }
+  }
+
+  // solar panels, coloured by their power; the sun
+  if (o.solar && o.project.solar) {
+    for (const p of o.project.solar.panels) {
+      const c = panelCorners(roof, p).map((q) => new THREE.Vector3(q.x, base + q.h + 15, q.y));
+      const geo = new THREE.BufferGeometry().setFromPoints([c[0], c[1], c[2], c[0], c[2], c[3]]);
+      geo.computeVertexNormals();
+      const r = o.solar.sim?.panels[p.id];
+      const frac = r ? Math.min(1, r.dcW / panelModel(p.model).wp) : 0;
+      const color = r && r.poa > 0 ? new THREE.Color().setHSL((215 - frac * 155) / 360, 0.7, 0.3 + frac * 0.25) : new THREE.Color(0x1e3a8a);
+      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.2, side: THREE.DoubleSide }));
+      m.userData = { solarPanelId: p.id };
+      g.add(m);
+      const edge = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(c), new THREE.LineBasicMaterial({ color: o.solar.selected.includes(p.id) ? 0xfacc15 : 0xe5e7eb }));
+      edge.raycast = () => {};
+      g.add(edge);
+    }
+    const sim = o.solar.sim;
+    if (sim && sim.sun.elevation > 0) {
+      const dir = sunVector(o.project.solar.site, sim.sun);
+      const b = roofBounds(roof);
+      const centre = new THREE.Vector3((b.x1 + b.x2) / 2, base, (b.y1 + b.y2) / 2);
+      const at = centre.clone().add(new THREE.Vector3(dir.x, dir.h, dir.y).multiplyScalar(18000));
+      const sun = new THREE.Mesh(new THREE.SphereGeometry(500, 20, 14), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      sun.position.copy(at);
+      sun.raycast = () => {};
+      g.add(sun);
+      const ray = new THREE.Line(new THREE.BufferGeometry().setFromPoints([centre, at]), new THREE.LineDashedMaterial({ color: 0xf59e0b, dashSize: 300, gapSize: 200 }));
+      ray.computeLineDistances();
+      ray.raycast = () => {};
+      g.add(ray);
     }
   }
 

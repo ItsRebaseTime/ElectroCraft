@@ -3,6 +3,8 @@
 import { suggestionStage } from './stageGhost';
 import { ductIssues } from './ducts';
 import { heatingIssues } from './heating';
+import { solarIssues, stringCableMetres } from './solarCheck';
+import { microModel, panelModel } from './solarLibrary';
 import { circuitOf, circuitPoints, floorKind, mediumInfo, pointCount, pointMedia } from './floor';
 import { circuitMetres3D } from './route3d';
 import { routeSummary, ROUTE_TYPE_LABEL } from './routing/autoroute';
@@ -66,7 +68,13 @@ export function reviewPlan(project: Project, plan: FloorPlan): Check[] {
   return out;
 }
 
-export const reviewProject = (project: Project): Check[] => project.floorPlans.flatMap((p) => reviewPlan(project, p));
+/** Checks of the whole building (not of one plan): the solar system. */
+function reviewBuilding(project: Project): Check[] {
+  const plan = project.floorPlans[0]?.id ?? '';
+  return solarIssues(project).map((i, n) => ({ id: `solar:${n}`, level: 'warn' as const, stage: STAGE.solar, plan, text: i.text }));
+}
+
+export const reviewProject = (project: Project): Check[] => [...project.floorPlans.flatMap((p) => reviewPlan(project, p)), ...reviewBuilding(project)];
 
 // ---------------------------------------------------------------- the parts list
 
@@ -98,6 +106,11 @@ export function partsList(project: Project): PartRow[] {
       else if (z.kind === 'heat-wire') add('Heating zones', `${z.name || 'Cable zone'}: heating cable`, zoneLoopMetres(plan, z, project), 'm', plan.name);
     }
   }
+  // solar: the panels, the microinverters and the DC cable of the strings (the inverters and batteries are furniture and appliances above)
+  const first = project.floorPlans[0]?.name ?? 'all';
+  for (const p of project.solar?.panels ?? []) add('Solar', panelModel(p.model).name, 1, 'pcs', first);
+  for (const m of project.solar?.micros ?? []) add('Solar', microModel(m.model).name, 1, 'pcs', first);
+  for (const s of project.solar?.strings ?? []) add('Solar', 'DC solar cable 6 mm2 (two conductors)', stringCableMetres(project, s.id), 'm', first);
   for (const l of plumbingBom(project)) rows.push({ section: `Plumbing: ${l.group}`, item: l.text, qty: Math.round(l.qty * 100) / 100, unit: l.unit, floor: 'all' });
   return rows;
 }

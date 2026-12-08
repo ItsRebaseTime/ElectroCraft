@@ -356,6 +356,36 @@ export const FURNITURE: FurnitureDef[] = [
     { fixed: true },
   ),
 
+  // ---------------------------------------------------------------- solar
+  def(
+    'solar-inverter-string', 'Solar inverter (string)', 'Solar',
+    [dim('width', 500, 300, 800, 10), dim('depth', 200, 150, 350, 10), dim('height', 600, 350, 900, 10), num('kw', 'AC output (kW)', 8, 1, 50, 1), choice('phases', 'Phases', 3, [[1, 'Single phase'], [3, 'Three phase']]), count('mppts', 'Inputs (MPPT)', 2, 1, 4), num('mpptMin', 'MPPT from (V)', 160, 50, 400, 10), num('mpptMax', 'MPPT to (V)', 800, 200, 1000, 10), num('maxDcV', 'Maximum DC voltage (V)', 1000, 200, 1500, 50), num('maxA', 'Current per input (A)', 16, 8, 40, 1), choice('network', 'Ethernet', 1, [[0, 'None'], [1, 'Ethernet port (monitoring)']])],
+    [box('body', 0, 0, 0, 'width', 'height', 'depth', '#e7e9ec'), box('fins', 'width*0.1', 'height*0.1', 'depth-6', 'width*0.8', 'height*0.6', 6, '#c9ced3'), box('display', 'width*0.4', 'height*0.82', 'depth-4', 'width*0.2', 50, 4, DARK)],
+    [need('inv-ac', 'power', 'width/2', 'height+150', { side: 'top', note: 'AC output to the electrical panel (own breaker)', dedicated: true }), need('inv-net', 'network', 'width*0.8', 'height+150', { side: 'top', show: 'network', note: 'inverter Ethernet (monitoring)' })],
+    { mount: 'wall', mountY: '1200' },
+  ),
+  def(
+    'solar-inverter-hybrid', 'Solar inverter (hybrid, with battery port)', 'Solar',
+    [dim('width', 520, 300, 800, 10), dim('depth', 230, 150, 350, 10), dim('height', 700, 350, 900, 10), num('kw', 'AC output (kW)', 10, 1, 50, 1), choice('phases', 'Phases', 3, [[1, 'Single phase'], [3, 'Three phase']]), count('mppts', 'Inputs (MPPT)', 2, 1, 4), num('mpptMin', 'MPPT from (V)', 150, 50, 400, 10), num('mpptMax', 'MPPT to (V)', 850, 200, 1000, 10), num('maxDcV', 'Maximum DC voltage (V)', 1000, 200, 1500, 50), num('maxA', 'Current per input (A)', 16, 8, 40, 1), num('chargeKw', 'Battery charge power (kW)', 10, 1, 50, 1), choice('network', 'Ethernet', 1, [[0, 'None'], [1, 'Ethernet port (monitoring)']])],
+    [box('body', 0, 0, 0, 'width', 'height', 'depth', '#dfe3e8'), box('fins', 'width*0.1', 'height*0.1', 'depth-6', 'width*0.8', 'height*0.6', 6, '#b9c0c8'), box('display', 'width*0.4', 'height*0.84', 'depth-4', 'width*0.2', 50, 4, '#1f6feb')],
+    [need('hyb-ac', 'power', 'width/2', 'height+150', { side: 'top', note: 'AC output to the electrical panel (own breaker)', dedicated: true }), need('hyb-net', 'network', 'width*0.8', 'height+150', { side: 'top', show: 'network', note: 'inverter Ethernet (monitoring)' })],
+    { mount: 'wall', mountY: '1100' },
+  ),
+  def(
+    'solar-battery', 'Home battery (stack)', 'Solar',
+    [dim('width', 600, 400, 900, 10), dim('depth', 220, 150, 400, 10), dim('height', 1100, 400, 2000, 10), num('kwh', 'Capacity (kWh)', 10, 2, 60, 1)],
+    [box('body', 0, 0, 0, 'width', 'height', 'depth', '#d4d8dd'), box('strip', 'width*0.1', 'height*0.45', 'depth-4', 'width*0.8', 30, 4, '#16a34a')],
+    [need('bat-power', 'power', 'width/2', 'height+100', { side: 'top', note: 'battery supply and charger', dedicated: true })],
+    { mount: 'floor' },
+  ),
+  def(
+    'solar-ac-box', 'AC junction box (microinverters)', 'Solar',
+    [dim('width', 300, 200, 500, 10), dim('depth', 150, 100, 250, 10), dim('height', 400, 200, 600, 10)],
+    [box('body', 0, 0, 0, 'width', 'height', 'depth', '#9ca3af'), box('lid', 10, 10, 'depth-4', 'width-20', 'height-20', 4, '#d1d5db')],
+    [need('acb-ac', 'power', 'width/2', 'height+100', { side: 'top', note: 'AC from the microinverters to the electrical panel (own breaker)', dedicated: true }), need('acb-net', 'network', 'width*0.8', 'height+100', { side: 'top', note: 'monitoring gateway Ethernet' })],
+    { mount: 'wall', mountY: '1500' },
+  ),
+
   // ---------------------------------------------------------------- bathroom
   def(
     'bath', 'Bath', 'Bathroom',

@@ -12,6 +12,7 @@ import { PlumbTools } from './plumbing/PlumbPalette';
 import { useFloorUI } from './floor/floorState';
 import { showsExport, showsModules } from '../model/workflow';
 import { useView3D } from './view3d/view3dState';
+import { useSolarUI } from './solar/solarState';
 
 function Menu({ icon, label, children }: { icon: string; label: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -72,6 +73,7 @@ export function Toolbar() {
   const project = useStore((s) => s.project);
   const { setTool, setSim, undo, redo, setExportOpen } = useStore.getState();
   const view = useFloorUI((s) => s.view);
+  const solarMode = useSolarUI((s) => s.mode);
   const stage = useStore((s) => s.project.stage);
   const setView = useFloorUI((s) => s.setView);
   const is3D = useView3D((s) => s.on);
@@ -151,11 +153,11 @@ export function Toolbar() {
       </span>
 
       <div className="group">
-        {is3D || view === 'roof' || view === 'solar' ? null : view === 'plumbing' ? (
+        {is3D || view === 'roof' || (view === 'solar' && solarMode === 'roof') ? null : view === 'plumbing' ? (
           <>
             <PlumbTools />
           </>
-        ) : view === 'floor' ? (
+        ) : view === 'floor' || view === 'solar' ? (
           <FloorTools />
         ) : (
           <>

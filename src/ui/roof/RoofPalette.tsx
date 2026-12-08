@@ -67,7 +67,7 @@ export function RoofPalette() {
         <div className="group-head static">
           <Icon name="floor" size={16} /> Roof tools
         </div>
-        <div className="kind-row">
+        <div className="kind-row" style={{ flexWrap: 'wrap', gap: 4, margin: '2px 8px' }}>
           {TOOLS.map((t) => (
             <button key={t.id} className={`entry kind ${ui.tool === t.id ? 'sel' : ''}`} title={t.hint} onClick={() => ui.setTool(t.id)}>
               <span className="entry-text">
