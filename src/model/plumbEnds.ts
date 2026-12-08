@@ -39,6 +39,8 @@ export function endFlow(f: Pick<PlumbFixture, 'appliance' | 'source'>, service: 
   const need = f.source?.need ?? '';
   const app = f.appliance ?? '';
   if (service === 'waste') return 'out';
+  // a water heater takes cold water in and gives hot water out; every other fixture takes both in
+  if (service === 'hot' && app === 'water-heater') return 'out';
   if (service === 'cold' || service === 'hot') return 'in';
   if (service === 'heat') {
     const ret = /return/.test(need);
