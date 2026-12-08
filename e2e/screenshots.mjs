@@ -144,12 +144,15 @@ try {
   await driver.findElement(By.xpath("(//ul[@aria-label='Shapes of this face']//*[contains(., 'Circle')])[2]")).click();
   await sleep(500);
   await shot('indicator-light');
+  // floor plan close-ups (they belong to the free editing mode; the guided stages are in screenshots-homes.mjs). A step that no longer finds its
+  // element is reported and skipped, the image of the last run stays.
+  try {
   // floor plan: the whole house, a selected circuit, and the panel planner it feeds
   await driver.get(BASE);
   await driver.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', floorExample);
   await driver.get(BASE + '#floor');
   await driver.navigate().refresh();
-  await driver.wait(until.elementLocated(By.css('svg.floor-canvas image')), 15000);
+  await driver.wait(until.elementLocated(By.css('svg.floor-canvas')), 15000);
   await sleep(1200);
   await shot('floor-plan');
   await driver.findElement(By.xpath("//button[contains(@class,'sum-link')][contains(., 'Sockets kitchen')]")).click();
@@ -223,6 +226,9 @@ try {
   for (let i = 0; i < 4; i++) { await driver.actions({ async: true }).scroll(800, 560, 0, -120).perform(); await sleep(150); }
   await sleep(500);
   await shot('panel-cables');
+  } catch (e) {
+    console.log('floor plan close-ups skipped:', String(e.message).split('\n')[0]);
+  }
   // the panel in 3D: the enclosure and what is mounted in it
   await open(catalogue, '');
   await (await driver.findElements(By.css('[aria-label="Dimension"] button')))[1].click();
@@ -231,9 +237,13 @@ try {
   await (await driver.findElements(By.css('[aria-label="Camera"] button')))[2].click();
   await sleep(1200);
   await shot('panel-3d');
-  await open(floorExample, '#panel=2&select=item:1');
-  await sleep(300);
-  await shot('patch-panel');
+  try {
+    await open(floorExample, '#panel=2&select=item:1');
+    await sleep(300);
+    await shot('patch-panel');
+  } catch (e) {
+    console.log('patch-panel skipped:', String(e.message).split('\n')[0]);
+  }
 
   // the device editor
   await open(sample, '');
@@ -329,7 +339,7 @@ try {
     await phone.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', floorExample);
     await phone.get(BASE + '#floor');
     await phone.navigate().refresh();
-    await phone.wait(until.elementLocated(By.css('svg.floor-canvas image')), 15000);
+    await phone.wait(until.elementLocated(By.css('svg.floor-canvas')), 15000);
     await sleep(1200);
     writeFileSync(join(OUT, 'mobile-floor.png'), await phone.takeScreenshot(), 'base64');
     console.log('wrote mobile-floor');

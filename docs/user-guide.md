@@ -7,6 +7,7 @@ This guide covers everything HomeCraft can do. If you just want to try it, the
 
 | Area | What it does |
 | --- | --- |
+| **Stage bar** | The twelve stages of the guided workflow, with the instruction of the current one, a checklist, **Back**, **Continue** and **Free editing** (see [The twelve stages](#the-twelve-stages)) |
 | **Top toolbar** | New / open / save, undo / redo, **Panel / Floor plan** and **2D / 3D** switches, tools, zoom, **Simulate**, **View** options, **Export PDF** |
 | **Left, top: Project** | Your floors and panels. Click a panel to open it. |
 | **Left, bottom: Equipment** | Everything you can place. Search, click to add, or drag onto a rail. |
@@ -377,6 +378,8 @@ and each kind of cable and outlet (power, network ... ) separately.
   whole room is one drawing. The floor shows the outlets and devices on the floor, the ceiling its lights and ceiling devices with their
   distances from the walls. *Floor and ceiling* can be switched off.
 * **Pipe ends:** pipes are mounted inside the wall and a fitting stands out of it for the valve, the mixer or the trap. The sheets mark these
+
+![A wall layout sheet of the bathroom with the pipe ends and their dimensions](images/wall-layout-pipes.png)
   ends at the devices on each wall: a ring for a female thread, a full dot for a male one, a bigger circle for a waste socket, in the colour
   of the service (cold, hot, heating, waste, ventilation duct), with what is written next to it: the kind, the thread and the diameter
   (*Hot G 1/2" F Ø16*, *Waste Ø110*). A mixer (basin, sink, shower, bath) has its **hot end on the left and its cold end on the right as
@@ -727,6 +730,9 @@ A water heated zone has a supply and a return connection on its edge (drag them 
 
 ## The twelve stages
 
+![The stage bar](images/stages.png)
+
+
 The bar under the toolbar guides a project from the empty plan to the export: **1 Floor plan, 2 Roof, 3 HVAC, 4 Furniture, 5 Plumbing devices, 6 Plumbing panel, 7 Electrical devices, 8 Electrical panel, 9 Solar, 10 Connections, 11 Routing, 12 Review**. A new project starts in stage 1. Each stage is **one workspace with everything it needs at once**: the stage decides what is shown, and there are no workspace tabs to switch (only *Free editing* shows the Panel / Floor plan / Plumbing switch again). The left palette shows only the tools of the stage, with a short hint and what it asks for (ticked when done). **Continue** goes on, and asks first if the stage is not done; **Back** or a click on any stage goes back at any time. Going back removes nothing: what you did in later stages stays (not shown, in 2D and in 3D, until you get there again; what was made in earlier stages is always shown), and when you change walls, openings or furniture the suggested devices follow (moved suggestions move, accepted outlets move with them). A badge counts what is still open from earlier stages and jumps to the first.
 
 **What a stage leaves out.** The window shows only what the stage uses. The toolbar has the tools of the stage (the wall, door, window, stair, shape and scale tools in stage 1, the equipment and the heating zones in 3, furniture in 4, outlets and the panel in 7, the cable tool in 10, optimize in 11). The **Project** list of panels and the **Modules** menu are for stage 8, the **Export PDF** button for stage 12 (and the electrical panel), adding or deleting floor plans and the layers for stage 1, the panels to place for stage 7 and the **Review** list for stage 12. *Free editing* shows everything.
@@ -746,6 +752,11 @@ The bar under the toolbar guides a project from the empty plan to the export: **
 
 ## Roof
 
+![The roof from above, with its measures](images/roof.png)
+
+![The roof in 3D](images/roof-3d.png)
+
+
 The **Roof** stage (2) draws the roof of the building over the walls of the top floor, in 2D from above and in 3D.
 * **From a shape:** *Roof from a shape* in the palette draws a flat, mono pitch, gable or hip roof over the outer walls with a pitch and an overhang. The heights follow from the pitch.
 * **From a picture:** *Upload picture...* puts a top-down photo or drawing under the roof; the *Scale* tool sets its scale from a length you know (click both ends, type the real distance), and its position is in the properties. The *Surface* tool draws a roof surface by clicking its corners (corners snap to other corners and line up with them; click the first corner or press Enter to close it).
@@ -755,6 +766,9 @@ The **Roof** stage (2) draws the roof of the building over the walls of the top 
 
 ## Solar
 
+![Solar panels with their strings, and the power at noon](images/solar.png)
+
+
 The **Solar** stage (9) puts solar panels on the roof drawn in the Roof stage, wires them to inverters, places the house on the map and shows what the system gives at any time of the day and the year. It has two workspaces, switched at the top of the palette: **Roof** (panels and wires, from above or in 3D) and **Inverters on the floor plan** (the inverter, battery and AC box stand on the plan like furniture, in the *Solar* list; each gets its power and network connections suggested in the electrical stage like any appliance, which is the AC cable to the electrical panel).
 * **Panels:** *Fill surface* fills a roof surface with rows of panels (choose the model, portrait or landscape, and the free edge); on a **flat roof** the panels stand on racks with a tilt and a direction, and the rows are spaced so that a row does not shade the next with the sun 20° high. *Panel* adds a single one; select to move (drag) or delete (Delete). Models: mono 380 to 520 W with their voltages, currents and temperature coefficients.
 * **Wiring:** *String* wires panels in series, in the order clicked, to an input (MPPT) of a **string** or **hybrid** inverter (choose the inverter and the input in the palette, then *Finish string* or Enter); strings on the same input are in parallel. *Microinverter* puts a 1, 2 or 4 panel microinverter under the panels clicked and sends its AC to an AC box or a hybrid inverter. The checks list a string whose voltage is too high in the cold, too low in the heat or outside the voltage window of the input, too much current, a string over roof surfaces that face different ways (the shaded one holds back the rest: use microinverters), panels connected to nothing, microinverters on a branch bigger than 16 A, a battery without a hybrid inverter, and an inverter much smaller than its panels. The parts list gets the panels, the microinverters and the DC cable of every string.
@@ -763,6 +777,9 @@ The **Solar** stage (9) puts solar panels on the roof drawn in the Roof stage, w
 * **How it is worked out:** the sun position follows the NOAA solar equations; the light is a clear-sky model (the thin air at the horizon dims the sun) scaled by the *Weather* setting (clear sky, or an average year, which gives about 1000 kWh per kWp in central Europe); a tilted panel gets the direct light by its angle to the sun plus the sky and the reflection of the ground; the roof, the chimneys and the panels in front shade it; the cell temperature lowers the power; the weakest panel of a string sets its current; strings outside the voltage window give nothing; an inverter limits its output (and a hybrid inverter's battery takes what is above a base load of 400 W). It is an estimate for planning, not a forecast: there is no weather data in the program.
 
 ## Plumbing panel: real parts
+
+![The plumbing devices with their pipe ends](images/plumbing-ends.png)
+
 
 The plumbing panel is built like the real board. Its **size** (width x height x depth, mm) is set in the properties of the panel (standard sizes or your own); the board is drawn at that size, and a part that stands further out than the panel is deep gets a warning. Every device has its real size and a real connection on each port: a **thread** (ISO 228 "G" sizes, round = male, square = female), a **press end** for PEX, copper or stainless pipe, or a **drain socket**. Hover a port to see which.
 
@@ -774,6 +791,9 @@ The plumbing panel is built like the real board. Its **size** (width x height x 
 - **The waste exit** has a drain diameter (32 to 315 mm, usually 110) in its properties.
 
 ## Review and export
+
+![The review](images/review.png)
+
 
 The **Review** group of the floor plan palette (stage 12) lists what is still open on the floor plan, each with the stage it belongs to: no walls yet, a heating zone without thermostat, suggested devices not accepted or rejected, outlets not connected to a cable, cables that end at no panel, fixtures without a pipe, drains that reach no waste exit, and links that are not routed yet. Click an entry to select the thing in the plan. The list shrinks as you work; it does not stop you from exporting.
 

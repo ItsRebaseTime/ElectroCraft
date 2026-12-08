@@ -53,7 +53,7 @@ npm i --no-save selenium-webdriver     # not saved to package.json
 npm run test:e2e
 ```
 
-`node e2e/screenshots.mjs` regenerates the images in [images/](images), including the phone and device editor shots (it also
+`node e2e/screenshots.mjs` regenerates the images of the panel editor in [images/](images), including the phone and device editor shots; `node e2e/screenshots-homes.mjs` takes the guided-workflow ones (stages, roof, solar, heating, plumbing ends, routing, review, catalogue room, wall layout with pipe ends) from the example homes (`ONLY=roof,solar` takes some) (it also
 needs `pdftoppm` from poppler).
 The example projects in [src/assets/examples](../src/assets/examples) are the inputs for those screenshots (and they ship with the app: see the README there). The end-to-end tests start from a flat and a workshop board kept in [e2e/fixtures](../e2e/fixtures) (`e2e/fixtures.mjs`; they are the retired example projects, kept for the tests); the three example homes are built by code (`src/model/examples`, run with `WRITE_EXAMPLES=1`).
 

@@ -14,7 +14,7 @@ examples menu (the download button in the toolbar, *Example projects...* in the 
   what is in them: nothing open in the review, no furniture where it cannot stand, every cable and pipe routed, every habitable room heated
   and by one kind of heating. `npm test` also checks that every file loads without warnings, that its wires end at terminals that exist and
   that the floor plans and panels agree.
-* The documentation screenshots (`node e2e/screenshots.mjs`) are taken from these files and from the retired examples kept in
+* The documentation screenshots (`node e2e/screenshots.mjs` and `node e2e/screenshots-homes.mjs`) are taken from these files and from the retired examples kept in
   [e2e/fixtures](../../../e2e/fixtures) (the end-to-end tests start from those).
 
 | file | what it shows |

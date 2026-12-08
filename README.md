@@ -1,14 +1,96 @@
 # HomeCraft
 
-**Plan your electrical panel and your plumbing, wire it, see it work, and print the documentation.**
+**Plan a whole home step by step: walls, roof, heating, furniture, plumbing, electrics and solar. Then see it in 3D and print the documentation.**
 
-HomeCraft is a free planner for European electrical distribution boards. Drag circuit breakers, RCDs, terminal
-blocks and other DIN-rail equipment onto rails, connect them with colour-coded wires, switch on a live simulation to
-watch current flow, and export a clean PDF with markings and ratings. It runs in your browser or as a desktop app.
+HomeCraft is a free planner that takes you through a house in twelve stages. You draw the walls and the roof, place the heating
+and the furniture, and the planner **suggests** the water and drain connections, the sockets, lights and data outlets from what
+stands in each room. You accept what fits, it links everything to the plumbing and electrical panels and **routes every pipe, duct
+and cable inside the walls, under the floor and above the ceiling**, following the rules of each (drains never rise, junctions join
+at least two pipes, outlets keep away from corners and window frames). Panels are planned in detail too: DIN-rail equipment with a
+live simulation, plumbing panels with manifolds and pumps. A solar stage puts panels on the roof, wires them to the inverters and
+simulates the power through the day and the year. It runs in your browser or as a desktop app, and everything stays on your computer.
 
-**[Try it in your browser](https://itsrebasetime.github.io/ElectroCraft/)** (no install, everything stays on your computer)
+**[Try it in your browser](https://itsrebasetime.github.io/ElectroCraft/)** (no install; it opens on an example apartment)
 
 ![HomeCraft editor](docs/images/overview.png)
+
+## Plan a home in twelve stages
+
+The bar at the top of the app lists the stages. Each one has a short instruction, a checklist and a **Continue** button; going back
+never undoes later work, and **Free editing** unlocks every tool at any time. The shipped examples (an apartment, an old two storey
+house with a gas furnace and radiators, a modern flat-roofed house with solar panels, batteries, a heat pump with floor heating and
+a home cinema) were made with these stages by code, so everything in them is something you can do.
+
+![The stage bar and the floor plan of the example apartment](docs/images/stages.png)
+
+| Stage | What you do |
+| --- | --- |
+| 1 **Floor plan** | draw the walls, doors, windows, rooms and stairs, over a picture if you have one |
+| 2 **Roof** | draw the roof from above (a picture or the outer walls) with real lengths and angles, then set its measures in 3D by clicking two corners and typing the distance |
+| 3 **HVAC** | place a furnace with its chimney, a heat pump, radiators, ventilation, fans, air conditioners and floor heating zones; the planner shows the heat each room needs and gives |
+| 4 **Furniture** | place the furniture and appliances; a layout check reports overlaps, walls and door swings |
+| 5 **Plumbing devices** | accept the suggested water, drain and heating connections of every appliance, place the waste exit |
+| 6 **Plumbing panel** | the board that feeds the house: valves, manifolds, filters, pumps, a water heater |
+| 7 **Electrical devices** | accept the suggested sockets, lights, switches, network, TV and fibre outlets |
+| 8 **Electrical panel** | the DIN-rail board: breakers, RCDs, relays, terminal blocks, wired and simulated |
+| 9 **Solar** | panels on the roof, strings and microinverters, the house on a map, power by hour and by season |
+| 10 **Connections** | the planner links every device to its panel (only links, drawn dashed) |
+| 11 **Routing** | one click routes every link inside the building; what is routed stays |
+| 12 **Review** | every open problem in one list, each one a click away from the thing it is about |
+
+### Roof and solar
+
+Draw the roof over the outer walls (flat, mono pitch, gable or hip) or trace a picture of it, and every surface gets its real pitch and
+edge lengths. In 3D you click two corners and type the distance between them, and a least-squares solver keeps the whole roof consistent.
+
+![The roof of the modern house from above](docs/images/roof.png)
+
+![The roof in 3D](docs/images/roof-3d.png)
+
+The solar stage fills a surface with panels, groups them in strings to a central or hybrid inverter or gives each one (or several) a
+microinverter. Set the latitude and longitude (an online map is optional), turn the house to its real orientation and drag the time
+of day and the date: the sun, the shade the roof casts, the clipping of the inverter and the string mismatch all show in the output.
+
+![Solar panels on the roof with their strings and the power at noon](docs/images/solar.png)
+
+### Heating and ventilation
+
+A furnace (gas, oil or pellets), a heat pump or a district heating unit feeds a two-pipe radiator system; the furnace gets a chimney
+through the floors and the roof. Floor heating zones (water or cable) get their own loop and valve at the manifold. The insulation
+class of the building sets the heat each room needs, and a check says which rooms are cold.
+
+![The old house with its furnace, radiators and the heat each room needs](docs/images/hvac-heating.png)
+
+### Plumbing with real pipe ends
+
+Every connection of an appliance is a **pipe end**: a circle in the colour of what flows (blue cold, red hot, orange heating, brown
+waste) with an arrow in the direction of the flow (a water heater takes cold in and gives hot out). Ends are placed like the
+sockets: the fitting stands out of the wall where the appliance stands, hot on the left and cold on the right, 150 mm apart, and the wall layouts
+dimension them from the wall end and from the floor, with thread and diameter. Ends that belong to a piece of furniture cannot be moved by hand.
+
+![The plumbing devices of the apartment with their pipe ends](docs/images/plumbing-ends.png)
+
+![The apartment in 3D with pipes, junctions and the ends at the wall](docs/images/plumbing-3d.png)
+
+![A wall layout sheet of the bathroom with the pipe ends: type, thread, diameter and their dimensions](docs/images/wall-layout-pipes.png)
+
+### Routing by the rules
+
+Routing puts every pipe, duct and cable in the walls, under the floor or above the ceiling. A drain never rises along its flow (the
+check follows every fixture to the waste exit), drains pass under floor heating, a junction joins two pipes or more, and outlets, lights
+and pipe ends keep their distance from wall edges, door and window frames and each other (see *Mounting rules* in the user guide).
+
+![The modern house routed, in 3D](docs/images/routing-3d.png)
+
+![The review lists every open problem](docs/images/review.png)
+
+### The catalogue
+
+The **equipment catalogue** example holds every device, a **Showroom** floor plan with every piece of furniture and equipment in one
+large room, and a **Plumbing components** panel with every plumbing part.
+
+![The showroom of the catalogue](docs/images/catalogue-room.png)
+
 
 ## What you can do
 
@@ -82,7 +164,7 @@ cable per outlet for data), ready to be wired to the MCBs, terminal blocks and o
 
 ### Plumbing
 
-Add **cold, hot and waste pipes** to the floor plans: place fixtures (basins, showers, WCs, washing machines ...), draw pipes from
+Add **cold, hot, waste and heating pipes** to the floor plans: the planner suggests the connections of every basin, shower, WC, washing machine and radiator from the furniture, you can draw pipes from
 connection to connection and **split them with junctions** to branch, with metric pipes in PEX, PEX-Al-PEX, PP-R, copper, stainless
 steel, PVC, PE, cast iron and more, each with its joints. Put **valves and meters** (cold, hot and waste) in the line. Bring every pipe
 to a **plumbing panel**, a board with the supply and the waste, valves, manifolds, bends of any angle, adapters, filters, softeners,
@@ -206,13 +288,12 @@ You need [Node.js](https://nodejs.org/) 20.19 or newer (22 recommended).
 
 ```bash
 git clone https://github.com/ItsRebaseTime/ElectroCraft.git
-cd HomeCraft
+cd ElectroCraft
 npm install
 npm run dev
 ```
 
-Open **http://localhost:5173**. The app starts with a sample project: a small flat on the ground floor and a 3-phase
-workshop upstairs (the toolbar's download menu also has a US house). Press **Simulate** and click the main switch to see the panel go dead.
+Open **http://localhost:5173**. The app starts with an example apartment; the toolbar's download menu has the other examples and the US house. In the electrical panel stage press **Simulate** and click the main switch to see the panel go dead.
 
 **Host it as a website:** `npm run build`, then upload the `dist/` folder to any static web host. No server needed.
 This repository publishes itself to GitHub Pages on every push to `main` (see `.github/workflows/pages.yml`).
@@ -221,6 +302,7 @@ This repository publishes itself to GitHub Pages on every push to `main` (see `.
 
 ## A two-minute tour
 
+0. **Or start from a home.** Open an example and walk through the stages with **Continue**, or press **Free editing** and use any tool.
 1. **Add equipment.** Click entries in the palette on the left, or drag them onto a rail. Select a device to change its
    poles and ratings on the right.
 2. **Wire it.** Drag from a terminal to another terminal. Click a wire to change its colour or route.
