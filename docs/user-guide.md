@@ -177,7 +177,7 @@ three-phase socket is a socket with three. A power circuit takes the **most phas
 the terminals L1, L2, L3 you need to wire it. Outlets in a star circuit each give their own load with their own phases. The plan shows
 `2ph` or `3ph` next to the label of such an outlet.
 
-![The hob of the example apartment: two phases, 5 kW](images/floor-phases.png)
+![The circuit of a fixed appliance (the water heater socket of the example apartment) with its Phases and Load settings](images/floor-phases.png)
 
 **Speaker cables.** A speaker cable has a **speaker device at both ends**: the speaker itself and a speaker device on the wall (where the
 cable from a receiver or amplifier plugs in). Both are the *Speaker* outlet kind. Draw the cable with the cable tool: click the speaker, then

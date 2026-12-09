@@ -10,7 +10,7 @@ at least two pipes, outlets keep away from corners and window frames). Panels ar
 live simulation, plumbing panels with manifolds and pumps. A solar stage puts panels on the roof, wires them to the inverters and
 simulates the power through the day and the year. It runs in your browser or as a desktop app, and everything stays on your computer.
 
-**[Try it in your browser](https://itsrebasetime.github.io/ElectroCraft/)** (no install; it opens on an example apartment)
+**[Try it in your browser](https://itsrebasetime.github.io/HomeCraft/)** (no install; it opens on an example apartment)
 
 ![HomeCraft editor](docs/images/overview.png)
 
@@ -212,7 +212,7 @@ The example **apartment** ([apartment.ec](src/assets/examples/apartment.ec); it 
 
 ![Selecting several outlets with a Ctrl+drag box, ready to copy and paste](docs/images/floor-selection.png)
 
-![A fixed appliance (a socket) with two phases: the hob](docs/images/floor-phases.png)
+![The circuit of a fixed appliance with its Phases and Load settings](docs/images/floor-phases.png)
 
 ![The apartment board in the panel planner: every circuit of the floor plan is a load wired to its breaker](docs/images/floor-panel-planner.png)
 
@@ -287,8 +287,8 @@ power, manufacturer, model.
 You need [Node.js](https://nodejs.org/) 20.19 or newer (22 recommended).
 
 ```bash
-git clone https://github.com/ItsRebaseTime/ElectroCraft.git
-cd ElectroCraft
+git clone https://github.com/ItsRebaseTime/HomeCraft.git
+cd HomeCraft
 npm install
 npm run dev
 ```

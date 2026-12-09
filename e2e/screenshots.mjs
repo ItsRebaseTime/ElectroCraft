@@ -144,91 +144,7 @@ try {
   await driver.findElement(By.xpath("(//ul[@aria-label='Shapes of this face']//*[contains(., 'Circle')])[2]")).click();
   await sleep(500);
   await shot('indicator-light');
-  // floor plan close-ups (they belong to the free editing mode; the guided stages are in screenshots-homes.mjs). A step that no longer finds its
-  // element is reported and skipped, the image of the last run stays.
-  try {
-  // floor plan: the whole house, a selected circuit, and the panel planner it feeds
-  await driver.get(BASE);
-  await driver.executeScript('localStorage.setItem("homecraft.autosave", arguments[0])', floorExample);
-  await driver.get(BASE + '#floor');
-  await driver.navigate().refresh();
-  await driver.wait(until.elementLocated(By.css('svg.floor-canvas')), 15000);
-  await sleep(1200);
-  await shot('floor-plan');
-  await driver.findElement(By.xpath("//button[contains(@class,'sum-link')][contains(., 'Sockets kitchen')]")).click();
-  await sleep(600);
-  await shot('floor-circuit');
-  // several outlets selected with a Ctrl+drag box (copy them with Ctrl+C, paste them with Ctrl+V)
-  await driver.actions().sendKeys('\uE00C').perform();
-  await sleep(300);
-  await driver.executeScript(`
-    const svg = document.querySelector('svg.floor-canvas'); const r = svg.getBoundingClientRect();
-    const [x1, y1] = [r.left + 30, r.top + 190]; const [x2, y2] = [r.left + 410, r.top + 330];
-    const fire = (type, x, y, el) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, ctrlKey: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, pointerId: 91, pointerType: 'mouse', clientX: x, clientY: y }));
-    fire('pointerdown', x1, y1, document.elementFromPoint(x1, y1) || svg); fire('pointermove', (x1 + x2) / 2, (y1 + y2) / 2, svg); fire('pointermove', x2, y2, svg); fire('pointerup', x2, y2, svg);`);
-  await sleep(500);
-  await shot('floor-selection');
-  // an appliance with two phases (the hob)
-  await driver.actions().sendKeys('\uE00C').perform();
-  await sleep(300);
-  const hob = await driver.findElement(By.xpath("//*[local-name()='g'][starts-with(@data-hit,'p:')][.//*[local-name()='text' and contains(., 'HOB')]]"));
-  await driver.actions({ async: true }).move({ origin: hob }).click().perform();
-  await sleep(500);
-  await shot('floor-phases');
-  // a shape (the wet area of the bathroom): selected, with its handles and properties
-  await driver.actions().sendKeys('\uE00C').perform();
-  await sleep(300);
-  await driver.executeScript(`
-    const el = document.querySelector('svg.floor-canvas g[data-hit^="sh:"] rect');
-    const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + 3;
-    const fire = (type) => (document.elementFromPoint(x, y) || el).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, pointerId: 93, pointerType: 'mouse', clientX: x, clientY: y }));
-    fire('pointerdown'); fire('pointerup');`);
-  await sleep(500);
-  await shot('floor-shapes');
-  // the picture faded: the outlets and cables stand out
-  await driver.actions().sendKeys('\uE00C').perform();
-  await driver.findElement(By.xpath("//button[@aria-label='Floor plan picture: shown']")).click();
-  await sleep(500);
-  await shot('floor-picture');
-  await driver.findElement(By.xpath("//button[@aria-label='Floor plan picture: faded']")).click();
-  await driver.findElement(By.xpath("//button[@aria-label='Floor plan picture: hidden']")).click();
-  // a speaker cable ends at a speaker device
-  await driver.actions().sendKeys('\uE00C').perform(); // Escape: back to the properties of the plan
-  await sleep(300);
-  await driver.findElement(By.xpath("//button[contains(@class,'sum-link')][contains(., 'Speaker SP1')]")).click();
-  await sleep(500);
-  await shot('floor-audio');
-  // visibility of everything on the plan, from the View menu
-  await driver.actions().sendKeys('\uE00C').perform();
-  await driver.findElement(By.xpath("//button[contains(., 'View')]")).click();
-  await sleep(500);
-  await shot('floor-visibility');
-  await driver.findElement(By.css('body')).click();
-  // layers: the ceiling in focus, floor and walls faded
-  await driver.findElement(By.xpath("//button[@aria-label='Fade Walls']")).click();
-  await driver.findElement(By.xpath("//button[@aria-label='Fade Floor']")).click();
-  await driver.actions().sendKeys('\uE00C').perform(); // Escape: nothing selected
-  await sleep(500);
-  await shot('floor-layers');
-  await open(floorExample, '');
-  await driver.executeScript("window.dispatchEvent(new Event('ec-fit'))");
-  await sleep(500);
-  for (let i = 0; i < 5; i++) { await driver.actions({ async: true }).scroll(785, 330, 0, -120).perform(); await sleep(150); }
-  await sleep(400);
-  await shot('floor-panel-planner');
-  // the floor plan devices in a grid below the panel, each with one cable to its edge, and the N and PE wires bunched on the sides
-  await open(floorExample, '');
-  await driver.findElement(By.xpath("//button[contains(., 'Place below')]")).click();
-  await sleep(600);
-  await driver.executeScript("window.dispatchEvent(new Event('ec-fit'))");
-  await sleep(700);
-  await driver.actions({ async: true }).move({ x: 800, y: 560 }).perform();
-  for (let i = 0; i < 4; i++) { await driver.actions({ async: true }).scroll(800, 560, 0, -120).perform(); await sleep(150); }
-  await sleep(500);
-  await shot('panel-cables');
-  } catch (e) {
-    console.log('floor plan close-ups skipped:', String(e.message).split('\n')[0]);
-  }
+  // the floor plan close-ups are in screenshots-floor.mjs
   // the panel in 3D: the enclosure and what is mounted in it
   await open(catalogue, '');
   await (await driver.findElements(By.css('[aria-label="Dimension"] button')))[1].click();
@@ -237,14 +153,6 @@ try {
   await (await driver.findElements(By.css('[aria-label="Camera"] button')))[2].click();
   await sleep(1200);
   await shot('panel-3d');
-  try {
-    await open(floorExample, '#panel=2&select=item:1');
-    await sleep(300);
-    await shot('patch-panel');
-  } catch (e) {
-    console.log('patch-panel skipped:', String(e.message).split('\n')[0]);
-  }
-
   // the device editor
   await open(sample, '');
   await driver.findElement(By.xpath("//button[contains(., 'Modules')]")).click();
